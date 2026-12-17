@@ -775,8 +775,13 @@ app.use(express.static(SITE_ROOT, {
       res.setHeader("Cache-Control", "no-cache");
       return;
     }
+    const comVersao = Boolean(res.req && res.req.query && res.req.query.v);
+    if(!comVersao && filePath.split(path.sep).includes("img")){
+      res.setHeader("Cache-Control", "public, max-age=86400, stale-while-revalidate=2592000");
+      return;
+    }
     if(!REVALIDATE_ALWAYS.test(filePath)) return;
-    if(res.req && res.req.query && res.req.query.v){
+    if(comVersao || precompress.COM_HASH.test(filePath.split(path.sep).join("/"))){
       res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
     } else {
       res.setHeader("Cache-Control", "no-cache");
@@ -1563,11 +1568,11 @@ const reviewPhotoUpload = multer({
 });
 
 async function processarFotoDeAvaliacao(buffer){
-  return sharp(buffer, filaDeImagens.OPCOES_DE_ENTRADA)
+  return filaDeImagens.comVaga(() => sharp(buffer, filaDeImagens.OPCOES_DE_ENTRADA)
     .rotate()
     .resize({ width: 1400, height: 1400, fit: "inside", withoutEnlargement: true })
     .jpeg({ quality: 80, mozjpeg: true })
-    .toBuffer();
+    .toBuffer());
 }
 
 app.post("/api/avaliar/:reference", avaliacaoLimiter, (req, res) => {
@@ -4433,13 +4438,29 @@ app.get("/api/estampas", (req, res) => {
   res.json({ estampas: db.listarEstampas().filter(e => e.ativa).map(estampas.estampaPublica) });
 });
 
-app.get("/api/estampas/:id/:tipo", (req, res) => {
+const TEXTURAS_LEVES = new Map();
+
+async function texturaLeve(id, versao, imagem){
+  const chave = `${id}:${versao}`;
+  if(TEXTURAS_LEVES.has(chave)) return TEXTURAS_LEVES.get(chave);
+  const data = await filaDeImagens.comVaga(() => sharp(Buffer.from(imagem.data)).resize({ width: estampas.LARGURA_DA_LOJA, withoutEnlargement: true }).jpeg({ quality: 82, mozjpeg: true }).toBuffer());
+  if(TEXTURAS_LEVES.size >= 40) TEXTURAS_LEVES.delete(TEXTURAS_LEVES.keys().next().value);
+  const pronta = { mime: "image/jpeg", data };
+  TEXTURAS_LEVES.set(chave, pronta);
+  return pronta;
+}
+
+app.get("/api/estampas/:id/:tipo", async (req, res) => {
   const tipo = req.params.tipo;
   if(!ID_DA_ESTAMPA.test(req.params.id) || !["miniatura", "textura"].includes(tipo)) return res.status(404).end();
   const estampa = db.lerEstampa(req.params.id);
   if(!estampa || (!estampa.ativa && !req.user?.adminVerificado)) return res.status(404).end();
-  const imagem = db.imagemDaEstampa(req.params.id, tipo);
+  let imagem = db.imagemDaEstampa(req.params.id, tipo);
   if(!imagem) return res.status(404).end();
+  if(tipo === "textura" && req.query.w === String(estampas.LARGURA_DA_LOJA)){
+    try{ imagem = await texturaLeve(req.params.id, estampa.updated_at || 0, imagem); }
+    catch(err){ console.error("Não foi possível reduzir a textura:", registro.resumoDeErro(err)); }
+  }
   res.setHeader("Content-Type", imagem.mime);
   res.setHeader("Cache-Control", req.query.v ? "public, max-age=31536000, immutable" : "public, max-age=300");
   res.send(Buffer.from(imagem.data));

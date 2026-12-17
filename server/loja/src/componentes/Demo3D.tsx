@@ -6,6 +6,7 @@ import { carregarImagem } from "./Previa3D";
 import { ParedeDoEstudio } from "./Estudio";
 import { montarBandeja3D } from "./estudio3d";
 import { Icone } from "./Icone";
+import { estampasDaVitrine } from "./DemoDaCaneca";
 import type { EstampaPublica } from "../tipos";
 
 const R = 0.41;
@@ -156,12 +157,12 @@ export default function Demo3D({ aoMudarPasso, aoPronto, aoFalhar, linkProduto }
       return;
     }
     const celular = window.matchMedia("(max-width: 760px)").matches;
-    renderizador.setPixelRatio(Math.min(window.devicePixelRatio || 1, celular ? 1.75 : 2));
+    renderizador.setPixelRatio(Math.min(window.devicePixelRatio || 1, celular ? 1.5 : 2));
     renderizador.outputColorSpace = THREE.SRGBColorSpace;
     renderizador.toneMapping = THREE.NeutralToneMapping;
     renderizador.toneMappingExposure = 1.02;
     renderizador.shadowMap.enabled = true;
-    renderizador.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderizador.shadowMap.type = celular ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
     alvo.appendChild(renderizador.domElement);
     renderizador.domElement.setAttribute("role", "img");
     renderizador.domElement.setAttribute("aria-label", "Animação: uma caneca branca ganha estampa de florzinhas aplicada com calor, o nome Madrinha Lara escrito à mão e café quente");
@@ -506,9 +507,7 @@ export default function Demo3D({ aoMudarPasso, aoPronto, aoFalhar, linkProduto }
         await document.fonts?.load(`120px Allura`);
       } catch {}
       try {
-        const res = await fetch("/api/estampas");
-        const dados = res.ok ? await res.json() : null;
-        const lista: EstampaPublica[] = dados?.estampas ?? [];
+        const lista = await estampasDaVitrine();
         estampa = lista[0] ?? null;
         if (!cancelado) {
           setEstampas(lista.slice(0, 4));

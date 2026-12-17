@@ -122,7 +122,7 @@ export default function Previa3D({ config, escolhas, estampa = null, aquecida, r
   const palco = useRef<HTMLDivElement>(null);
   const svgFrente = useRef<SVGSVGElement | null>(null);
   const svgVerso = useRef<SVGSVGElement | null>(null);
-  const cena = useRef<{ textura: THREE.CanvasTexture; canvas: HTMLCanvasElement; materialCorpo: THREE.MeshStandardMaterial; materialAlca: THREE.MeshStandardMaterial | null; materialInterior: THREE.MeshStandardMaterial; arte: THREE.Mesh } | null>(null);
+  const cena = useRef<{ textura: THREE.CanvasTexture; canvas: HTMLCanvasElement; materialCorpo: THREE.MeshStandardMaterial; materialAlca: THREE.MeshStandardMaterial | null; materialInterior: THREE.MeshStandardMaterial; arte: THREE.Mesh; redesenhar: () => void } | null>(null);
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState("");
   const medir = useMedirTexto();
@@ -305,7 +305,16 @@ export default function Previa3D({ config, escolhas, estampa = null, aquecida, r
     mundo.add(sombra);
     const limparBandeja = montarBandeja3D(mundo, { y: baseDaPeca, raio: raio * 2.7, espessura: altura * 0.06, celular: window.matchMedia("(max-width: 760px)").matches, sombras: false });
 
-    cena.current = { textura, canvas, materialCorpo, materialAlca, materialInterior, arte };
+    let quadro = 0;
+    let visivel = true;
+    const desenhar = () => {
+      quadro = 0;
+      const mexeu = controles.update();
+      renderizador.render(mundo, camera);
+      if (visivel && !document.hidden && (controles.autoRotate || mexeu)) redesenhar();
+    };
+    const redesenhar = () => { if (!quadro) quadro = requestAnimationFrame(desenhar); };
+    cena.current = { textura, canvas, materialCorpo, materialAlca, materialInterior, arte, redesenhar };
 
     const controles = new OrbitControls(camera, renderizador.domElement);
     controles.enablePan = false;
@@ -326,22 +335,27 @@ export default function Previa3D({ config, escolhas, estampa = null, aquecida, r
       renderizador.setSize(width, height, false);
       camera.aspect = width / Math.max(1, height);
       camera.updateProjectionMatrix();
+      redesenhar();
     };
     ajustar();
     const observador = new ResizeObserver(ajustar);
     observador.observe(alvo);
 
-    let quadro = 0;
-    const animar = () => {
-      quadro = requestAnimationFrame(animar);
-      controles.update();
-      renderizador.render(mundo, camera);
-    };
-    animar();
+    controles.addEventListener("change", redesenhar);
+    const naTela = new IntersectionObserver(([e]) => { visivel = e.isIntersecting; if (visivel) redesenhar(); });
+    naTela.observe(alvo);
+    const aoTrocarAba = () => { if (!document.hidden) redesenhar(); };
+    document.addEventListener("visibilitychange", aoTrocarAba);
+    const aoPerderContexto = (e: Event) => { e.preventDefault(); cancelAnimationFrame(quadro); quadro = 0; };
+    renderizador.domElement.addEventListener("webglcontextlost", aoPerderContexto);
+    redesenhar();
 
     return () => {
       cancelAnimationFrame(quadro);
       observador.disconnect();
+      naTela.disconnect();
+      document.removeEventListener("visibilitychange", aoTrocarAba);
+      renderizador.domElement.removeEventListener("webglcontextlost", aoPerderContexto);
       controles.dispose();
       mundo.traverse(objeto => {
         const malha = objeto as THREE.Mesh;
@@ -353,6 +367,7 @@ export default function Previa3D({ config, escolhas, estampa = null, aquecida, r
       textura.dispose();
       limparBandeja();
       renderizador.dispose();
+      renderizador.forceContextLoss();
       renderizador.domElement.remove();
       cena.current = null;
     };
@@ -364,6 +379,7 @@ export default function Previa3D({ config, escolhas, estampa = null, aquecida, r
     if (!forma.vidro) atual.materialCorpo.color = new THREE.Color(cores.peca);
     atual.materialInterior.color = new THREE.Color(cores.interior);
     if (atual.materialAlca && !forma.alcaDeVidro) atual.materialAlca.color = new THREE.Color(cores.alca);
+    atual.redesenhar();
   }, [cores.peca, cores.alca, cores.interior]);
 
   useEffect(() => {
@@ -392,6 +408,7 @@ export default function Previa3D({ config, escolhas, estampa = null, aquecida, r
           contexto.drawImage(verso, LARGURA_TEXTURA - w / 2, cy - h / 2, w, h);
         }
         atual.textura.needsUpdate = true;
+        atual.redesenhar();
         setCarregando(false);
       } catch {
         if (!cancelado) { setErro("Não deu para desenhar a arte no 3D agora. A prévia 2D continua valendo."); setCarregando(false); }

@@ -7,6 +7,7 @@ const FORMATOS_ACEITOS = new Set(["jpeg", "png", "webp", "tiff"]);
 const LIMITE_BYTES = 30 * 1024 * 1024;
 const LIMITE_PIXELS = 120000000;
 const LARGURA_TEXTURA = 2048;
+const LARGURA_DA_LOJA = 1024;
 
 const PONTOS_POR_MM = 300 / 25.4;
 const TAMANHOS_IDEAIS = Object.fromEntries(regras.MOLDES_COM_ESTAMPA.map(molde => {
@@ -67,7 +68,7 @@ function estampaPublica(e) {
     preco: Number(e.preco) || 0,
     proporcao: e.largura && e.altura ? Math.round((e.largura / e.altura) * 1000) / 1000 : 2.105,
     miniatura: `/api/estampas/${e.id}/miniatura?v=${versao}`,
-    textura: `/api/estampas/${e.id}/textura?v=${versao}`,
+    textura: `/api/estampas/${e.id}/textura?v=${versao}&w=${LARGURA_DA_LOJA}`,
   };
 }
 
@@ -85,6 +86,6 @@ function comEstampas(produto) {
 }
 
 module.exports = {
-  LIMITE_BYTES, TAMANHOS_IDEAIS,
+  LIMITE_BYTES, TAMANHOS_IDEAIS, LARGURA_DA_LOJA,
   prepararImagens, novoId, estampaPublica, estampasDisponiveis, comEstampas,
 };

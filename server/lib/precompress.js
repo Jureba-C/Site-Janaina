@@ -83,11 +83,13 @@ function criarPrecompressor(raiz, { revalidarSempre }){
   };
 }
 
+const COM_HASH = /\/js\/loja\/[^/]+-[A-Za-z0-9_-]{8}\.(js|css)$/;
+
 function cacheControlPara(rota, req, revalidarSempre){
   if(!revalidarSempre.test(rota)) return "public, max-age=31536000";
-  return req.query && req.query.v
+  return COM_HASH.test(rota) || (req.query && req.query.v)
     ? "public, max-age=31536000, immutable"
     : "no-cache";
 }
 
-module.exports = { criarPrecompressor };
+module.exports = { criarPrecompressor, COM_HASH };

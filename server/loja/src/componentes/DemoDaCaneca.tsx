@@ -120,9 +120,9 @@ export function DemoDaCaneca({ aoMudarPasso, animar = true }: { aoMudarPasso?: (
 
   useEffect(() => {
     let vivo = true;
-    fetch("/api/estampas").then(r => (r.ok ? r.json() : null)).then(dados => {
-      if (vivo && dados?.estampas?.length) setEstampa(dados.estampas[0]);
-    }).catch(() => {});
+    estampasDaVitrine().then(lista => {
+      if (vivo && lista.length) setEstampa(lista[0]);
+    });
     return () => { vivo = false; };
   }, []);
 
@@ -231,21 +231,42 @@ export function DemoDaCaneca({ aoMudarPasso, animar = true }: { aoMudarPasso?: (
   );
 }
 
+let pedidoDasEstampas: Promise<EstampaPublica[]> | null = null;
+
+export function estampasDaVitrine(): Promise<EstampaPublica[]> {
+  pedidoDasEstampas ??= fetch("/api/estampas")
+    .then(r => (r.ok ? r.json() : null))
+    .then(dados => (dados?.estampas ?? []) as EstampaPublica[])
+    .catch(() => { pedidoDasEstampas = null; return []; });
+  return pedidoDasEstampas;
+}
+
 const Demo3D = lazy(() => import("./Demo3D"));
+
+function aparelhoLeve(): boolean {
+  const nav = navigator as Navigator & { connection?: { saveData?: boolean }; deviceMemory?: number };
+  return window.matchMedia("(max-width: 900px), (pointer: coarse)").matches || Boolean(nav.connection?.saveData) || (nav.deviceMemory ?? 8) <= 4;
+}
 
 export function DemoEstudio({ aoMudarPasso, linkProduto }: { aoMudarPasso?: (passo: number) => void; linkProduto: string }) {
   const raiz = useRef<HTMLDivElement>(null);
   const [usar3d, setUsar3d] = useState(false);
   const [pronto, setPronto] = useState(false);
+  const [oferecer3d, setOferecer3d] = useState(false);
   useEffect(() => {
     const alvo = raiz.current;
     if (!alvo || window.matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) return;
+    if (aparelhoLeve()) {
+      setOferecer3d(true);
+      return;
+    }
     const observador = new IntersectionObserver(([e]) => {
       if (e.isIntersecting) {
-        setUsar3d(true);
         observador.disconnect();
+        const ligar = () => setUsar3d(true);
+        if ("requestIdleCallback" in window) window.requestIdleCallback(ligar, { timeout: 1500 }); else setTimeout(ligar, 300);
       }
-    }, { rootMargin: "500px 0px" });
+    }, { rootMargin: "0px" });
     observador.observe(alvo);
     return () => observador.disconnect();
   }, []);
@@ -254,6 +275,9 @@ export function DemoEstudio({ aoMudarPasso, linkProduto }: { aoMudarPasso?: (pas
       <div className="demo-estudio-poster" aria-hidden={pronto}>
         <DemoDaCaneca aoMudarPasso={pronto ? undefined : aoMudarPasso} animar={!usar3d} />
       </div>
+      {oferecer3d && !usar3d ? (
+        <button type="button" className="demo-ver-3d" onClick={() => { setOferecer3d(false); setUsar3d(true); }}><Icone nome="girar" tamanho={16} />Girar em 3D</button>
+      ) : null}
       {usar3d ? (
         <Suspense fallback={null}>
           <Demo3D aoMudarPasso={aoMudarPasso} aoPronto={() => setPronto(true)} aoFalhar={() => { setUsar3d(false); setPronto(false); }} linkProduto={linkProduto} />

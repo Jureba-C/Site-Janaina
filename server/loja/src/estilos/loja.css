@@ -418,7 +418,7 @@ main:focus { outline: none; }
 .galeria-palco.com-foto { background: var(--papel-2); }
 .galeria-foto { width: 100%; height: 100%; object-fit: contain; }
 .galeria-lados { position: absolute; top: 20px; left: 20px; display: flex; background: var(--papel); border-radius: 999px; padding: 4px; z-index: 2; }
-.galeria-lados button { min-height: 40px; padding: 0 18px; border-radius: 999px; border: 0; background: transparent; font-weight: 600; font-size: 14px; cursor: pointer; color: var(--tinta); }
+.galeria-lados button { min-height: 44px; padding: 0 18px; border-radius: 999px; border: 0; background: transparent; font-weight: 600; font-size: 14px; cursor: pointer; color: var(--tinta); }
 .galeria-lados button.ativo { background: var(--tinta); color: var(--branco); }
 .galeria-rotulo { position: absolute; top: 24px; right: 24px; font-size: 30px; z-index: 2; }
 .galeria-previa { position: absolute; left: 50%; top: 84px; width: 380px; height: 400px; margin-left: -190px; touch-action: manipulation; }
@@ -500,7 +500,7 @@ main:focus { outline: none; }
 .foto-controles button[aria-pressed="true"] { background: var(--rosa-claro); color: var(--terracota-forte); }
 .foto-ajuste { display: flex; align-items: flex-end; gap: 16px; margin-top: 12px; }
 .foto-ajuste .faixa { flex: 1; }
-.foto-ajuste .botao-link { flex: none; min-height: 40px; padding: 0 4px; border: 0; background: none; color: var(--terracota-forte); font: inherit; font-size: 14px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.foto-ajuste .botao-link { flex: none; min-height: 44px; padding: 0 4px; border: 0; background: none; color: var(--terracota-forte); font: inherit; font-size: 14px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .dica { margin-top: 8px; font-size: 14px; color: var(--tinta-suave); }
 .marcar { display: flex; gap: 12px; align-items: flex-start; margin-top: 18px; font-size: 15px; cursor: pointer; }
 .marcar input { width: 22px; height: 22px; margin: 0; accent-color: var(--terracota-forte); flex: none; }
@@ -642,7 +642,7 @@ main:focus { outline: none; }
   .caixa-personalizar { padding: 18px; }
   .letras { gap: 6px; }
   .comprar { position: sticky; bottom: 0; flex-wrap: nowrap; gap: 8px; background: var(--papel); padding: 10px var(--margem); margin-left: calc(-1 * var(--margem)); margin-right: calc(-1 * var(--margem)); z-index: 5; box-shadow: 0 -8px 16px rgba(251, 248, 243, 0.9); }
-  .comprar .quantidade button { width: 38px; height: 50px; }
+  .comprar .quantidade button { width: 44px; height: 50px; }
   .comprar .quantidade span { min-width: 22px; }
   .botao-comprar { flex: 1 1 auto; min-width: 0; font-size: 15px; min-height: 52px; padding: 0 14px; white-space: nowrap; }
   body:has(.comprar) .whatsapp-flutuante { bottom: 86px; }
@@ -676,7 +676,7 @@ main:focus { outline: none; }
 .linha-controles { display: flex; align-items: center; gap: 14px; margin-top: 8px; flex-wrap: wrap; }
 .quantidade-pequena button { width: 40px; height: 40px; }
 .quantidade-pequena span { min-width: 22px; font-size: 15px; }
-.link-botao { border: 0; background: none; padding: 0; color: var(--terracota-forte); text-decoration: underline; cursor: pointer; font-size: 14px; min-height: 32px; }
+.link-botao { border: 0; background: none; padding: 0; color: var(--terracota-forte); text-decoration: underline; cursor: pointer; font-size: 14px; min-height: 44px; display: inline-flex; align-items: center; }
 .carrinho-secao { margin-top: 20px; }
 .carrinho-secao h3 { font-size: 13px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--tinta-suave); margin-bottom: 10px; }
 .carrinho .frete-linha { max-width: none; }
@@ -1185,3 +1185,9 @@ a.vantagem-link:hover .vantagem-texto strong { color: var(--terracota-forte); te
 }
 
 .mais-estampas { margin-top: 12px; width: 100%; }
+
+.demo-ver-3d { position: absolute; z-index: 2; right: 12px; top: 12px; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--borda-forte); background: var(--branco); color: var(--terracota-forte); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; box-shadow: 0 6px 18px -12px rgba(110, 60, 30, 0.6); }
+@media (max-width: 900px) {
+  .cabecalho, .cabecalho.rolou { background: rgba(251, 248, 243, 0.97); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .demo3d-legenda, .demo3d-nome, .demo3d-de-novo { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(255, 252, 248, 0.96); }
+}

@@ -1,7 +1,16 @@
 # Plano de melhorias — antes de cadastrar o resto dos produtos
 
 Feito em 17/12/2026 a partir de três auditorias (segurança, desempenho no
-celular e bugs da loja). Nada daqui foi aplicado ainda.
+celular e bugs da loja).
+
+**Situação:** etapas 1 a 4 aplicadas na branch `claude/auditoria-celular`
+(ainda fora do ar). Ficaram de fora, de propósito:
+- item 20 (menos fatias e `content-visibility` nos cartões): o
+  `content-visibility` deixava cartões em branco na captura; o ganho medido
+  era pequeno;
+- item 25 (IP real atrás do Cloudflare): precisa entrar no painel em
+  produção e abrir `/api/admin/diagnostico-ip`;
+- etapa 0: depende da decisão de hospedagem.
 
 ## Etapa 0 — decisões do Caio (custo)
 

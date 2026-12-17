@@ -1951,6 +1951,11 @@ const stmtCarrinhoPendente = db.prepare(`
   SELECT items_json FROM orders
    WHERE external_reference = ? AND status = 'pendente' AND created_at >= ?
 `);
+function semFotos(personalizacao){
+  const { estampaPropria, ...resto } = personalizacao || {};
+  return { ...resto, fotos: [], ...(estampaPropria && !estampaPropria.foto ? { estampaPropria } : {}) };
+}
+
 function itensDoCarrinhoEsquecido(referencia, agora = Date.now(), janelaDias = 14){
   const linha = stmtCarrinhoPendente.get(referencia, agora - janelaDias * DIA_MS);
   if(!linha) return null;
@@ -1959,7 +1964,7 @@ function itensDoCarrinhoEsquecido(referencia, agora = Date.now(), janelaDias = 1
       .map(i => ({
         id: Number(i.id),
         qty: Number(i.qty),
-        ...(i.escolhas ? { escolhas: { ...i.escolhas, personalizacao: { ...(i.escolhas.personalizacao || {}), fotos: [] } } } : {}),
+        ...(i.escolhas ? { escolhas: { ...i.escolhas, personalizacao: semFotos(i.escolhas.personalizacao) } } : {}),
       }))
       .filter(i => Number.isInteger(i.id) && Number.isInteger(i.qty) && i.qty > 0);
   }catch{
