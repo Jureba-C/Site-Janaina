@@ -38,11 +38,20 @@ function avisar() {
   for (const ouvinte of ouvintes) ouvinte();
 }
 
+function linhaValida(l: unknown): l is LinhaCarrinho {
+  if (!l || typeof l !== "object") return false;
+  const x = l as Partial<LinhaCarrinho>;
+  return Number.isInteger(x.id) && Number.isInteger(x.qty) && (x.qty as number) >= 1 && typeof x.chave === "string"
+    && typeof x.nome === "string" && typeof x.endereco === "string" && Number.isFinite(x.preco) && (x.preco as number) >= 0
+    && Array.isArray(x.resumo) && Boolean(x.escolhas) && typeof x.escolhas === "object"
+    && Boolean(x.config) && typeof x.config === "object" && Array.isArray(x.config?.variacoes);
+}
+
 function lerDoNavegador(): LinhaCarrinho[] {
   try {
     const bruto = JSON.parse(localStorage.getItem(CHAVE_CARRINHO) || "[]");
     if (!Array.isArray(bruto)) return [];
-    return bruto.filter((l): l is LinhaCarrinho => l && Number.isInteger(l.id) && Number.isInteger(l.qty) && typeof l.chave === "string");
+    return bruto.filter(linhaValida);
   } catch {
     return [];
   }
@@ -101,6 +110,9 @@ export const carrinho = {
   },
   atualizar(atualizadas: LinhaCarrinho[]) {
     mudar({ linhas: atualizadas });
+  },
+  descartarGuardado() {
+    try { localStorage.removeItem(CHAVE_CARRINHO); } catch { return; }
   },
   esvaziar() {
     mudar({ linhas: [] });

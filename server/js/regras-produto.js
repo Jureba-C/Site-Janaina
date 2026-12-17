@@ -82,9 +82,9 @@
 
   function medidaDoNome(valor) {
     const casou = /(\d+(?:[.,]\d+)?)\s*[×x]\s*(\d+(?:[.,]\d+)?)\s*cm/i.exec(String(valor || ""));
-    if (casou) return { largura: Number(casou[1].replace(",", ".")) * 10, altura: Number(casou[2].replace(",", ".")) * 10 };
+    if (casou) return normalizarTamanho({ largura: Number(casou[1].replace(",", ".")) * 10, altura: Number(casou[2].replace(",", ".")) * 10 });
     const diametro = /(\d+(?:[.,]\d+)?)\s*cm/i.exec(String(valor || ""));
-    if (diametro) return { largura: Number(diametro[1].replace(",", ".")) * 10, altura: Number(diametro[1].replace(",", ".")) * 10 };
+    if (diametro) return normalizarTamanho({ largura: Number(diametro[1].replace(",", ".")) * 10, altura: Number(diametro[1].replace(",", ".")) * 10 });
     return null;
   }
 
@@ -499,7 +499,7 @@
     MOTIVOS_DA_ESTAMPA, PALETA_DA_ESTAMPA, LIMITES_DA_ESTAMPA, ESTAMPA_PROPRIA_PADRAO,
     estampaPropriaPermitida, validarEstampaPropria, descreverEstampaPropria,
     MEDIDAS_DO_MOLDE, TAMANHO_MINIMO, TAMANHO_MAXIMO, medidaDoNome, normalizarTamanho, medidaDaPeca,
-    round2, normalizarConfig, normalizarVariacoes, normalizarPersonalizacao,
+    round2, apelidoDe, normalizarConfig, normalizarVariacoes, normalizarPersonalizacao,
     precoBase, precoUnitario, escolhasPadrao, validarEscolhas, resumoDasEscolhas, chaveDaLinha,
     nomeDaLetra, nomeDaArte,
   };

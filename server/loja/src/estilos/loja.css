@@ -1169,3 +1169,19 @@ a.vantagem-link:hover .vantagem-texto strong { color: var(--terracota-forte); te
 @media (max-width: 640px) {
   .galeria-rotulo, .estudio-galeria .estudio-ramo { display: none; }
 }
+
+.galeria-sem-foto {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  padding: 24px;
+  text-align: center;
+  background: var(--papel-2);
+  border-radius: inherit;
+}
+.galeria-sem-foto span {
+  font-size: clamp(1.6rem, 6vw, 2.4rem);
+  color: var(--terracota-forte);
+}
+
+.mais-estampas { margin-top: 12px; width: 100%; }

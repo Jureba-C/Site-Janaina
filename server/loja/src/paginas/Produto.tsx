@@ -188,13 +188,16 @@ function SeletorDeEstampa({ produto, escolhas, aoEscolher, aoEscolherPropria, nu
   if (permitida.imagem) abas.push("imagem");
   const [aba, setAba] = useState<AbaDaEstampa>(propria?.tipo ?? abas[0] ?? "loja");
   const [colecao, setColecao] = useState("");
+  const [todas, setTodas] = useState(false);
   if (!temEstampas(produto)) return null;
   const atual = abas.includes(aba) ? aba : abas[0];
   const obrigatoria = Boolean(produto.config.estampas?.obrigatoria);
   const colecoes = [...new Set(lista.map(e => e.colecao))];
-  const visiveis = colecao ? lista.filter(e => e.colecao === colecao) : lista;
+  const filtradas = colecao ? lista.filter(e => e.colecao === colecao) : lista;
   const escolhida = estampaDe(produto, escolhas);
   const daLoja = escolhas.personalizacao.estampa;
+  const posicaoEscolhida = filtradas.findIndex(e => e.id === daLoja);
+  const visiveis = todas || posicaoEscolhida >= ESTAMPAS_DE_INICIO ? filtradas : filtradas.slice(0, ESTAMPAS_DE_INICIO);
   const padrao: Padrao = propria?.tipo === "padrao" ? propria : regras.ESTAMPA_PROPRIA_PADRAO;
   const NOMES: Record<AbaDaEstampa, string> = { loja: "Da loja", padrao: "Montar padrão", imagem: "Enviar imagem" };
   function trocarAba(nova: AbaDaEstampa) {
@@ -233,6 +236,9 @@ function SeletorDeEstampa({ produto, escolhas, aoEscolher, aoEscolherPropria, nu
               </button>
             ))}
           </div>
+          {filtradas.length > visiveis.length ? (
+            <button type="button" className="botao botao-vazado mais-estampas" onClick={() => setTodas(true)}>Ver todas as estampas ({filtradas.length})</button>
+          ) : null}
         </>
       ) : null}
       {atual === "padrao" ? <MontadorDePadrao valor={padrao} mudar={p => aoEscolherPropria({ ...padrao, ...p })} /> : null}
@@ -317,6 +323,8 @@ function Galeria({ produto, escolhas, lado, setLado, aquecida, setAquecida, foto
           <Suspense fallback={<p className="previa-3d-aviso">Preparando o 3D…</p>}>
             <Previa3D config={config} escolhas={escolhas} estampa={estampaDe(produto, escolhas)} aquecida={aquecida} rotulo={`${descricao}, em 3D`} fechar={() => setModo3d(false)} />
           </Suspense>
+        ) : mostrandoFoto && !produto.fotos.length ? (
+          <div className="galeria-sem-foto" role="img" aria-label={produto.nome}><span className="cursiva">{produto.nome}</span></div>
         ) : mostrandoFoto && produto.fotos[indiceFoto] ? (
           <div className="galeria-inclina" {...inclinacao}>
             <Foto src={produto.fotos[indiceFoto]} alt={`${produto.nome}, foto ${indiceFoto + 1}`} larguras={[600, 900]} sizes="(max-width: 900px) 100vw, 620px" largura={620} altura={620} className="galeria-foto" prioridade />
@@ -572,6 +580,8 @@ function Avisos({ loja, produto }: { loja: Loja; produto: TipoProduto }) {
   );
 }
 
+const ESTAMPAS_DE_INICIO = 11;
+
 export function Produto({ pagina, loja }: { pagina: PaginaProduto; loja: Loja }) {
   const produto = pagina.produto;
   const config = produto.config;
@@ -584,6 +594,8 @@ export function Produto({ pagina, loja }: { pagina: PaginaProduto; loja: Loja })
   const [erros, setErros] = useState<string[]>([]);
   const [adicionado, setAdicionado] = useState(false);
   const arrasto = useRef<{ indice: number; x: number; y: number; fx: number; fy: number; escala: number; sobra: number } | null>(null);
+  const soltarArrasto = useRef<(() => void) | null>(null);
+  useEffect(() => () => soltarArrasto.current?.(), []);
 
   useEffect(() => { setErros([]); }, [escolhas, qtd]);
 
@@ -623,9 +635,18 @@ export function Produto({ pagina, loja }: { pagina: PaginaProduto; loja: Loja })
         personalizacao: { ...es.personalizacao, fotos: (es.personalizacao.fotos || []).map((f, i) => (i === a.indice ? { ...f, x: limitar(a.fx + dx), y: limitar(a.fy + dy) } : f)) },
       }));
     };
-    const soltar = () => { arrasto.current = null; window.removeEventListener("pointermove", mover); window.removeEventListener("pointerup", soltar); };
+    const soltar = () => {
+      arrasto.current = null;
+      window.removeEventListener("pointermove", mover);
+      window.removeEventListener("pointerup", soltar);
+      window.removeEventListener("pointercancel", soltar);
+      soltarArrasto.current = null;
+    };
+    soltarArrasto.current?.();
+    soltarArrasto.current = soltar;
     window.addEventListener("pointermove", mover);
     window.addEventListener("pointerup", soltar);
+    window.addEventListener("pointercancel", soltar);
   }
 
   async function adicionar() {

@@ -1294,6 +1294,12 @@
     if(JSON.stringify(sortedBadges) !== JSON.stringify(editOriginal.badges)) patch.badges = badges;
     if(epSoldOut.checked !== editOriginal.soldOut) patch.soldOut = epSoldOut.checked;
     if(editOriginal.config && window.ArteAdminLoja){
+      const avisos = window.ArteAdminLoja.problemas();
+      if(avisos.length){
+        epMsg.textContent = avisos.join(" ");
+        epMsg.className = "small account-msg text-danger";
+        return;
+      }
       const config = window.ArteAdminLoja.ler(category);
       if(JSON.stringify(config) !== editOriginal.config){
         patch.config = config;

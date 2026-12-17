@@ -23,27 +23,38 @@ function avisar() {
   for (const ouvinte of ouvintes) ouvinte();
 }
 
+async function buscar(): Promise<Usuario | null> {
+  const resposta = await fetch("/api/auth/sessao", { credentials: "same-origin" });
+  const u = resposta.ok ? (await resposta.json()).user : null;
+  return u ? {
+    nome: String(u.name || ""),
+    primeiroNome: String(u.name || "").trim().split(/\s+/)[0] || "cliente",
+    email: String(u.email || ""),
+    cpf: u.cpf || null,
+    cep: u.cep || null,
+    admin: Boolean(u.isAdmin),
+  } : null;
+}
+
 async function conferir() {
   if (pedida || typeof window === "undefined") return;
   pedida = true;
   try {
-    const resposta = await fetch("/api/auth/sessao", { credentials: "same-origin" });
-    const u = resposta.ok ? (await resposta.json()).user : null;
-    sessao = {
-      conferida: true,
-      usuario: u ? {
-        nome: String(u.name || ""),
-        primeiroNome: String(u.name || "").trim().split(/\s+/)[0] || "cliente",
-        email: String(u.email || ""),
-        cpf: u.cpf || null,
-        cep: u.cep || null,
-        admin: Boolean(u.isAdmin),
-      } : null,
-    };
+    sessao = { conferida: true, usuario: await buscar() };
   } catch {
+    pedida = false;
     sessao = { usuario: null, conferida: true };
   }
   avisar();
+}
+
+export async function sessaoAtual(): Promise<Usuario | null> {
+  if (sessao.usuario) return sessao.usuario;
+  const usuario = await buscar();
+  sessao = { conferida: true, usuario };
+  pedida = true;
+  avisar();
+  return usuario;
 }
 
 function assinar(ouvinte: () => void) {

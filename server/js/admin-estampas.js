@@ -63,6 +63,7 @@
           <div class="estampa-acoes">
             <button type="button" class="btn-blush btn-sm-blush" data-acao="salvar">Salvar</button>
             <a class="btn-outline-blush btn-sm-blush" href="/api/admin/estampas/${esc(e.id)}/original" download><i class="bi bi-download me-1" aria-hidden="true"></i>Original</a>
+            <button type="button" class="btn-outline-blush btn-sm-blush" data-acao="primeira"${i === 0 ? " disabled" : ""} aria-label="Levar para o início" title="Levar para o início"><i class="bi bi-arrow-bar-up" aria-hidden="true"></i></button>
             <button type="button" class="btn-outline-blush btn-sm-blush" data-acao="subir"${i === 0 ? " disabled" : ""} aria-label="Mover para antes"><i class="bi bi-arrow-up" aria-hidden="true"></i></button>
             <button type="button" class="btn-outline-blush btn-sm-blush" data-acao="descer"${i === estampas.length - 1 ? " disabled" : ""} aria-label="Mover para depois"><i class="bi bi-arrow-down" aria-hidden="true"></i></button>
             <button type="button" class="btn btn-link btn-sm text-danger" data-acao="apagar">apagar</button>
@@ -134,32 +135,53 @@
       if(acao === "salvar"){
         const campo = (nome) => cartaoEl.querySelector(`[data-campo=${nome}]`);
         feedback.textContent = "Salvando…";
+        const mudancas = { nome: campo("nome").value, colecao: campo("colecao").value, preco: Number(campo("preco").value) || 0, ativa: campo("ativa").checked, moldes: [...cartaoEl.querySelectorAll("[data-molde]:checked")].map(i => i.value) };
         await pedir(`/api/admin/estampas/${encodeURIComponent(id)}`, {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ nome: campo("nome").value, colecao: campo("colecao").value, preco: Number(campo("preco").value) || 0, ativa: campo("ativa").checked, moldes: [...cartaoEl.querySelectorAll("[data-molde]:checked")].map(i => i.value) }),
+          body: JSON.stringify(mudancas),
         });
-        await carregar();
+        const salva = estampas.find(x => x.id === id);
+        if(salva) Object.assign(salva, mudancas);
+        cartaoEl.classList.toggle("is-oculta", !mudancas.ativa);
+        feedback.textContent = "Salvo.";
         return;
       }
       if(acao === "apagar"){
         if(!confirm("Apagar esta estampa de vez? Para só tirar da loja, desmarque \"aparece na loja\" e salve.")) return;
         await pedir(`/api/admin/estampas/${encodeURIComponent(id)}`, { method: "DELETE" });
-        await carregar();
+        estampas = estampas.filter(x => x.id !== id);
+        cartaoEl.remove();
+        acertarSetas();
         return;
       }
-      if(acao === "subir" || acao === "descer"){
-        const ids = estampas.map(x => x.id);
-        const i = ids.indexOf(id);
-        const j = acao === "subir" ? i - 1 : i + 1;
-        if(j < 0 || j >= ids.length) return;
-        [ids[i], ids[j]] = [ids[j], ids[i]];
-        await pedir("/api/admin/estampas/ordem", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ids }) });
-        await carregar();
+      if(acao === "subir" || acao === "descer" || acao === "primeira"){
+        const i = estampas.findIndex(x => x.id === id);
+        const j = acao === "primeira" ? 0 : acao === "subir" ? i - 1 : i + 1;
+        if(i < 0 || j < 0 || j >= estampas.length || i === j) return;
+        const nova = estampas.slice();
+        const [movida] = nova.splice(i, 1);
+        nova.splice(j, 0, movida);
+        await pedir("/api/admin/estampas/ordem", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ids: nova.map(x => x.id) }) });
+        estampas = nova;
+        const lista = el("estampaLista");
+        const vizinho = lista.querySelector(`[data-id="${CSS.escape(nova[j + 1] ? nova[j + 1].id : "")}"]`);
+        lista.insertBefore(cartaoEl, vizinho);
+        acertarSetas();
+        cartaoEl.scrollIntoView({ block: "nearest" });
       }
     }catch(err){
       feedback.textContent = err.message;
     }
+  }
+
+  function acertarSetas(){
+    const cartoes = [...document.querySelectorAll("#estampaLista [data-id]")];
+    cartoes.forEach((c, i) => {
+      c.querySelector("[data-acao=primeira]").disabled = i === 0;
+      c.querySelector("[data-acao=subir]").disabled = i === 0;
+      c.querySelector("[data-acao=descer]").disabled = i === cartoes.length - 1;
+    });
   }
 
   function ligar(){

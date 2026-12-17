@@ -69,7 +69,7 @@
     return `
         <label class="al-check"><input type="checkbox" data-campo="estampas-ativa"${e.ativa ? " checked" : ""}> esta peça aceita estampa (da loja ou criada pela cliente)</label>
         <label class="al-check"><input type="checkbox" data-campo="estampas-obrigatoria"${e.obrigatoria ? " checked" : ""}> toda peça sai com estampa (sem a opção "sem estampa")</label>
-        <p class="form-text">Marque quais estampas este produto oferece. Nenhuma marcada = todas as estampas que aparecem na loja.</p>
+        <p class="form-text">Marque quais estampas este produto oferece. Nenhuma marcada = todas as estampas da loja, inclusive as que você subir depois.</p>
         ${lista}
         <p class="al-subtitulo mt-2">Estampa criada pela cliente</p>
         <div class="al-linha">
@@ -98,7 +98,7 @@
 
   function linhaDeOpcao(opcao, comCor){
     return `
-      <div class="al-opcao" data-opcao>
+      <div class="al-opcao" data-opcao data-id="${esc(opcao.id || "")}">
         <input class="form-control form-control-sm" data-campo="nome" value="${esc(opcao.nome)}" placeholder="Nome (ex.: Rosa)" aria-label="Nome da opção" maxlength="60">
         ${comCor ? `<input type="color" class="form-control form-control-color" data-campo="hex" value="${esc(opcao.hex || "#FFFFFF")}" aria-label="Cor da opção">` : ""}
         <input type="number" class="form-control form-control-sm al-preco" data-campo="preco" value="${esc(opcao.preco || 0)}" step="0.01" aria-label="Diferença de preço em reais">
@@ -253,6 +253,7 @@
     function opcaoDe(el){
       const hex = el.querySelector("[data-campo=hex]");
       return {
+        id: el.dataset.id || "",
         nome: el.querySelector("[data-campo=nome]").value,
         preco: num(el.querySelector("[data-campo=preco]"), 0),
         esgotado: el.querySelector("[data-campo=esgotado]").checked,
@@ -358,12 +359,42 @@
       nome: el.querySelector("[data-campo=nome-grupo]").value,
       previa: el.querySelector("[data-campo=previa]").value || null,
       opcoes: [...el.querySelectorAll("[data-opcao]")].map(o => ({
+        id: o.dataset.id || "",
         nome: o.querySelector("[data-campo=nome]").value,
         preco: Number(o.querySelector("[data-campo=preco]").value) || 0,
         esgotado: o.querySelector("[data-campo=esgotado]").checked,
         hex: o.querySelector("[data-campo=hex]")?.value,
       })),
     };
+  }
+
+  function problemas(){
+    if(!raiz) return [];
+    const lista = [];
+    const conferir = (linhas, onde) => {
+      const vistos = new Set();
+      linhas.forEach(el => {
+        const nome = el.querySelector("[data-campo=nome]").value.trim();
+        const id = el.dataset.id || regras.apelidoDe(nome);
+        if(!nome || !regras.apelidoDe(nome)) lista.push(`${onde}: tem uma opção sem nome.`);
+        else if(vistos.has(id)) lista.push(`${onde}: a opção "${nome}" está repetida.`);
+        vistos.add(id);
+      });
+    };
+    raiz.querySelectorAll("[data-grupo]").forEach(g => {
+      const nome = g.querySelector("[data-campo=nome-grupo]").value.trim() || "Variação sem nome";
+      if(!g.querySelector("[data-campo=nome-grupo]").value.trim()) lista.push("Tem uma variação sem nome.");
+      const opcoes = [...g.querySelectorAll("[data-opcao]")];
+      if(!opcoes.length) lista.push(`${nome}: coloque pelo menos uma opção.`);
+      conferir(opcoes, nome);
+      if(opcoes.length && opcoes.every(o => o.querySelector("[data-campo=esgotado]").checked)) lista.push(`${nome}: todas as opções estão esgotadas. Marque o produto inteiro como esgotado.`);
+    });
+    conferir([...raiz.querySelectorAll("[data-adicionais] [data-opcao]")], "Adicionais");
+    raiz.querySelectorAll("[data-tamanho]").forEach(c => {
+      const n = Number(c.value);
+      if(c.value && (!Number.isFinite(n) || n < regras.TAMANHO_MINIMO || n > regras.TAMANHO_MAXIMO)) lista.push(`Área de impressão: use entre ${regras.TAMANHO_MINIMO} e ${regras.TAMANHO_MAXIMO} mm.`);
+    });
+    return [...new Set(lista)];
   }
 
   window.ArteAdminLoja = {
@@ -377,5 +408,6 @@
       if(window.ArteAdminEstampas && !window.ArteAdminEstampas.lista().length) window.ArteAdminEstampas.carregar().then(renderEstampas).catch(() => {});
     },
     ler,
+    problemas,
   };
 })();

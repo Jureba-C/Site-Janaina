@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState } from "react";
+import { Component, useEffect, useRef, useState, type ReactNode } from "react";
 import { dinheiro, linkWhatsApp, parcelas, precos } from "../compartilhado";
 import { carrinho, subtotal, totalDeItens, useCarrinho, type LinhaCarrinho } from "../estado/carrinho";
-import { useSessao } from "../estado/sessao";
+import { sessaoAtual, useSessao } from "../estado/sessao";
 import { urlDaFotoEnviada } from "../estado/fotos";
 import type { Loja } from "../tipos";
 import { cotarFrete, mascararCep, type OpcaoDeFrete } from "./CalculoDeFrete";
@@ -119,7 +119,7 @@ function LinhaDoCarrinho({ linha }: { linha: LinhaCarrinho }) {
 }
 
 export function Carrinho({ loja }: { loja: Loja }) {
-  const { linhas, aberto } = useCarrinho();
+  const { linhas, aberto, aviso } = useCarrinho();
   const { usuario, conferida } = useSessao();
   const dialogo = useRef<HTMLDialogElement>(null);
   const [passo, setPasso] = useState<1 | 2>(1);
@@ -199,8 +199,10 @@ export function Carrinho({ loja }: { loja: Loja }) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ items: linhas.map(l => ({ id: l.id, qty: l.qty, escolhas: l.escolhas })) }),
     }).then(r => (r.ok ? r.json() : null)).then(dados => {
-      if (!dados?.itens) return;
-      const atualizadas = carrinho.ler().linhas.map((l, i) => {
+      if (!dados?.itens) { assinaturaConferida.current = ""; return; }
+      const agora = carrinho.ler().linhas;
+      if (agora.map(l => `${l.chave}x${l.qty}`).join("|") !== assinatura) return;
+      const atualizadas = agora.map((l, i) => {
         const r = dados.itens[i];
         if (!r || l.chave !== linhas[i]?.chave) return l;
         return { ...l, preco: r.preco ?? l.preco, resumo: r.resumo ?? l.resumo, erro: r.erro || undefined };
@@ -296,7 +298,11 @@ export function Carrinho({ loja }: { loja: Loja }) {
       if (primeiro) document.getElementById(`end-${primeiro.campo}`)?.focus();
       return;
     }
-    if (!usuario) {
+    let quem = usuario;
+    if (!quem) {
+      try { quem = await sessaoAtual(); } catch { setErroGeral("Sem conexão agora. Confira a internet e tente de novo."); return; }
+    }
+    if (!quem) {
       try { sessionStorage.setItem(CHAVE_ENDERECO, JSON.stringify({ ...endereco, cep })); } catch { setErroGeral(""); }
       window.location.href = "/conta.html?retorno=carrinho";
       return;
@@ -320,8 +326,12 @@ export function Carrinho({ loja }: { loja: Loja }) {
       if (!resposta.ok) throw new Error(dados.error || `Erro inesperado (${resposta.status}).`);
       if (pagamento === "pix") {
         if (!dados.qrCode) throw new Error("O Pix não foi gerado. Tente de novo.");
-        sessionStorage.setItem("plc_pix_pendente", JSON.stringify(dados));
-        window.location.href = "/pagamento-pix.html";
+        try {
+          sessionStorage.setItem("plc_pix_pendente", JSON.stringify(dados));
+          window.location.href = "/pagamento-pix.html";
+        } catch {
+          window.location.href = "/pedidos.html";
+        }
         return;
       }
       if (!dados.init_point) throw new Error("O link de pagamento não veio. Tente de novo.");
@@ -363,6 +373,7 @@ export function Carrinho({ loja }: { loja: Loja }) {
           </div>
         ) : passo === 1 ? (
           <div className="carrinho-rolagem">
+            {aviso ? <p className="aviso-quantidade" role="alert">{aviso}</p> : null}
             <ul className="linhas">{linhas.map(l => <LinhaDoCarrinho key={l.chave} linha={l} />)}</ul>
             {itens > 10 ? <p className="aviso-quantidade">Mais de 10 unidades? <a href={linkWhatsApp(loja.whatsapp, "Olá! Quero fazer um pedido com mais de 10 unidades.")} target="_blank" rel="noopener noreferrer">Fale com a {loja.responsavel}</a> sobre condições especiais.</p> : null}
 
@@ -370,7 +381,7 @@ export function Carrinho({ loja }: { loja: Loja }) {
               <h3 id="entrega-titulo">Entrega</h3>
               <div className="frete-linha">
                 <label htmlFor="cep-carrinho" className="visualmente-oculto">CEP</label>
-                <input id="cep-carrinho" inputMode="numeric" autoComplete="postal-code" placeholder="Seu CEP" value={cep} onChange={e => setCep(mascararCep(e.target.value))} onKeyDown={e => { if (e.key === "Enter") { e.preventDefault(); calcular(); } }} />
+                <input id="cep-carrinho" inputMode="numeric" autoComplete="postal-code" placeholder="Seu CEP" value={cep} onChange={e => { setCep(mascararCep(e.target.value)); setFrete(null); setOpcoes([]); setFreteMsg(""); }} onKeyDown={e => { if (e.key === "Enter") { e.preventDefault(); calcular(); } }} />
                 <button type="button" className="botao botao-escuro" onClick={calcular} disabled={calculando}>{calculando ? "…" : "Calcular"}</button>
               </div>
               <p className="dica" aria-live="polite">{freteMsg}</p>
@@ -481,4 +492,17 @@ export function Carrinho({ loja }: { loja: Loja }) {
       </div>
     </dialog>
   );
+}
+
+export class CarrinhoSeguro extends Component<{ children: ReactNode }, { quebrou: boolean }> {
+  state = { quebrou: false };
+  static getDerivedStateFromError() {
+    return { quebrou: true };
+  }
+  componentDidCatch() {
+    carrinho.descartarGuardado();
+  }
+  render() {
+    return this.state.quebrou ? null : this.props.children;
+  }
 }
