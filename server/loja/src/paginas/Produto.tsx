@@ -5,10 +5,12 @@ import { Foto, urlDaFoto as urlDaFotoDoProduto } from "../componentes/Foto";
 import { Icone, type NomeIcone } from "../componentes/Icone";
 import { voarParaSacola } from "../estado/voo";
 import { Florzinha } from "../componentes/Marca";
+import { MandarPrevia } from "../componentes/MandarPrevia";
 import { FONTES, PecaSvg, coresDaPeca, descricaoDaPrevia, useMedirTexto, type Lado } from "../componentes/Previa";
 import { CalculoDeFrete } from "../componentes/CalculoDeFrete";
 import { ParedeDoEstudio } from "../componentes/Estudio";
 import { carrinho } from "../estado/carrinho";
+import { nomeGuardado } from "../estado/nome";
 import { enviarFoto, urlDaFotoEnviada, lembrarFotoLocal } from "../estado/fotos";
 import { estampaPropriaPublica, lembrarFotoDaEstampa } from "../estado/estampa-propria";
 import { inclinacao, soltarFaiscas } from "../componentes/efeitos/efeitos";
@@ -617,6 +619,19 @@ export function Produto({ pagina, loja }: { pagina: PaginaProduto; loja: Loja })
 
   useEffect(() => { setErros([]); }, [escolhas, qtd]);
 
+  useEffect(() => {
+    const cor = new URLSearchParams(window.location.search).get("cor");
+    const grupo = config.variacoes.find(g => g.previa === "alca" && g.opcoes.some(o => o.id === cor && !o.esgotado));
+    if (cor && grupo) setEscolhas(e => ({ ...e, variacoes: { ...e.variacoes, [grupo.id]: cor } }));
+  }, [config.variacoes]);
+
+  useEffect(() => {
+    const nome = produto.recebeNome ? nomeGuardado() : "";
+    if (!nome) return;
+    setEscolhas(e => (e.personalizacao.nome ? e : { ...e, personalizacao: { ...e.personalizacao, nome } }));
+    if (config.magica) setAquecida(true);
+  }, [produto.recebeNome, config.magica]);
+
   const unitario = precoUnitario(produto, escolhas, qtd);
   const total = Math.round(unitario * qtd * 100) / 100;
 
@@ -790,6 +805,7 @@ export function Produto({ pagina, loja }: { pagina: PaginaProduto; loja: Loja })
               {produto.esgotado ? "Esgotado" : adicionado ? <><span className="so-largo">Adicionado ao carrinho</span><span className="so-curto">Adicionado</span></> : <><span className="so-largo">Adicionar ao carrinho · {dinheiro(total)}</span><span className="so-curto">Adicionar · {dinheiro(total)}</span></>}
             </button>
           </div>
+          {config.personalizacao.ativa && config.molde !== "nenhum" ? <MandarPrevia produto={produto} escolhas={escolhas} lado={lado} estampa={estampaDe(produto, escolhas)} loja={loja} /> : null}
           {!produto.esgotado ? (
             <a className="pedir-whatsapp" href={linkWhatsApp(loja.whatsapp, mensagemDoPedido())} target="_blank" rel="noopener noreferrer">
               <Icone nome="whatsapp" tamanho={20} />

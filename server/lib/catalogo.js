@@ -280,16 +280,16 @@ const LISTA = [
   botton("Ímã de botton", "5,5 cm", 5.5, 4.5, { codigo: "BOT-IMA" }),
   botton("Chaveiro abridor de garrafa", "4,4 cm", 12, 10, { codigo: "BOT-ABR", categorias: ["botons", "lembrancas", "empresas", "dia-dos-pais"] }),
 
-  acessorio("Tampa de bambu para caneca", 18, "caixa", { codigo: "ACE-TAM" }),
-  acessorio("Pires de madeira", 17, "caixa", { codigo: "ACE-PIR" }),
-  acessorio("Mini coador", 25, "caixa", { codigo: "ACE-COA" }),
-  acessorio("Difusor de chá com saquinho de algodão", 15, "caixa", { codigo: "ACE-DIF" }),
+  acessorio("Tampa de bambu para caneca", 18, "nenhum", { codigo: "ACE-TAM" }),
+  acessorio("Pires de madeira", 17, "nenhum", { codigo: "ACE-PIR" }),
+  acessorio("Mini coador", 25, "nenhum", { codigo: "ACE-COA" }),
+  acessorio("Difusor de chá com saquinho de algodão", 15, "nenhum", { codigo: "ACE-DIF" }),
   acessorio("Mini buquê de flores secas", 8, "flor", { codigo: "ACE-BUQ", categorias: ["acessorios-e-embalagens", "namorados", "dia-das-maes"] }),
-  acessorio("Base para azulejo", 17, "caixa", { codigo: "ACE-BAZ" }),
-  acessorio("Tessel para chaveiro", 5, "caixa", { codigo: "ACE-TES", peso: 0.01 }),
+  acessorio("Base para azulejo", 17, "nenhum", { codigo: "ACE-BAZ" }),
+  acessorio("Tessel para chaveiro", 5, "nenhum", { codigo: "ACE-TES", peso: 0.01 }),
   acessorio("Caixa de MDF com tampa personalizada", 35, "caixa", { codigo: "ACE-MDF", personalizacao: PERSONALIZACAO_SO_NOME, variacoes: [grupoModelo("Tamanho", ["15×15 cm", { nome: "20×20 cm", preco: 5 }])], peso: 0.35, caixa: { largura: 22, altura: 12, comprimento: 22 } }),
   acessorio("Caixa de presente", 10, "caixa", { codigo: "ACE-CXP", fotos: ["/img/provisorias/caneca-caixa-presente.jpg"], variacoes: [grupoModelo("Tamanho", ["13×13 cm", { nome: "17×17 cm", preco: 2 }, { nome: "25×25 cm", preco: 7 }])], peso: 0.12, caixa: { largura: 26, altura: 8, comprimento: 26 } }),
-  acessorio("Cesta de presente", 35, "caixa", { codigo: "ACE-CES", medida: "12×24×16 cm", peso: 0.3, caixa: { largura: 24, altura: 16, comprimento: 12 } }),
+  acessorio("Cesta de presente", 35, "nenhum", { codigo: "ACE-CES", medida: "12×24×16 cm", peso: 0.3, caixa: { largura: 24, altura: 16, comprimento: 12 } }),
 ];
 
 const MOLDE_DA_CATEGORIA = {

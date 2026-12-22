@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { FaixaDoNome } from "../componentes/CampoNome";
 import { CartaoProduto } from "../componentes/CartaoProduto";
 import { Icone } from "../componentes/Icone";
 import { useFavoritos } from "../estado/favoritos";
@@ -33,6 +34,7 @@ export function Busca({ pagina }: { pagina: PaginaBusca }) {
           {favoritos ? null : <p className="lista-contagem" role="status">{pagina.produtos.length === 1 ? "1 produto" : `${pagina.produtos.length} produtos`}</p>}
         </div>
       </div>
+      <FaixaDoNome />
       <h2 className="visualmente-oculto">Produtos</h2>
       {favoritos ? <Favoritos /> : pagina.produtos.length ? (
         <div className="grade-produtos">

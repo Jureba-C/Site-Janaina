@@ -80,7 +80,7 @@ e que nenhum dado da Adriana voltou.
 |---|---|
 | `img/logo.svg` | logo provisório montado por `scripts/gerar-logo.js`; com o arquivo real, salvar como `img/logo.svg` e rodar `node scripts/gerar-marca.js` (gera favicon, ícone do celular, `logo-loja.png`, `og-loja.jpg` e o logo dos e-mails) |
 | `img/provisorias/*` | fotos tiradas do Instagram/catálogos; trocar pelas originais. Fotos de produto entram pelo **painel** (aba Produtos) |
-| banner que troca sozinho no topo da home (5 slides: foto, título, frase e botão) | `TIPOS_DO_TOPO` em `server/lib/loja-dados.js`; visual em `BannerDoTopo` (`loja/src/paginas/Inicio.tsx`). A aba "Fotos do topo" do painel não muda mais o site |
+| banner que troca sozinho no topo da home (5 slides: foto, título, frase e botão) | `TIPOS_DO_TOPO` em `server/lib/loja-dados.js`; visual em `loja/src/componentes/BannerDoTopo.tsx`. A aba "Fotos do topo" do painel não muda mais o site |
 
 ## Onde mexer em cada assunto
 
@@ -99,9 +99,14 @@ e que nenhum dado da Adriana voltou.
 | Cupom de boas-vindas | `WELCOME_COUPON_CODE = "BEMVINDA10"` no `server.js` |
 | Cores e fontes | `loja/src/estilos/loja.css` (loja), `css/style.css` (demais páginas), `CORES` em `lib/email.js` |
 | Textos da home | `loja/src/paginas/Inicio.tsx` |
-| "Escolha por tipo" da home (só tipos com produto) | `tiposDaHome()` e fotos em `FOTO_DO_TIPO` (`lib/loja-dados.js`); tipo sem foto usa a ilustração da peça |
+| "Escolha por tipo" da home (só tipos com produto) | `tiposDaHome()` e `MOLDE_DO_TIPO` (`lib/loja-dados.js`); usa a ilustração da peça com o nome |
 | Abas da vitrine da home (Mais pedidas mistura os tipos) | `ABAS_POR_TIPO` e `vitrines()` em `lib/loja-dados.js` |
 | Bolinhas de cor no cartão | `coresDoProduto()` em `lib/loja-dados.js` (grupo de variação `cor` com `hex`) |
+| Nome da cliente em toda a loja (cartões, banner, prateleira, produto) | `loja/src/estado/nome.ts` (fica só no aparelho) e `CampoNome.tsx`; limite em `LIMITE_DO_NOME` (`js/regras-produto.js`) |
+| Presente guiado: o que aparece em cada ocasião | `lib/presentes.js` (ocasião → peças e produtos); visual em `PresenteGuiado.tsx`, lugar do nome em `LUGARES`, animação em `estado/prateleira.ts` |
+| Imagens 3D da prateleira | `scripts/prateleira/cena.html` (modelos e luz) e `node scripts/prateleira/gerar.js [larga-chopp ...]`, que grava em `img/prateleira/` (computador: `larga-*`; até 899 px: `estreita-*`) |
+| Botão "Mandar a prévia" (imagem 1080 × 1920 feita no aparelho) | `loja/src/componentes/MandarPrevia.tsx` |
+| Fotos que faltam tirar | `server/docs/FOTOS-PARA-FAZER.md`; print provisório não aparece em produto (`fotosDaLoja` em `lib/loja-dados.js`), só no banner |
 | Política de trocas/privacidade | `politica.html` (itens `[a confirmar]`) |
 
 ## Mapa do sistema

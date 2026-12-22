@@ -9,7 +9,7 @@ const ALVOS = [
   ".chamada-previa-peca",
   ".chamada-previa-texto",
   ".faixa-ipes .envolve > *",
-  ".grade-instagram a",
+  ".quadro",
   ".avaliacao",
   ".secao-produto h2",
   ".sobre-peca > *",

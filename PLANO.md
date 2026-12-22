@@ -172,6 +172,12 @@ foto, lista de produtos e preços, e as capturas de referência em
   continua em JavaScript, sem risco no checkout. Substitui a decisão
   "sem framework" acima para essas páginas.
 
+- 2026-12-22 — "Seu nome em tudo": a cliente escreve o nome uma vez e ele
+  aparece no banner, nos cartões, no presente guiado (prateleira 3D por
+  ocasião) e no produto. Sem foto real, a loja mostra o desenho da peça em vez
+  do print pequeno. O nome fica só no aparelho dela. Desenho aprovado em
+  `docs/superpowers/specs/2026-12-22-nome-em-tudo-design.md`.
+
 ## Decisões pendentes (Caio/cliente)
 
 1. Regra de troca para personalizados (a política está com `[a confirmar]`).

@@ -617,7 +617,8 @@ function trilhaLd(itens){
 function preloadDoDestaque(dados){
   const primeira = dados.pagina.destaques[0]?.src;
   if(!primeira) return null;
-  return /\.jpe?g$/.test(primeira) ? { href: primeira.replace(/\.jpe?g$/, ".webp"), tipo: "image/webp" } : { href: primeira };
+  const midia = dados.pagina.canecaDoBanner ? "(min-width: 1101px)" : null;
+  return /\.jpe?g$/.test(primeira) ? { href: primeira.replace(/\.jpe?g$/, ".webp"), tipo: "image/webp", midia } : { href: primeira, midia };
 }
 
 app.get("/", (req, res) => enviarPaginaDaLoja(res, () => {

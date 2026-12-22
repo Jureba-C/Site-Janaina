@@ -89,11 +89,12 @@ test("sem foto no painel, a home usa as fotos fixas da loja", async () => {
   assert.ok(!home.includes("/api/hero/fotos/"), "não deve apontar para o banco sem foto cadastrada");
 });
 
-test("só a primeira foto do destaque tem prioridade; as outras esperam", async () => {
+test("a foto do destaque só é adiantada no computador; no celular ela não aparece", async () => {
   await apagarTodas();
   const home = await (await fetch(ORIGIN + "/")).text();
   const destaque = home.slice(home.indexOf('class="banner'), home.indexOf('class="vantagens'));
-  assert.equal((destaque.match(/fetchPriority="high"|fetchpriority="high"/g) || []).length, 1);
+  assert.match(home, /<link rel="preload" as="image"[^>]*media="\(min-width: 1101px\)"/);
+  assert.equal((destaque.match(/fetchpriority="high"/gi) || []).length, 0);
   assert.equal((destaque.match(/class="banner-slide/g) || []).length, 5, "cinco slides no banner do topo");
   assert.ok((destaque.match(/loading="lazy"/g) || []).length >= 1);
 });

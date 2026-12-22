@@ -1,6 +1,6 @@
 import { useState } from "react";
+import { FaixaDoNome } from "../componentes/CampoNome";
 import { CartaoProduto } from "../componentes/CartaoProduto";
-import { Foto } from "../componentes/Foto";
 import { Icone } from "../componentes/Icone";
 import type { PaginaCategoria } from "../tipos";
 
@@ -46,7 +46,6 @@ export function Categoria({ pagina }: { pagina: PaginaCategoria }) {
       </nav>
       <div className="lista-topo">
         <div className="lista-titulo">
-          {categoria.foto ? <Foto src={categoria.foto.src} alt="" sizes="96px" largura={96} altura={96} className="lista-foto" prioridade /> : null}
           <div>
             {categoria.grupo === "ocasiao" ? <p className="sobretitulo">Presentes para</p> : null}
             <h1>{categoria.nome}</h1>
@@ -94,6 +93,7 @@ export function Categoria({ pagina }: { pagina: PaginaCategoria }) {
           ))}
         </ul>
       ) : null}
+      <FaixaDoNome />
       <h2 className="visualmente-oculto">Produtos</h2>
       {pagina.produtos.length ? (
         <div className="grade-produtos">

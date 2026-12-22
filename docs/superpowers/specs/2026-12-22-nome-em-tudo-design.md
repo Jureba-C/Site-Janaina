@@ -1,6 +1,6 @@
 # Seu nome em tudo — desenho da nova página inicial
 
-Data: 22/12/2026. Situação: aguardando aprovação do Caio.
+Data: 22/12/2026. Situação: aprovado pelo Caio em 22/12/2026.
 
 ## Para que serve
 

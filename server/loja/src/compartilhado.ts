@@ -45,6 +45,8 @@ interface Regras {
   validarEscolhas(produto: ProdutoDasRegras, escolhas: Escolhas, qtd: number): { ok: boolean; erros: string[]; escolhas: Escolhas };
   resumoDasEscolhas(produto: ProdutoDasRegras, escolhas: Escolhas): LinhaResumo[];
   chaveDaLinha(id: number, escolhas: Escolhas): string;
+  LIMITE_DO_NOME: number;
+  limparNome(valor: string): string;
   nomeDaLetra(id: string): string;
   nomeDaArte(id: string): string;
   voltaDaPeca(molde: Molde): VoltaDaPeca;

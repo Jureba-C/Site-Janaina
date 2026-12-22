@@ -89,6 +89,9 @@ export interface ProdutoResumo {
   formato: string;
   aviso: "ultimas" | "consultar" | null;
   personalizavel: boolean;
+  recebeNome: boolean;
+  arte: string;
+  letra: string;
   qtdEstampas: number;
   cores: string[];
   tipo: string | null;
@@ -135,7 +138,8 @@ export interface Loja {
 }
 
 export interface FotoDestaque {
-  src: string;
+  src: string | null;
+  peca: ProdutoResumo | null;
   legenda: string;
   alt: string;
   link?: string;
@@ -160,22 +164,34 @@ export interface CartaoDeAvaliacao {
   foto: string | null;
 }
 
-export interface FotoDoTipo {
-  src: string;
-  alt: string;
-}
-
 export interface TipoDaHome {
   slug: string;
   nome: string;
   quantidade: number;
-  foto: FotoDoTipo | null;
   exemplo: ProdutoResumo | null;
+}
+
+export interface CanecaDoBanner {
+  produto: ProdutoResumo;
+  cores: { id: string; nome: string; hex: string }[];
+  totalDeCores: number;
+}
+
+export interface Ocasiao {
+  slug: string;
+  nome: string;
+  para: string;
+  exemplo: string;
+  ideias: { peca: string; cor: string | null; produto: ProdutoResumo }[];
 }
 
 export interface PaginaInicio {
   tipo: "inicio";
   destaques: FotoDestaque[];
+  canecaDoBanner: CanecaDoBanner | null;
+  ocasioes: Ocasiao[];
+  ipes: ProdutoResumo[];
+  pedidos: { casamento: ProdutoResumo | null; empresas: ProdutoResumo | null };
   tipos: TipoDaHome[];
   vitrines: { id: string; nome: string; produtos: ProdutoResumo[] }[];
   avaliacoes: { total: number; media: number; itens: CartaoDeAvaliacao[] };
@@ -189,7 +205,7 @@ export interface FiltrosCategoria {
 
 export interface PaginaCategoria {
   tipo: "categoria";
-  categoria: Categoria & { foto: FotoDoTipo | null };
+  categoria: Categoria;
   produtos: ProdutoResumo[];
   total: number;
   pagina: number;

@@ -113,6 +113,8 @@
     return Math.round((Number(n) || 0) * 100) / 100;
   }
 
+  const LIMITE_DO_NOME = 20;
+
   function texto(valor, limite) {
     return String(valor == null ? "" : valor)
       .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F\u200B-\u200F\u202A-\u202E\u2066-\u2069]/g, "")
@@ -343,6 +345,11 @@
     return round2(Math.max(0.01, preco));
   }
 
+  function limparNome(valor) {
+    const semEmoji = texto(valor, 200).replace(/[\p{Extended_Pictographic}\p{Emoji_Modifier}\p{Regional_Indicator}\u200D\uFE0F\u20E3]/gu, "");
+    return Array.from(semEmoji.replace(/\s+/g, " ").trim()).slice(0, LIMITE_DO_NOME).join("").trim();
+  }
+
   function escolhasPadrao(produto) {
     const config = produto.config || {};
     const variacoes = {};
@@ -501,6 +508,6 @@
     MEDIDAS_DO_MOLDE, TAMANHO_MINIMO, TAMANHO_MAXIMO, medidaDoNome, normalizarTamanho, medidaDaPeca,
     round2, apelidoDe, normalizarConfig, normalizarVariacoes, normalizarPersonalizacao,
     precoBase, precoUnitario, escolhasPadrao, validarEscolhas, resumoDasEscolhas, chaveDaLinha,
-    nomeDaLetra, nomeDaArte,
+    nomeDaLetra, nomeDaArte, limparNome, LIMITE_DO_NOME,
   };
 });

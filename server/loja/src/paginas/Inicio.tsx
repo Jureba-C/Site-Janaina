@@ -1,135 +1,15 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { useDeferredValue, useState } from "react";
 import { linkWhatsApp } from "../compartilhado";
 import { CartaoProduto, IlustracaoDaPeca } from "../componentes/CartaoProduto";
+import { BannerDoTopo } from "../componentes/BannerDoTopo";
 import { Foto } from "../componentes/Foto";
-import { BordaRasgada, Folhas, RamoDeIpe, recorteCirculo } from "../componentes/Enfeites";
-import { Florzinha } from "../componentes/Marca";
+import { BordaRasgada } from "../componentes/Enfeites";
 import { Icone } from "../componentes/Icone";
+import { PresenteGuiado } from "../componentes/PresenteGuiado";
 import { DemoEstudio } from "../componentes/DemoDaCaneca";
+import { useNome } from "../estado/nome";
 import type { Loja, PaginaInicio } from "../tipos";
 import { inclinacao } from "../componentes/efeitos/efeitos";
-
-const GIROS = [-2, 1.5, -1, 2, -1.5];
-
-const MOMENTOS: { nome: string; slug: string; d: string }[] = [
-  { nome: "Casamento", slug: "casamento", d: "M4 14a5 5 0 1 0 10 0a5 5 0 1 0 -10 0M10 14a5 5 0 1 0 10 0a5 5 0 1 0 -10 0M9 6l1.5-2.5h3L15 6" },
-  { nome: "Padrinhos", slug: "padrinhos", d: "M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" },
-  { nome: "Dia das Mães", slug: "dia-das-maes", d: "M12 21v-8M7 5c0 4 2 7 5 8 3-1 5-4 5-8l-2.5 2L12 4 9.5 7zM12 17c-2 0-4-1-5-3M12 18c2 0 4-1 5-3" },
-  { nome: "Dia dos Pais", slug: "dia-dos-pais", d: "M5 9h11v6a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4zM16 11h1.5a2.5 2.5 0 0 1 0 5H16M8.5 3.5v3M12.5 3.5v3" },
-  { nome: "Professores", slug: "professores", d: "M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z" },
-  { nome: "Empresas", slug: "empresas", d: "M3 8h18v11H3zM9 8V5h6v3M3 13h18" },
-  { nome: "Aniversário", slug: "aniversario", d: "M4 21h16M5 21v-8h14v8M5 16c2 1 3-1 4.7 0s3 1 4.6 0 3-1 4.7 0M12 13V9M12 6.5V6" },
-  { nome: "Brasília", slug: "brasilia", d: "M3 20h18M7 20c1-6 3-11 5-15M17 20c-1-6-3-11-5-15M9.5 20c.7-5 1.5-9 2.5-15M14.5 20c-.7-5-1.5-9-2.5-15M12 5V2.5" },
-];
-
-const INSTAGRAM = [
-  { img: "/img/provisorias/caneca-rostinhos.jpg", alt: "Caneca com rostinhos para o Dia dos Pais" },
-  { img: "/img/provisorias/xicaras-casamento.jpg", alt: "Xícaras de casamento" },
-  { img: "/img/provisorias/xicara-catedral.jpg", alt: "Xícara com a Catedral de Brasília" },
-  { img: "/img/provisorias/caneca-caixa-presente.jpg", alt: "Caneca e caixa de presente" },
-  { img: "/img/provisorias/garrafa-professores.jpg", alt: "Garrafa para professores" },
-  { img: "/img/provisorias/ipe-amarelo.jpg", alt: "Ipê amarelo" },
-];
-
-const FUNDOS_DO_BANNER = ["#F4E9DD", "#F6E1DE", "#EFE2D3", "#F1E6DA", "#F6E1DE"];
-
-const FLORES_DO_BANNER = ["#DFA1AC", "#CD7031", "#E9B824", "#DFA1AC"];
-
-function SeloFeitoAMao() {
-  const id = `selo-${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
-  return (
-    <svg className="banner-selo" viewBox="0 0 120 120" aria-hidden="true" focusable="false">
-      <defs><path id={id} d="M60 60m-42 0a42 42 0 1 1 84 0a42 42 0 1 1 -84 0" /></defs>
-      <circle cx="60" cy="60" r="58" fill="#FFFCF8" />
-      <circle cx="60" cy="60" r="53" fill="none" stroke="#9E4A18" strokeWidth="1.2" strokeDasharray="3 3" />
-      <g className="selo-giro"><text fontSize="11" fontWeight="600" letterSpacing="1.5" fill="#9E4A18"><textPath href={`#${id}`} textLength="258">FEITO À MÃO · EM BRASÍLIA ·</textPath></text></g>
-      <g transform="translate(44 44)"><Florzinha tamanho={32} cor="#CD7031" traco={1.4} /></g>
-    </svg>
-  );
-}
-
-function BannerDoTopo({ pagina }: { pagina: PaginaInicio }) {
-  const slides = pagina.destaques;
-  const total = slides.length;
-  const [atual, setAtual] = useState(0);
-  const [pausado, setPausado] = useState(false);
-  const [parado, setParado] = useState(false);
-  const inicioDoToque = useRef<number | null>(null);
-  useEffect(() => {
-    if (parado || pausado || total < 2 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const relogio = setInterval(() => {
-      if (!document.hidden) setAtual(i => (i + 1) % total);
-    }, 5000);
-    return () => clearInterval(relogio);
-  }, [parado, pausado, total, atual]);
-  const ir = (i: number) => setAtual((i + total) % total);
-  return (
-    <section
-      className="banner envolve"
-      aria-roledescription="carrossel"
-      aria-label="Destaques da loja"
-      onMouseEnter={() => setPausado(true)}
-      onMouseLeave={() => setPausado(false)}
-      onFocus={() => setParado(true)}
-      onTouchStart={e => { inicioDoToque.current = e.touches[0].clientX; setPausado(true); }}
-      onTouchEnd={e => {
-        const dx = e.changedTouches[0].clientX - (inicioDoToque.current ?? e.changedTouches[0].clientX);
-        if (Math.abs(dx) > 40) { ir(atual + (dx < 0 ? 1 : -1)); setParado(true); }
-        inicioDoToque.current = null;
-        setPausado(false);
-      }}
-    >
-      <h1 className="visualmente-oculto">Arte Canecas: presentes que marcam, feitos à mão em Brasília</h1>
-      <div className="banner-vista">
-        <div className="banner-trilho" style={{ transform: `translateX(-${atual * 100}%)` }}>
-          {slides.map((s, i) => (
-            <article
-              key={s.src}
-              className={`banner-slide${i === atual ? " ativo" : ""}`}
-              style={{ ["--fundo" as string]: FUNDOS_DO_BANNER[i % FUNDOS_DO_BANNER.length] }}
-              aria-roledescription="slide"
-              aria-label={`${i + 1} de ${total}`}
-              aria-hidden={i !== atual}
-            >
-              <div className="banner-texto">
-                <h2 className="banner-titulo">{s.titulo || s.legenda}</h2>
-                {s.frase ? <p className="cursiva banner-frase">{s.frase}</p> : null}
-                <a className="botao botao-cheio banner-botao" href={s.link || "/categoria/canecas"} tabIndex={i === atual ? 0 : -1}>
-                  {s.botao || "Ver mais"}<Icone nome="setaDireita" tamanho={18} traco={2} />
-                </a>
-              </div>
-              <div className="banner-colagem">
-                <span className="banner-arco" aria-hidden="true" />
-                <RamoDeIpe className="banner-ramo" />
-                <Folhas className="banner-folhas" />
-                <figure className="banner-polaroide" style={{ ["--giro" as string]: `${GIROS[i % GIROS.length] * 1.6}deg` }}>
-                  <span className="banner-fita" aria-hidden="true" />
-                  <Foto src={s.src} alt={s.alt} sizes="(max-width: 760px) 140px, 296px" prioridade={i === 0} largura={296} altura={300} className="banner-imagem" />
-                  <figcaption className="cursiva">{s.legenda}</figcaption>
-                </figure>
-                <SeloFeitoAMao />
-              </div>
-              {FLORES_DO_BANNER.map((cor, k) => (
-                <span key={k} className={`banner-flor banner-flor-${k + 1}`} aria-hidden="true"><Florzinha tamanho={28} cor={cor} traco={1.3} /></span>
-              ))}
-            </article>
-          ))}
-        </div>
-        {total > 1 ? (
-          <>
-            <button type="button" className="banner-seta banner-seta-antes" onClick={() => ir(atual - 1)} aria-label="Destaque anterior"><Icone nome="setaEsquerda" tamanho={20} traco={2} /></button>
-            <button type="button" className="banner-seta banner-seta-depois" onClick={() => ir(atual + 1)} aria-label="Próximo destaque"><Icone nome="setaDireita" tamanho={20} traco={2} /></button>
-            <div className="banner-pontos">
-              {slides.map((s, i) => (
-                <button key={s.src} type="button" className={i === atual ? "ativo" : undefined} aria-label={`Destaque ${i + 1} de ${total}`} aria-current={i === atual} onClick={() => ir(i)} />
-              ))}
-            </div>
-          </>
-        ) : null}
-      </div>
-    </section>
-  );
-}
 
 function Vantagens({ loja }: { loja: Loja }) {
   const itens = [
@@ -165,12 +45,13 @@ function Vantagens({ loja }: { loja: Loja }) {
 function Vitrine({ pagina }: { pagina: PaginaInicio }) {
   const vitrines = pagina.vitrines.filter(v => v.produtos.length > 0);
   const [aba, setAba] = useState(vitrines[0]?.id ?? "");
+  const nome = useNome();
   const atual = vitrines.find(v => v.id === aba) ?? vitrines[0];
   if (!atual) return null;
   return (
     <section className="secao envolve" aria-labelledby="mais-pedidas">
       <div className="secao-topo secao-topo-lado">
-        <h2 id="mais-pedidas">{atual.id === "mais-pedidas" ? "Mais pedidas" : `${atual.nome} em destaque`}</h2>
+        <h2 id="mais-pedidas">{atual.id === "mais-pedidas" ? "Mais pedidas" : `${atual.nome} em destaque`}{nome ? <> com o nome <span className="cursiva nome-no-titulo">{nome}</span></> : null}</h2>
         <div role="tablist" aria-label="Vitrines" className="abas">
           {vitrines.map(v => (
             <button key={v.id} type="button" role="tab" id={`aba-${v.id}`} aria-selected={v.id === atual.id} aria-controls="vitrine-painel" className={v.id === atual.id ? "ativa" : undefined} onClick={() => setAba(v.id)}>{v.nome}</button>
@@ -189,6 +70,7 @@ function Vitrine({ pagina }: { pagina: PaginaInicio }) {
 }
 
 function TiposDaHome({ pagina }: { pagina: PaginaInicio }) {
+  const nome = useDeferredValue(useNome());
   if (!pagina.tipos.length) return null;
   return (
     <section className="secao envolve" aria-labelledby="tipos-titulo">
@@ -200,11 +82,7 @@ function TiposDaHome({ pagina }: { pagina: PaginaInicio }) {
           <li key={t.slug}>
             <a className="tipo-cartao" href={`/categoria/${t.slug}`} {...inclinacao}>
               <span className={`tipo-imagem tipo-fundo-${i % 3}${t.slug === "botons" ? " adesivo" : ""}`}>
-                {t.foto ? (
-                  <Foto src={t.foto.src} alt="" sizes="(max-width: 640px) 45vw, 180px" largura={180} altura={180} className="tipo-foto" />
-                ) : t.exemplo ? (
-                  <IlustracaoDaPeca produto={t.exemplo} rotulo="" />
-                ) : null}
+                {t.exemplo ? <IlustracaoDaPeca produto={t.exemplo} rotulo="" nome={nome} /> : null}
               </span>
               <span className="tipo-nome">{t.nome}</span>
               <span className="tipo-qtd">{t.quantidade} {t.quantidade === 1 ? "produto" : "produtos"}</span>
@@ -251,30 +129,16 @@ function Avaliacoes({ pagina }: { pagina: PaginaInicio }) {
 
 export function Inicio({ pagina, loja }: { pagina: PaginaInicio; loja: Loja }) {
   const [passo, setPasso] = useState(3);
+  const nome = useDeferredValue(useNome());
   return (
     <>
       <BannerDoTopo pagina={pagina} />
       <Vantagens loja={loja} />
+
+      <PresenteGuiado ocasioes={pagina.ocasioes} loja={loja} />
+
       <TiposDaHome pagina={pagina} />
       <Vitrine pagina={pagina} />
-
-      <section className="secao envolve" aria-labelledby="momentos">
-        <div className="secao-topo"><h2 id="momentos">Para cada momento</h2></div>
-        <ul className="momentos">
-          {MOMENTOS.map((m, i) => (
-            <li key={m.slug}>
-              <a href={`/categoria/${m.slug}`} style={{ ["--giro" as string]: `${GIROS[i % GIROS.length]}deg`, ["--recorte-circulo" as string]: recorteCirculo(71 + i * 9, 4) }}>
-                <span className="momento-adesivo">
-                  <span className={`momento-circulo${i % 2 ? " momento-creme" : ""}`}>
-                    <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={m.d} /></svg>
-                  </span>
-                </span>
-                <span className="momento-nome">{m.nome}</span>
-              </a>
-            </li>
-          ))}
-        </ul>
-      </section>
 
       <Avaliacoes pagina={pagina} />
 
@@ -307,21 +171,27 @@ export function Inicio({ pagina, loja }: { pagina: PaginaInicio; loja: Loja }) {
             <p className="faixa-ipes-apoio">A beleza dos ipês em uma peça que floresce o ano inteiro: xícaras com line art da cidade e ipês feitos à mão, em fio náutico e base de madeira.</p>
             <a className="botao botao-escuro botao-grande" href="/categoria/ipes-brasilia">Ver a coleção</a>
           </div>
-          <div className="arcos">
-            <Foto src="/img/provisorias/ipe-amarelo.jpg" alt="Ipê amarelo artesanal" sizes="(max-width: 640px) 30vw, 200px" largura={200} altura={290} className="arco arco-1" />
-            <Foto src="/img/provisorias/xicara-catedral.jpg" alt="Xícara com line art da Catedral de Brasília" sizes="(max-width: 640px) 30vw, 200px" largura={200} altura={330} className="arco arco-2" />
-            <Foto src="/img/provisorias/ipe-roxo.jpg" alt="Ipê roxo artesanal" sizes="(max-width: 640px) 30vw, 200px" largura={200} altura={266} className="arco arco-3" />
+          <div className="quadros">
+            {pagina.ipes.map(p => (
+              <a key={p.id} className="quadro" href={p.endereco} aria-label={p.nome}>
+                {p.foto ? (
+                  <Foto src={p.foto} alt="" sizes="(max-width: 640px) 30vw, 230px" largura={230} altura={300} />
+                ) : (
+                  <IlustracaoDaPeca produto={p} rotulo="" nome={nome} />
+                )}
+              </a>
+            ))}
           </div>
         </div>
       </section>
 
       <section className="secao envolve grandes" aria-label="Pedidos em quantidade">
         {[
-          { titulo: "Casamentos e padrinhos", texto: "Xícaras, torres e lembrancinhas com os nomes e a data. Acima de 10 unidades, condição especial.", img: "/img/provisorias/xicaras-casamento.jpg", alt: "Dezenas de xícaras de casamento", mensagem: "Olá! Quero um orçamento para casamento." },
-          { titulo: "Brindes para empresas", texto: "Garrafas, canecas e kits com a sua marca, para equipe, clientes e eventos.", img: "/img/provisorias/garrafa-inox-brasilia.jpg", alt: "Garrafa de inox com line art de Brasília", mensagem: "Olá! Quero um orçamento de brindes para empresa." },
+          { titulo: "Casamentos e padrinhos", texto: "Xícaras, torres e lembrancinhas com os nomes e a data. Acima de 10 unidades, condição especial.", peca: pagina.pedidos.casamento, exemplo: "Os noivos", mensagem: "Olá! Quero um orçamento para casamento." },
+          { titulo: "Brindes para empresas", texto: "Garrafas, canecas e kits com a sua marca, para equipe, clientes e eventos.", peca: pagina.pedidos.empresas, exemplo: "Sua marca", mensagem: "Olá! Quero um orçamento de brindes para empresa." },
         ].map(g => (
           <a key={g.titulo} className="cartao-grande" href={linkWhatsApp(loja.whatsapp, g.mensagem)} target="_blank" rel="noopener noreferrer">
-            <Foto src={g.img} alt={g.alt} sizes="(max-width: 640px) 40vw, 260px" largura={260} altura={300} className="cartao-grande-foto" />
+            {g.peca ? <span className="cartao-grande-peca"><IlustracaoDaPeca produto={g.peca} rotulo="" nome={g.exemplo} /></span> : null}
             <span className="cartao-grande-texto">
               <span className="cartao-grande-titulo">{g.titulo}</span>
               <span className="cartao-grande-apoio">{g.texto}</span>
@@ -335,13 +205,6 @@ export function Inicio({ pagina, loja }: { pagina: PaginaInicio; loja: Loja }) {
         <div className="secao-topo">
           <p className="cursiva sobre-titulo">bastidores e novidades</p>
           <h2 id="insta">@{loja.instagram}</h2>
-        </div>
-        <div className="grade-instagram">
-          {INSTAGRAM.map(i => (
-            <a key={i.img} href={`https://www.instagram.com/${loja.instagram}`} target="_blank" rel="noopener noreferrer">
-              <Foto src={i.img} alt={i.alt} sizes="(max-width: 640px) 33vw, 200px" largura={200} altura={200} />
-            </a>
-          ))}
         </div>
         <a className="botao botao-vazado botao-grande" href={`https://www.instagram.com/${loja.instagram}`} target="_blank" rel="noopener noreferrer">
           <Icone nome="instagram" tamanho={20} />Seguir no Instagram

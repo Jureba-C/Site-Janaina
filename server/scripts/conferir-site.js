@@ -290,6 +290,125 @@ async function conferirInteracoes(contexto, tela, rotaProduto, rotaMagica, probl
   await pagina.close();
 }
 
+async function conferirBanner(navegador, tela, problemas){
+  const { nome: nomeDaTela, ...opcoes } = tela;
+  const contexto = await navegador.newContext({ ...opcoes, reducedMotion: "reduce", locale: "pt-BR" });
+  const anotar = (texto) => problemas.push(`[${nomeDaTela}] banner: ${texto}`);
+  await contexto.addInitScript(() => localStorage.setItem("plc_cookie_consent", "seen"));
+  const pagina = await contexto.newPage();
+  pagina.on("pageerror", erro => anotar(`erro de JavaScript — ${erro.message}`));
+  await pagina.goto(ORIGEM + "/", { waitUntil: "networkidle" });
+  const legenda = pagina.locator(".banner-nome figcaption");
+  if((await legenda.textContent()) !== "feita para você") anotar("sem nome, a legenda não é «feita para você»");
+  await pagina.locator("#nome-do-banner").fill("Lara");
+  await pagina.getByRole("radio", { name: "Verde" }).check();
+  if((await legenda.textContent()) !== "feita para Lara") anotar("a legenda não acompanhou o nome");
+  if(!(await pagina.locator("#mais-pedidas").textContent()).includes("com o nome Lara")) anotar("o título da vitrine não acompanhou o nome");
+  if(opcoes.viewport.width === 360){
+    const fim = await pagina.locator(".banner-cores").evaluate(e => e.getBoundingClientRect().bottom + scrollY);
+    if(fim > 640) anotar(`as cores terminam em ${Math.round(fim)} px e não cabem em 360 × 640`);
+  }
+  await pagina.screenshot({ path: path.join(SAIDA, nomeDaTela, "banner-com-nome.png") });
+  await pagina.locator(".banner-nome .banner-botao").click();
+  await pagina.waitForLoadState("networkidle");
+  if(/lara/i.test(pagina.url())) anotar("o nome foi parar no endereço");
+  if((await pagina.locator("#pers-nome").inputValue()) !== "Lara") anotar("o produto não abriu com o nome");
+  if(!(await pagina.locator('.cor[aria-pressed="true"][aria-label="Verde"]').count())) anotar("o produto não abriu com a cor escolhida");
+  await contexto.close();
+}
+
+async function conferirNome(navegador, tela, rotaProduto, problemas){
+  const { nome: nomeDaTela, ...opcoes } = tela;
+  for(const bloqueado of [false, true]){
+    const contexto = await navegador.newContext({ ...opcoes, reducedMotion: "reduce", locale: "pt-BR" });
+    const anotar = (texto) => problemas.push(`[${nomeDaTela}] nome${bloqueado ? " sem armazenamento" : ""}: ${texto}`);
+    await contexto.addInitScript((bloquear) => {
+      if(bloquear) Object.defineProperty(window, "localStorage", { get(){ throw new DOMException("bloqueado", "SecurityError"); } });
+      else if(!sessionStorage.getItem("nome-posto")){
+        sessionStorage.setItem("nome-posto", "1");
+        localStorage.setItem("plc_cookie_consent", "seen");
+        localStorage.setItem("arte_nome_v1", "Lara");
+      }
+    }, bloqueado);
+    const pagina = await contexto.newPage();
+    pagina.on("pageerror", erro => anotar(`erro de JavaScript — ${erro.message}`));
+    await pagina.goto(ORIGEM + "/categoria/canecas", { waitUntil: "networkidle" });
+    await pagina.waitForTimeout(300);
+    if(bloqueado){
+      if(!(await pagina.locator(".cartao-produto").count())) anotar("a categoria não abriu");
+      await contexto.close();
+      continue;
+    }
+    const comNome = (texto) => pagina.locator(".cartao-produto-foto svg defs text").filter({ hasText: texto }).count();
+    const cartoes = await pagina.locator(".cartao-produto").count();
+    if((await comNome("Lara")) !== cartoes) anotar(`só ${await comNome("Lara")} de ${cartoes} cartões mostram o nome`);
+    await pagina.locator(".faixa-nome").getByRole("button", { name: "Trocar" }).click();
+    await pagina.locator("#nome-da-lista").fill("Zoé 🌸");
+    await pagina.waitForTimeout(300);
+    if((await comNome("Zoé")) !== cartoes) anotar("trocar o nome não mudou os cartões");
+    fs.mkdirSync(path.join(SAIDA, nomeDaTela), { recursive: true });
+    await pagina.screenshot({ path: path.join(SAIDA, nomeDaTela, "nome-categoria.png") });
+    if(rotaProduto){
+      await pagina.goto(ORIGEM + rotaProduto, { waitUntil: "networkidle" });
+      await pagina.waitForTimeout(300);
+      const preenchido = await pagina.locator("#pers-nome").inputValue();
+      if(preenchido !== "Zoé") anotar(`o produto abriu com «${preenchido}» em vez de «Zoé»`);
+      await pagina.goto(ORIGEM + "/categoria/canecas", { waitUntil: "networkidle" });
+    }
+    await pagina.locator(".faixa-nome").getByRole("button", { name: "Trocar" }).click();
+    await pagina.getByRole("button", { name: "Apagar o nome" }).click();
+    await pagina.waitForTimeout(300);
+    if(await comNome("Zoé")) anotar("apagar o nome não limpou os cartões");
+    if(await pagina.evaluate(() => localStorage.getItem("arte_nome_v1"))) anotar("o nome apagado continuou guardado");
+    await contexto.close();
+  }
+}
+
+async function conferirPrevia(navegador, tela, rotaProduto, problemas){
+  const { nome: nomeDaTela, ...opcoes } = tela;
+  const nomeUsado = "Quitéria";
+  for(const compartilha of [true, false]){
+    const contexto = await navegador.newContext({ ...opcoes, reducedMotion: "reduce", locale: "pt-BR" });
+    const anotar = (texto) => problemas.push(`[${nomeDaTela}] mandar a prévia${compartilha ? "" : " sem compartilhar"}: ${texto}`);
+    await contexto.addInitScript(({ pode, nome }) => {
+      localStorage.setItem("plc_cookie_consent", "seen");
+      localStorage.setItem("arte_nome_v1", nome);
+      window.mandados = [];
+      navigator.canShare = () => pode;
+      navigator.share = async (d) => {
+        window.mandados.push(d.files.map(f => `${f.name} ${f.type}`).join());
+        if(window.mandados.length === 1) throw new DOMException("cancelado", "AbortError");
+      };
+    }, { pode: compartilha, nome: nomeUsado });
+    const pagina = await contexto.newPage();
+    pagina.on("pageerror", erro => anotar(`erro de JavaScript — ${erro.message}`));
+    pagina.on("request", r => { if(/^http/.test(r.url()) && decodeURIComponent(r.url() + (r.postData() || "")).includes(nomeUsado)) anotar(`o nome foi para ${r.url()}`); });
+    await pagina.goto(ORIGEM + rotaProduto, { waitUntil: "networkidle" });
+    await pagina.locator(".mandar-previa").click();
+    const imagem = pagina.locator(".janela-previa-imagem img");
+    await imagem.waitFor({ timeout: 15000 }).catch(() => anotar("a imagem não apareceu"));
+    const medida = await imagem.evaluate(async i => { await i.decode(); return `${i.naturalWidth}x${i.naturalHeight}`; }).catch(() => "nenhuma");
+    if(medida !== "1080x1920") anotar(`a imagem saiu com ${medida}`);
+    fs.mkdirSync(path.join(SAIDA, nomeDaTela), { recursive: true });
+    await pagina.screenshot({ path: path.join(SAIDA, nomeDaTela, `mandar-previa${compartilha ? "" : "-salvar"}.png`) });
+    const botao = pagina.locator(".janela-previa").getByRole("button", { name: "Compartilhar" });
+    if(compartilha){
+      await botao.click();
+      await botao.click({ timeout: 3000 }).catch(() => anotar("cancelar tirou o botão de compartilhar"));
+      const mandados = await pagina.evaluate(() => window.mandados);
+      if(mandados.join("|") !== "previa-arte-canecas.jpg image/jpeg|previa-arte-canecas.jpg image/jpeg") anotar(`compartilhou «${mandados.join("|")}»`);
+    }else{
+      if(await botao.count()) anotar("ofereceu compartilhar sem poder");
+      if((await pagina.locator(".janela-previa a[download]").count()) !== 1) anotar("faltou salvar a imagem");
+      const link = decodeURIComponent(await pagina.locator(".janela-previa .pedir-whatsapp").getAttribute("href"));
+      if(!link.includes(rotaProduto)) anotar(`o link do WhatsApp ficou ${link}`);
+    }
+    await pagina.locator(".janela-previa").getByRole("button", { name: "Fechar" }).click();
+    await pagina.locator(".janela-previa").waitFor({ state: "detached", timeout: 3000 }).catch(() => anotar("a janela não fechou"));
+    await contexto.close();
+  }
+}
+
 async function principal(){
   const somente = process.argv.slice(2).filter(a => !a.startsWith("--"));
   const paginas = somente.length ? PAGINAS.filter(([nome]) => somente.includes(nome)) : PAGINAS;
@@ -305,7 +424,8 @@ async function principal(){
   const navegador = await playwright.chromium.launch();
   const problemas = [];
   try{
-    for(const tela of TELAS){
+    const fila = [...TELAS];
+    const conferirTela = async (tela) => {
       const { nome, ...opcoes } = tela;
       const contexto = await navegador.newContext({ ...opcoes, reducedMotion: "reduce", locale: "pt-BR" });
       await contexto.addInitScript(() => {
@@ -318,7 +438,13 @@ async function principal(){
       if(!somente.length || somente.includes("carrinho")) await conferirCarrinho(contexto, tela, problemas);
       if(!somente.length || somente.includes("interacoes")) await conferirInteracoes(contexto, tela, produto?.[1], rotaMagica, problemas);
       await contexto.close();
-    }
+      if(!somente.length || somente.includes("nome")) {
+        await conferirNome(navegador, tela, produto?.[1], problemas);
+        await conferirBanner(navegador, tela, problemas);
+        if(produto?.[1]) await conferirPrevia(navegador, tela, produto[1], problemas);
+      }
+    };
+    await Promise.all([0, 1, 2].map(async () => { while(fila.length) await conferirTela(fila.shift()); }));
     if(!somente.length){
       for(const tela of TELAS_SEM_CAPTURA){
         const { nome, ...opcoes } = tela;

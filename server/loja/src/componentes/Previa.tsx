@@ -268,7 +268,7 @@ export function Arte({ config, escolhas, lado, largura, altura, tinta, urlDaFoto
     const nome = arte === "foto" ? "" : (pers.nome || "").trim() || (campos.nome && exemplos ? "Seu nome" : "");
     if (nome) {
       const comOutros = partes.length > 0;
-      const base = altura * (comOutros ? 0.24 : 0.3) * fonte.escala;
+      const base = (comOutros ? altura * 0.24 : Math.max(altura * 0.3, Math.min(largura * 0.24, altura * 0.46))) * fonte.escala;
       let tamanho = tamanhoQueCabe(nome, fonte, base, largura * 0.94, medir);
       let linhas = [nome];
       if (tamanho < base * 0.78 && /\s/.test(nome)) {
@@ -539,7 +539,7 @@ function geometria(molde: Molde, config: ConfigProduto, cores: Cores, lado: Lado
     const fundo = 20;
     const recuoNoFundo = afina * (1 - fundo / h);
     return {
-      sob: formato === "chopp" ? alcaCaneca("frente", x + w - 6, y + 14, h * 0.78, "rgba(226,236,240,.92)", false) : null,
+      sob: formato === "chopp" ? alcaCaneca("frente", x + w - 6, y + 14, h * 0.78, "#DCE6EA", false) : null,
       corpo: (
         <g>
           <defs>
@@ -615,12 +615,12 @@ function geometria(molde: Molde, config: ConfigProduto, cores: Cores, lado: Lado
       corpo: (
         <g stroke="#B65E27" strokeWidth={2} strokeLinejoin="round">
           <path d="M70 150h220v170H70z" fill="#F2EBE2" />
-          <path d="M180 154v166" fill="none" stroke="#DFA1AC" strokeWidth={10} />
         </g>
       ),
       sobre: (
         <g stroke="#B65E27" strokeWidth={2} strokeLinejoin="round">
           <path d="M58 120h244v34H58z" fill={cores.peca === "#FFFFFF" ? "#FBF8F3" : cores.peca} />
+          <path d="M180 121v32" fill="none" stroke="#DFA1AC" strokeWidth={10} strokeLinejoin="miter" />
           <path d="M180 118c-26-46-74-34-58 0M180 118c26-46 74-34 58 0" fill="none" stroke="#DFA1AC" strokeWidth={8} strokeLinecap="round" />
         </g>
       ),

@@ -77,7 +77,7 @@ async function gerar(){
   const navegador = await playwright.chromium.launch();
   try {
 
-    const foto = `data:image/jpeg;base64,${fs.readFileSync(path.join(RAIZ, "img", "provisorias", "canecas-alca-colorida.jpg")).toString("base64")}`;
+    const foto = `data:image/webp;base64,${fs.readFileSync(path.join(RAIZ, "img", "prateleira", "larga-caneca-rosa.webp")).toString("base64")}`;
     const og = await navegador.newPage({ viewport: { width: 1200, height: 630 } });
     await og.setContent(`<!doctype html><meta charset="utf-8"><style>${fontesComoCss()}
       html,body{margin:0}
@@ -85,16 +85,17 @@ async function gerar(){
       .texto{padding:0 0 0 80px;flex:1;z-index:1}
       ${CSS_DO_LOGO}
       .logo{transform:scale(1.5);transform-origin:left center;margin-bottom:36px}
-      h1{font-family:Fraunces;font-weight:700;font-size:76px;line-height:.98;letter-spacing:-.02em;color:#323230;margin:0}
-      p{font-family:Allura;font-size:46px;color:#9E4A18;margin:10px 0 0}
-      .faixa{position:absolute;right:-40px;left:620px;top:250px;height:200px;background:#D4935E;border-radius:999px 0 0 999px}
-      .polaroid{position:absolute;right:120px;top:80px;width:330px;background:#fff;padding:14px 14px 50px;box-shadow:0 18px 40px rgba(110,60,30,.2);transform:rotate(-3deg)}
-      .polaroid img{width:100%;aspect-ratio:1/1;object-fit:cover;display:block}
+      h1{font-family:Fraunces;font-weight:700;font-size:66px;line-height:1.02;letter-spacing:-.02em;color:#323230;margin:0}
+      p{font-family:Allura;font-size:64px;color:#9E4A18;margin:10px 0 0}
+      .polaroid{position:absolute;right:90px;top:62px;width:400px;background:#FFFCF8;padding:18px 18px 0;box-shadow:0 18px 40px rgba(110,60,30,.2);transform:rotate(-3deg)}
+      .foto{position:relative;height:370px;background:#EFC4BA;overflow:hidden}
+      .foto img,.foto svg{position:absolute;left:24px;top:22px;width:470px;height:407px}
+      .foto text{font-family:Allura;font-size:27px;fill:#3A2A22;text-anchor:middle}
+      .polaroid p{margin:0;padding:10px 0 16px;text-align:center;font-size:44px}
       .fita{position:absolute;top:-14px;left:50%;width:110px;height:28px;margin-left:-55px;background:rgba(226,205,168,.9);transform:rotate(4deg)}
     </style>
-    <div class="faixa"></div>
-    <div class="texto">${htmlDoLogo()}<h1>Presentes<br>que marcam</h1><p>transformando sentimentos em presentes</p></div>
-    <div class="polaroid"><span class="fita"></span><img src="${foto}" alt=""></div>`);
+    <div class="texto">${htmlDoLogo()}<h1>Escreva um nome</h1><p>e veja na caneca</p></div>
+    <div class="polaroid"><span class="fita"></span><div class="foto"><img src="${foto}" alt=""><svg viewBox="0 0 150 130"><path id="arco" d="M14 58.5A31 6.4 0 0 0 76 58.5" fill="none"/><text><textPath href="#arco" startOffset="50%">Lara</textPath></text></svg></div><p>feita para Lara</p></div>`);
     await og.evaluate(() => document.fonts.ready);
     const ogPng = await og.screenshot();
     await sharp(ogPng).jpeg({ quality: 84, mozjpeg: true, progressive: true }).toFile(path.join(RAIZ, "img", "og-loja.jpg"));

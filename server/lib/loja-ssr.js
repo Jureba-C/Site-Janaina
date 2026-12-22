@@ -54,7 +54,7 @@ function montarDocumento({ dados, meta }){
   const corpo = renderizador().renderizarPagina(dados);
   const jsonLd = (meta.jsonLd || []).map(bloco => `<script type="application/ld+json">${jsonSeguro(bloco)}</script>`).join("\n");
   const preloadImagem = meta.preloadImagem
-    ? `<link rel="preload" as="image" href="${escapar(meta.preloadImagem.href)}"${meta.preloadImagem.tipo ? ` type="${meta.preloadImagem.tipo}"` : ""} fetchpriority="high">`
+    ? `<link rel="preload" as="image" href="${escapar(meta.preloadImagem.href)}"${meta.preloadImagem.tipo ? ` type="${meta.preloadImagem.tipo}"` : ""}${meta.preloadImagem.midia ? ` media="${meta.preloadImagem.midia}"` : ""} fetchpriority="high">`
     : "";
   return `<!DOCTYPE html>
 <html lang="pt-BR">

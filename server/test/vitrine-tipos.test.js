@@ -30,13 +30,13 @@ test("as abas da vitrine são por tipo e cada aba só tem aquele tipo", () => {
   assert.deepEqual(pagina.vitrines.map(v => v.id), ["mais-pedidas", "canecas", "garrafas-e-termicos", "xicaras-e-kits", "vidros-e-copos", "botons"]);
 });
 
-test("Escolha por tipo lista só tipos com produto, com contagem e imagem", () => {
+test("Escolha por tipo lista só tipos com produto, com contagem e desenho", () => {
   const { pagina } = dados.paginaInicio();
   const slugs = pagina.tipos.map(t => t.slug);
   assert.ok(slugs.includes("botons"), "Botons aparece porque já tem produtos");
   for(const t of pagina.tipos){
     assert.ok(t.quantidade > 0);
-    assert.ok(t.foto || t.exemplo, `${t.slug} sem foto nem ilustração`);
+    assert.ok(t.exemplo, `${t.slug} sem ilustração`);
   }
   const vidros = pagina.tipos.find(t => t.slug === "vidros-e-copos");
   assert.notEqual(vidros.exemplo.molde, "caneca", "a ilustração dos vidros não pode ser uma caneca");
@@ -59,9 +59,7 @@ test("Combina com você também traz outros tipos além do mesmo tipo", () => {
   assert.ok(pagina.relacionados.every(p => p.id !== 1));
 });
 
-test("a página de categoria traz a foto do tipo quando existe", () => {
-  assert.ok(dados.paginaCategoria("garrafas-e-termicos", {}).pagina.categoria.foto);
-  assert.equal(dados.paginaCategoria("botons", {}).pagina.categoria.foto, null);
+test("a página de categoria conta os produtos do tipo", () => {
   assert.equal(dados.paginaCategoria("botons", {}).pagina.total, 5);
 });
 
