@@ -5202,7 +5202,7 @@ app.delete("/api/admin/orders/:reference", auth.requireAdmin, auth.requireAdminT
 app.get("/api/admin/coupons", auth.requireAdmin, auth.requireAdminTwoFactor, (req, res) => {
   try {
     const coupons = db.listCoupons().map(c => ({
-      code: c.code, percentOff: c.percent_off, description: c.description, createdAt: c.created_at,
+      code: c.code, percentOff: c.percent_off, description: c.description, createdAt: c.created_at, automatico: { [WELCOME_COUPON_CODE]: "boas-vindas", [db.CUPOM_ANIVERSARIO]: "aniversario" }[c.code] || null,
     }));
     res.json({ coupons });
   } catch (err) {

@@ -159,9 +159,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 .btn-outline-blush:hover{ background:var(--blush-100); color:var(--blush-700); }
 .btn-outline-blush:active{ transform:scale(.97); }
 
-.btn-sm-blush,
-.tracking-row .btn-outline-blush,
-.admin-products-table .btn-outline-blush{
+.btn-sm-blush, .tracking-row .btn-outline-blush{
   padding:.4rem 1rem; font-size:.82rem; white-space:nowrap;
 }
 
@@ -987,20 +985,17 @@ section[id], header[id]{ scroll-margin-top:calc(90px + var(--promo-h, 0px)); }
 
 .tracking-feedback.is-success, #epPhotoStatus.is-success{ color:var(--color-success); }
 .tracking-feedback.is-error, #epPhotoStatus.is-error{ color:var(--color-danger); }
-.delete-order-icon-btn, .edit-order-icon-btn{
+.delete-order-icon-btn{
   width:30px; height:30px; border-radius:50%; border:1px solid var(--blush-100); background:var(--white);
   color:var(--ink-soft); display:flex; align-items:center; justify-content:center; font-size:.85rem;
   transition:all .2s ease; flex-shrink:0;
 }
 .delete-order-icon-btn:hover{ background:#FBE1E1; border-color:#FBE1E1; color:var(--color-danger); }
-.edit-order-icon-btn:hover{ background:var(--blush-100); border-color:var(--blush-150); color:var(--color-primary-dark); }
 .delete-order-icon-btn:disabled{ opacity:.4; cursor:not-allowed; }
 .delete-order-icon-btn:disabled:hover{
   background:var(--white); border-color:var(--blush-100); color:var(--ink-soft);
 }
-.admin-tab-btn:focus-visible,
-.delete-order-icon-btn:focus-visible,
-.edit-order-icon-btn:focus-visible{ outline:2px solid var(--blush-600); outline-offset:2px; }
+.admin-tab-btn:focus-visible, .delete-order-icon-btn:focus-visible{ outline:2px solid var(--blush-600); outline-offset:2px; }
 
 .dados-toggle-seta{ font-size:.7rem; transition:transform .2s var(--ease-out); }
 
@@ -1021,8 +1016,6 @@ section[id], header[id]{ scroll-margin-top:calc(90px + var(--promo-h, 0px)); }
   .order-field-value{ grid-area:valor; }
 
 }
-
-.admin-row-actions{ display:flex; justify-content:flex-end; align-items:center; gap:.4rem; flex-wrap:nowrap; }
 
 .app-loading{
   position:fixed; inset:0; z-index:2000;
@@ -1431,21 +1424,9 @@ body.admin-gate-active .admin-state-area{
 }
 
 .admin-table-wrap{ overflow:hidden; }
-.admin-products-table{ font-size:.9rem; }
-.admin-products-table th{
-  font-size:.72rem; text-transform:uppercase; letter-spacing:.04em; color:var(--ink-soft);
-  border-bottom-color:var(--blush-100)!important; white-space:nowrap;
-}
-.admin-products-table td{ border-bottom-color:var(--blush-100)!important; vertical-align:middle; }
-.admin-products-table tr:last-child td{ border-bottom:none; }
-.admin-products-table .btn-outline-blush{ padding:.4rem 1rem; font-size:.82rem; white-space:nowrap; }
 .admin-badge-pill{
   display:inline-block; background:var(--blush-100); color:var(--blush-700);
   font-size:.7rem; font-weight:700; padding:.2rem .55rem; border-radius:999px; margin:0 .2rem .2rem 0;
-}
-@media (max-width: 575.98px){
-  .admin-products-table{ font-size:.82rem; }
-  .admin-products-table th, .admin-products-table td{ padding:.55rem .5rem; }
 }
 
 @media (min-width: 576px){
@@ -1591,7 +1572,6 @@ body.admin-gate-active .admin-state-area{
 }
 
 .avaliacao-topo{ display:flex; align-items:center; justify-content:space-between; gap:.5rem; flex-wrap:wrap; }
-.avaliacao-estrelas{ display:inline-flex; gap:.15rem; color:var(--blush-700); font-size:.95rem; }
 .avaliacao-texto{ margin:0; }
 
 .depoimento-card .hero-admin-corpo{ gap:.4rem; }
@@ -1801,19 +1781,6 @@ a.pedido-avaliar:focus-visible{ outline:2px solid var(--blush-600); outline-offs
 @media (prefers-reduced-motion: reduce){
   .avaliar-estado-icone, .avaliar-coracoes i, .avaliar-estrela.is-pop{ animation:none; }
 }
-
-.admin-avaliacao{ display:flex; flex-direction:column; gap:.6rem; }
-.admin-avaliacao-topo{ display:flex; align-items:flex-start; justify-content:space-between; gap:.75rem; flex-wrap:wrap; }
-.admin-avaliacao-produto{ font-weight:600; }
-.admin-avaliacao-quem{ font-size:.8rem; color:var(--ink-soft); }
-.admin-avaliacao-texto{ margin:0; white-space:pre-line; overflow-wrap:anywhere; }
-.admin-avaliacao-foto{ width:140px; height:140px; object-fit:cover; border-radius:12px; background:var(--blush-100); }
-.admin-avaliacao-acoes{ display:flex; gap:.5rem; flex-wrap:wrap; }
-.admin-avaliacao-status{
-  font-size:.72rem; font-weight:700; padding:.28rem .6rem; border-radius:999px; white-space:nowrap;
-}
-.admin-avaliacao-status.is-pendente{ background:var(--blush-600); color:#fff; }
-.admin-avaliacao-status.is-publicada{ background:var(--color-success-soft); color:var(--color-success); }
 .order-avaliado{ font-size:.72rem; font-weight:700; color:var(--blush-700); white-space:nowrap; }
 
 .admin-tab-contador{
@@ -1833,17 +1800,6 @@ a.pedido-avaliar:focus-visible{ outline:2px solid var(--blush-600); outline-offs
 .pedido-foto{ display:flex; flex-direction:column; align-items:center; gap:2px; font-size:.75rem; text-decoration:none; color:var(--blush-700); }
 .pedido-foto img{ width:56px; height:56px; object-fit:cover; border-radius:10px; }
 .pedido-arte-acoes{ display:flex; flex-wrap:wrap; gap:8px; margin:10px 0 0 52px; }
-
-.confirmar-admin { border: 0; padding: 0; border-radius: 20px; max-width: min(420px, calc(100vw - 32px)); width: 100%; box-shadow: 0 30px 60px -20px rgba(80, 40, 20, 0.45); background: #FFFCF8; color: var(--ink, #323230); }
-.confirmar-admin::backdrop { background: rgba(50, 50, 48, 0.45); }
-.confirmar-admin-caixa { display: grid; gap: 10px; padding: 24px; margin: 0; }
-.confirmar-admin-titulo { font-size: 22px; margin: 0; }
-.confirmar-admin-texto { margin: 0; font-size: 15px; line-height: 1.5; color: #5a4f47; }
-.confirmar-admin-rotulo { font-size: 13px; font-weight: 600; letter-spacing: 0.04em; margin-top: 4px; }
-.confirmar-admin-campo { font-size: 22px; letter-spacing: 0.3em; text-align: center; padding: 10px 12px; border-radius: 12px; border: 1.5px solid var(--blush-300, #DFA1AC); background: #fff; }
-.confirmar-admin-campo:focus { outline: 2px solid var(--blush-600, #9E4A18); outline-offset: 2px; }
-.confirmar-admin-erro { min-height: 1.2em; margin: 0; font-size: 14px; color: #B42318; }
-.confirmar-admin-botoes { display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
 
 .conta-acessos { list-style: none; margin: 0 0 14px; padding: 0; display: grid; gap: 8px; }
 .conta-acessos li { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid var(--blush-150, #F2D8D3); border-radius: 14px; background: #fff; }

@@ -6,18 +6,17 @@
 
   function montarJanela(){
     const janela = document.createElement("dialog");
-    janela.className = "confirmar-admin";
+    janela.className = "novo janela confirmar-admin";
     janela.setAttribute("aria-labelledby", "confirmarAdminTitulo");
     janela.innerHTML = `
-      <form method="dialog" class="confirmar-admin-caixa">
-        <h2 id="confirmarAdminTitulo" class="confirmar-admin-titulo">Confirme que é você</h2>
-        <p class="confirmar-admin-texto">Esta ação mexe com dados das clientes ou com dinheiro. Digite o código de 6 números do app autenticador.</p>
-        <label class="confirmar-admin-rotulo" for="confirmarAdminCodigo">Código do app</label>
-        <input id="confirmarAdminCodigo" class="confirmar-admin-campo" inputmode="numeric" autocomplete="one-time-code" maxlength="11" required>
-        <p class="confirmar-admin-erro" role="alert" aria-live="polite"></p>
-        <div class="confirmar-admin-botoes">
-          <button type="button" class="btn-outline-blush confirmar-admin-cancelar">Cancelar</button>
-          <button type="submit" class="btn-blush confirmar-admin-ok">Confirmar</button>
+      <form method="dialog">
+        <h2 id="confirmarAdminTitulo">Confirme que é você</h2>
+        <p>Digite o código de 6 números que aparece agora no app autenticador do seu celular.</p>
+        <input class="confirmar-admin-campo" aria-label="Código do app" inputmode="numeric" autocomplete="one-time-code" maxlength="11" required>
+        <p class="janela-erro confirmar-admin-erro" role="alert"></p>
+        <div class="botoes">
+          <button type="submit" class="pri confirmar-admin-ok">Confirmar</button>
+          <button type="button" class="leve confirmar-admin-cancelar">Cancelar</button>
         </div>
       </form>`;
     document.body.appendChild(janela);

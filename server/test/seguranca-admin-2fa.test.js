@@ -55,11 +55,12 @@ function cookieDe(res){
   return c ? c.split(";")[0] : null;
 }
 
-async function entrarComApp(desvio, code = codigo(SEGREDO, desvio)){
+async function entrarComApp(desvio){
   const login = await chamar("POST", "/api/auth/login", { corpo: { email: ADMIN_EMAIL, password: SENHA } });
   const dados = await login.json();
+  const code = codigo(SEGREDO, desvio);
   const segundo = await chamar("POST", "/api/auth/login/2fa", { corpo: { challengeToken: dados.challengeToken, code } });
-  return { dados, segundo, cookie: cookieDe(segundo) };
+  return { dados, segundo, usado: code, cookie: cookieDe(segundo) };
 }
 
 before(async () => {
@@ -101,8 +102,7 @@ test("o painel entra só com o app: o código por e-mail é recusado", async () 
 
 test("o mesmo código do app não vale duas vezes", async () => {
   db.registrarPassoTotp(adminId, 0);
-  const usado = codigo(SEGREDO, -1);
-  const { dados, segundo } = await entrarComApp(-1, usado);
+  const { dados, segundo, usado } = await entrarComApp(-1);
   assert.equal(segundo.status, 200);
   const login2 = await chamar("POST", "/api/auth/login", { corpo: { email: ADMIN_EMAIL, password: SENHA } });
   const d2 = await login2.json();

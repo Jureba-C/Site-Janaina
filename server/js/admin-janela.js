@@ -84,6 +84,7 @@
     const dados = await res.json().catch(() => ({}));
     if(res.ok) return dados;
     if(res.status === 401) throw Object.assign(new Error("Nada se perdeu. Entre de novo no painel para continuar."), { titulo: "Seu acesso terminou", status: 401 });
+    if(dados.precisaConfirmar) throw Object.assign(new Error("Para fazer isso, a loja precisa do código do app autenticador."), { titulo: "Nada foi mudado", status: res.status });
     throw Object.assign(new Error(dados.error || "Nada se perdeu. Espere um pouco e toque de novo."), dados, { titulo: dados.titulo || "Não deu para fazer agora", status: res.status });
   }
 

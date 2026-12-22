@@ -106,6 +106,7 @@ button.linha:hover strong{ color:var(--barro); }
 }
 
 .cab{ display:flex; align-items:center; justify-content:space-between; gap:16px; min-height:60px; margin-bottom:6px; }
+.cab:has(+ .estreito){ max-width:760px; }
 .novo .cab .pri{ flex:none; gap:8px; width:auto; min-height:48px; padding:6px 20px; font-size:17px; white-space:nowrap; }
 .novo .pe{ display:flex; flex-wrap:wrap; justify-content:center; gap:6px 26px; margin-top:34px; }
 .junto.esq{ justify-content:flex-start; margin-top:12px; }
@@ -186,6 +187,17 @@ button.linha:hover strong{ color:var(--barro); }
 .sec > div:has(> .liga [data-campo=pers-ativa]:not(:checked)) > :not(:first-child), [data-bloco-estampas]:has([data-campo=estampas-ativa]:not(:checked)) > :not(:first-child){ display:none; }
 @media (max-width:389px){ .cab{ gap:8px; } .novo .cab h1{ font-size:27px; } .novo .cab .pri{ padding:6px 14px; } .novo .opcao-pe input[type=number]{ width:78px; } }
 @media (max-width:639px){ .novo .ordem .linha{ gap:8px; } .ordem .seta + .seta{ margin-left:-8px; } .ordem .parede.mini{ width:52px; } .ordem .pano.mini{ width:72px; } .ordem .linha strong{ font-size:18px; hyphens:auto; } }
+
+.novo .fala{ display:flex; align-items:flex-start; gap:18px; padding:20px 0; border-bottom:1px solid var(--linha); }
+.fala > div{ flex:1; min-width:0; }
+.fala blockquote{ margin:6px 0; font-size:21px; line-height:1.35; overflow-wrap:anywhere; white-space:pre-line; }
+.fala small{ display:block; color:var(--suave); font-size:16px; line-height:1.3; }
+.estrelas{ display:flex; gap:4px; color:#B56A12; font-size:18px; }
+.fala .junto{ align-items:center; gap:4px 24px; }
+.novo .pri.curto{ width:auto; min-height:46px; padding:4px 26px; font-size:18px; }
+.foto-da-cliente{ display:block; width:min(100%, 220px); margin:12px 0 6px; border-radius:16px; object-fit:cover; aspect-ratio:1; }
+[data-c=codigo]:not(:placeholder-shown){ text-transform:uppercase; }
+.novo .confirmar-admin-campo{ font-size:26px; letter-spacing:.3em; text-align:center; }
 
 @media (min-width:640px){ .grade.panos{ grid-template-columns:repeat(auto-fill, minmax(280px, 1fr)); } }
 @media (min-width:1200px){ .foto-do-produto:has(.foto){ width:min(100%, 460px); } }

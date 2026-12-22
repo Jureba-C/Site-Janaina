@@ -3,7 +3,7 @@
 
   const { janela, avisar, esconderAviso, escapar: esc, pedir, ic, campos } = window.ArteJanela;
   const { texto, numero, area, escolha, liga, marca, dois, secao } = campos;
-  const TELAS = { produtos: "produtosTela", estampas: "estampasTela" };
+  const TELAS = { produtos: "produtosTela", estampas: "estampasTela", cupons: "cuponsTela" };
   const PRIMEIRO_CRIADO_AQUI = 1000;
   const MAXIMO_DE_FOTOS = 8;
   const FOTO_LARGURA = 800;
@@ -29,6 +29,7 @@
   let selos = [];
   let regras = {};
   let estampas = [];
+  let cupons = [];
   let tamanhos = {};
   let moldes = [];
   let ligado = false;
@@ -40,13 +41,14 @@
   let original = null;
   let configOriginal = "";
   let arquivoDaEstampa = null;
-  const vista = { produtos: { aberto: null, filtro: "", busca: "", rolagem: 0 }, estampas: { aberto: null, filtro: "", busca: "", rolagem: 0 } };
+  const vista = { produtos: { aberto: null, filtro: "", busca: "", rolagem: 0 }, estampas: { aberto: null, filtro: "", busca: "", rolagem: 0 }, cupons: { aberto: null, rolagem: 0 } };
 
   const tela = nome => document.getElementById(TELAS[nome]);
   const visivel = nome => !tela(nome).closest(".admin-tab-panel").classList.contains("d-none");
   const normalizar = t => String(t || "").normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim();
   const produtoDe = id => produtos.find(p => p.id === Number(id));
   const estampaDe = id => estampas.find(e => e.id === id);
+  const cupomDe = codigo => cupons.find(c => c.code === codigo);
   const campo = nome => tela("produtos").querySelector(`[data-p=${nome}]`);
   const opcoesDeCategoria = () => categorias.map(c => [c.slug, c.label]);
   const nomeDaCategoria = slug => categorias.find(c => c.slug === slug)?.label;
@@ -170,6 +172,27 @@
       ${botaoSalvar("salvarestampa", e ? "Salvar" : "Criar estampa")}</div>`;
   }
 
+  const RECADOS_DO_CUPOM = {
+    "boas-vindas": `<div class="bilhete"><b>Este é o cupom de boas-vindas</b><p>A loja manda ele sozinha para quem deixa o e-mail. Se você apagar, a pessoa não recebe desconto nenhum.</p></div>`,
+    aniversario: `<div class="bilhete"><b>Este é o cupom de aniversário</b><p>Só funciona para quem tem conta na loja, até 30 dias depois do aniversário.</p></div>`,
+  };
+
+  function telaDosCupons(){
+    return `${cabeca("Cupons", "Novo cupom")}<div class="estreito"><p class="estado">A cliente digita o código no carrinho e ganha o desconto.</p>
+      <ul class="lista">${cupons.map(c => `<li><button type="button" class="linha" data-abre="${esc(c.code)}"><span><strong>${esc(c.code)}</strong>${c.description ? `<small>${esc(c.description)}</small>` : ""}</span><b>${String(c.percentOff).replace(".", ",")}%</b>${ic("bi-chevron-right")}</button></li>`).join("") || `<li class="nada">Nenhum cupom ainda.</li>`}</ul></div>`;
+  }
+
+  function telaDoCupom(c){
+    return `${volta("Cupons")}<div class="estreito"><h1 tabindex="-1">${c ? esc(c.code) : "Novo cupom"}</h1>
+      ${RECADOS_DO_CUPOM[c?.automatico] || ""}
+      ${c ? "" : texto("Código", 'data-c="codigo" maxlength="20" autocapitalize="characters" spellcheck="false" placeholder="NATAL15"', "", "O que a cliente digita. De 3 a 20 letras ou números.")}
+      ${numero("Desconto (%)", 'data-c="desconto" min="1" max="90" step="1"', c?.percentOff ?? "", "De 1 a 90.")}
+      ${texto("Para que serve", 'data-c="descricao" maxlength="200" placeholder="Promoção de Natal"', c?.description || "", "Só você vê.")}
+      ${c ? maisOpcoes(`<button type="button" data-a="apagarcupom">Apagar cupom</button>`) : ""}
+      ${botaoSalvar("salvarcupom", c ? "Salvar" : "Criar cupom")}</div>`;
+  }
+
+  const FICHAS = { produtos: [produtoDe, telaDoProduto, telaDosProdutos], estampas: [estampaDe, telaDaEstampa, telaDasEstampas], cupons: [cupomDe, telaDoCupom, telaDosCupons] };
   const retrato = nome => JSON.stringify([
     [...tela(nome).querySelectorAll("input, select, textarea")].map(c => c.type === "checkbox" ? c.checked : c.value),
     nome === "produtos" ? fotos.map(f => f.url || f.ver) : 0,
@@ -188,15 +211,16 @@
     const alvo = tela(nome);
     const { aberto } = vista[nome];
     const eProdutos = nome === "produtos";
-    const item = eProdutos ? produtoDe(aberto) : estampaDe(aberto);
-    const fixas = eProdutos ? { ordem: () => telaDaOrdem(nome), categorias: telaDasCategorias, regras: telaDasRegras } : { ordem: () => telaDaOrdem(nome) };
+    const [achado, ficha, lista] = FICHAS[nome];
+    const item = achado(aberto);
+    const fixas = eProdutos ? { ordem: () => telaDaOrdem(nome), categorias: telaDasCategorias, regras: telaDasRegras } : nome === "cupons" ? {} : { ordem: () => telaDaOrdem(nome) };
     const formulario = aberto === "novo" || aberto === "regras" || Boolean(item);
     soltarFotos();
     if(original?.nome === nome) original = null;
     if(eProdutos && item) fotos = item.photos.filter(f => !f.startsWith(PROVISORIA)).map(url => ({ url }));
     if(fixas[aberto]) alvo.innerHTML = fixas[aberto]();
-    else if(formulario) alvo.innerHTML = eProdutos ? telaDoProduto(item) : telaDaEstampa(item);
-    else { vista[nome].aberto = null; alvo.innerHTML = eProdutos ? telaDosProdutos() : telaDasEstampas(); }
+    else if(formulario) alvo.innerHTML = ficha(item);
+    else { vista[nome].aberto = null; alvo.innerHTML = lista(); }
     if(eProdutos && item){
       window.ArteAdminLoja.abrir(item, categorias, alvo.querySelector("[data-detalhes]"), alvo.querySelector("template[data-selos]").innerHTML);
       configOriginal = JSON.stringify(window.ArteAdminLoja.ler(item.category || ""));
@@ -475,6 +499,23 @@
     if(deu) voltar("estampas", e ? "Salvo na loja." : "Estampa criada. Agora ligue nos produtos.");
   }
 
+  async function salvarCupom(nome, botao){
+    const c = cupomDe(vista.cupons.aberto);
+    const valor = k => tela(nome).querySelector(`[data-c=${k}]`).value.trim();
+    const deu = await salvando(botao, async () => {
+      const codigo = c?.code || normalizar(valor("codigo")).toUpperCase().replace(/\s+/g, "");
+      const dados = { percentOff: Number(valor("desconto")), description: valor("descricao") };
+      if(!/^[A-Z0-9]{3,20}$/.test(codigo)) falta("O código precisa ter de 3 a 20 letras ou números.");
+      if(!(dados.percentOff >= 1 && dados.percentOff <= 90)) falta("Coloque um desconto de 1 a 90.");
+      const salvo = c ? await pedir("PATCH", `/api/admin/coupons/${encodeURIComponent(c.code)}`, dados) : await pedir("POST", "/api/admin/coupons", { code: codigo, ...dados });
+      if(c) Object.assign(c, salvo);
+      else cupons.unshift(salvo);
+    });
+    if(!deu) return;
+    original = null;
+    voltar(nome, c ? "Cupom salvo." : "Cupom criado. Já vale na loja.");
+  }
+
   async function salvarRegras(nome, botao){
     const alvo = tela("produtos");
     const valor = k => alvo.querySelector(`[data-regra=${k}]`).value;
@@ -575,6 +616,7 @@
     salvarproduto: salvarProduto,
     salvarestampa: salvarEstampa,
     salvarregras: salvarRegras,
+    salvarcupom: salvarCupom,
     novacategoria: novaCategoria,
     organizar,
     subir: (nome, botao) => levar(nome, botao, i => i - 1),
@@ -611,6 +653,14 @@
         estampas = estampas.filter(x => x.id !== e.id);
         original = null;
         voltar("estampas", "Estampa apagada.");
+      });
+    },
+    apagarcupom(){
+      const c = cupomDe(vista.cupons.aberto);
+      apagar(`Apagar ${c.code}?`, "Ele para de funcionar na loja na hora. Pedidos já feitos não mudam.", `/api/admin/coupons/${encodeURIComponent(c.code)}`, () => {
+        cupons = cupons.filter(x => x !== c);
+        original = null;
+        voltar("cupons", "Cupom apagado.");
       });
     },
     async renomear(nome, botao){
@@ -703,6 +753,7 @@
   window.ArteAdminProdutos = {
     lista: () => produtos,
     estampas: () => estampas,
+    imagem: id => produtoDe(id) ? imagem(produtoDe(id)) : "",
     async render(dados, ajudantes){
       aj = ajudantes;
       if(!ligado) ligar();
@@ -712,6 +763,7 @@
       categorias = dados.categories;
       selos = dados.availableBadges;
       regras = dados;
+      cupons = dados.coupons;
       for(const nome of Object.keys(TELAS)) desenhar(nome);
     },
     aoTrocarDeAba(){

@@ -248,3 +248,10 @@ test("imagem 3D do produto no painel: só para o admin, e produto que não exist
   assert.equal((await pedir(999999, adminCookie)).status, 404);
   for(const cookie of [null, clienteCookie, adminSem2faCookie]) assert.ok([401, 403].includes((await pedir(2, cookie)).status));
 });
+
+test("lista de cupons diz quais a loja usa sozinha", async () => {
+  const { coupons } = await (await fetch(`${ORIGIN}/api/admin/coupons`, { headers: { cookie: adminCookie } })).json();
+  const automatico = codigo => coupons.find(c => c.code === codigo).automatico;
+  assert.equal(automatico("BEMVINDA10"), "boas-vindas");
+  assert.equal(automatico("ANIVERSARIO10"), "aniversario");
+});

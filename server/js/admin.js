@@ -81,10 +81,6 @@
 
   const statsRowEl = document.getElementById("statsRow");
   const messagesListEl = document.getElementById("messagesList");
-  const couponsTableBodyEl = document.getElementById("couponsTableBody");
-  const newCouponFormEl = document.getElementById("newCouponForm");
-  const couponFormMsgEl = document.getElementById("couponFormMsg");
-  const couponSaveBtnEl = document.getElementById("couponSaveBtn");
 
   function showOnly(target){
     [stateLoading, stateLoggedOut, stateForbidden, stateError,
@@ -565,111 +561,6 @@
     }).join("");
   }
 
-  function renderCouponsTable(coupons){
-    if(!coupons.length){
-      couponsTableBodyEl.innerHTML = `<tr><td colspan="4" class="text-center small py-3 text-ink-soft">Nenhum cupom cadastrado.</td></tr>`;
-      return;
-    }
-    couponsTableBodyEl.innerHTML = coupons.map(c => `
-      <tr data-code="${escapeHTML(c.code)}">
-        <td class="fw-semibold">${escapeHTML(c.code)}</td>
-        <td>${c.percentOff}%</td>
-        <td class="small text-ink-soft">${escapeHTML(c.description || "—")}</td>
-        <td class="text-end">
-          <div class="admin-row-actions">
-            <button type="button" class="edit-order-icon-btn edit-coupon-btn" data-code="${escapeHTML(c.code)}" data-percent="${c.percentOff}" data-desc="${escapeHTML(c.description || "")}" aria-label="Editar cupom" title="Editar cupom"><i class="bi bi-pencil"></i></button>
-            <button type="button" class="delete-order-icon-btn delete-coupon-btn" data-code="${escapeHTML(c.code)}" aria-label="Apagar cupom" title="Apagar cupom"><i class="bi bi-trash3"></i></button>
-          </div>
-        </td>
-      </tr>
-    `).join("");
-  }
-
-  couponsTableBodyEl.addEventListener("click", async (e) => {
-    const deleteBtn = e.target.closest(".delete-coupon-btn");
-    if(deleteBtn){
-      const code = deleteBtn.dataset.code;
-      if(!confirm(`Apagar o cupom ${code}? Ele deixa de funcionar no checkout imediatamente.`)) return;
-      try{
-        const res = await fetchWithTimeout(`/api/admin/coupons/${encodeURIComponent(code)}`, { method: "DELETE" });
-        const data = await res.json().catch(() => ({}));
-        if(!res.ok) throw new Error(data.error || "Não foi possível apagar o cupom.");
-        loadDashboard();
-      }catch(err){
-        alert(err.message || "Não foi possível apagar o cupom agora.");
-      }
-      return;
-    }
-    const editBtn = e.target.closest(".edit-coupon-btn");
-    if(editBtn){
-      document.getElementById("ecCode").textContent = editBtn.dataset.code;
-      document.getElementById("ecOriginalCode").value = editBtn.dataset.code;
-      document.getElementById("ecPercent").value = editBtn.dataset.percent;
-      document.getElementById("ecDesc").value = editBtn.dataset.desc;
-      document.getElementById("ecMsg").textContent = "";
-      editCouponModal.show();
-    }
-  });
-
-  const editCouponModalEl = document.getElementById("editCouponModal");
-  const editCouponModal = new bootstrap.Modal(editCouponModalEl);
-  const editCouponForm = document.getElementById("editCouponForm");
-  const ecSaveBtn = document.getElementById("ecSaveBtn");
-  editCouponForm.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const code = document.getElementById("ecOriginalCode").value;
-    const percentOff = Number(document.getElementById("ecPercent").value);
-    const description = document.getElementById("ecDesc").value.trim();
-    const msgEl = document.getElementById("ecMsg");
-
-    msgEl.textContent = "";
-    msgEl.className = "small account-msg";
-    ecSaveBtn.disabled = true;
-    try{
-      const res = await fetchWithTimeout(`/api/admin/coupons/${encodeURIComponent(code)}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ percentOff, description }),
-      });
-      const data = await res.json().catch(() => ({}));
-      if(!res.ok) throw new Error(data.error || "Não foi possível salvar.");
-      editCouponModal.hide();
-      loadDashboard();
-    }catch(err){
-      msgEl.textContent = err.message || "Erro ao salvar o cupom.";
-      msgEl.classList.add("text-danger");
-    }finally{
-      ecSaveBtn.disabled = false;
-    }
-  });
-
-  newCouponFormEl.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const code = document.getElementById("couponCode").value.trim();
-    const percentOff = Number(document.getElementById("couponPercent").value);
-    const description = document.getElementById("couponDesc").value.trim();
-
-    couponFormMsgEl.textContent = "";
-    couponFormMsgEl.className = "small account-msg";
-    couponSaveBtnEl.disabled = true;
-    try{
-      const res = await fetchWithTimeout("/api/admin/coupons", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ code, percentOff, description }),
-      });
-      const data = await res.json().catch(() => ({}));
-      if(!res.ok) throw new Error(data.error || "Não foi possível criar o cupom.");
-      newCouponFormEl.reset();
-      loadDashboard();
-    }catch(err){
-      couponFormMsgEl.textContent = err.message || "Erro ao criar cupom.";
-      couponFormMsgEl.classList.add("text-danger");
-    }finally{
-      couponSaveBtnEl.disabled = false;
-    }
-  });
-
   const ajudantes = {
     formatMoney, fetchWithTimeout, copiarTexto, whatsappUrl, whatsappPostagemUrl, mascararCep, mascararCpf, baixarArtePng,
     trocarDeAba: switchTab, recarregar: () => recarregarPedidos(), recarregarTudo: () => loadDashboard(),
@@ -741,8 +632,8 @@
       renderTopProductsChart(orders);
       renderStatusChart(orders);
       renderPaymentChart(orders);
-      await window.ArteAdminProdutos.render(productsData, ajudantes);
-      renderCouponsTable(Array.isArray(couponsData.coupons) ? couponsData.coupons : []);
+      await window.ArteAdminProdutos.render({ ...productsData, coupons: couponsData.coupons }, ajudantes);
+      window.ArteAdminAvaliacoes.render(ajudantes);
       renderPedidos(orders);
 
       const customers = Array.isArray(customersData.customers) ? customersData.customers : [];
@@ -844,98 +735,6 @@
     }finally{
       instagramReconnectBtn.disabled = false;
       instagramReconnectBtn.innerHTML = original;
-    }
-  });
-
-  const avaliacoesListaEl = document.getElementById("avaliacoesLista");
-  const avaliacoesVazioEl = document.getElementById("avaliacoesVazio");
-  const avaliacoesContadores = document.querySelectorAll("[data-contador-avaliacoes]");
-  const ROTULO_STATUS_AVALIACAO = { pendente: "Aguardando você", publicada: "Publicada", oculta: "Oculta" };
-
-  function estrelasTexto(nota){
-    return "★".repeat(nota) + "☆".repeat(5 - nota);
-  }
-
-  function cartaoAvaliacao(r){
-    const quem = [r.firstName, r.city].filter(Boolean).map(escapeHTML).join(" · ") || "Cliente";
-    const acoes = [];
-    if(r.status !== "publicada"){
-      acoes.push(`<button type="button" class="btn-blush btn-sm-blush avaliacao-acao" data-acao="publicar" data-id="${r.id}"><i class="bi bi-check2-circle me-1"></i>Publicar</button>`);
-      if(r.photoUrl) acoes.push(`<button type="button" class="btn-outline-blush btn-sm-blush avaliacao-acao" data-acao="publicar-sem-foto" data-id="${r.id}">Publicar sem a foto</button>`);
-    }
-    if(r.status !== "oculta") acoes.push(`<button type="button" class="btn-outline-blush btn-sm-blush avaliacao-acao" data-acao="ocultar" data-id="${r.id}">Ocultar</button>`);
-    acoes.push(`<button type="button" class="btn-outline-blush btn-sm-blush avaliacao-acao" data-acao="excluir" data-id="${r.id}"><i class="bi bi-trash3 me-1"></i>Excluir</button>`);
-
-    return `
-      <div class="order-card admin-avaliacao" id="avaliacao-${r.id}">
-        <div class="admin-avaliacao-topo">
-          <div>
-            <div class="admin-avaliacao-produto">${escapeHTML(r.productName)}</div>
-            <div class="admin-avaliacao-quem">${quem} · ${formatDate(r.createdAt)} · pedido #${escapeHTML(String(r.reference).slice(0, 8))}</div>
-          </div>
-          <span class="admin-avaliacao-status is-${escapeHTML(r.status)}">${ROTULO_STATUS_AVALIACAO[r.status] || escapeHTML(r.status)}</span>
-        </div>
-        <div class="avaliacao-estrelas" role="img" aria-label="${r.rating} de 5 estrelas" style="font-size:1.1rem">${estrelasTexto(r.rating)}</div>
-        ${r.comment ? `<p class="admin-avaliacao-texto">${escapeHTML(r.comment)}</p>` : `<p class="admin-avaliacao-texto text-ink-soft">Sem comentário.</p>`}
-        ${r.photoUrl ? `<img class="admin-avaliacao-foto" src="${escapeHTML(r.photoUrl)}" alt="Foto enviada pela cliente" loading="lazy" width="140" height="140">
-        <span class="small text-ink-soft">Uso da imagem autorizado em ${formatDate(r.photoConsentAt)}.</span>` : ""}
-        <div class="admin-avaliacao-acoes">${acoes.join("")}</div>
-        <span class="small tracking-feedback" data-avaliacao-feedback="${r.id}"></span>
-      </div>`;
-  }
-
-  async function carregarAvaliacoes(){
-    if(!avaliacoesListaEl) return;
-    try{
-      const res = await fetchWithTimeout("/api/admin/avaliacoes", {}, 15000);
-      if(!res.ok) throw new Error();
-      const dados = await res.json();
-      const lista = Array.isArray(dados.avaliacoes) ? dados.avaliacoes : [];
-      avaliacoesVazioEl.classList.toggle("d-none", lista.length > 0);
-      avaliacoesListaEl.classList.toggle("d-none", lista.length === 0);
-      avaliacoesListaEl.innerHTML = lista.map(cartaoAvaliacao).join("");
-      const pendentes = Number(dados.pendentes) || 0;
-      avaliacoesContadores.forEach(contador => {
-        contador.textContent = String(pendentes);
-        contador.classList.toggle("d-none", pendentes === 0);
-      });
-    }catch{
-      avaliacoesVazioEl.classList.remove("d-none");
-      avaliacoesVazioEl.querySelector("p").textContent = "Não consegui carregar as avaliações agora.";
-    }
-  }
-
-  avaliacoesListaEl?.addEventListener("click", async (e) => {
-    const botao = e.target.closest(".avaliacao-acao");
-    if(!botao) return;
-    const id = botao.dataset.id;
-    const acao = botao.dataset.acao;
-    if(acao === "excluir" && !confirm("Excluir esta avaliação de vez? A foto, se houver, também é apagada.")) return;
-    const feedback = avaliacoesListaEl.querySelector(`[data-avaliacao-feedback="${id}"]`);
-    const rotas = {
-      "publicar": { url: `/api/admin/avaliacoes/${id}/publicar`, method: "POST", body: {} },
-      "publicar-sem-foto": { url: `/api/admin/avaliacoes/${id}/publicar`, method: "POST", body: { semFoto: true } },
-      "ocultar": { url: `/api/admin/avaliacoes/${id}/ocultar`, method: "POST", body: {} },
-      "excluir": { url: `/api/admin/avaliacoes/${id}`, method: "DELETE" },
-    };
-    const rota = rotas[acao];
-    if(!rota) return;
-    botao.disabled = true;
-    try{
-      const res = await fetchWithTimeout(rota.url, {
-        method: rota.method,
-        headers: rota.body ? { "Content-Type": "application/json" } : undefined,
-        body: rota.body ? JSON.stringify(rota.body) : undefined,
-      }, 15000);
-      const corpo = await res.json().catch(() => ({}));
-      if(!res.ok) throw new Error(corpo.error || "Não foi possível concluir.");
-      await carregarAvaliacoes();
-    }catch(err){
-      botao.disabled = false;
-      if(feedback){
-        feedback.textContent = err.message || "Não foi possível concluir.";
-        feedback.classList.add("is-error");
-      }
     }
   });
 
@@ -1638,7 +1437,7 @@
   });
 
   PLCAuth.aoSaberDaSessao(({ user, falhou }) => {
-    if(user) return user.isAdmin ? (loadDashboard(), carregarSituacaoDoAviso(), carregarAvaliacoes(), heroCarregar(), depCarregar(), campanhaCarregar()) : showOnly(stateForbidden);
+    if(user) return user.isAdmin ? (loadDashboard(), carregarSituacaoDoAviso(), heroCarregar(), depCarregar(), campanhaCarregar()) : showOnly(stateForbidden);
     showOnly(falhou ? stateError : stateLoggedOut);
   });
 })();

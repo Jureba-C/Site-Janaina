@@ -155,11 +155,11 @@ Tudo fica em `server/` (é a pasta que a hospedagem usa como raiz). O
   em `lib/etapas-pedido.js`, ver `server/docs/PAINEL-PRODUCAO.md`), único lugar
   que compra etiqueta. **Pedidos e Clientes** ficam em `js/admin-pedidos.js`
   (consulta, dados da cliente, arquivos, WhatsApp, avaliação, corrigir rastreio,
-  apagar não pago, planilhas). **Produtos e Estampas** ficam em
+  apagar não pago, planilhas). **Produtos, Estampas e Cupons** ficam em
   `js/admin-produtos.js` (lista, fotos e corte, ordem, categorias, prazo, frete,
   descontos e guias; ver `server/docs/PAINEL-PRODUTOS.md`), e os Detalhes do
-  produto em `js/admin-loja.js`. Ainda no visual antigo, em `js/admin.js`:
-  Avaliações, Cupons, Vendas do mês e Ajustes da loja
+  produto em `js/admin-loja.js`. **Avaliações** em `js/admin-avaliacoes.js`.
+  Ainda no visual antigo, em `js/admin.js`: Vendas do mês e Ajustes da loja
   (Depoimentos, Novidades, Mensagens, backup, Instagram, aviso de venda).
 - **Estampas** (padrão que dá a volta na peça: flores, Brasília…): biblioteca
   no banco (`estampas` em `lib/db.js`, imagens em `lib/estampas.js`, 3

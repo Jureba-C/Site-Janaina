@@ -1,4 +1,4 @@
-# Painel: Produtos e Estampas
+# Painel: Produtos, Estampas, Cupons e Avaliações
 
 ## Passo a passo para a Janaina
 
@@ -22,6 +22,13 @@ em uso não apaga; o painel diz quais produtos usam.
 **Estampa nova**: Estampas → Nova estampa → arquivo de impressão, nome e
 coleção. Depois, abra o produto → Estampas e ligue "Esta peça aceita estampa".
 
+**Cupom**: Cupons → Novo cupom → código, desconto e para que serve. Vale na
+hora. O BEMVINDA10 e o ANIVERSARIO10 são usados pela loja sozinha.
+
+**Avaliações**: chegam depois da entrega e só aparecem na loja quando você toca
+em Publicar. "Não publicar" guarda em "Fora da loja", de onde dá para publicar
+depois ou apagar de vez.
+
 Se sair sem salvar, o painel pergunta antes.
 
 ## Como funciona
@@ -34,4 +41,5 @@ Se sair sem salvar, o painel pergunta antes.
 - Foto de `/img/provisorias/` não aparece no editor, mas continua guardada no
   produto (a loja também não mostra).
 - Imagem 3D: `GET /api/admin/products/:id/cena.html`, com a configuração já salva.
-- Apagar produto, estampa ou categoria pede o código do autenticador.
+- Avaliações ficam em `js/admin-avaliacoes.js`.
+- Apagar produto, estampa ou categoria e qualquer mudança em cupom pedem o código do autenticador.
