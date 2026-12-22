@@ -4,6 +4,7 @@ import { CenaVazia } from "../componentes/Peca3d";
 import { CartaoProduto } from "../componentes/CartaoProduto";
 import { Icone } from "../componentes/Icone";
 import type { PaginaCategoria } from "../tipos";
+import { Voltar } from "../componentes/Rolagem";
 
 const ORDENS = [
   { id: "destaque", nome: "Destaques" },
@@ -42,9 +43,12 @@ export function Categoria({ pagina }: { pagina: PaginaCategoria }) {
   ].filter((c): c is { rotulo: string; sem: PaginaCategoria["filtros"] } => Boolean(c.rotulo));
   return (
     <div className="envolve pagina-lista">
-      <nav className="trilha" aria-label="Você está em">
-        <a href="/">Início</a><span aria-hidden="true">›</span><span aria-current="page">{categoria.nome}</span>
-      </nav>
+      <div className="topo-da-pagina">
+        <Voltar para="/" />
+        <nav className="trilha" aria-label="Você está em">
+          <a href="/">Início</a><span aria-hidden="true">›</span><span aria-current="page">{categoria.nome}</span>
+        </nav>
+      </div>
       <div className="lista-topo">
         <div className="lista-titulo">
           <div>

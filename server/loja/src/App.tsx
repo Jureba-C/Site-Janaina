@@ -2,6 +2,7 @@ import { AvisoCookies } from "./componentes/AvisoCookies";
 import { Cabecalho } from "./componentes/Cabecalho";
 import { Carrinho, CarrinhoSeguro } from "./componentes/Carrinho";
 import { Rodape, WhatsAppFlutuante } from "./componentes/Rodape";
+import { Rolagem } from "./componentes/Rolagem";
 import { Busca } from "./paginas/Busca";
 import { Categoria } from "./paginas/Categoria";
 import { Inicio } from "./paginas/Inicio";
@@ -22,6 +23,7 @@ export function App({ dados }: { dados: DadosDaPagina }) {
         {pagina.tipo === "produto" ? <Produto pagina={pagina} loja={loja} /> : null}
       </main>
       <Rodape loja={loja} />
+      <Rolagem />
       <WhatsAppFlutuante loja={loja} />
       <CarrinhoSeguro><Carrinho loja={loja} /></CarrinhoSeguro>
       <AvisoCookies />

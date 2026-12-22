@@ -374,7 +374,28 @@ main:focus { outline: none; }
 }
 .whatsapp-flutuante:hover { color: var(--branco); background: #24543E; }
 
+.galho { position: fixed; top: 28vh; right: 5px; z-index: 19; width: 14px; height: 38vh; pointer-events: none; }
+.galho::before, .galho-cresce { content: ""; position: absolute; top: 0; bottom: 0; left: 5.5px; width: 3px; border-radius: 3px; background: #E3D3C3; box-shadow: 0 0 0 1px rgba(255, 255, 255, .7); }
+.galho-cresce { background: #5E8C5C; box-shadow: none; transform-origin: top; scale: 1 var(--desceu, 0); }
+.folha { position: absolute; left: -3px; width: 10px; height: 7px; margin-top: -6px; border-radius: 100% 0 100% 0; background: #7FA37C; transform-origin: 100% 100%; scale: clamp(0, (var(--desceu, 0) - var(--altura)) * 12, 1); }
+.folha.direita { left: 7px; border-radius: 0 100% 0 100%; transform-origin: 0 100%; }
+.galho-flor { position: absolute; inset: 0; translate: 0 calc(var(--desceu, 0) * 100%); }
+.galho-flor svg { position: absolute; top: -12px; left: -5px; width: 24px; max-width: none; height: 24px; overflow: visible; rotate: calc(var(--desceu, 0) * 360deg); filter: drop-shadow(0 2px 3px rgba(110, 60, 30, .35)); }
+.galho-flor ellipse { fill: #E27A8C; stroke: #FFF; stroke-width: .6; }
+.galho-flor circle { fill: #F2B93B; }
+.subir { position: fixed; right: 32px; bottom: 96px; z-index: 20; width: 44px; height: 44px; display: grid; place-items: center; border: 1px solid var(--borda-forte); border-radius: 999px; background: var(--branco); color: var(--terracota-forte); box-shadow: 0 8px 20px rgba(110, 60, 30, .2); cursor: pointer; transition: opacity .25s, translate .25s, visibility .25s; }
+.subir svg { rotate: 180deg; }
+.subir:hover { background: var(--terracota-forte); color: var(--branco); }
+.rolagem[data-longe="false"] .subir { opacity: 0; visibility: hidden; translate: 0 12px; }
+.rolagem[data-vale="false"] .galho { display: none; }
+@media (min-width: 1100px) { .galho { right: 14px; scale: 1.45; transform-origin: right center; } }
+
 .pagina-lista { padding-top: 24px; }
+.topo-da-pagina { display: flex; align-items: center; gap: 16px; }
+.voltar { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 18px 0 12px; border: 1px solid var(--borda-forte); border-radius: 999px; background: var(--branco); color: var(--terracota-forte); font-weight: 600; text-decoration: none; }
+.voltar:hover { border-color: var(--terracota-forte); color: var(--terracota-escura); }
+.voltar svg { transition: translate .2s; }
+.voltar:hover svg { translate: -3px 0; }
 .trilha { font-size: 14px; color: var(--tinta-suave); display: flex; flex-wrap: wrap; gap: 8px; }
 .trilha a { color: var(--tinta-suave); }
 .trilha [aria-current] { color: var(--tinta); }
@@ -669,6 +690,7 @@ svg.galeria-previa { position: absolute; left: 50%; top: 84px; width: 380px; hei
   .comprar .quantidade span { min-width: 22px; }
   .botao-comprar { flex: 1 1 auto; min-width: 0; font-size: 15px; min-height: 52px; padding: 0 14px; white-space: nowrap; }
   body:has(.comprar) .whatsapp-flutuante { bottom: 86px; }
+  body:has(.comprar) .rolagem .subir { bottom: 152px; }
   .secao-produto { margin-top: 56px; }
 }
 @media (max-width: 359px) {
@@ -810,6 +832,11 @@ svg.galeria-previa { position: absolute; left: 50%; top: 84px; width: 380px; hei
   .rodape-grupo:not(.aberto) ul { display: none; }
   .rodape-grupo.aberto ul { padding-bottom: 14px; }
   .whatsapp-flutuante { right: 16px; bottom: 16px; width: 56px; height: 56px; }
+  .subir { right: 22px; bottom: 82px; }
+  .galho { right: 1px; }
+  .galho-flor svg { top: -8px; left: -.5px; width: 15px; height: 15px; }
+  .folha { left: 0; width: 7px; height: 6px; }
+  .folha.direita { left: 7px; }
   .lista-topo { align-items: stretch; flex-direction: column; gap: 12px; }
   .filtros { width: 100%; display: none; }
   .filtros.aberto { display: flex; padding: 14px; border: 1px solid var(--borda); border-radius: 20px; background: var(--branco); animation: desce .2s ease-out; }

@@ -18,6 +18,7 @@ import { enviarFoto, urlDaFotoEnviada, lembrarFotoLocal } from "../estado/fotos"
 import { estampaPropriaPublica, lembrarFotoDaEstampa } from "../estado/estampa-propria";
 import { inclinacao, soltarFaiscas } from "../componentes/efeitos/efeitos";
 import type { ConfigProduto, Escolhas, EstampaPropria, EstampaPublica, FotoDaEstampa, FotoEnviada, IdCampo, Loja, PaginaProduto, Personalizacao, Produto as TipoProduto } from "../tipos";
+import { Voltar } from "../componentes/Rolagem";
 
 type Padrao = Extract<EstampaPropria, { tipo: "padrao" }>;
 type AbaDaEstampa = "loja" | "padrao" | "imagem";
@@ -799,11 +800,14 @@ export function Produto({ pagina, loja }: { pagina: PaginaProduto; loja: Loja })
 
   return (
     <div className="envolve pagina-produto">
-      <nav className="trilha" aria-label="Você está em">
-        <a href="/">Início</a>
-        {categoria ? <><span aria-hidden="true">›</span><a href={`/categoria/${categoria.slug}`}>{categoria.nome}</a></> : null}
-        <span aria-hidden="true">›</span><span aria-current="page">{produto.nome}</span>
-      </nav>
+      <div className="topo-da-pagina">
+        <Voltar para={categoria ? `/categoria/${categoria.slug}` : "/"} />
+        <nav className="trilha" aria-label="Você está em">
+          <a href="/">Início</a>
+          {categoria ? <><span aria-hidden="true">›</span><a href={`/categoria/${categoria.slug}`}>{categoria.nome}</a></> : null}
+          <span aria-hidden="true">›</span><span aria-current="page">{produto.nome}</span>
+        </nav>
+      </div>
 
       <div className="produto-grade">
         <Galeria produto={produto} comGuias={temGuias(produto, loja)} escolhas={escolhas} lado={lado} setLado={setLado} aquecida={aquecida} setAquecida={setAquecida} fotoSelecionada={fotoSelecionada} aoTocarFoto={podeArrastar ? aoTocarFoto : undefined} />

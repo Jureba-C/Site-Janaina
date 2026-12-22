@@ -4,6 +4,7 @@ import { CenaVazia } from "../componentes/Peca3d";
 import { CartaoProduto } from "../componentes/CartaoProduto";
 import { useFavoritos } from "../estado/favoritos";
 import type { PaginaBusca, ProdutoResumo } from "../tipos";
+import { Voltar } from "../componentes/Rolagem";
 
 function Favoritos() {
   const { favoritos } = useFavoritos();
@@ -24,9 +25,12 @@ export function Busca({ pagina }: { pagina: PaginaBusca }) {
   const favoritos = pagina.favoritos;
   return (
     <div className="envolve pagina-lista">
-      <nav className="trilha" aria-label="Você está em">
-        <a href="/">Início</a><span aria-hidden="true">›</span><span aria-current="page">{pagina.termo ? "Busca" : "Todos os produtos"}</span>
-      </nav>
+      <div className="topo-da-pagina">
+        <Voltar para="/" />
+        <nav className="trilha" aria-label="Você está em">
+          <a href="/">Início</a><span aria-hidden="true">›</span><span aria-current="page">{pagina.termo ? "Busca" : "Todos os produtos"}</span>
+        </nav>
+      </div>
       <div className="lista-topo">
         <div>
           <p className="sobretitulo">{favoritos ? "Guardados por você" : pagina.termo ? "Resultados para" : "Catálogo"}</p>
