@@ -1,3 +1,18 @@
+# Produção: passo a passo da Janaina
+
+1. Abra o painel. "Para fazer hoje" mostra primeiro o mais urgente. Toque na frase.
+2. **Aprovar**: toque em "Mandar a arte", baixe a imagem e envie no WhatsApp. Quando a cliente responder que sim, toque em "Cliente aprovou".
+3. **Produzir**: toque em "Baixar tudo para produzir". Se quiser papel na bancada, "Imprimir ficha". Terminou uma peça, toque em "Esta peça está pronta". Com todas prontas, "Tudo pronto, embalar".
+4. **Embalar**: marque os três itens. Depois compre a etiqueta (o preço aparece antes), imprima, leve aos Correios e toque em "Já postei". Só aí a cliente é avisada.
+5. **Retirada**: "Avisar no WhatsApp" e, quando levarem, "Cliente retirou".
+6. **A caminho**: quando chegar, toque em "Já chegou".
+
+Errou? Toque em "Desfazer" no aviso, ou em "Mais opções" e "Voltar uma etapa". Voltar não avisa a cliente de novo nem mexe no pagamento.
+
+Telas em `js/admin-producao.js` e `js/admin-janela.js` (janelas, avisos e imagem da peça); visual em `css/admin-painel.css` e `css/admin-producao.css`. A etiqueta só é comprada na Produção. As seções abaixo que citam a tela antiga valem só para regras e planilhas.
+
+---
+
 # Aba Produção do painel
 
 É a primeira aba do painel: a "mesa de trabalho" da Janaina. Mostra só pedidos

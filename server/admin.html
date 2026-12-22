@@ -16,9 +16,10 @@
 <link rel="stylesheet" href="css/vendor/bootstrap-icons.subset.css">
 <link rel="stylesheet" href="css/fonts.css">
 <link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/admin-painel.css">
 <link rel="stylesheet" href="css/admin-producao.css">
 </head>
-<body>
+<body class="painel">
 
 <svg width="0" height="0" style="position:absolute">
   <symbol id="bow-shape" viewBox="0 0 100 70">
@@ -30,24 +31,10 @@
   </symbol>
 </svg>
 
-<header class="simple-header">
-  <div class="container d-flex align-items-center justify-content-between">
-    <a href="index.html" class="plc-brand" aria-label="Arte Canecas — página inicial">
-      <img src="img/logo.svg" alt="Arte Canecas" width="92" height="54">
-    </a>
-    <div id="navAccount" class="d-flex align-items-center gap-2"></div>
-  </div>
-</header>
+<header class="topo"><img src="img/logo.svg" alt="Arte Canecas" width="85" height="50"></header>
 
-<main class="account-main">
-  <div class="container">
+<main class="casca">
     <div class="orders-wrap admin-wrap mx-auto">
-      <div class="admin-page-head mb-4">
-        <h1 class="admin-page-title">
-          <i class="bi bi-shield-lock" aria-hidden="true"></i> Painel administrativo
-        </h1>
-      </div>
-
       <div class="admin-state-area">
 
       <div id="adminLoading" class="text-center py-5">
@@ -148,45 +135,41 @@
         <button type="button" class="btn-outline-blush" id="adminRetryBtn">Tentar de novo</button>
       </div>
 
-      <div id="adminContent" class="d-none admin-layout">
+      <div id="adminContent" class="d-none">
 
-        <nav class="admin-sidebar" id="adminTabs" aria-label="Seções do painel">
-          <button type="button" class="admin-tab-btn is-active" data-tab="producao"><i class="bi bi-clipboard-check"></i> Produção <span class="admin-tab-contador d-none" id="producaoContador"></span></button>
-          <button type="button" class="admin-tab-btn" data-tab="pedidos"><i class="bi bi-bag-check"></i> Vendas e pedidos</button>
-          <button type="button" class="admin-tab-btn" data-tab="produtos"><i class="bi bi-tags"></i> Produtos</button>
-          <button type="button" class="admin-tab-btn" data-tab="estampas"><i class="bi bi-palette"></i> Estampas</button>
-          <button type="button" class="admin-tab-btn" data-tab="dashboard"><i class="bi bi-speedometer2"></i> Dashboard</button>
-          <button type="button" class="admin-tab-btn" data-tab="cupons"><i class="bi bi-ticket-perforated"></i> Cupons</button>
-          <button type="button" class="admin-tab-btn" data-tab="clientes"><i class="bi bi-people"></i> Clientes</button>
-          <button type="button" class="admin-tab-btn" data-tab="avaliacoes"><i class="bi bi-star-fill"></i> Avaliações <span class="admin-tab-contador d-none" id="avaliacoesContador"></span></button>
-          <button type="button" class="admin-tab-btn" data-tab="loja"><i class="bi bi-gear"></i> Loja e configurações</button>
+        <nav class="menu" aria-label="Seções do painel">
+          <button type="button" data-tab="producao">Produção</button>
+          <button type="button" data-tab="pedidos">Pedidos</button>
+          <button type="button" data-tab="produtos">Produtos</button>
+          <button type="button" data-tab="estampas">Estampas</button>
+          <button type="button" class="grupo" data-tab="clientes">Clientes</button>
+          <button type="button" data-tab="avaliacoes">Avaliações <span class="admin-tab-contador d-none" data-contador-avaliacoes></span></button>
+          <button type="button" data-tab="cupons">Cupons</button>
+          <button type="button" data-tab="dashboard">Vendas do mês</button>
+          <button type="button" data-tab="loja">Ajustes da loja</button>
+          <a class="grupo" href="/" target="_blank" rel="noopener">Ver a loja</a>
+          <button type="button" data-sair>Sair</button>
         </nav>
 
         <div class="admin-tab-panels">
 
           <section class="admin-tab-panel" data-tab-panel="producao">
-            <div class="admin-section-head">
-              <h2 class="admin-section-title">Produção</h2>
-              <span class="admin-hint mb-0" id="prodPrazoInfo"></span>
-            </div>
+            <div class="novo" id="producaoTela"></div>
+          </section>
 
-            <div class="prod-contadores" id="prodContadores" role="group" aria-label="Resumo da produção"></div>
-
-            <div class="prod-ferramentas">
-              <label class="visually-hidden" for="prodBusca">Buscar pedido por nome ou número</label>
-              <input type="search" class="form-control prod-busca" id="prodBusca" placeholder="Buscar por nome ou número do pedido" autocomplete="off">
-              <div class="prod-ferramentas-botoes">
-                <button type="button" class="btn-outline-blush btn-sm-blush" id="prodLoteBtn" aria-expanded="false" aria-controls="prodLote"><i class="bi bi-stack me-1" aria-hidden="true"></i>Produzir em lote</button>
-                <button type="button" class="btn-outline-blush btn-sm-blush" data-planilha="planilha-producao"><i class="bi bi-file-earmark-spreadsheet me-1" aria-hidden="true"></i>Planilha de produção</button>
-                <button type="button" class="btn-outline-blush btn-sm-blush" data-planilha="planilha-envios"><i class="bi bi-truck me-1" aria-hidden="true"></i>Planilha de envios</button>
-                <button type="button" class="btn-outline-blush btn-sm-blush" id="prodImprimirBtn"><i class="bi bi-printer me-1" aria-hidden="true"></i>Lista de postagem</button>
+          <section class="admin-tab-panel d-none" data-tab-panel="mais">
+            <div class="novo">
+              <h1>Mais</h1>
+              <div class="lista-mais">
+                <button type="button" data-tab-ir="estampas"><i class="bi bi-palette" aria-hidden="true"></i>Estampas<i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+                <button type="button" data-tab-ir="clientes"><i class="bi bi-people" aria-hidden="true"></i>Clientes<i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+                <button type="button" data-tab-ir="avaliacoes"><i class="bi bi-star" aria-hidden="true"></i>Avaliações <span class="admin-tab-contador d-none" data-contador-avaliacoes></span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+                <button type="button" data-tab-ir="cupons"><i class="bi bi-ticket-perforated" aria-hidden="true"></i>Cupons<i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+                <button type="button" data-tab-ir="dashboard"><i class="bi bi-graph-up" aria-hidden="true"></i>Vendas do mês<i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+                <button type="button" data-tab-ir="loja"><i class="bi bi-gear" aria-hidden="true"></i>Ajustes da loja<i class="bi bi-chevron-right" aria-hidden="true"></i></button>
               </div>
+              <div class="saidas"><a class="leve" href="/" target="_blank" rel="noopener">Ver a loja</a><button type="button" class="leve" data-sair>Sair</button></div>
             </div>
-
-            <div class="prod-lote" id="prodLote" hidden></div>
-
-            <div class="prod-abas" id="prodAbas" role="tablist" aria-label="Etapas da produção"></div>
-            <div class="prod-quadro" id="prodQuadro"></div>
           </section>
 
           <section class="admin-tab-panel d-none" data-tab-panel="loja">
@@ -472,7 +455,7 @@
             </div>
           </section>
 
-          <section class="admin-tab-panel d-none" data-tab-panel="mensagens" data-grupo="loja">
+          <section class="admin-tab-panel d-none" data-tab-panel="mensagens" data-grupo="loja" data-grupo="loja">
             <button type="button" class="admin-voltar" data-tab-ir="loja"><i class="bi bi-arrow-left" aria-hidden="true"></i> Loja e configurações</button>
             <h2 class="admin-section-title">Mensagens recebidas</h2>
             <p class="admin-hint">Enviadas pelo formulário de contato do site.</p>
@@ -483,7 +466,7 @@
             <div id="messagesList" class="orders-list d-none"></div>
           </section>
 
-          <section class="admin-tab-panel d-none" data-tab-panel="seguranca" data-grupo="loja">
+          <section class="admin-tab-panel d-none" data-tab-panel="seguranca" data-grupo="loja" data-grupo="loja">
             <button type="button" class="admin-voltar" data-tab-ir="loja"><i class="bi bi-arrow-left" aria-hidden="true"></i> Loja e configurações</button>
             <h2 class="admin-section-title">Segurança</h2>
             <p class="admin-hint">O que aconteceu de importante nos últimos 30 dias. Os alertas graves também chegam por e-mail.</p>
@@ -537,7 +520,7 @@
             <div class="estampa-lista" id="estampaLista" aria-live="polite"></div>
           </section>
 
-          <section class="admin-tab-panel d-none" data-tab-panel="topo" data-grupo="loja">
+          <section class="admin-tab-panel d-none" data-tab-panel="topo" data-grupo="loja" data-grupo="loja">
             <button type="button" class="admin-voltar" data-tab-ir="loja"><i class="bi bi-arrow-left" aria-hidden="true"></i> Loja e configurações</button>
             <div class="admin-section-head">
               <h2 class="admin-section-title">Fotos do topo</h2>
@@ -562,7 +545,7 @@
             <div class="hero-admin-grade" id="heroGrade"></div>
           </section>
 
-          <section class="admin-tab-panel d-none" data-tab-panel="depoimentos" data-grupo="loja">
+          <section class="admin-tab-panel d-none" data-tab-panel="depoimentos" data-grupo="loja" data-grupo="loja">
             <button type="button" class="admin-voltar" data-tab-ir="loja"><i class="bi bi-arrow-left" aria-hidden="true"></i> Loja e configurações</button>
             <div class="admin-section-head">
               <h2 class="admin-section-title">Depoimentos</h2>
@@ -587,7 +570,7 @@
             <div class="hero-admin-grade" id="depGrade"></div>
           </section>
 
-          <section class="admin-tab-panel d-none" data-tab-panel="novidades" data-grupo="loja">
+          <section class="admin-tab-panel d-none" data-tab-panel="novidades" data-grupo="loja" data-grupo="loja">
             <button type="button" class="admin-voltar" data-tab-ir="loja"><i class="bi bi-arrow-left" aria-hidden="true"></i> Loja e configurações</button>
             <div class="admin-section-head">
               <h2 class="admin-section-title">Novidades por e-mail</h2>
@@ -612,9 +595,14 @@
         </div>
       </div>
 
+        <nav class="embaixo" aria-label="Menu">
+          <button type="button" data-tab="producao"><i class="bi bi-brush" aria-hidden="true"></i>Produção</button>
+          <button type="button" data-tab="pedidos"><i class="bi bi-bag-check" aria-hidden="true"></i>Pedidos</button>
+          <button type="button" data-tab="produtos"><i class="bi bi-tags" aria-hidden="true"></i>Produtos</button>
+          <button type="button" data-tab="mais"><i class="bi bi-three-dots" aria-hidden="true"></i>Mais</button>
+        </nav>
       </div>
     </div>
-  </div>
 </main>
 
 <div class="modal fade" id="campanhaModal" tabindex="-1" aria-labelledby="campanhaModalTitulo" aria-hidden="true">
@@ -1010,7 +998,8 @@
   </div>
 </div>
 
-<div class="lista-postagem" id="listaPostagem" hidden></div>
+<div class="novo lote" id="producaoLote" hidden></div>
+<div id="papel"></div>
 
 <script src="js/error-boundary.js" defer></script>
 <script src="js/loading.js" defer></script>
@@ -1020,6 +1009,7 @@
 <script src="js/pricing.js" defer></script>
 <script src="js/regras-produto.js" defer></script>
 <script src="js/admin-loja.js" defer></script>
+<script src="js/admin-janela.js" defer></script>
 <script src="js/admin-producao.js" defer></script>
 <script src="js/admin-estampas.js" defer></script>
 <script src="js/admin.js" defer></script>

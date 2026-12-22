@@ -1,12 +1,13 @@
 /* GERADO por scripts/subset-icones.js — não editar à mão.
-   86 de 2050 ícones do Bootstrap Icons v1.11.3 (MIT).
+   90 de 2050 ícones do Bootstrap Icons v1.11.3 (MIT).
    Para adicionar um ícone: use a classe no HTML/JS e rode o script de novo. */
-@font-face{font-display:block;font-family:bootstrap-icons;src:url("fonts/bootstrap-icons.subset-532870c8.woff2") format("woff2")}
+@font-face{font-display:block;font-family:bootstrap-icons;src:url("fonts/bootstrap-icons.subset-15414dd6.woff2") format("woff2")}
 .bi::before,[class*=" bi-"]::before,[class^=bi-]::before{display:inline-block;font-family:bootstrap-icons!important;font-style:normal;font-weight:400!important;font-variant:normal;text-transform:none;line-height:1;vertical-align:-.125em;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
 .bi-arrow-bar-up::before{content:"\f115"}
 .bi-arrow-down::before{content:"\f128"}
 .bi-arrow-left::before{content:"\f12f"}
 .bi-arrow-repeat::before{content:"\f130"}
+.bi-arrow-right::before{content:"\f138"}
 .bi-arrow-up::before{content:"\f148"}
 .bi-bag-check::before{content:"\f171"}
 .bi-bag-heart::before{content:"\f705"}
@@ -19,10 +20,11 @@
 .bi-check-lg::before{content:"\f633"}
 .bi-check2::before{content:"\f272"}
 .bi-check2-circle::before{content:"\f270"}
+.bi-chevron-down::before{content:"\f282"}
 .bi-chevron-left::before{content:"\f284"}
 .bi-chevron-right::before{content:"\f285"}
 .bi-clipboard::before{content:"\f290"}
-.bi-clipboard-check::before{content:"\f28b"}
+.bi-clock-fill::before{content:"\f291"}
 .bi-cloud-arrow-up::before{content:"\f297"}
 .bi-cookie::before{content:"\f6ee"}
 .bi-crop::before{content:"\f2dd"}
@@ -34,6 +36,7 @@
 .bi-exclamation-circle-fill::before{content:"\f332"}
 .bi-exclamation-octagon::before{content:"\f337"}
 .bi-exclamation-triangle::before{content:"\f33b"}
+.bi-exclamation-triangle-fill::before{content:"\f33a"}
 .bi-eye::before{content:"\f341"}
 .bi-eye-slash::before{content:"\f340"}
 .bi-facebook::before{content:"\f344"}
@@ -41,6 +44,7 @@
 .bi-gear::before{content:"\f3e5"}
 .bi-gift::before{content:"\f3ec"}
 .bi-gift-fill::before{content:"\f3eb"}
+.bi-graph-up::before{content:"\f3f2"}
 .bi-graph-up-arrow::before{content:"\f673"}
 .bi-grip-vertical::before{content:"\f3fe"}
 .bi-heart-fill::before{content:"\f415"}
@@ -72,12 +76,12 @@
 .bi-shield-check::before{content:"\f52f"}
 .bi-shield-exclamation::before{content:"\f530"}
 .bi-shield-lock::before{content:"\f538"}
-.bi-shop::before{content:"\f543"}
-.bi-speedometer2::before{content:"\f580"}
-.bi-stack::before{content:"\f585"}
+.bi-star::before{content:"\f588"}
 .bi-star-fill::before{content:"\f586"}
 .bi-stars::before{content:"\f589"}
+.bi-tag::before{content:"\f5b0"}
 .bi-tags::before{content:"\f5b2"}
+.bi-three-dots::before{content:"\f5d4"}
 .bi-ticket-perforated::before{content:"\f6ca"}
 .bi-trash3::before{content:"\f78b"}
 .bi-truck::before{content:"\f5ea"}

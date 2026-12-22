@@ -128,3 +128,5 @@ acumuladas"), com a data.
   a hora e a versão da regra. Foto com resolução baixa avisa, mas não impede.
 - 2026-12-22 — Produção e frete sempre aparecem como prazos separados. Condição
   especial vale **a partir de 10 unidades**, pelo WhatsApp.
+- 2026-12-22 — **Nada confuso nem bagunçado**: o painel inteiro no mesmo visual da aba
+  Produção (pouca informação por vez, uma ação principal por tela).

@@ -295,23 +295,34 @@
   });
   document.getElementById("tfaDoneBtn")?.addEventListener("click", () => loadDashboard());
 
-  const adminTabsEl = document.getElementById("adminTabs");
-  const tabButtons = [...document.querySelectorAll(".admin-tab-btn")];
+  const ETAPAS_DA_PRODUCAO = new Set(["aprovar", "produzir", "pronto", "enviado"]);
+  const tabButtons = [...document.querySelectorAll("[data-tab]")];
   const tabPanels = [...document.querySelectorAll(".admin-tab-panel")];
 
   function switchTab(tabName){
     const target = tabPanels.find(p => p.dataset.tabPanel === tabName);
     if(!target) return;
     const destacada = target.dataset.grupo || tabName;
-    tabButtons.forEach(btn => btn.classList.toggle("is-active", btn.dataset.tab === destacada));
+    const temBotaoEmbaixo = Boolean(document.querySelector(`.embaixo [data-tab="${destacada}"]`));
+    tabButtons.forEach(btn => {
+      const ativo = btn.dataset.tab === destacada || (btn.dataset.tab === "mais" && !temBotaoEmbaixo);
+      if(ativo) btn.setAttribute("aria-current", "page"); else btn.removeAttribute("aria-current");
+    });
     tabPanels.forEach(panel => panel.classList.toggle("d-none", panel !== target));
-    document.querySelector(".admin-wrap")?.classList.toggle("is-largo", tabName === "producao");
+    window.ArteAdminProducao?.aoTrocarDeAba();
   }
 
-  adminTabsEl.addEventListener("click", (e) => {
-    const btn = e.target.closest(".admin-tab-btn");
-    if(btn) switchTab(btn.dataset.tab);
-  });
+  tabButtons.forEach(btn => btn.addEventListener("click", () => {
+    switchTab(btn.dataset.tab);
+    window.scrollTo(0, 0);
+  }));
+  switchTab("producao");
+
+  document.querySelectorAll("[data-sair]").forEach(btn => btn.addEventListener("click", async () => {
+    try { await fetchWithTimeout("/api/auth/logout", { method: "POST" }); }
+    catch { return window.ArteJanela.janela({ titulo: "Não deu para sair", texto: "Confira a conexão e toque em Sair de novo." }); }
+    window.location.href = "/";
+  }));
 
   contentEl.addEventListener("click", (e) => {
     const atalho = e.target.closest("[data-tab-ir]");
@@ -319,7 +330,6 @@
     switchTab(atalho.dataset.tabIr);
     window.scrollTo({ top: 0, behavior: "smooth" });
   });
-  document.querySelector(".admin-wrap")?.classList.add("is-largo");
 
   function renderStats(stats){
 
@@ -1922,7 +1932,7 @@
               <input type="text" class="form-control form-control-sm tracking-input" id="tracking-${escapeHTML(ref)}"
                      value="${escapeHTML(order.trackingCode || "")}" placeholder="Ex.: ME123456789BR" maxlength="60">
               <button type="button" class="btn-outline-blush save-tracking-btn" data-ref="${escapeHTML(ref)}" title="Comprou a etiqueta no site do Melhor Envio? Cole aqui o código de rastreio que eles deram e salve — a cliente acompanha ao vivo do mesmo jeito.">Salvar</button>
-              <button type="button" class="btn-outline-blush generate-label-btn" data-ref="${escapeHTML(ref)}" title="Compra a etiqueta no Melhor Envio (gasta saldo real) e preenche o código automaticamente"><i class="bi bi-stars me-1"></i>Comprar etiqueta</button>
+              ${ETAPAS_DA_PRODUCAO.has(order.etapa) ? `<button type="button" class="btn-outline-blush abrir-na-producao-btn" data-ref="${escapeHTML(ref)}">Abrir na Produção</button>` : ""}
             </div>
           </div>
 
@@ -2168,39 +2178,6 @@
     }
   }
 
-  async function generateLabel(ref, feedbackEl, btn){
-    if(!confirm("Gerar a etiqueta de envio agora? Isso compra o frete de verdade no Melhor Envio (gasta saldo da conta).")) return;
-    const originalLabel = btn.innerHTML;
-    btn.disabled = true;
-    btn.innerHTML = "Gerando...";
-    feedbackEl.textContent = "";
-    feedbackEl.classList.remove("is-success", "is-error");
-    try{
-      let res = await fetchWithTimeout(`/api/admin/orders/${encodeURIComponent(ref)}/generate-label`, { method: "POST" }, 20000);
-      let data = await res.json().catch(() => ({}));
-      if(res.status === 409 && data.jaTemEtiqueta){
-        if(!confirm("Este pedido já tem etiqueta. Comprar OUTRA cobra de novo no Melhor Envio. Quer mesmo comprar outra?")) throw new Error("Nada foi comprado.");
-        res = await fetchWithTimeout(`/api/admin/orders/${encodeURIComponent(ref)}/generate-label`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ forcar: true }),
-        }, 20000);
-        data = await res.json().catch(() => ({}));
-      }
-      if(!res.ok) throw new Error(data.error || "Não foi possível gerar a etiqueta.");
-      const input = document.getElementById(`tracking-${ref}`);
-      if(input && data.trackingCode) input.value = data.trackingCode;
-      feedbackEl.textContent = data.trackingCode ? "Código gerado!" : "Etiqueta comprada, mas sem código de rastreio na resposta — confira no painel do Melhor Envio.";
-      feedbackEl.classList.add("is-success");
-    }catch(err){
-      feedbackEl.textContent = err.message || "Erro ao gerar etiqueta.";
-      feedbackEl.classList.add("is-error");
-    }finally{
-      btn.disabled = false;
-      btn.innerHTML = originalLabel;
-    }
-  }
-
   async function markDelivered(ref, feedbackEl, btn){
     const palavra = /retirado/i.test(btn.textContent) ? "Retirado" : "Entregue";
     if(!confirm(`Marcar este pedido como ${palavra.toLowerCase()}?`)) return;
@@ -2235,16 +2212,17 @@
   }
 
   const LARGURA_DA_ARTE_PNG = 3000;
+  const LARGURA_DA_PREVIA_PNG = 1400;
 
-  async function baixarArtePng(ref, indice, lado){
-    const res = await fetch(`/api/admin/pedidos/${encodeURIComponent(ref)}/itens/${indice}/arte.svg?lado=${lado}`);
+  async function baixarArtePng(ref, indice, lado, tipo = "arte"){
+    const res = await fetch(`/api/admin/pedidos/${encodeURIComponent(ref)}/itens/${indice}/${tipo}.svg?lado=${lado}`);
     if(!res.ok) throw new Error("Não foi possível montar a arte.");
     const svg = await res.text();
     const url = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" }));
     try{
       const imagem = new Image();
       await new Promise((resolver, rejeitar) => { imagem.onload = resolver; imagem.onerror = rejeitar; imagem.src = url; });
-      const escala = LARGURA_DA_ARTE_PNG / imagem.width;
+      const escala = (tipo === "arte" ? LARGURA_DA_ARTE_PNG : LARGURA_DA_PREVIA_PNG) / imagem.width;
       const canvas = document.createElement("canvas");
       canvas.width = Math.round(imagem.width * escala);
       canvas.height = Math.round(imagem.height * escala);
@@ -2252,7 +2230,7 @@
       const png = await new Promise(resolver => canvas.toBlob(resolver, "image/png"));
       const link = document.createElement("a");
       link.href = URL.createObjectURL(png);
-      link.download = `arte-${ref.slice(0, 8)}-item${Number(indice) + 1}-${lado}.png`;
+      link.download = `${tipo}-${ref.slice(0, 8)}-item${Number(indice) + 1}-${lado}.png`;
       document.body.appendChild(link);
       link.click();
       link.remove();
@@ -2310,7 +2288,7 @@
 
   listEl.addEventListener("click", (e) => {
     const trackBtn = e.target.closest(".save-tracking-btn");
-    const labelBtn = e.target.closest(".generate-label-btn");
+    const producaoBtn = e.target.closest(".abrir-na-producao-btn");
     const deliveredBtn = e.target.closest(".mark-delivered-btn");
     const resendBtn = e.target.closest(".resend-notice-btn");
     const avaliacaoBtn = e.target.closest(".pedir-avaliacao-btn");
@@ -2370,10 +2348,9 @@
       if(input && feedbackEl) saveTracking(ref, input.value.trim(), feedbackEl);
       return;
     }
-    if(labelBtn){
-      const ref = labelBtn.dataset.ref;
-      const feedbackEl = listEl.querySelector(`[data-ref-feedback="${ref}"]`);
-      if(feedbackEl) generateLabel(ref, feedbackEl, labelBtn);
+    if(producaoBtn){
+      switchTab("producao");
+      window.ArteAdminProducao.abrir(producaoBtn.dataset.ref);
       return;
     }
     if(deleteBtn){
@@ -2732,18 +2709,18 @@
   }
 
   const ajudantesDaProducao = {
-    escapeHTML, formatMoney, formatDate, fetchWithTimeout, copiarTexto, whatsappUrl, whatsappPostagemUrl,
-    mascararCep, mascararCpf, baixarArtePng, abrirPreviaDoPedido, saveTracking, generateLabel, conferirEntrega,
+    formatMoney, fetchWithTimeout, copiarTexto, whatsappUrl, whatsappPostagemUrl, mascararCep, baixarArtePng,
     verPedidoCompleto, recarregar: () => recarregarPedidos(),
   };
 
-  function renderProducao(orders, diasDeProducao){
-    window.ArteAdminProducao?.render(orders, { diasDeProducao, ajudantes: ajudantesDaProducao });
+  function renderProducao(orders){
+    window.ArteAdminProducao?.render(orders, { ajudantes: ajudantesDaProducao });
   }
 
   async function recarregarPedidos(){
     try{
-      const res = await fetchWithTimeout("/api/admin/orders");
+      const res = await fetchWithTimeout("/api/admin/orders", {}, 20000);
+      if(res.status === 401 || res.status === 403){ loadDashboard(); return false; }
       if(!res.ok) throw new Error(`HTTP ${res.status}`);
       const dados = await res.json();
       const orders = Array.isArray(dados.orders) ? dados.orders : [];
@@ -2752,10 +2729,11 @@
       renderOrders(pedidosDaSituacao(situacaoDePedidos));
       renderPendingCarts(orders);
       renderStats(dados.stats || { totalRevenue: 0, totalOrders: 0 });
-      renderProducao(orders, dados.diasDeProducao);
+      renderProducao(orders);
+      return true;
     }catch(err){
-      console.error("Erro ao atualizar os pedidos:", err);
-      loadDashboard();
+      console.warn("Não deu para atualizar os pedidos agora:", err);
+      return false;
     }
   }
 
@@ -2812,7 +2790,7 @@
       todosOsPedidos = orders;
       atualizarContagemDeSituacoes();
       renderOrders(pedidosDaSituacao(situacaoDePedidos));
-      renderProducao(orders, ordersData.diasDeProducao);
+      renderProducao(orders);
 
       const customers = Array.isArray(customersData.customers) ? customersData.customers : [];
       const subscribers = Array.isArray(leadsData.subscribers) ? leadsData.subscribers : [];
@@ -2920,7 +2898,7 @@
 
   const avaliacoesListaEl = document.getElementById("avaliacoesLista");
   const avaliacoesVazioEl = document.getElementById("avaliacoesVazio");
-  const avaliacoesContadorEl = document.getElementById("avaliacoesContador");
+  const avaliacoesContadores = document.querySelectorAll("[data-contador-avaliacoes]");
   const ROTULO_STATUS_AVALIACAO = { pendente: "Aguardando você", publicada: "Publicada", oculta: "Oculta" };
 
   function estrelasTexto(nota){
@@ -2966,8 +2944,10 @@
       avaliacoesListaEl.classList.toggle("d-none", lista.length === 0);
       avaliacoesListaEl.innerHTML = lista.map(cartaoAvaliacao).join("");
       const pendentes = Number(dados.pendentes) || 0;
-      avaliacoesContadorEl.textContent = String(pendentes);
-      avaliacoesContadorEl.classList.toggle("d-none", pendentes === 0);
+      avaliacoesContadores.forEach(contador => {
+        contador.textContent = String(pendentes);
+        contador.classList.toggle("d-none", pendentes === 0);
+      });
     }catch{
       avaliacoesVazioEl.classList.remove("d-none");
       avaliacoesVazioEl.querySelector("p").textContent = "Não consegui carregar as avaliações agora.";
