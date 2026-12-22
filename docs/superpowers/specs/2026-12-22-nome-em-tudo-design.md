@@ -12,7 +12,7 @@ completo e bonito sem as fotos, e recebê-las sem novo trabalho de design.
 
 ## O que o Caio decidiu
 
-- Abertura: a pessoa digita um nome e a loja inteira aparece com ele.
+- Primeiro banner: a pessoa digita um nome e a loja inteira aparece com ele.
 - Logo abaixo: presente guiado ("Para quem é o presente?").
 - Fotos novas entram só depois.
 - **Os banners e as seções que já existem ficam.** O novo soma, não substitui.
@@ -44,7 +44,7 @@ a caneca enquanto a pessoa digita, ou a página travar ao digitar.
 | B. Presente guiado na abertura | ajuda o indeciso | um toque a mais antes dos produtos |
 | C. Catálogo de fotos | impacto visual | depende das fotos |
 
-**Escolhido: A na abertura e B logo abaixo.** O C volta a ser possível com as
+**Escolhido: A no primeiro banner e B logo abaixo.** O C volta a ser possível com as
 fotos prontas.
 
 ## A nova página inicial, na ordem
@@ -64,11 +64,7 @@ fotos prontas.
      lugar ao desenho da peça, com o nome digitado quando ela leva nome, até
      chegar a foto do Caio.
 2. **Vantagens** (fica): frete, parcelas, Pix e dúvidas.
-3. **Escolha por tipo** (fica), com os desenhos no lugar dos prints.
-4. **Mais pedidas** (fica, com as abas atuais). Com nome digitado, o título vira
-   "Mais pedidas com o nome Lara". São 6 produtos por aba no celular, para dar
-   espaço ao que é novo.
-5. **Para quem é o presente?** É a seção "Para cada momento" melhorada: os
+3. **Para quem é o presente?** É a seção "Para cada momento" melhorada: os
    adesivos redondos continuam e agora, ao tocar, aparecem três ideias ali mesmo
    e "Ver tudo para…". Oito opções: Mãe, Pai, Professora, Padrinhos, Namorados,
    Noivos, Aniversário e Empresa.
@@ -82,6 +78,10 @@ fotos prontas.
      nome. O exemplo **não** vai para a página do produto: o campo abre vazio,
      para ninguém comprar "Mãe" sem querer.
    - Empresa mostra as ideias e o botão de orçamento no WhatsApp.
+4. **Escolha por tipo** (fica), com os desenhos no lugar dos prints.
+5. **Mais pedidas** (fica, com as abas atuais). Com nome digitado, o título vira
+   "Mais pedidas com o nome Lara". São 6 produtos por aba no celular, para dar
+   espaço ao que é novo.
 6. **Avaliações** (fica), só quando existirem de verdade.
 7. **Veja como fica antes de comprar** (fica): a demonstração e os três passos.
 8. **Ipês Brasília** (fica), com desenhos em quadros retangulares no lugar dos
@@ -165,7 +165,7 @@ Sem estes pontos o design fica pronto, mas a divulgação é arriscada:
 ## Escolhas do Claude, para o Caio conferir
 
 - O banner do nome é o primeiro e dura mais que os outros.
-- A caneca da abertura é a de alça colorida (R$ 45), por ter cores para brincar.
+- A caneca do primeiro banner é a de alça colorida (R$ 45), por ter cores para brincar.
 - Os cartões perdem a flor e ficam só com o nome, iguais à página do produto.
 - Acessórios sem foto viram cartão de texto, em vez de um desenho errado.
 - As palavras de exemplo do presente guiado.
