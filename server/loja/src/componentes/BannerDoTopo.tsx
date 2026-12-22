@@ -24,7 +24,16 @@ function SeloFeitoAMao() {
 function CenaDoSlide({ slide, nome, primeira, perto, pecaDaFrente }: { slide: FotoDestaque; nome: string; primeira: boolean; perto: boolean; pecaDaFrente?: string }) {
   const texto = nome || slide.exemplo;
   const ultima = slide.pecas.length - 1;
-  const cor = pecaDaFrente && pecaDaFrente !== slide.pecas[ultima].peca ? `_${pecaDaFrente}` : "";
+  const corPedida = pecaDaFrente && pecaDaFrente !== slide.pecas[ultima].peca ? `_${pecaDaFrente}` : "";
+  const [cor, setCor] = useState(corPedida);
+  useEffect(() => {
+    if (corPedida === cor) return;
+    let atual = true;
+    const imagem = new Image();
+    imagem.src = `/img/prateleira/${window.matchMedia("(max-width: 759px)").matches ? "bannerM" : "bannerD"}_${slide.parede}${corPedida}.webp`;
+    void imagem.decode().catch(() => {}).then(() => { if (atual) setCor(corPedida); });
+    return () => { atual = false; };
+  }, [corPedida]);
   return (
     <>
       <picture>
