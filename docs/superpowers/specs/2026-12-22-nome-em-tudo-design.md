@@ -86,11 +86,19 @@ Prévia feita sobre o site real: `2026-12-22-previa-computador.png` e
      computador há um vaso de ipê à esquerda e caixas de presente à direita; no
      tablet e no celular ficam só a prateleira e as peças, para sobrar espaço.
    - "para a mãe" em letra cursiva no alto, três peças apoiadas em cima da
-     madeira com sombra de contato, e nome e preço em etiquetas de papel
-     penduradas na prateleira. Embaixo, o botão "Ver tudo para a mãe", que leva
+     madeira com sombra de contato, e nome e preço em etiquetas de presente
+     (cantos recortados, filete, ilhós e cordão) penduradas na prateleira. Embaixo, o botão "Ver tudo para a mãe", que leva
      à categoria.
    - Uma ponta liga o cenário ao adesivo escolhido no computador e se move com
      a escolha. Em telas de até 800 px ela some.
+   - **Animação ao rolar:** quando a prateleira aparece, as peças caem e pousam
+     uma a uma e cada placa desce de trás da madeira pelo cordão, passa um
+     pouco do ponto e volta. Depois disso, rolar a página balança as placas
+     (no máximo 7 graus) e elas param sozinhas. Só gasta processamento
+     enquanto algo se mexe na tela. Com movimento reduzido, ou sem
+     JavaScript, tudo aparece parado no lugar.
+   - Visual e animação testados: `2026-12-22-prateleira/prateleira.css` e
+     `prateleira.js`, para levar à loja em React.
    - O fundo são duas imagens prontas (computador e celular), feitas em 3D com o
      Three.js que o projeto já tem. O celular não monta 3D nenhum. A cena e as
      imagens estão em `2026-12-22-prateleira/`; para refazer:
