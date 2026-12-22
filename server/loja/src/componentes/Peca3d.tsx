@@ -10,12 +10,14 @@ export const CENAS = {
 } as const;
 
 export type NomeDaCena = keyof typeof CENAS;
-export type Posicao = readonly [number, number];
+export type Posicao = readonly [centro: number, escala: number, frente?: number];
 
-function lugarNaCena(cena: NomeDaCena, [centro, escala]: Posicao): [string, string, string] {
+const DESCE_NA_FRENTE = Math.sin((12 * Math.PI) / 180);
+
+function lugarNaCena(cena: NomeDaCena, [centro, escala, frente = 0]: Posicao): [string, string, string] {
   const [largura, altura, base] = CENAS[cena];
   const w = (3.945 * escala) / largura;
-  return [centro - (w * 0.55) / 1.5, (base - 2.4985 * escala) / altura, w].map(v => `${(v * 100).toFixed(2)}%`) as [string, string, string];
+  return [centro - (w * 0.55) / 1.5, (base - 2.4985 * escala + frente * DESCE_NA_FRENTE) / altura, w].map(v => `${(v * 100).toFixed(2)}%`) as [string, string, string];
 }
 
 interface LugarDoNome { arco?: string; posicao?: string; largura: number; letra: number; claro?: boolean }
@@ -41,6 +43,7 @@ const LUGARES: Record<string, LugarDoNome[]> = {
   "chopp": [{ arco: "M23 65A24 4.9 0 0 0 71 65", largura: 42, letra: 22 }],
   "botton": [{ posicao: "translate(55 71)", largura: 50, letra: 24 }],
   "presente": [],
+  "buque": [],
   "ipe-amarelo": [],
   "ipe-rosa": [],
 };
@@ -84,27 +87,35 @@ export function NomeNaPeca({ peca, nome }: { peca: string; nome: string }) {
 
 export const imagemDaPeca = (modo: "larga" | "estreita" | "mini" | "verso", peca: string) => `/img/prateleira/${modo}-${peca}.webp`;
 
-export function Peca({ peca, cena, em, noCelular, modo = "mini", tamanhos, classe = "", prioridade = false, rotulo, children }: {
+interface Lugar {
   peca: string;
   cena: NomeDaCena;
   em: Posicao;
   noCelular?: { cena: NomeDaCena; em: Posicao };
-  modo?: "mini" | "larga" | "verso";
-  tamanhos?: string;
   classe?: string;
-  prioridade?: boolean;
   rotulo?: string;
   children?: ReactNode;
-}) {
+}
+
+export function LugarNaCena({ peca, cena, em, noCelular, classe = "", rotulo, children }: Lugar) {
   const [x, y, w] = lugarNaCena(cena, em);
   const [xm, ym, wm] = noCelular ? lugarNaCena(noCelular.cena, noCelular.em) : [x, y, w];
   const estilo = { "--x": x, "--y": y, "--w": w, "--xm": xm, "--ym": ym, "--wm": wm } as CSSProperties;
+  return <span className={`peca3d${classe ? ` ${classe}` : ""}`} style={estilo} data-peca={peca} role={rotulo ? "img" : undefined} aria-label={rotulo}>{children}</span>;
+}
+
+export function Peca({ modo = "mini", tamanhos, prioridade = false, children, ...lugar }: Lugar & {
+  modo?: "mini" | "larga" | "verso";
+  tamanhos?: string;
+  prioridade?: boolean;
+}) {
+  const { peca } = lugar;
   const conjunto = modo === "larga" ? `${imagemDaPeca("mini", peca)} 560w, ${imagemDaPeca("larga", peca)} 789w` : undefined;
   return (
-    <span className={`peca3d${classe ? ` ${classe}` : ""}`} style={estilo} data-peca={peca} role={rotulo ? "img" : undefined} aria-label={rotulo}>
+    <LugarNaCena {...lugar}>
       <img src={imagemDaPeca(modo, peca)} srcSet={conjunto} sizes={conjunto ? tamanhos : undefined} alt="" width={789} height={684} loading={prioridade ? "eager" : "lazy"} decoding="async" />
       {children}
-    </span>
+    </LugarNaCena>
   );
 }
 

@@ -6,6 +6,7 @@ const produtoUrl = require("../js/produto-url.js");
 const marca = require("../marca.json");
 const estampas = require("./estampas.js");
 const { ocasioesDePresente } = require("./presentes.js");
+const { PECAS_DO_BANNER } = require("./cenas-do-banner.js");
 
 const POR_PAGINA = 24;
 const NA_VITRINE = 8;
@@ -131,24 +132,19 @@ function dadosDaLoja(visiveis){
 
 const TIPOS_DO_TOPO = [
   {
-    src: "/img/provisorias/canecas-alca-colorida.jpg", legenda: "Canecas", link: "/categoria/canecas", titulo: "Canecas com o seu nome", frase: "do jeito que você imaginou", botao: "Criar a minha", exemplo: "Seu nome", parede: "rosa",
-    pecas: [{ peca: "caneca-amarela", larga: [0.555, 0.8], estreita: [0.2, 0.5] }, { peca: "caneca-rosa", larga: [0.705, 1.02], estreita: [0.5, 0.68] }],
+    src: "/img/provisorias/canecas-alca-colorida.jpg", legenda: "Canecas", link: "/categoria/canecas", titulo: "Canecas com o seu nome", frase: "do jeito que você imaginou", botao: "Criar a minha", exemplo: "Seu nome", parede: "rosa", pecas: PECAS_DO_BANNER.rosa,
   },
   {
-    src: "/img/provisorias/xicaras-casamento.jpg", legenda: "feito para eles", link: "/categoria/xicaras-e-kits", titulo: "Casamentos e padrinhos", frase: "lembrança que fica", botao: "Ver xícaras e kits", exemplo: "Os noivos", parede: "creme",
-    pecas: [{ peca: "torre", larga: [0.56, 1], estreita: [0.24, 0.66] }, { peca: "xicara", larga: [0.71, 0.9], estreita: [0.55, 0.62] }],
+    src: "/img/provisorias/xicaras-casamento.jpg", legenda: "feito para eles", link: "/categoria/xicaras-e-kits", titulo: "Casamentos e padrinhos", frase: "lembrança que fica", botao: "Ver xícaras e kits", exemplo: "Os noivos", parede: "creme", pecas: PECAS_DO_BANNER.creme,
   },
   {
-    src: "/img/provisorias/garrafa-professores.jpg", legenda: "Garrafas", link: "/categoria/garrafas-e-termicos", titulo: "Garrafas personalizadas", frase: "para o dia a dia", botao: "Ver garrafas", exemplo: "Seu nome", parede: "salvia",
-    pecas: [{ peca: "garrafa-inox", larga: [0.54, 1], estreita: [0.17, 0.68] }, { peca: "garrafa-rosa", larga: [0.645, 1], estreita: [0.38, 0.68] }, { peca: "copo", larga: [0.75, 0.95], estreita: [0.59, 0.62] }],
+    src: "/img/provisorias/garrafa-professores.jpg", legenda: "Garrafas", link: "/categoria/garrafas-e-termicos", titulo: "Garrafas personalizadas", frase: "para o dia a dia", botao: "Ver garrafas", exemplo: "Seu nome", parede: "salvia", pecas: PECAS_DO_BANNER.salvia,
   },
   {
-    src: "/img/provisorias/ipe-amarelo.jpg", legenda: "Ipês Brasília", link: "/categoria/ipes-brasilia", molde: "flor", titulo: "Ipês de Brasília", frase: "brasiliense de coração", botao: "Ver coleção", exemplo: "", parede: "azul",
-    pecas: [{ peca: "ipe-rosa", larga: [0.555, 0.82], estreita: [0.2, 0.56] }, { peca: "ipe-amarelo", larga: [0.7, 1.04], estreita: [0.51, 0.72] }],
+    src: "/img/provisorias/ipe-amarelo.jpg", legenda: "Ipês Brasília", link: "/categoria/ipes-brasilia", molde: "flor", titulo: "Ipês de Brasília", frase: "brasiliense de coração", botao: "Ver coleção", exemplo: "", parede: "azul", pecas: PECAS_DO_BANNER.azul,
   },
   {
-    src: "/img/provisorias/caneca-caixa-presente.jpg", legenda: "Presentes", link: "/categoria/acessorios-e-embalagens", molde: "caixa", titulo: "Presentes prontos", frase: "com laço e cartão", botao: "Ver presentes", exemplo: "Seu nome", parede: "caramelo",
-    pecas: [{ peca: "presente", larga: [0.55, 1.05], estreita: [0.21, 0.68] }, { peca: "caneca-coracao", larga: [0.695, 0.95], estreita: [0.49, 0.62] }],
+    src: "/img/provisorias/caneca-caixa-presente.jpg", legenda: "Presentes", link: "/categoria/acessorios-e-embalagens", molde: "caixa", titulo: "Presentes prontos", frase: "com laço e cartão", botao: "Ver presentes", exemplo: "Seu nome", parede: "caramelo", pecas: PECAS_DO_BANNER.caramelo,
   },
 ];
 

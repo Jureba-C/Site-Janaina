@@ -6,7 +6,7 @@ import { CampoNome } from "./CampoNome";
 import { Foto } from "./Foto";
 import { Icone } from "./Icone";
 import { Florzinha } from "./Marca";
-import { NomeNaPeca, Peca } from "./Peca3d";
+import { LugarNaCena, NomeNaPeca } from "./Peca3d";
 
 function SeloFeitoAMao() {
   const id = `selo-${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
@@ -23,25 +23,23 @@ function SeloFeitoAMao() {
 
 function CenaDoSlide({ slide, nome, primeira, perto, pecaDaFrente }: { slide: FotoDestaque; nome: string; primeira: boolean; perto: boolean; pecaDaFrente?: string }) {
   const texto = nome || slide.exemplo;
+  const ultima = slide.pecas.length - 1;
+  const cor = pecaDaFrente && pecaDaFrente !== slide.pecas[ultima].peca ? `_${pecaDaFrente}` : "";
   return (
     <>
       <picture>
-        <source media="(max-width: 759px)" srcSet={`/img/prateleira/bannerM_${slide.parede}.webp`} />
-        <img className="cena-fundo" src={`/img/prateleira/bannerD_${slide.parede}.webp`} alt="" fetchPriority={primeira ? "high" : undefined} loading={perto ? "eager" : "lazy"} decoding="async" />
+        <source media="(max-width: 759px)" srcSet={`/img/prateleira/bannerM_${slide.parede}${cor}.webp`} />
+        <img className="cena-fundo" src={`/img/prateleira/bannerD_${slide.parede}${cor}.webp`} alt="" fetchPriority={primeira ? "high" : undefined} loading={perto ? "eager" : "lazy"} decoding="async" />
       </picture>
       <figure className="banner-foto" aria-hidden="true">
         <i />
         <Foto src={slide.src} alt="" sizes="(max-width: 759px) 24vw, 160px" largura={198} altura={220} />
         <figcaption className="cursiva">{slide.legenda}</figcaption>
       </figure>
-      {slide.pecas.map(({ peca, larga, estreita }, i) => {
-        const mostrada = i === slide.pecas.length - 1 && pecaDaFrente ? pecaDaFrente : peca;
-        return (
-          <Peca key={`${i}-${mostrada}`} peca={mostrada} cena="bannerD" em={larga} noCelular={{ cena: "bannerM", em: estreita }} modo="larga" tamanhos="(max-width: 759px) 70vw, 36vw" classe={mostrada === peca ? "" : "peca-troca"} prioridade={perto}>
-            {texto ? <NomeNaPeca peca={mostrada} nome={texto} /> : null}
-          </Peca>
-        );
-      })}
+      {texto ? slide.pecas.map(({ peca, larga, estreita }, i) => {
+        const mostrada = i === ultima && pecaDaFrente ? pecaDaFrente : peca;
+        return <LugarNaCena key={i} peca={mostrada} cena="bannerD" em={larga} noCelular={{ cena: "bannerM", em: estreita }}><NomeNaPeca peca={mostrada} nome={texto} /></LugarNaCena>;
+      }) : null}
     </>
   );
 }

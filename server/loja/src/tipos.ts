@@ -146,7 +146,7 @@ export interface FotoDestaque {
   botao: string;
   exemplo: string;
   parede: string;
-  pecas: { peca: string; larga: [number, number]; estreita: [number, number] }[];
+  pecas: { peca: string; larga: [number, number, number]; estreita: [number, number, number] }[];
 }
 
 export interface Avaliacao {

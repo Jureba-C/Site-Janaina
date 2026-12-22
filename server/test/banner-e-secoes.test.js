@@ -8,6 +8,8 @@ const TMP_DB = path.join(os.tmpdir(), `plc-banner-${process.pid}-${Date.now()}.d
 process.env.DB_PATH = TMP_DB;
 const catalogo = require("../lib/catalogo.js");
 const dados = require("../lib/loja-dados.js");
+const { CENAS_DO_BANNER } = require("../lib/cenas-do-banner.js");
+const { PECAS_3D } = require("../js/pecas-3d.js");
 
 const original = catalogo.effectiveProduct;
 let mudancas = {};
@@ -60,11 +62,12 @@ test("a foto da loja troca o print no quadrinho do banner", () => {
   assert.equal(ipes().src, "/api/products/photos/9");
 });
 
-test("todo banner tem os dois cenários e as peças prontas em imagem", () => {
+test("todo banner tem a cena pronta no celular e no computador, em todas as cores de alça", () => {
   const existe = (nome) => fs.existsSync(path.join(__dirname, "..", "img", "prateleira", `${nome}.webp`));
+  assert.deepEqual(CENAS_DO_BANNER.filter(c => !existe(c.nome)).map(c => c.nome), []);
   for(const d of inicio().destaques){
     assert.ok(existe(`bannerD_${d.parede}`) && existe(`bannerM_${d.parede}`), d.parede);
-    for(const { peca } of d.pecas) assert.ok(existe(`larga-${peca}`) && existe(`mini-${peca}`), peca);
+    for(const { peca } of d.pecas) assert.ok(PECAS_3D.includes(peca), peca);
   }
 });
 

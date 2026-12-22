@@ -1158,13 +1158,17 @@ svg.galeria-previa { overflow: visible; }
   .banner-acao .campo-nome button { right: 0; }
   .banner-botao { min-height: 48px; padding-inline: 16px; }
   .banner-cores { justify-content: center; }
-  .banner-foto { right: 5cqw; top: 29.5cqw; width: 23cqw; padding: 1.6cqw 1.6cqw 0; }
-  .banner-foto figcaption { font-size: 4.6cqw; line-height: 1.55; }
+  .banner-foto { right: 5cqw; top: 33cqw; width: 21cqw; padding: 1.4cqw 1.4cqw 0; }
+  .banner-foto figcaption { font-size: 3.9cqw; line-height: 1.7; }
+  .banner-so-botao .banner-botao { position: relative; }
+  .banner-so-botao .banner-botao::before, .banner-so-botao .banner-botao::after { content: ""; position: absolute; bottom: calc(100% - 3px); width: 3px; height: 10.5cqw; border-radius: 2px; background: repeating-linear-gradient(-35deg, #D9B27C 0 3px, #A97B45 3px 5px); box-shadow: 3px 3px 3px rgba(70, 30, 10, .28); }
+  .banner-so-botao .banner-botao::before { left: 18%; } .banner-so-botao .banner-botao::after { right: 18%; }
   .banner-foto i { top: -2.4cqw; width: 12cqw; height: 4.6cqw; }
   .banner-selo, .banner-seta { display: none; }
   .banner-pontos { left: 50%; bottom: 24.9%; translate: -50% 0; }
   .banner-pontos button { height: 22px; }
 }
+@media (max-width: 345px) { .banner-acao .campo-nome ~ .banner-botao svg { display: none; } }
 @media (max-width: 379px) {
   .banner-cores span { display: none; }
   .banner-cores input { height: 38px; }

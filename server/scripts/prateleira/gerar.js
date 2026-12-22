@@ -3,6 +3,7 @@ const path = require("node:path");
 const playwright = require("playwright");
 const sharp = require("sharp");
 const { PECAS } = require("../../lib/presentes.js");
+const { CENAS_DO_BANNER } = require("../../lib/cenas-do-banner.js");
 const { PECAS_3D, PECAS_COM_VERSO } = require("../../js/pecas-3d.js");
 
 const RAIZ = path.join(__dirname, "..", "..");
@@ -10,7 +11,7 @@ const DESTINO = path.join(RAIZ, "img", "prateleira");
 const CENAS = [
   "estreita", "presente_rosa", "trio_azul", "palco_rosa", "cartao_rosa", "cartao_creme",
   ...["pedidoD", "pedidoM"].flatMap(v => [`${v}_creme`, `${v}_salvia`]),
-  ...["bannerD", "bannerM"].flatMap(v => ["rosa", "creme", "salvia", "azul", "caramelo"].map(cor => `${v}_${cor}`)),
+  ...CENAS_DO_BANNER.map(c => c.nome),
 ];
 const LARGURA_DA_MINI = 560;
 
@@ -23,7 +24,8 @@ async function gerar(navegador, nome){
     const arquivo = caminho.startsWith("/three/") ? path.join(RAIZ, "node_modules", caminho) : path.join(__dirname, "cena.html");
     rota.fulfill({ body: fs.readFileSync(arquivo), contentType: arquivo.endsWith(".js") ? "text/javascript" : "text/html" });
   });
-  await pagina.goto(`http://cena.local/#${nome.replace("-", ":")}`);
+  const banner = CENAS_DO_BANNER.find(c => c.nome === nome);
+  await pagina.goto(`http://cena.local/#${banner ? `${nome}::${banner.pecas.map(p => p.join(",")).join(";")}` : nome.replace("-", ":")}`);
   await pagina.waitForFunction("window.pronto", null, { timeout: 90000 }).catch(() => { throw new Error(`${nome}: ${erros.join("; ") || "a cena não terminou"}`); });
   const imagem = await pagina.evaluate("saida.toDataURL('image/png')");
   await pagina.close();
