@@ -160,10 +160,6 @@
 
   const statsRowEl = document.getElementById("statsRow");
   const productsTableBodyEl = document.getElementById("productsTableBody");
-  const stateEmpty = document.getElementById("adminEmpty");
-  const listEl = document.getElementById("adminList");
-  const pendingCartsSectionEl = document.getElementById("pendingCartsSection");
-  const pendingCartsListEl = document.getElementById("pendingCartsList");
   const messagesListEl = document.getElementById("messagesList");
   const couponsTableBodyEl = document.getElementById("couponsTableBody");
   const newCouponFormEl = document.getElementById("newCouponForm");
@@ -180,8 +176,6 @@
       "admin-gate-active", target === stateTwoFactor || target === stateRecovery
     );
   }
-
-
 
   async function pedirQrCode(corpo){
     const res = await fetch("/api/admin/2fa/setup", {
@@ -295,7 +289,6 @@
   });
   document.getElementById("tfaDoneBtn")?.addEventListener("click", () => loadDashboard());
 
-  const ETAPAS_DA_PRODUCAO = new Set(["aprovar", "produzir", "pronto", "enviado"]);
   const tabButtons = [...document.querySelectorAll("[data-tab]")];
   const tabPanels = [...document.querySelectorAll(".admin-tab-panel")];
 
@@ -309,7 +302,8 @@
       if(ativo) btn.setAttribute("aria-current", "page"); else btn.removeAttribute("aria-current");
     });
     tabPanels.forEach(panel => panel.classList.toggle("d-none", panel !== target));
-    window.ArteAdminProducao?.aoTrocarDeAba();
+    window.ArteAdminProducao.aoTrocarDeAba();
+    window.ArteAdminPedidos.aoTrocarDeAba();
   }
 
   tabButtons.forEach(btn => btn.addEventListener("click", () => {
@@ -513,9 +507,6 @@
     );
   }
 
-  const PENDING_CART_MIN_AGE_MS = 60 * 60 * 1000;
-  const PENDING_CART_MAX_AGE_MS = 14 * 24 * 60 * 60 * 1000;
-
   function whatsappDigitsWithCountryCode(phone){
     let digits = String(phone || "").replace(/\D/g, "");
     if(!digits) return "";
@@ -527,18 +518,6 @@
     const phoneDigits = whatsappDigitsWithCountryCode(phone);
     if(!phoneDigits) return null;
     return `https://api.whatsapp.com/send?phone=${phoneDigits}&text=${encodeURIComponent(message)}`;
-  }
-
-  function whatsappRecoveryUrl(order){
-    const firstName = String(order.customer?.nome || "").trim().split(" ")[0] || "";
-    const itemNames = order.items.map(i => i.name).join(", ");
-    const msg = `Olá${firstName ? " " + firstName : ""}! Vi que você começou uma compra (${itemNames}) aqui na Arte Canecas e queria saber se posso ajudar a finalizar 💗`;
-    return whatsappUrl(order.customer?.telefone, msg);
-  }
-
-  const WHATSAPP_POST_SALE_MESSAGE = "Olá, recebemos o seu pedido na Arte Canecas e estamos à disposição para qualquer dúvida.";
-  function whatsappContactUrl(order){
-    return whatsappUrl(order.customer?.telefone, WHATSAPP_POST_SALE_MESSAGE);
   }
 
   function descricaoDoPedido(order){
@@ -571,69 +550,6 @@
     ].join("\n");
     return whatsappUrl(order.customer?.telefone, msg);
   }
-
-  function textoDoAviso(order){
-    const aviso = order.avisoDePostagem;
-    if(!order.trackingCode) return "";
-    if(!aviso) return `<span class="aviso-postagem is-pendente"><i class="bi bi-hourglass-split me-1"></i>Cliente ainda não avisada</span>`;
-    if(aviso.enviadoEm) return `<span class="aviso-postagem is-enviado"><i class="bi bi-check-circle me-1"></i>Cliente avisada em ${escapeHTML(formatDate(aviso.enviadoEm))}</span>`;
-    if(aviso.ultimoErro) return `<span class="aviso-postagem is-erro"><i class="bi bi-exclamation-triangle me-1"></i>Não consegui avisar: ${escapeHTML(aviso.ultimoErro)}</span>`;
-    return `<span class="aviso-postagem is-pendente"><i class="bi bi-hourglass-split me-1"></i>Aviso na fila para envio</span>`;
-  }
-
-  function renderPendingCarts(orders){
-    const now = Date.now();
-    const pending = orders.filter(o => {
-      if(o.status !== "pendente") return false;
-      const age = now - o.createdAt;
-      return age >= PENDING_CART_MIN_AGE_MS && age <= PENDING_CART_MAX_AGE_MS;
-    });
-
-    if(!pending.length){
-      pendingCartsSectionEl.classList.add("d-none");
-      return;
-    }
-    pendingCartsSectionEl.classList.remove("d-none");
-    pendingCartsListEl.innerHTML = pending.map(order => {
-      const recoveryUrl = whatsappRecoveryUrl(order);
-      return `
-      <div class="order-card">
-        <div class="d-flex align-items-start flex-wrap gap-2 mb-2">
-          <div>
-            <div class="fw-semibold">${escapeHTML(order.customer?.nome || "Cliente")}</div>
-            <div class="small text-ink-soft">Iniciado em ${formatDate(order.createdAt)}</div>
-          </div>
-          <span class="order-status order-status-pending ms-auto">${escapeHTML(order.items.length)} ${order.items.length === 1 ? "item" : "itens"} — ${formatMoney(order.total)}</span>
-        </div>
-        <div class="d-flex flex-wrap gap-2">
-          ${recoveryUrl ? `
-          <a href="${recoveryUrl}" target="_blank" rel="noopener noreferrer" class="btn-outline-blush">
-            <i class="bi bi-whatsapp me-1"></i>Chamar no WhatsApp
-          </a>` : ""}
-          <button type="button" class="btn-outline-blush delete-order-btn" data-ref="${escapeHTML(order.reference)}"><i class="bi bi-trash3 me-1"></i>Apagar carrinho</button>
-        </div>
-      </div>
-    `;
-    }).join("");
-  }
-
-  async function deleteOrderWithConfirm(reference, onSuccess){
-    if(!confirm("Apagar este pedido? Essa ação não pode ser desfeita.")) return;
-    try{
-      const res = await fetchWithTimeout(`/api/admin/orders/${encodeURIComponent(reference)}`, { method: "DELETE" });
-      const data = await res.json().catch(() => ({}));
-      if(!res.ok) throw new Error(data.error || "Não foi possível apagar o pedido.");
-      onSuccess?.();
-    }catch(err){
-      alert(err.message || "Não foi possível apagar o pedido agora.");
-    }
-  }
-
-  pendingCartsListEl.addEventListener("click", (e) => {
-    const btn = e.target.closest(".delete-order-btn");
-    if(!btn) return;
-    deleteOrderWithConfirm(btn.dataset.ref, () => loadDashboard());
-  });
 
   async function deleteContactMessageWithConfirm(id, onSuccess){
     if(!confirm("Apagar esta mensagem? Essa ação não pode ser desfeita.")) return;
@@ -1779,436 +1695,12 @@
     return d.length === 8 ? `${d.slice(0,5)}-${d.slice(5)}` : (valor || "");
   }
 
-  function camposDoCliente(order){
-    const a = order.address || {};
-    const c = order.customer || {};
-    return [
-      ["Nome", c.nome || a.nome],
-      ["CPF", mascararCpf(c.cpf || a.cpf)],
-      ["Telefone", c.telefone || a.telefone],
-      ["CEP", mascararCep(a.cep)],
-      ["Rua", a.rua],
-      ["Número", a.numero],
-      ["Complemento", a.complemento],
-      ["Bairro", a.bairro],
-      ["Cidade", a.cidade],
-      ["UF", a.uf],
-      ["E-mail da conta", c.email],
-    ].filter(([, valor]) => valor != null && String(valor).trim() !== "");
-  }
-
-  function linhaCopiavel(rotulo, valor){
-    const texto = String(valor);
-    return `
-      <div class="order-field">
-        <span class="order-field-label">${escapeHTML(rotulo)}</span>
-        <span class="order-field-value">${escapeHTML(texto)}</span>
-        <button type="button" class="copy-field-btn" data-copiar="${escapeHTML(texto)}"
-                aria-label="Copiar ${escapeHTML(rotulo.toLowerCase())}" title="Copiar ${escapeHTML(rotulo.toLowerCase())}">
-          <i class="bi bi-clipboard"></i>
-        </button>
-      </div>`;
-  }
-
-  const pedidosAbertos = new Set();
-  const dadosDaClienteAbertos = new Set();
-
-  function proximoPasso(order){
-    if(order.status !== "pago") return null;
-    if(order.shipping?.retirada) return order.fulfillmentStatus === "entregue" ? { texto: "Retirado", cls: "is-pronto" } : { texto: "Retirada na Asa Norte", cls: "is-agora" };
-    if(order.fulfillmentStatus === "entregue") return { texto: "Entregue", cls: "is-pronto" };
-    if(!order.trackingCode) return { texto: "Falta postar", cls: "is-agora" };
-    return { texto: "A caminho", cls: "is-andamento" };
-  }
-
-  function orderCardHTML(order){
-    const status = STATUS_LABELS[order.status] || { label: escapeHTML(order.status), cls:"order-status-pending" };
-    const ref = order.reference;
-    const isPaid = order.status === "pago";
-
-    const contactUrl = isPaid ? whatsappContactUrl(order) : null;
-
-    const itemsHtml = order.items.map((item, indice) => `
-      <li class="pedido-item">
-        <div class="d-flex align-items-center justify-content-between gap-3">
-          <span class="d-flex align-items-center gap-2">
-            ${item.photoUrl
-              ? `<img class="admin-product-thumb" src="${escapeHTML(item.photoUrl)}" alt="${escapeHTML(item.name)}" width="44" height="44" loading="lazy">`
-              : BOW_PLACEHOLDER}
-            <span>${item.qty}x ${escapeHTML(item.name)}</span>
-          </span>
-          <span class="flex-shrink-0">${item.unitPrice != null ? formatMoney(item.unitPrice * item.qty) : "—"}</span>
-        </div>
-        ${Array.isArray(item.resumo) && item.resumo.length ? `<dl class="pedido-personalizacao">${item.resumo.map(l => `<div><dt>${escapeHTML(l.rotulo)}</dt><dd>${escapeHTML(l.valor)}</dd></div>`).join("")}</dl>` : ""}
-        ${Array.isArray(item.fotos) && item.fotos.length ? `<div class="pedido-fotos">${item.fotos.map((id, n) => `
-          <a href="/api/personalizacao/fotos/${escapeHTML(id)}?tamanho=original&amp;baixar=1" class="pedido-foto" title="Baixar a foto ${n + 1} original">
-            <img src="/api/personalizacao/fotos/${escapeHTML(id)}" alt="Foto ${n + 1} enviada pela cliente" width="56" height="56" loading="lazy">
-            <span><i class="bi bi-download" aria-hidden="true"></i> original</span>
-          </a>`).join("")}</div>` : ""}
-        ${item.temArte ? `<div class="pedido-arte-acoes">
-          <button type="button" class="btn-outline-blush btn-sm-blush ver-previa-btn" data-ref="${escapeHTML(ref)}" data-indice="${indice}" data-verso="${item.temVerso ? "1" : ""}"><i class="bi bi-eye me-1" aria-hidden="true"></i>Ver prévia</button>
-          <button type="button" class="btn-outline-blush btn-sm-blush baixar-arte-btn" data-ref="${escapeHTML(ref)}" data-indice="${indice}" data-lado="frente"><i class="bi bi-download me-1" aria-hidden="true"></i>Arte da frente (PNG)</button>
-          ${item.temVerso ? `<button type="button" class="btn-outline-blush btn-sm-blush baixar-arte-btn" data-ref="${escapeHTML(ref)}" data-indice="${indice}" data-lado="verso"><i class="bi bi-download me-1" aria-hidden="true"></i>Arte do verso (PNG)</button>` : ""}
-          <a class="btn-blush btn-sm-blush" href="/api/admin/pedidos/${encodeURIComponent(ref)}/itens/${indice}/producao.svg" download><i class="bi bi-vector-pen me-1" aria-hidden="true"></i>Arquivo para Corel / Illustrator (SVG)</a>
-        </div>` : ""}
-      </li>
-    `).join("");
-
-    const passo = proximoPasso(order);
-    const aberto = pedidosAbertos.has(ref);
-    const dadosFechados = !dadosDaClienteAbertos.has(ref);
-    const quem = (order.customer?.nome || order.address?.nome || "").split(" ")[0] || "";
-
-    return `
-      <div class="order-card${aberto ? " is-aberto" : ""}" id="pedido-${escapeHTML(ref)}" data-ref="${escapeHTML(ref)}">
-        <div class="order-card-topo">
-          <button type="button" class="order-card-head" data-ref="${escapeHTML(ref)}"
-                  aria-expanded="${aberto ? "true" : "false"}" aria-controls="corpo-${escapeHTML(ref)}">
-            <i class="bi bi-chevron-right order-card-seta" aria-hidden="true"></i>
-            <span class="order-card-info">
-              <span class="order-card-titulo">#${escapeHTML(ref.slice(0, 8))}${quem ? ` · ${escapeHTML(quem)}` : ""}</span>
-              <span class="order-card-sub">${formatDate(order.createdAt)} · ${formatMoney(order.total)}</span>
-            </span>
-            <span class="order-card-tags">
-              ${order.avaliacao ? `<span class="order-avaliado" title="Nota média que a cliente deu">★ ${escapeHTML(String(order.avaliacao.media).replace(".", ","))}</span>` : ""}
-              ${passo ? `<span class="order-passo ${passo.cls}">${passo.texto}</span>` : ""}
-              <span class="order-status ${status.cls}">${status.label}</span>
-            </span>
-          </button>
-          ${!isPaid ? `<button type="button" class="delete-order-icon-btn delete-order-btn" data-ref="${escapeHTML(ref)}" aria-label="Apagar pedido" title="Apagar pedido"><i class="bi bi-trash3"></i></button>` : ""}
-        </div>
-
-        <div class="order-card-corpo" id="corpo-${escapeHTML(ref)}"${aberto ? "" : " hidden"}>
-        <button type="button" class="dados-toggle${dadosFechados ? "" : " is-aberto"}" data-ref="${escapeHTML(ref)}"
-                aria-expanded="${dadosFechados ? "false" : "true"}" aria-controls="dados-${escapeHTML(ref)}">
-          <i class="bi bi-chevron-right dados-toggle-seta" aria-hidden="true"></i>Dados da cliente
-        </button>
-        <div class="order-fields small mb-3" id="dados-${escapeHTML(ref)}"${dadosFechados ? " hidden" : ""}>
-          ${camposDoCliente(order).map(([rotulo, valor]) => linhaCopiavel(rotulo, valor)).join("")}
-          ${order.shipping?.name ? `<div class="order-field"><span class="order-field-label">Envio</span><span class="order-field-value">${escapeHTML(order.shipping.name)}</span></div>` : ""}
-        </div>
-
-        ${contactUrl ? `
-        <div class="mb-3">
-          <a href="${contactUrl}" target="_blank" rel="noopener noreferrer" class="btn-outline-blush btn-sm-blush" title="Abrir conversa no WhatsApp com o cliente">
-            <i class="bi bi-whatsapp me-1"></i>Contatar via WhatsApp
-          </a>
-        </div>` : ""}
-
-        <ul class="list-unstyled small mb-2">${itemsHtml}</ul>
-
-        ${order.discount > 0 ? `
-        <div class="d-flex justify-content-between small text-blush">
-          <span>Desconto${order.couponCode ? " (" + escapeHTML(order.couponCode) + ")" : ""}</span>
-          <span>-${formatMoney(order.discount)}</span>
-        </div>` : ""}
-        ${order.pixDiscount > 0 ? `
-        <div class="d-flex justify-content-between small text-blush">
-          <span>Desconto Pix</span><span>-${formatMoney(order.pixDiscount)}</span>
-        </div>` : ""}
-
-        <div class="d-flex justify-content-between fw-semibold pt-2 mt-1 border-top" style="border-color:var(--blush-100)!important">
-          <span>Total <span class="fw-normal small text-ink-soft">· ${escapeHTML(PAYMENT_METHOD_LABELS[order.paymentMethod] || "Cartão ou boleto")}</span></span>
-          <span class="text-blush">${formatMoney(order.total)}</span>
-        </div>
-
-        ${isPaid && order.shipping?.retirada ? `
-        <div class="tracking-row mt-3 pt-3 border-top" style="border-color:var(--blush-100)!important">
-          <div class="tracking-bloco">
-            <span class="tracking-bloco-titulo">Retirada na Asa Norte</span>
-            <div class="d-flex gap-2 flex-wrap align-items-center">
-              ${order.fulfillmentStatus === "entregue"
-                ? `<span class="small fw-semibold" style="color:var(--color-success)"><i class="bi bi-check2-circle me-1"></i>Retirado${order.deliveredAt ? " em " + escapeHTML(formatDate(order.deliveredAt)) : ""}</span>`
-                : `<span class="small" style="color:var(--ink-soft)">Combine o dia com a cliente pelo WhatsApp quando ficar pronto.</span>
-              <button type="button" class="btn-outline-blush mark-delivered-btn" data-ref="${escapeHTML(ref)}" title="Marca que a cliente já retirou o pedido"><i class="bi bi-check2-circle me-1"></i>Marcar como retirado</button>`}
-            </div>
-            <span class="small tracking-feedback" data-ref-feedback="${escapeHTML(ref)}" aria-live="polite"></span>
-          </div>
-        </div>` : isPaid ? `
-        <div class="tracking-row mt-3 pt-3 border-top" style="border-color:var(--blush-100)!important">
-          <div class="tracking-bloco">
-            <label class="tracking-bloco-titulo" for="tracking-${escapeHTML(ref)}">Código de rastreio</label>
-            <div class="d-flex gap-2 flex-wrap align-items-center">
-              <input type="text" class="form-control form-control-sm tracking-input" id="tracking-${escapeHTML(ref)}"
-                     value="${escapeHTML(order.trackingCode || "")}" placeholder="Ex.: ME123456789BR" maxlength="60">
-              <button type="button" class="btn-outline-blush save-tracking-btn" data-ref="${escapeHTML(ref)}" title="Comprou a etiqueta no site do Melhor Envio? Cole aqui o código de rastreio que eles deram e salve — a cliente acompanha ao vivo do mesmo jeito.">Salvar</button>
-              ${ETAPAS_DA_PRODUCAO.has(order.etapa) ? `<button type="button" class="btn-outline-blush abrir-na-producao-btn" data-ref="${escapeHTML(ref)}">Abrir na Produção</button>` : ""}
-            </div>
-          </div>
-
-          ${order.trackingCode ? `
-          <div class="tracking-bloco">
-            <span class="tracking-bloco-titulo">Entrega</span>
-            <div class="d-flex gap-2 flex-wrap align-items-center">
-              ${order.fulfillmentStatus === "postado" ? `
-              <button type="button" class="btn-outline-blush check-delivery-btn" data-ref="${escapeHTML(ref)}" title="Pergunta ao Melhor Envio se o pedido já chegou"><i class="bi bi-search me-1"></i>Conferir no Melhor Envio</button>
-              <button type="button" class="btn-outline-blush mark-delivered-btn" data-ref="${escapeHTML(ref)}" title="Marca este pedido como entregue"><i class="bi bi-check2-circle me-1"></i>Marcar como entregue</button>
-              ` : order.fulfillmentStatus === "entregue" ? `<span class="small fw-semibold" style="color:var(--color-success)"><i class="bi bi-check2-circle me-1"></i>Entregue${order.deliveredAt ? " em " + escapeHTML(formatDate(order.deliveredAt)) : ""}</span>` : `<span class="small" style="color:var(--ink-soft)">Aguardando a postagem.</span>`}
-            </div>
-          </div>
-
-          <div class="tracking-bloco">
-            <span class="tracking-bloco-titulo">Aviso à cliente</span>
-            <div class="d-flex gap-2 flex-wrap align-items-center">
-              ${whatsappPostagemUrl(order) ? `
-              <a class="btn-outline-blush" href="${escapeHTML(whatsappPostagemUrl(order))}" target="_blank" rel="noopener" title="Abre a conversa com a cliente já com o código e o link"><i class="bi bi-whatsapp me-1"></i>Avisar no WhatsApp</a>
-              ` : ""}
-              <button type="button" class="btn-outline-blush resend-notice-btn" data-ref="${escapeHTML(ref)}" title="Reenvia o e-mail de 'seu pedido foi postado' com o código já salvo"><i class="bi bi-send me-1"></i>Avisar de novo por e-mail</button>
-              <button type="button" class="btn-outline-blush pedir-avaliacao-btn" data-ref="${escapeHTML(ref)}" title="Manda para a cliente o link para ela contar o que achou"><i class="bi bi-star-fill me-1"></i>Pedir avaliação</button>
-            </div>
-            ${textoDoAviso(order)}
-          </div>` : ""}
-
-          <span class="small tracking-feedback" data-ref-feedback="${escapeHTML(ref)}"></span>
-        </div>
-        ` : ""}
-        </div>
-      </div>
-    `;
-  }
-
-  function alternarPedido(ref){
-    const card = document.getElementById(`pedido-${ref}`);
-    if(!card) return;
-    const head = card.querySelector(".order-card-head");
-    const corpo = card.querySelector(".order-card-corpo");
-    if(!head || !corpo) return;
-    const abrindo = corpo.hidden;
-    corpo.hidden = !abrindo;
-    head.setAttribute("aria-expanded", String(abrindo));
-    card.classList.toggle("is-aberto", abrindo);
-    if(abrindo) pedidosAbertos.add(ref); else pedidosAbertos.delete(ref);
-  }
-
-  function abrirPedido(ref){
-    if(pedidosAbertos.has(ref)) return;
-    alternarPedido(ref);
-  }
-
-  function alternarDadosDaCliente(ref){
-    const card = document.getElementById(`pedido-${ref}`);
-    const botao = card?.querySelector(".dados-toggle");
-    const campos = document.getElementById(`dados-${ref}`);
-    if(!botao || !campos) return;
-    const abrindo = campos.hidden;
-    campos.hidden = !abrindo;
-    botao.setAttribute("aria-expanded", String(abrindo));
-    botao.classList.toggle("is-aberto", abrindo);
-    if(abrindo) dadosDaClienteAbertos.add(ref); else dadosDaClienteAbertos.delete(ref);
-  }
-
-  function highlightFromQuery(){
+  function abrirPedidoDoEndereco(){
     const params = new URLSearchParams(window.location.search);
     const ref = params.get("pedido");
     if(!ref) return;
-
-    switchTab("pedidos");
-
-    const card = document.getElementById(`pedido-${ref}`);
-    if(!card) return;
-    abrirPedido(ref);
-    card.scrollIntoView({ behavior:"smooth", block:"center" });
-    card.classList.add("is-highlighted");
-    setTimeout(() => card.classList.remove("is-highlighted"), 4000);
-  }
-
-  const GRUPOS_DE_SITUACAO = {
-    pago:      ["pago"],
-    pendente:  ["pendente", "em análise"],
-    cancelado: ["recusado", "cancelado", "reembolsado", "estornado"],
-  };
-  const GRUPOS_DE_ENTREGA = {
-    enviado:  ["postado"],
-    entregue: ["entregue"],
-  };
-  const VAZIO_POR_SITUACAO = {
-    todos:     "Nenhum pedido registrado ainda.",
-    pago:      "Nenhum pedido pago ainda.",
-    pendente:  "Nenhum pedido aguardando pagamento.",
-    enviado:   "Nenhum pedido postado esperando entrega.",
-    entregue:  "Nenhum pedido entregue ainda.",
-    cancelado: "Nenhum pedido cancelado ou recusado.",
-  };
-
-  let situacaoDePedidos = "todos";
-  let todosOsPedidos = [];
-
-  function pedidosDaSituacao(situacao){
-    if(situacao === "todos") return todosOsPedidos;
-    const porEntrega = GRUPOS_DE_ENTREGA[situacao];
-    if(porEntrega) return todosOsPedidos.filter(o => porEntrega.includes(o.fulfillmentStatus));
-    const aceitos = GRUPOS_DE_SITUACAO[situacao] || [];
-    return todosOsPedidos.filter(o => aceitos.includes(o.status));
-  }
-
-  function atualizarContagemDeSituacoes(){
-    const grupo = document.getElementById("ordersFilter");
-    if(!grupo) return;
-    grupo.querySelectorAll(".chip").forEach(chip => {
-      const n = pedidosDaSituacao(chip.dataset.situacao).length;
-      chip.dataset.contagem = String(n);
-      chip.setAttribute("aria-label", `${chip.textContent.trim()}: ${n}`);
-    });
-  }
-
-  document.getElementById("ordersFilter")?.addEventListener("click", (e) => {
-    const btn = e.target.closest(".chip");
-    if(!btn) return;
-    document.querySelectorAll("#ordersFilter .chip").forEach(c => {
-      c.classList.remove("active");
-      c.setAttribute("aria-pressed", "false");
-    });
-    btn.classList.add("active");
-    btn.setAttribute("aria-pressed", "true");
-    situacaoDePedidos = btn.dataset.situacao;
-    btn.scrollIntoView({ inline: "nearest", block: "nearest", behavior: "smooth" });
-    renderOrders(pedidosDaSituacao(situacaoDePedidos));
-  });
-
-  function renderOrders(orders){
-    const vazioEl = stateEmpty.querySelector("p");
-    if(vazioEl) vazioEl.textContent = VAZIO_POR_SITUACAO[situacaoDePedidos] || VAZIO_POR_SITUACAO.todos;
-    if(!orders.length){
-      stateEmpty.classList.remove("d-none");
-      listEl.classList.add("d-none");
-      return;
-    }
-    stateEmpty.classList.add("d-none");
-    listEl.classList.remove("d-none");
-    if(orders.length === 1) pedidosAbertos.add(orders[0].reference);
-    listEl.innerHTML = orders.map(orderCardHTML).join("");
-    highlightFromQuery();
-  }
-
-  async function saveTracking(ref, trackingCode, feedbackEl){
-    feedbackEl.textContent = "Salvando...";
-    feedbackEl.classList.remove("is-success", "is-error");
-    try{
-      const res = await fetch(`/api/admin/orders/${encodeURIComponent(ref)}/tracking`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ trackingCode }),
-      });
-      const data = await res.json().catch(() => ({}));
-      if(!res.ok) throw new Error(data.error || "Não foi possível salvar.");
-      feedbackEl.textContent = "Salvo! Avisando a cliente...";
-      feedbackEl.classList.add("is-success");
-      setTimeout(recarregarPedidos, 1200);
-    }catch(err){
-      feedbackEl.textContent = err.message || "Erro ao salvar.";
-      feedbackEl.classList.add("is-error");
-    }
-  }
-
-  async function conferirEntrega(ref, feedbackEl, btn){
-    const rotulo = btn.innerHTML;
-    btn.disabled = true;
-    btn.innerHTML = "Consultando...";
-    feedbackEl.textContent = "";
-    feedbackEl.classList.remove("is-success", "is-error");
-    try{
-      const res = await fetchWithTimeout(`/api/admin/orders/${encodeURIComponent(ref)}/conferir-entrega`, { method: "POST" }, 20000);
-      const data = await res.json().catch(() => ({}));
-      if(!res.ok) throw new Error(data.error || "Não foi possível consultar.");
-      if(data.entregue){
-        feedbackEl.textContent = data.quando
-          ? `O Melhor Envio confirmou a entrega em ${formatDate(data.quando)}.`
-          : "O Melhor Envio confirmou a entrega.";
-        feedbackEl.classList.add("is-success");
-        loadDashboard();
-      }else if(data.semResposta){
-        feedbackEl.textContent = "O Melhor Envio não achou movimentação para esse código ainda. Tente daqui a pouco.";
-        feedbackEl.classList.add("is-error");
-      }else{
-        feedbackEl.textContent = data.ultimoEvento
-          ? `Ainda a caminho — último: ${data.ultimoEvento}`
-          : "Ainda a caminho.";
-      }
-    }catch(err){
-      feedbackEl.textContent = err.message || "Erro ao consultar o Melhor Envio.";
-      feedbackEl.classList.add("is-error");
-    }finally{
-      btn.disabled = false;
-      btn.innerHTML = rotulo;
-    }
-  }
-
-  async function pedirAvaliacao(ref, feedbackEl, btn){
-    const rotulo = btn.innerHTML;
-    btn.disabled = true;
-    btn.innerHTML = "Enviando...";
-    feedbackEl.textContent = "";
-    feedbackEl.classList.remove("is-success", "is-error");
-    try{
-      const res = await fetchWithTimeout(`/api/admin/orders/${encodeURIComponent(ref)}/pedir-avaliacao`, { method: "POST" }, 20000);
-      const data = await res.json().catch(() => ({}));
-      if(!res.ok) throw new Error(data.error || "Não foi possível pedir a avaliação.");
-      feedbackEl.textContent = data.entregue
-        ? "Convite enviado: a cliente recebeu o link para avaliar."
-        : "Enviado: a cliente vai confirmar o recebimento e já pode avaliar pelo mesmo e-mail.";
-      feedbackEl.classList.add("is-success");
-    }catch(err){
-      feedbackEl.textContent = err.message || "Erro ao pedir a avaliação.";
-      feedbackEl.classList.add("is-error");
-    }finally{
-      btn.disabled = false;
-      btn.innerHTML = rotulo;
-    }
-  }
-
-  async function reenviarAviso(ref, feedbackEl, btn){
-    const rotulo = btn.innerHTML;
-    btn.disabled = true;
-    btn.innerHTML = "Enviando...";
-    feedbackEl.textContent = "";
-    feedbackEl.classList.remove("is-success", "is-error");
-    try{
-      const res = await fetchWithTimeout(`/api/admin/orders/${encodeURIComponent(ref)}/avisar-postagem`, { method: "POST" }, 20000);
-      const data = await res.json().catch(() => ({}));
-      if(!res.ok) throw new Error(data.error || "Não foi possível reenviar.");
-      feedbackEl.textContent = data.aviso?.enviadoEm ? "Aviso enviado para a cliente." : "Aviso na fila para envio.";
-      feedbackEl.classList.add("is-success");
-      loadDashboard();
-    }catch(err){
-      feedbackEl.textContent = err.message || "Erro ao reenviar o aviso.";
-      feedbackEl.classList.add("is-error");
-    }finally{
-      btn.disabled = false;
-      btn.innerHTML = rotulo;
-    }
-  }
-
-  async function markDelivered(ref, feedbackEl, btn){
-    const palavra = /retirado/i.test(btn.textContent) ? "Retirado" : "Entregue";
-    if(!confirm(`Marcar este pedido como ${palavra.toLowerCase()}?`)) return;
-    btn.disabled = true;
-    feedbackEl.textContent = "Salvando...";
-    feedbackEl.classList.remove("is-success", "is-error");
-    try{
-      const res = await fetch(`/api/admin/orders/${encodeURIComponent(ref)}/delivered`, { method: "PATCH" });
-      const data = await res.json().catch(() => ({}));
-      if(!res.ok) throw new Error(data.error || "Não foi possível marcar como entregue.");
-      feedbackEl.textContent = `${palavra}!`;
-      feedbackEl.classList.add("is-success");
-      if(palavra === "Retirado") btn.previousElementSibling?.remove();
-      btn.outerHTML = `<span class="small fw-semibold" style="color:var(--color-success)"><i class="bi bi-check2-circle me-1"></i>${palavra}</span>`;
-    }catch(err){
-      feedbackEl.textContent = err.message || "Erro ao marcar como entregue.";
-      feedbackEl.classList.add("is-error");
-      btn.disabled = false;
-    }
-  }
-
-  async function copiarCampo(btn){
-    const copiou = await copiarTexto(btn.dataset.copiar || "");
-    const icone = btn.querySelector("i");
-    if(!icone) return;
-    icone.className = copiou ? "bi bi-check2" : "bi bi-exclamation-triangle";
-    btn.classList.toggle("is-copied", copiou);
-    setTimeout(() => {
-      icone.className = "bi bi-clipboard";
-      btn.classList.remove("is-copied");
-    }, 2000);
+    history.replaceState(null, "", window.location.pathname);
+    window.ArteAdminPedidos.abrir("pedidos", ref);
   }
 
   const LARGURA_DA_ARTE_PNG = 3000;
@@ -2240,278 +1732,8 @@
     }
   }
 
-  function abrirPreviaDoPedido(ref, indice, temVerso){
-    let dialogo = document.getElementById("previaDoPedido");
-    if(!dialogo){
-      dialogo = document.createElement("dialog");
-      dialogo.id = "previaDoPedido";
-      dialogo.className = "previa-pedido";
-      dialogo.setAttribute("aria-label", "Prévia da arte do pedido");
-      dialogo.addEventListener("click", (e) => { if(e.target === dialogo || e.target.closest(".previa-pedido-fechar")) dialogo.close(); });
-      document.body.appendChild(dialogo);
-    }
-    const base = `/api/admin/pedidos/${encodeURIComponent(ref)}/itens/${indice}/previa.svg`;
-    dialogo.innerHTML = `
-      <div class="previa-pedido-conteudo">
-        <div class="previa-pedido-imagens">
-          <figure><img src="${base}?lado=frente" alt="Prévia da frente" width="360" height="380"><figcaption>Frente</figcaption></figure>
-          ${temVerso ? `<figure><img src="${base}?lado=verso" alt="Prévia do verso" width="360" height="380"><figcaption>Verso</figcaption></figure>` : ""}
-        </div>
-        <p class="small text-muted mb-2">Prévia como a cliente viu. Os PNGs da arte saem em ${LARGURA_DA_ARTE_PNG} px de largura, com fundo transparente.</p>
-        <button type="button" class="btn-blush previa-pedido-fechar">Fechar</button>
-      </div>`;
-    dialogo.showModal();
-  }
-
-  listEl.addEventListener("click", async (e) => {
-    const previaBtn = e.target.closest(".ver-previa-btn");
-    if(previaBtn){
-      abrirPreviaDoPedido(previaBtn.dataset.ref, previaBtn.dataset.indice, Boolean(previaBtn.dataset.verso));
-      return;
-    }
-    const arteBtn = e.target.closest(".baixar-arte-btn");
-    if(arteBtn){
-      const texto = arteBtn.innerHTML;
-      arteBtn.disabled = true;
-      arteBtn.textContent = "Gerando PNG…";
-      try{
-        await baixarArtePng(arteBtn.dataset.ref, arteBtn.dataset.indice, arteBtn.dataset.lado);
-      }catch(err){
-        alert(err.message || "Não foi possível baixar a arte.");
-      }finally{
-        arteBtn.disabled = false;
-        arteBtn.innerHTML = texto;
-      }
-      return;
-    }
-  });
-
-  listEl.addEventListener("click", (e) => {
-    const trackBtn = e.target.closest(".save-tracking-btn");
-    const producaoBtn = e.target.closest(".abrir-na-producao-btn");
-    const deliveredBtn = e.target.closest(".mark-delivered-btn");
-    const resendBtn = e.target.closest(".resend-notice-btn");
-    const avaliacaoBtn = e.target.closest(".pedir-avaliacao-btn");
-    const checkBtn = e.target.closest(".check-delivery-btn");
-    const deleteBtn = e.target.closest(".delete-order-btn");
-    const copyBtn = e.target.closest(".copy-field-btn");
-    const headBtn = e.target.closest(".order-card-head");
-    const dadosBtn = e.target.closest(".dados-toggle");
-
-    if(dadosBtn){
-      alternarDadosDaCliente(dadosBtn.dataset.ref);
-      return;
-    }
-
-    if(headBtn){
-      alternarPedido(headBtn.dataset.ref);
-      return;
-    }
-
-    if(copyBtn){
-      copiarCampo(copyBtn);
-      return;
-    }
-
-    if(deliveredBtn){
-      const ref = deliveredBtn.dataset.ref;
-      const feedbackEl = listEl.querySelector(`[data-ref-feedback="${ref}"]`);
-      if(feedbackEl) markDelivered(ref, feedbackEl, deliveredBtn);
-      return;
-    }
-
-    if(resendBtn){
-      const ref = resendBtn.dataset.ref;
-      const feedbackEl = listEl.querySelector(`[data-ref-feedback="${ref}"]`);
-      if(feedbackEl) reenviarAviso(ref, feedbackEl, resendBtn);
-      return;
-    }
-
-    if(avaliacaoBtn){
-      const ref = avaliacaoBtn.dataset.ref;
-      const feedbackEl = listEl.querySelector(`[data-ref-feedback="${ref}"]`);
-      if(feedbackEl) pedirAvaliacao(ref, feedbackEl, avaliacaoBtn);
-      return;
-    }
-
-    if(checkBtn){
-      const ref = checkBtn.dataset.ref;
-      const feedbackEl = listEl.querySelector(`[data-ref-feedback="${ref}"]`);
-      if(feedbackEl) conferirEntrega(ref, feedbackEl, checkBtn);
-      return;
-    }
-
-    if(trackBtn){
-      const ref = trackBtn.dataset.ref;
-      const input = document.getElementById(`tracking-${ref}`);
-      const feedbackEl = listEl.querySelector(`[data-ref-feedback="${ref}"]`);
-      if(input && feedbackEl) saveTracking(ref, input.value.trim(), feedbackEl);
-      return;
-    }
-    if(producaoBtn){
-      switchTab("producao");
-      window.ArteAdminProducao.abrir(producaoBtn.dataset.ref);
-      return;
-    }
-    if(deleteBtn){
-      deleteOrderWithConfirm(deleteBtn.dataset.ref, () => loadDashboard());
-    }
-  });
-
   function toggleBlock(el, show){
     el?.classList.toggle("d-none", !show);
-  }
-
-  const WHATSAPP_SEM_COMPRA_MESSAGE =
-    "Oi! Aqui é da Arte Canecas. Vi que você se cadastrou na loja e queria saber se posso ajudar a escolher um presente ✿";
-
-  let segmentoDeClientes = "compraram";
-  let dadosDeClientes = { customers: [], contas: [], subscribers: [] };
-
-  function temCarrinhoPendente(c){
-    const agora = Date.now();
-    return (c.orders || []).some(o => {
-      if(o.status !== "pendente") return false;
-      const idade = agora - o.createdAt;
-      return idade >= PENDING_CART_MIN_AGE_MS && idade <= PENDING_CART_MAX_AGE_MS;
-    });
-  }
-
-  function linhasDoSegmento(seg){
-    const { customers, contas, subscribers } = dadosDeClientes;
-
-    if(seg === "compraram"){
-      return customers.filter(c => c.paidOrders > 0);
-    }
-    if(seg === "carrinho"){
-      return customers.filter(temCarrinhoPendente);
-    }
-
-    const semCompra = customers.filter(c => c.paidOrders === 0);
-    const emailsJaListados = new Set(
-      customers.map(c => String(c.email || "").toLowerCase()).filter(Boolean)
-    );
-
-    const deContas = contas
-      .filter(a => !a.jaComprou && !emailsJaListados.has(String(a.email || "").toLowerCase()))
-      .map(a => {
-        emailsJaListados.add(String(a.email || "").toLowerCase());
-        return {
-          identity: `conta:${a.id}`, nome: a.name || "—", email: a.email,
-          telefone: a.telefone, aniversario: a.aniversario, hasAccount: true, origem: "conta criada",
-          totalOrders: 0, paidOrders: 0, totalSpent: 0,
-          lastOrderAt: a.createdAt, orders: [],
-        };
-      });
-
-    const deNewsletter = subscribers
-      .filter(sb => !sb.unsubscribedAt)
-      .filter(sb => !emailsJaListados.has(String(sb.email || "").toLowerCase()))
-      .map(sb => ({
-        identity: `news:${sb.email}`, nome: "—", email: sb.email,
-        telefone: null, hasAccount: false, origem: "pediu cupom",
-        totalOrders: 0, paidOrders: 0, totalSpent: 0,
-        lastOrderAt: sb.createdAt, orders: [],
-      }));
-
-    return [...semCompra, ...deContas, ...deNewsletter]
-      .sort((a, b) => (b.lastOrderAt || 0) - (a.lastOrderAt || 0));
-  }
-
-  const DICAS_DE_SEGMENTO = {
-    "compraram": "Quem já pagou pelo menos um pedido, ordenado por quanto gastou. Clique numa linha para ver os pedidos.",
-    "nao-compraram": "Quem deixou contato e ainda não comprou: conta criada no site ou pedido do cupom. Quem se descadastrou da newsletter não aparece aqui.",
-    "carrinho": "Quem começou o pagamento e não finalizou, entre 1 hora e 14 dias atrás — o mesmo recorte da seção \"Pendentes para recuperar\" na aba de pedidos.",
-  };
-
-  function atualizarContagemDeSegmentos(){
-    const grupo = document.getElementById("customersFilter");
-    if(!grupo) return;
-    grupo.querySelectorAll(".chip").forEach(chip => {
-      const n = linhasDoSegmento(chip.dataset.seg).length;
-      chip.dataset.contagem = String(n);
-      chip.setAttribute("aria-label", `${chip.textContent.trim()}: ${n}`);
-    });
-  }
-
-  function aplicarSegmentoDeClientes(){
-    const dica = document.getElementById("customersHint");
-    if(dica) dica.textContent = DICAS_DE_SEGMENTO[segmentoDeClientes] || "";
-    atualizarContagemDeSegmentos();
-    renderCustomers(linhasDoSegmento(segmentoDeClientes));
-  }
-
-  document.getElementById("customersFilter")?.addEventListener("click", (e) => {
-    const btn = e.target.closest(".chip");
-    if(!btn) return;
-    document.querySelectorAll("#customersFilter .chip").forEach(c => {
-      c.classList.remove("active");
-      c.setAttribute("aria-pressed", "false");
-    });
-    btn.classList.add("active");
-    btn.setAttribute("aria-pressed", "true");
-    segmentoDeClientes = btn.dataset.seg;
-    btn.scrollIntoView({ inline: "nearest", block: "nearest", behavior: "smooth" });
-    aplicarSegmentoDeClientes();
-  });
-
-  function renderCustomers(customers){
-    const body = document.getElementById("customersTableBody");
-    const wrap = document.getElementById("customersTableWrap");
-    const empty = document.getElementById("customersEmpty");
-    if(!body) return;
-
-    toggleBlock(wrap, customers.length > 0);
-    toggleBlock(empty, customers.length === 0);
-    if(!customers.length){ body.innerHTML = ""; return; }
-
-    body.innerHTML = customers.map((c, i) => {
-      const mensagem = segmentoDeClientes === "compraram" ? WHATSAPP_POST_SALE_MESSAGE
-                     : segmentoDeClientes === "carrinho"  ? null
-                     : WHATSAPP_SEM_COMPRA_MESSAGE;
-      const pendente = segmentoDeClientes === "carrinho"
-        ? (c.orders || []).find(o => o.status === "pendente") : null;
-      const contactUrl = mensagem
-        ? whatsappUrl(c.telefone, mensagem)
-        : whatsappUrl(c.telefone, `Olá${c.nome && c.nome !== "—" ? " " + String(c.nome).split(" ")[0] : ""}! Vi que você começou uma compra aqui na Arte Canecas e queria saber se posso ajudar a finalizar 💗`);
-      const historyRows = c.orders.map(o => `
-        <div class="d-flex justify-content-between gap-2 py-1 small">
-          <span>${formatDate(o.createdAt)}</span>
-          <span>${escapeHTML(o.reference)}</span>
-          <span>${escapeHTML(STATUS_LABELS[o.status]?.label || o.status)}${o.couponCode ? ` · ${escapeHTML(o.couponCode)}` : ""}</span>
-          <strong>${formatMoney(o.total)}</strong>
-        </div>`).join("");
-
-      return `
-      <tr class="customer-row" data-customer-index="${i}" style="cursor:pointer">
-        <td>
-          <strong>${escapeHTML(c.nome)}</strong>
-          ${c.hasAccount ? '<span class="admin-badge-pill ms-1">tem conta</span>' : ""}
-          ${c.origem ? `<span class="admin-badge-pill ms-1">${escapeHTML(c.origem)}</span>` : ""}
-          ${c.aniversario ? `<span class="admin-badge-pill ms-1" title="Aniversário"><i class="bi bi-gift"></i> ${escapeHTML(c.aniversario)}</span>` : ""}
-        </td>
-        <td class="small">
-          ${c.email ? escapeHTML(c.email) + "<br>" : ""}
-          ${c.telefone ? escapeHTML(c.telefone) : ""}
-          ${contactUrl
-            ? ` <a href="${contactUrl}" target="_blank" rel="noopener noreferrer" title="Abrir conversa no WhatsApp"><i class="bi bi-whatsapp"></i></a>`
-            : ` <span class="text-ink-soft">${c.telefone ? "" : "sem telefone"}</span>`}
-        </td>
-        <td class="text-center">${c.paidOrders}<span class="text-ink-soft">/${c.totalOrders}</span></td>
-        <td class="text-end"><strong>${formatMoney(c.totalSpent)}</strong></td>
-        <td class="small">${formatDate(c.lastOrderAt)}</td>
-      </tr>
-      <tr class="customer-history d-none" data-history-for="${i}">
-        <td colspan="5" style="background:var(--blush-50)">${historyRows}</td>
-      </tr>`;
-    }).join("");
-
-    body.querySelectorAll(".customer-row").forEach(row => {
-      row.addEventListener("click", () => {
-        const target = body.querySelector(`[data-history-for="${row.dataset.customerIndex}"]`);
-        target?.classList.toggle("d-none");
-      });
-    });
   }
 
   function renderContactMessages(messages){
@@ -2538,31 +1760,6 @@
         </div>
       </div>`;
     }).join("");
-  }
-
-  function renderSubscribers(subscribers){
-    const body = document.getElementById("subscribersTableBody");
-    const wrap = document.getElementById("subscribersTableWrap");
-    const empty = document.getElementById("subscribersEmpty");
-    if(!body) return;
-
-    toggleBlock(wrap, subscribers.length > 0);
-    toggleBlock(empty, subscribers.length === 0);
-    body.innerHTML = subscribers.map(s =>
-      `<tr><td>${escapeHTML(s.email)}</td><td class="small">${formatDate(s.createdAt)}</td></tr>`
-    ).join("");
-  }
-
-  function downloadCSV(filename, header, rows){
-    const escapeCell = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
-    const csv = [header, ...rows].map(r => r.map(escapeCell).join(",")).join("\r\n");
-    const blob = new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = filename;
-    link.click();
-    URL.revokeObjectURL(url);
   }
 
   function renderCouponsTable(coupons){
@@ -2670,51 +1867,19 @@
     }
   });
 
-  function wireExports(customers, subscribers){
-    const customersBtn = document.getElementById("exportCustomersBtn");
-    if(customersBtn){
-      customersBtn.onclick = () => {
-        const visiveis = linhasDoSegmento(segmentoDeClientes);
-        downloadCSV(
-          `clientes-${segmentoDeClientes}.csv`,
-          ["Nome", "E-mail", "Telefone", "Origem", "Pedidos pagos", "Pedidos totais", "Total gasto", "Última compra"],
-          visiveis.map(c => [
-            c.nome, c.email || "", c.telefone || "", c.origem || "fez pedido",
-            c.paidOrders, c.totalOrders,
-            (c.totalSpent || 0).toFixed(2).replace(".", ","),
-            formatDate(c.lastOrderAt),
-          ])
-        );
-      };
-    }
-    const subsBtn = document.getElementById("exportSubscribersBtn");
-    if(subsBtn){
-      subsBtn.onclick = () => downloadCSV(
-        "lista-de-emails.csv",
-        ["E-mail", "Cadastrou em"],
-        subscribers.map(s => [s.email, formatDate(s.createdAt)])
-      );
-    }
-  }
-
-  function verPedidoCompleto(ref){
-    switchTab("pedidos");
-    if(!document.getElementById(`pedido-${ref}`)) document.querySelector('#ordersFilter .chip[data-situacao="todos"]')?.click();
-    const card = document.getElementById(`pedido-${ref}`);
-    if(!card) return;
-    abrirPedido(ref);
-    card.scrollIntoView({ behavior:"smooth", block:"start" });
-    card.classList.add("is-highlighted");
-    setTimeout(() => card.classList.remove("is-highlighted"), 4000);
-  }
-
-  const ajudantesDaProducao = {
-    formatMoney, fetchWithTimeout, copiarTexto, whatsappUrl, whatsappPostagemUrl, mascararCep, baixarArtePng,
-    verPedidoCompleto, recarregar: () => recarregarPedidos(),
+  const ajudantes = {
+    formatMoney, fetchWithTimeout, copiarTexto, whatsappUrl, whatsappPostagemUrl, mascararCep, mascararCpf, baixarArtePng,
+    trocarDeAba: switchTab, recarregar: () => recarregarPedidos(),
+    verPedidoCompleto: ref => window.ArteAdminPedidos.abrir("pedidos", ref),
+    abrirNaProducao(ref){
+      switchTab("producao");
+      window.ArteAdminProducao.abrir(ref);
+    },
   };
 
-  function renderProducao(orders){
-    window.ArteAdminProducao?.render(orders, { ajudantes: ajudantesDaProducao });
+  function renderPedidos(orders){
+    window.ArteAdminProducao.render(orders, { ajudantes });
+    window.ArteAdminPedidos.render(orders, ajudantes);
   }
 
   async function recarregarPedidos(){
@@ -2724,12 +1889,8 @@
       if(!res.ok) throw new Error(`HTTP ${res.status}`);
       const dados = await res.json();
       const orders = Array.isArray(dados.orders) ? dados.orders : [];
-      todosOsPedidos = orders;
-      atualizarContagemDeSituacoes();
-      renderOrders(pedidosDaSituacao(situacaoDePedidos));
-      renderPendingCarts(orders);
       renderStats(dados.stats || { totalRevenue: 0, totalOrders: 0 });
-      renderProducao(orders);
+      renderPedidos(orders);
       return true;
     }catch(err){
       console.warn("Não deu para atualizar os pedidos agora:", err);
@@ -2784,22 +1945,16 @@
       renderTopProductsChart(orders);
       renderStatusChart(orders);
       renderPaymentChart(orders);
-      renderPendingCarts(orders);
       renderProductsTable(products);
       renderCouponsTable(Array.isArray(couponsData.coupons) ? couponsData.coupons : []);
-      todosOsPedidos = orders;
-      atualizarContagemDeSituacoes();
-      renderOrders(pedidosDaSituacao(situacaoDePedidos));
-      renderProducao(orders);
+      renderPedidos(orders);
 
       const customers = Array.isArray(customersData.customers) ? customersData.customers : [];
       const subscribers = Array.isArray(leadsData.subscribers) ? leadsData.subscribers : [];
       const contas = Array.isArray(customersData.contas) ? customersData.contas : [];
-      dadosDeClientes = { customers, contas, subscribers };
-      aplicarSegmentoDeClientes();
+      window.ArteAdminPedidos.renderClientes({ customers, contas, subscribers });
       renderContactMessages(Array.isArray(leadsData.messages) ? leadsData.messages : []);
-      renderSubscribers(subscribers);
-      wireExports(customers, subscribers);
+      abrirPedidoDoEndereco();
     }catch(err){
       console.error("Erro ao carregar painel administrativo:", err);
       showOnly(stateError);

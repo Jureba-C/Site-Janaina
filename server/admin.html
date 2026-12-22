@@ -371,88 +371,11 @@
           </section>
 
           <section class="admin-tab-panel d-none" data-tab-panel="pedidos">
-            <div class="mb-5 d-none" id="pendingCartsSection">
-              <h2 class="admin-section-title">Pendentes para recuperar</h2>
-              <p class="admin-hint">Pagamentos começados nas últimas 2 semanas e não finalizados — um contato pode recuperar a venda. O filtro "Pendentes" abaixo mostra <em>todos</em> os pendentes, inclusive os de hoje e os antigos demais.</p>
-              <div id="pendingCartsList" class="orders-list"></div>
-            </div>
-
-            <h2 class="admin-section-title">Pedidos</h2>
-
-            <div class="chip-group mb-3" id="ordersFilter" role="group" aria-label="Filtrar pedidos por situação">
-              <button type="button" class="chip active" data-situacao="todos" aria-pressed="true">Todos</button>
-              <button type="button" class="chip" data-situacao="pago" aria-pressed="false">Pagos</button>
-              <button type="button" class="chip" data-situacao="pendente" aria-pressed="false">Pendentes</button>
-              <button type="button" class="chip" data-situacao="enviado" aria-pressed="false">Enviados</button>
-              <button type="button" class="chip" data-situacao="entregue" aria-pressed="false">Entregues</button>
-              <button type="button" class="chip" data-situacao="cancelado" aria-pressed="false">Cancelados</button>
-            </div>
-
-            <div id="adminEmpty" class="admin-empty d-none">
-              <i class="bi bi-bag-heart" style="font-size:2rem; color:var(--blush-300)"></i>
-              <p class="section-sub mt-3 mb-0">Nenhum pedido registrado ainda.</p>
-            </div>
-
-            <div id="adminList" class="orders-list d-none"></div>
+            <div class="novo" id="pedidosTela"></div>
           </section>
 
           <section class="admin-tab-panel d-none" data-tab-panel="clientes">
-            <div class="admin-section-head">
-              <h2 class="admin-section-title">Clientes</h2>
-              <button type="button" class="btn-outline-blush btn-sm-blush" id="exportCustomersBtn">
-                <i class="bi bi-download me-1"></i>Baixar CSV
-              </button>
-            </div>
-            <p class="admin-hint" id="customersHint">Quem já comprou, ordenado por quanto gastou. Clique numa linha para ver os pedidos.</p>
-
-            <div class="chip-group mb-3" id="customersFilter" role="group" aria-label="Filtrar clientes">
-              <button type="button" class="chip active" data-seg="compraram" aria-pressed="true">Já compraram</button>
-              <button type="button" class="chip" data-seg="nao-compraram" aria-pressed="false">Não compraram</button>
-              <button type="button" class="chip" data-seg="carrinho" aria-pressed="false">Carrinho pendente</button>
-            </div>
-
-            <div id="customersEmpty" class="admin-empty d-none">
-              <i class="bi bi-people" style="font-size:2rem; color:var(--blush-300)"></i>
-              <p class="section-sub mt-3 mb-0">Nenhuma cliente com pedido ainda.</p>
-            </div>
-            <div class="admin-table-wrap d-none" id="customersTableWrap">
-              <div class="table-responsive">
-                <table class="table admin-products-table align-middle mb-0" id="customersTable">
-                  <thead>
-                    <tr>
-                      <th>Cliente</th>
-                      <th>Contato</th>
-                      <th class="text-center">Pedidos</th>
-                      <th class="text-end">Total gasto</th>
-                      <th>Última compra</th>
-                    </tr>
-                  </thead>
-                  <tbody id="customersTableBody"></tbody>
-                </table>
-              </div>
-            </div>
-
-            <div class="admin-section-head mt-5">
-              <h2 class="admin-section-title">Lista de e-mails</h2>
-              <button type="button" class="btn-outline-blush btn-sm-blush" id="exportSubscribersBtn">
-                <i class="bi bi-download me-1"></i>Baixar CSV
-              </button>
-            </div>
-            <p class="admin-hint">Quem pediu o cupom de boas-vindas na página inicial.</p>
-            <div id="subscribersEmpty" class="admin-empty d-none">
-              <i class="bi bi-envelope-heart" style="font-size:2rem; color:var(--blush-300)"></i>
-              <p class="section-sub mt-3 mb-0">Ninguém cadastrado ainda.</p>
-            </div>
-            <div class="admin-table-wrap d-none" id="subscribersTableWrap">
-              <div class="table-responsive">
-                <table class="table admin-products-table align-middle mb-0">
-                  <thead>
-                    <tr><th>E-mail</th><th>Cadastrou em</th></tr>
-                  </thead>
-                  <tbody id="subscribersTableBody"></tbody>
-                </table>
-              </div>
-            </div>
+            <div class="novo" id="clientesTela"></div>
           </section>
 
           <section class="admin-tab-panel d-none" data-tab-panel="mensagens" data-grupo="loja" data-grupo="loja">
@@ -1011,6 +934,7 @@
 <script src="js/admin-loja.js" defer></script>
 <script src="js/admin-janela.js" defer></script>
 <script src="js/admin-producao.js" defer></script>
+<script src="js/admin-pedidos.js" defer></script>
 <script src="js/admin-estampas.js" defer></script>
 <script src="js/admin.js" defer></script>
 <script src="js/admin-eventos.js" defer></script>

@@ -147,13 +147,17 @@ Tudo fica em `server/` (é a pasta que a hospedagem usa como raiz). O
   e-mail/WhatsApp → painel gera etiqueta no Melhor Envio e rastreio (ou
   marca "retirado") →
   cliente acompanha em `acompanhar-pedido.html` e avalia em `avaliar.html`.
-- **Painel** (`admin.html`): abre na **Produção** (`js/admin-producao.js`,
-  `css/admin-producao.css`, etapas e prazo em `lib/etapas-pedido.js`, ver
-  `server/docs/PAINEL-PRODUCAO.md`), depois Vendas e pedidos (etiqueta,
-  rastreio, entrega, pedir avaliação), Produtos (criar, editar, foto, ordem,
-  esgotado, oculto), Dashboard, Cupons, Clientes, Avaliações e "Loja e
-  configurações" (Depoimentos, Novidades, Mensagens, backup
-  completo, Instagram, aviso de venda).
+- **Painel** (`admin.html`): visual novo dentro de `.novo` (`css/admin-painel.css`;
+  exemplo aprovado em `docs/superpowers/specs/2026-12-22-producao/exemplo.html`).
+  Janelas, avisos, chamadas ao servidor e a imagem 3D da peça ficam em
+  `js/admin-janela.js` (`window.ArteJanela`, `<peca-do-pedido>`). Abre na
+  **Produção** (`js/admin-producao.js`, `css/admin-producao.css`, etapas e prazo
+  em `lib/etapas-pedido.js`, ver `server/docs/PAINEL-PRODUCAO.md`), único lugar
+  que compra etiqueta. **Pedidos e Clientes** ficam em `js/admin-pedidos.js`
+  (consulta, dados da cliente, arquivos, WhatsApp, avaliação, corrigir rastreio,
+  apagar não pago, planilhas). Ainda no visual antigo, em `js/admin.js`:
+  Produtos, Estampas, Avaliações, Cupons, Vendas do mês e Ajustes da loja
+  (Depoimentos, Novidades, Mensagens, backup, Instagram, aviso de venda).
 - **Estampas** (padrão que dá a volta na peça: flores, Brasília…): biblioteca
   no banco (`estampas` em `lib/db.js`, imagens em `lib/estampas.js`, 3
   exemplos em `lib/estampas-exemplo.js`, painel em `js/admin-estampas.js`),

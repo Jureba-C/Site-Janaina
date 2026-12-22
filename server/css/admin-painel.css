@@ -42,6 +42,31 @@ body.painel{ background:var(--papel); }
 .novo .pri.zap:hover{ background:#24543E; }
 .novo .pri:disabled{ background:#E8DFD4; color:#5F574F; cursor:default; }
 
+.estreito{ max-width:760px; }
+.novo .estreito .hojes{ display:block; max-width:none; }
+.novo .achar select{ field-sizing:content; max-width:60%; min-height:44px; border:0; background:none; font:inherit; font-weight:600; color:var(--barro); text-align:right; cursor:pointer; }
+.lista > li{ border-bottom:1px solid var(--linha); }
+.novo .linha{ display:flex; align-items:center; gap:14px; width:100%; min-height:76px; padding:10px 0; }
+.linha > span:not(.parede){ flex:1; min-width:0; }
+.linha strong{ display:block; font-weight:600; font-size:20px; line-height:1.2; overflow-wrap:anywhere; }
+.linha small, .sec small{ display:block; color:var(--suave); font-size:16px; font-weight:400; line-height:1.3; overflow-wrap:anywhere; }
+.linha > b{ font-weight:600; white-space:nowrap; }
+.linha > i:last-child{ color:var(--suave); font-size:16px; }
+button.linha:hover strong{ color:var(--barro); }
+.parede.mini{ flex:none; width:64px; border-radius:14px; }
+.novo .sec{ margin:0; border-bottom:1px solid var(--linha); }
+.sec summary{ display:flex; align-items:center; gap:16px; min-height:72px; padding:8px 0; }
+.sec summary span{ flex:1; }
+.sec summary strong{ font-size:20px; font-weight:600; line-height:1.2; }
+.sec summary > i{ color:var(--suave); }
+.sec > div{ padding-bottom:22px; }
+.sec .escritos strong{ font-size:20px; }
+.novo .mini-titulo{ margin:30px 0 6px; font:600 23px/1.2 Fraunces, serif; }
+.novo .conta{ margin-top:14px; }
+.conta div{ display:flex; justify-content:space-between; gap:16px; padding:6px 0; }
+.conta .soma{ font-size:22px; font-weight:600; }
+.conta dd{ white-space:nowrap; }
+
 .lista-mais button, .lista-mais a{ display:flex; align-items:center; gap:16px; width:100%; min-height:64px; border-bottom:1px solid var(--linha); font-size:20px; font-weight:600; }
 .lista-mais i:first-child{ width:30px; color:var(--barro); font-size:24px; }
 .lista-mais i:last-child{ margin-left:auto; color:var(--suave); font-size:16px; }

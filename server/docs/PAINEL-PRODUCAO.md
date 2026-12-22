@@ -85,3 +85,16 @@ fotos, a prévia e os dados. Conteúdo em `ESTUDIO-E-PEDIDO.md`.
 
 Abaixo de 1200 px as etapas viram abas com o número de pedidos; a partir de
 1200 px aparecem as 4 colunas lado a lado.
+
+## Abas Pedidos e Clientes
+
+- **Pedidos** é para consultar: procurar por nome ou número, ver valores, copiar
+  dados da cliente, baixar a arte e falar no WhatsApp. Produzir, comprar etiqueta
+  e postar é sempre na Produção (botão "Abrir na Produção").
+- "Compras sem terminar" reúne quem começou a pagar entre 1 hora e 14 dias atrás.
+- "Corrigir o rastreio" manda o código novo por e-mail para a cliente.
+- Só dá para apagar pedido que nunca foi pago nem devolvido.
+- **Clientes** junta quem comprou, quem criou conta e quem pediu o cupom. As
+  planilhas ficam em "Baixar listas" e respeitam o filtro e a busca da tela.
+- "Comprar outra etiqueta" (Produção, Mais opções) gasta saldo de novo e só
+  aparece quando o pedido já tem etiqueta.

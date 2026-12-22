@@ -1,7 +1,7 @@
 (function(){
   "use strict";
 
-  const { janela, avisar, esconderAviso, escapar: esc } = window.ArteJanela;
+  const { janela, pedir, avisar, esconderAviso, escapar: esc } = window.ArteJanela;
   const ABAS = [["aprovar", "Aprovar"], ["produzir", "Produzir"], ["pronto", "Embalar"], ["enviado", "A caminho"]];
   const NOME_DA_ABA = Object.fromEntries(ABAS);
   const CONFERIR = ["Peça certa, nome certo", "Quantidade certa", "Bem embalada"];
@@ -232,6 +232,7 @@
     if(p.etapa !== "produzir" && p.etapa !== "enviado") botao("ficha", "Imprimir ficha");
     if(!p.shipping?.retirada && (p.etapa === "pronto" || p.etapa === "enviado")) botao("copiar", "Copiar endereço", ` data-texto="${esc(`${cliente(p)}\n${enderecoEmLinha(p)}`)}"`);
     if(p.etapa === "pronto" && !p.shipping?.retirada && rastreioDe(p)) botao("rastreio", "Trocar o rastreio");
+    if(p.etapa === "pronto" && p.temEtiqueta) botao("outraetiqueta", "Comprar outra etiqueta");
     if(p.etapa === "enviado"){
       const url = aj.whatsappPostagemUrl(p);
       if(url) link(url, "Mandar o rastreio no WhatsApp", 'target="_blank" rel="noopener noreferrer"');
@@ -350,26 +351,7 @@
     else abrir(null);
   }
 
-  async function mandar(p, metodo, caminho, corpo = {}, espera = 20000){
-    let res;
-    try {
-      res = await aj.fetchWithTimeout(`/api/admin/orders/${encodeURIComponent(p.reference)}/${caminho}`, {
-        method: metodo,
-        headers: { "Content-Type": "application/json" },
-        body: metodo === "GET" ? undefined : JSON.stringify(corpo),
-      }, espera);
-    } catch(err) {
-      const demorou = err.name === "AbortError";
-      throw Object.assign(new Error(demorou ? "Atualize a página e confira o pedido antes de tocar de novo." : "Nada se perdeu. Confira a conexão e toque de novo."), {
-        titulo: demorou ? "A resposta demorou demais" : navigator.onLine ? "A loja não respondeu" : "Você está sem internet",
-        semResposta: true,
-      });
-    }
-    const dados = await res.json().catch(() => ({}));
-    if(res.ok) return dados;
-    if(res.status === 401) throw Object.assign(new Error("Nada se perdeu. Entre de novo no painel para continuar."), { titulo: "Seu acesso terminou", status: 401 });
-    throw Object.assign(new Error(dados.error || "Nada se perdeu. Espere um pouco e toque de novo."), dados, { titulo: dados.titulo || "Não deu para fazer agora", status: res.status });
-  }
+  const mandar = (p, metodo, caminho, corpo, espera) => pedir(metodo, `/api/admin/orders/${encodeURIComponent(p.reference)}/${caminho}`, corpo, espera);
 
   const mostrarErro = err => janela({ titulo: err.titulo || "Não deu certo", texto: err.message });
 
@@ -460,6 +442,13 @@
       avisar("Etiqueta comprada.");
     }
     desenhar();
+  }
+
+  async function comprarOutraEtiqueta(p){
+    let frete = null;
+    if(!await executar(async () => { frete = await mandar(p, "GET", "frete-atual", undefined, 30000); })) return;
+    if(!await janela({ titulo: "Comprar outra etiqueta?", texto: `Este pedido já tem uma etiqueta paga. A nova custa mais ${semQuebra(aj.formatMoney(frete.preco))} do seu saldo.`, sim: "Comprar outra", nao: "Usar a que já tenho" })) return;
+    executar(() => mandar(p, "POST", "generate-label", { preco: frete.preco, forcar: true }, ESPERA_DA_ETIQUETA_MS), { texto: "Etiqueta nova comprada." });
   }
 
   async function imprimirEtiqueta(p){
@@ -694,6 +683,7 @@
     entregue: p => avancar(p, () => mandar(p, "PATCH", "delivered"), "entregue", "Pedido entregue."),
     comprar: p => comprarEtiqueta(p),
     tentarfrete(p){ errosDeEnvio.delete(p.reference); fretes.delete(p.reference); desenhar(); },
+    outraetiqueta: p => comprarOutraEtiqueta(p),
     imprimir: p => imprimirEtiqueta(p),
     postei: p => jaPostei(p),
     rastreio: p => guardarRastreio(p),

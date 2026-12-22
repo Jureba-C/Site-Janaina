@@ -1,7 +1,7 @@
 /* GERADO por scripts/subset-icones.js — não editar à mão.
-   90 de 2050 ícones do Bootstrap Icons v1.11.3 (MIT).
+   88 de 2050 ícones do Bootstrap Icons v1.11.3 (MIT).
    Para adicionar um ícone: use a classe no HTML/JS e rode o script de novo. */
-@font-face{font-display:block;font-family:bootstrap-icons;src:url("fonts/bootstrap-icons.subset-15414dd6.woff2") format("woff2")}
+@font-face{font-display:block;font-family:bootstrap-icons;src:url("fonts/bootstrap-icons.subset-826730d5.woff2") format("woff2")}
 .bi::before,[class*=" bi-"]::before,[class^=bi-]::before{display:inline-block;font-family:bootstrap-icons!important;font-style:normal;font-weight:400!important;font-variant:normal;text-transform:none;line-height:1;vertical-align:-.125em;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
 .bi-arrow-bar-up::before{content:"\f115"}
 .bi-arrow-down::before{content:"\f128"}
@@ -32,7 +32,6 @@
 .bi-door-open::before{content:"\f308"}
 .bi-download::before{content:"\f30a"}
 .bi-envelope::before{content:"\f32f"}
-.bi-envelope-heart::before{content:"\f737"}
 .bi-exclamation-circle-fill::before{content:"\f332"}
 .bi-exclamation-octagon::before{content:"\f337"}
 .bi-exclamation-triangle::before{content:"\f33b"}
@@ -86,7 +85,6 @@
 .bi-trash3::before{content:"\f78b"}
 .bi-truck::before{content:"\f5ea"}
 .bi-upload::before{content:"\f603"}
-.bi-vector-pen::before{content:"\f604"}
 .bi-wallet2::before{content:"\f615"}
 .bi-whatsapp::before{content:"\f618"}
 .bi-x-circle::before{content:"\f623"}

@@ -66,6 +66,27 @@
     });
   }
 
+  async function pedir(metodo, url, corpo = {}, espera = 20000){
+    let res;
+    try {
+      res = await fetch(url, {
+        method: metodo,
+        headers: { "Content-Type": "application/json" },
+        body: metodo === "GET" ? undefined : JSON.stringify(corpo),
+        signal: AbortSignal.timeout(espera),
+      });
+    } catch(err) {
+      const demorou = err.name === "TimeoutError";
+      throw Object.assign(new Error(demorou ? "Atualize a página e confira o pedido antes de tocar de novo." : "Nada se perdeu. Confira a conexão e toque de novo."), {
+        titulo: demorou ? "A resposta demorou demais" : navigator.onLine ? "A loja não respondeu" : "Você está sem internet",
+      });
+    }
+    const dados = await res.json().catch(() => ({}));
+    if(res.ok) return dados;
+    if(res.status === 401) throw Object.assign(new Error("Nada se perdeu. Entre de novo no painel para continuar."), { titulo: "Seu acesso terminou", status: 401 });
+    throw Object.assign(new Error(dados.error || "Nada se perdeu. Espere um pouco e toque de novo."), dados, { titulo: dados.titulo || "Não deu para fazer agora", status: res.status });
+  }
+
   let faixa = null;
   let relogio = null;
 
@@ -142,5 +163,5 @@
   }
   customElements.define("peca-do-pedido", PecaDoPedido);
 
-  window.ArteJanela = { janela, avisar, esconderAviso, escapar };
+  window.ArteJanela = { janela, pedir, avisar, esconderAviso, escapar };
 })();
