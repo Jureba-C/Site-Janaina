@@ -15,12 +15,13 @@ completo e bonito sem as fotos, e recebê-las sem novo trabalho de design.
 - Abertura: a pessoa digita um nome e a loja inteira aparece com ele.
 - Logo abaixo: presente guiado ("Para quem é o presente?").
 - Fotos novas entram só depois.
+- **Os banners e as seções que já existem ficam.** O novo soma, não substitui.
 - Alvo principal: celular. Nada de rolagem para o lado.
 
 ## Metas
 
 - Digitar um nome muda as peças em menos de 200 ms num celular comum.
-- Página inicial com até 5.000 px de altura a 390 px de largura (hoje: 7.103).
+- Página inicial não mais alta que hoje a 390 px de largura (7.103 px).
 - Nenhuma foto borrada na loja.
 - LCP de laboratório da página inicial até 1,6 s, sem three.js nela.
 - `npm run verificar` e `npm run conferir` sem nenhum erro.
@@ -48,21 +49,29 @@ fotos prontas.
 
 ## A nova página inicial, na ordem
 
-1. **Abertura.** Título "Escreva um nome e veja na caneca", a caneca grande e o
-   campo do nome, tudo visível sem rolar em 360 × 640. Com o teclado aberto, a
-   caneca continua à vista. A peça é a "Caneca alça e dentro colorida"; quatro
-   bolinhas trocam a cor da alça e do interior. O botão "Personalizar esta
-   caneca" mostra o preço e abre o produto já com o nome e a cor escolhidos.
-   Se ela estiver esgotada ou oculta, entra a primeira caneca disponível, sem as
-   bolinhas. Substitui o banner que troca sozinho.
-2. **A loja com esse nome.** Título "A loja com o nome Lara" (sem nome: "Escolha
-   a peça"). Seis abas, sem rolar para o lado: Mais pedidas (primeira), Canecas,
-   Garrafas, Xícaras, Vidros e Botons. São 6 produtos por aba e "Ver todos".
-   Embaixo, uma linha de links leva a Ipês Brasília, Lembranças e Acessórios.
-   Junta as atuais "Escolha por tipo" e "Mais pedidas".
-3. **Para quem é o presente?** Oito opções: Mãe, Pai, Professora, Padrinhos,
-   Namorados, Noivos, Aniversário e Empresa. Ao tocar, aparecem três ideias de
-   tipos diferentes e "Ver tudo para…". Substitui "Para cada momento".
+1. **Banner (fica), com um destaque novo na frente.** Os cinco banners atuais
+   continuam, com setas, bolinhas e troca automática. Entra um sexto, que é o
+   primeiro: "Escreva um nome e veja na caneca".
+   - A caneca, o campo do nome e o botão cabem sem rolar em 360 × 640. Com o
+     teclado aberto, a caneca continua à vista.
+   - Fica 10 segundos antes de passar. Tocou no campo ou na cor, o banner para
+     de trocar e não foge enquanto a pessoa escreve.
+   - A peça é a "Caneca alça e dentro colorida"; quatro bolinhas trocam a cor da
+     alça e do interior. "Personalizar esta caneca" mostra o preço e abre o
+     produto já com o nome e a cor. Se ela estiver esgotada ou oculta, entra a
+     primeira caneca disponível, sem as bolinhas.
+   - Os outros cinco mantêm título, frase e botão. O print borrado da polaroid dá
+     lugar ao desenho da peça, com o nome digitado quando ela leva nome, até
+     chegar a foto do Caio.
+2. **Vantagens** (fica): frete, parcelas, Pix e dúvidas.
+3. **Escolha por tipo** (fica), com os desenhos no lugar dos prints.
+4. **Mais pedidas** (fica, com as abas atuais). Com nome digitado, o título vira
+   "Mais pedidas com o nome Lara". São 6 produtos por aba no celular, para dar
+   espaço ao que é novo.
+5. **Para quem é o presente?** É a seção "Para cada momento" melhorada: os
+   adesivos redondos continuam e agora, ao tocar, aparecem três ideias ali mesmo
+   e "Ver tudo para…". Oito opções: Mãe, Pai, Professora, Padrinhos, Namorados,
+   Noivos, Aniversário e Empresa.
    - Ideias vêm das categorias que já existem, só com produto disponível.
      Cada opção começa por um tipo diferente e nenhum produto é a primeira ideia
      de duas opções, quando houver alternativa. É automático, sem painel.
@@ -73,18 +82,13 @@ fotos prontas.
      nome. O exemplo **não** vai para a página do produto: o campo abre vazio,
      para ninguém comprar "Mãe" sem querer.
    - Empresa mostra as ideias e o botão de orçamento no WhatsApp.
-4. **Como funciona**, em três passos curtos, com as vantagens (frete, parcelas,
-   Pix, dúvidas) numa lista simples. Substitui o bloco de demonstração.
-5. **Avaliações**, só quando existirem de verdade (como hoje).
-6. **Ipês Brasília**, com os desenhos de xícara e flor, em quadros retangulares
-   no lugar dos arcos.
-7. **Pedidos grandes:** casamentos e empresas numa seção só, em duas linhas, com
-   botão de WhatsApp.
-8. **Instagram:** convite com o @ e botão. Sem grade de fotos até existirem
-   fotos boas.
-
-Cada seção tem uma forma própria: abertura em cor cheia, grade de produtos,
-lista de opções, passos em linha, faixa de cor. Só a grade usa cartões.
+6. **Avaliações** (fica), só quando existirem de verdade.
+7. **Veja como fica antes de comprar** (fica): a demonstração e os três passos.
+8. **Ipês Brasília** (fica), com desenhos em quadros retangulares no lugar dos
+   arcos, até as fotos.
+9. **Casamentos e empresas** (fica), com desenhos no lugar dos prints.
+10. **Instagram** (fica o convite e o botão). A grade de fotos volta quando
+    houver fotos boas.
 
 ## O nome
 
@@ -137,8 +141,8 @@ ilustrativa".
 
 ## Movimento
 
-Um momento só: ao digitar, o nome troca na caneca e passa pelos produtos em
-sequência rápida. O resto fica parado. Com movimento reduzido, troca direto.
+Um momento novo só: ao digitar, o nome troca na caneca e passa pelos produtos em
+sequência rápida. As animações atuais do banner e da demonstração continuam. Com movimento reduzido, troca direto.
 
 ## Acabamento e revisão
 
@@ -160,6 +164,7 @@ Sem estes pontos o design fica pronto, mas a divulgação é arriscada:
 
 ## Escolhas do Claude, para o Caio conferir
 
+- O banner do nome é o primeiro e dura mais que os outros.
 - A caneca da abertura é a de alça colorida (R$ 45), por ter cores para brincar.
 - Os cartões perdem a flor e ficam só com o nome, iguais à página do produto.
 - Acessórios sem foto viram cartão de texto, em vez de um desenho errado.
@@ -175,7 +180,7 @@ A aba "Fotos do topo" do painel, que já não muda o site, sai do menu.
 ## Ordem de entrega
 
 1. Nome na loja (guardar, cartões, página do produto).
-2. Nova página inicial.
+2. Banner novo e ajustes nas seções da página inicial.
 3. Presente guiado.
 4. Mandar a prévia.
 5. Limpeza das fotos provisórias e lista de fotos.
