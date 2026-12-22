@@ -3,7 +3,7 @@
 
   const LADO_MAXIMO_FOTO = 1600;
   const ROTULOS_NOTA = ["", "Não gostei", "Poderia ser melhor", "Gostei", "Gostei muito", "Amei!"];
-  const SUGESTOES = ["Acabamento perfeito", "Chegou rápido", "Veio bem embalado", "Cor igual à foto", "Ficou lindo no cabelo"];
+  const SUGESTOES = ["Acabamento perfeito", "Chegou rápido", "Veio bem embalado", "Cor igual à foto", "A arte ficou linda"];
   const MAX_COMENTARIO = 1000;
 
   const params = new URLSearchParams(location.search);

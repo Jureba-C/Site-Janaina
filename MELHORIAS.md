@@ -79,3 +79,29 @@ celular e bugs da loja).
 - Depois de cada etapa: `npm run verificar`, `npm run conferir` e teste no
   navegador em 360/390 px.
 - Publicar no ar só com "pode subir".
+
+## Rodada 2 — 22/12/2026 (painel, servidor, acessibilidade e Google)
+
+Aplicado na branch `claude/auditoria-celular` (ainda fora do ar):
+
+**Painel e servidor:** foto nova em produto com foto provisória salva; mudar o
+nome não troca mais a categoria; editar produto esgotado não o devolve à venda;
+reenviar rastreio não desfaz a entrega; etiqueta recusada não marca o pedido
+(resultado incerto continua marcado, para não pagar duas vezes); salvamento
+recusado não apaga foto; botons nascem com molde de botton; rastreio vazio dá
+erro; excluir produto apaga as fotos.
+
+**Celular e acessibilidade:** erro da compra recebe foco; foco acompanha os
+passos do carrinho; borda dos campos com contraste; banner para depois do
+toque; posição da foto por controle, além de arrastar; miniatura da prévia não
+cobre o botão de comprar; anúncios para leitor de tela no carrinho, envio de
+foto e Pix.
+
+**Google e compartilhamento:** com site em https, endereços usam o
+`CLIENT_ORIGIN` em vez do domínio provisório; fotos de produto liberadas no
+`robots.txt`; 404/429 com estilo em qualquer endereço; categoria vazia fora do
+índice.
+
+**Depende da Janaina:** prazos `[a confirmar]` em `politica.html`.
+**A conferir depois de publicar:** `/robots.txt` no ar e o link de um produto
+no WhatsApp.

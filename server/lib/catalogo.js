@@ -299,6 +299,7 @@ const MOLDE_DA_CATEGORIA = {
   "garrafas-e-termicos": "garrafa",
   "ipes-brasilia": "flor",
   "lembrancas": "plano",
+  "botons": "botton",
   "acessorios-e-embalagens": "caixa",
 };
 
@@ -312,6 +313,7 @@ function configPadrao(categoria){
     plano: lembranca("", 0, "plano").config,
     flor: { ...acessorio("", 0, "flor").config },
     caixa: acessorio("", 0, "caixa").config,
+    botton: { ...botton("", "", 0, 0).config, faixas: [], qtdMinima: 1 },
   }[molde];
   const { fotos, badges, codigo, ...resto } = modelo;
   return regras.normalizarConfig({ ...resto, medida: "", adicionais: molde === "caneca" ? resto.adicionais : [], categorias: categoria ? [categoria] : [] });

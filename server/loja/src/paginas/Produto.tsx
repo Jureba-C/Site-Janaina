@@ -117,6 +117,7 @@ function MontadorDePadrao({ valor, mudar }: { valor: Padrao; mudar: (p: Partial<
           <span>{enviando ? "Enviando…" : valor.motivo === "foto" ? "Trocar foto" : "Sua foto"}</span>
           <input type="file" accept="image/*" className="visualmente-oculto" onChange={aoEscolherFoto} disabled={enviando} aria-label="Usar uma foto sua como desenho da estampa" />
         </label>
+        <p className="visualmente-oculto" role="status">{enviando ? "Enviando a foto…" : ""}</p>
       </div>
       {erro ? <p className="mensagem-erro" role="alert">{erro}</p> : null}
       {valor.motivo === "foto" ? null : <Paleta rotulo="Cor do desenho" valor={valor.cor} mudar={cor => mudar({ cor })} />}
@@ -172,6 +173,7 @@ function EnvioDaImagem({ produto, escolhas, aoEscolher }: { produto: TipoProduto
           {enviando ? "Enviando…" : foto ? "Trocar" : "Escolher"}
           <input type="file" accept="image/*" className="visualmente-oculto" onChange={aoEscolherArquivo} disabled={enviando} aria-label="Escolher a imagem da estampa" />
         </label>
+        <p className="visualmente-oculto" role="status">{enviando ? "Enviando a foto…" : ""}</p>
       </div>
       {erro ? <p className="mensagem-erro" role="alert">{erro}</p> : null}
     </div>
@@ -260,13 +262,16 @@ function MiniPrevia({ produto, escolhas, lado, aquecida }: { produto: TipoProdut
     const estreita = window.matchMedia("(max-width: 1099px)");
     let palcoVisivel = true;
     let mexendo = false;
+    let editando = true;
     const atualizar = () => {
       const topo = document.querySelector(".cabecalho")?.getBoundingClientRect().bottom ?? 0;
       document.documentElement.style.setProperty("--topo-livre", `${Math.max(0, Math.round(topo))}px`);
-      setMostrar(estreita.matches && mexendo && !palcoVisivel);
+      setMostrar(estreita.matches && mexendo && editando && !palcoVisivel);
     };
     const observador = new IntersectionObserver(([e]) => { palcoVisivel = e.isIntersecting; atualizar(); }, { threshold: 0.2 });
     observador.observe(palco);
+    const daCaixa = new IntersectionObserver(([e]) => { editando = e.isIntersecting; atualizar(); }, { rootMargin: "-250px 0px 0px 0px" });
+    daCaixa.observe(caixa);
     const mexeu = () => { mexendo = true; atualizar(); };
     caixa.addEventListener("focusin", mexeu);
     caixa.addEventListener("input", mexeu);
@@ -274,6 +279,7 @@ function MiniPrevia({ produto, escolhas, lado, aquecida }: { produto: TipoProdut
     estreita.addEventListener("change", atualizar);
     return () => {
       observador.disconnect();
+      daCaixa.disconnect();
       caixa.removeEventListener("focusin", mexeu);
       caixa.removeEventListener("input", mexeu);
       caixa.removeEventListener("click", mexeu);
@@ -343,7 +349,6 @@ function Galeria({ produto, escolhas, lado, setLado, aquecida, setAquecida, foto
             <svg key={`${lado}-${aquecida}`} className={`galeria-previa${efeito.current}`} viewBox="0 0 360 380" role="img" aria-label={descricao}>
               <PecaSvg config={config} escolhas={escolhas} lado={lado} aquecida={aquecida} urlDaFoto={urlDaFotoEnviada} estampa={estampaDe(produto, escolhas)} medir={medir} fotoSelecionada={aoTocarFoto ? fotoSelecionada : undefined} aoTocarFoto={aoTocarFoto} urlDaFotoDoMolde={config.moldeFoto?.foto ? urlDaFotoDoProduto(config.moldeFoto.foto, 900) : null} noEstudio />
             </svg>
-            <p className="visualmente-oculto" aria-live="polite">{descricao}</p>
             {pode3d || config.magica ? (
               <div className="galeria-acoes">
                 {config.magica ? (
@@ -450,6 +455,7 @@ function EnvioDeFotos({ produto, fotos, setFotos, selecionada, setSelecionada }:
           {enviando > 0 ? "Enviando…" : "Escolher"}
           <input type="file" accept="image/*" multiple={max > 1} className="visualmente-oculto" onChange={aoEscolher} disabled={fotos.length >= max} aria-label="Escolher fotos para a arte" />
         </label>
+        <p className="visualmente-oculto" role="status">{enviando ? "Enviando a foto…" : ""}</p>
       </div>
       {erro ? <p className="mensagem-erro" role="alert">{erro}</p> : null}
       {fotos.length ? (
@@ -474,6 +480,12 @@ function EnvioDeFotos({ produto, fotos, setFotos, selecionada, setSelecionada }:
             <span>Zoom da foto {selecionada + 1} <strong>{Math.round(fotos[selecionada].zoom * 100)}%</strong></span>
             <input type="range" min={1} max={3} step={0.05} value={fotos[selecionada].zoom} onChange={e => ajustar(selecionada, { zoom: Number(e.target.value) })} />
           </label>
+          {fotos[selecionada].zoom > 1 ? (["x", "y"] as const).map(eixo => (
+            <label key={eixo} className="faixa faixa-posicao">
+              <span>{eixo === "x" ? "Para os lados" : "Para cima e baixo"}</span>
+              <input type="range" min={-1} max={1} step={0.05} value={fotos[selecionada][eixo]} onChange={e => ajustar(selecionada, { [eixo]: Number(e.target.value) })} />
+            </label>
+          )) : null}
           <button type="button" className="botao-link" onClick={() => ajustar(selecionada, { x: 0, y: 0, zoom: 1, giro: 0, espelho: false })}>Centralizar</button>
         </div>
       ) : null}
@@ -596,6 +608,12 @@ export function Produto({ pagina, loja }: { pagina: PaginaProduto; loja: Loja })
   const arrasto = useRef<{ indice: number; x: number; y: number; fx: number; fy: number; escala: number; sobra: number } | null>(null);
   const soltarArrasto = useRef<(() => void) | null>(null);
   useEffect(() => () => soltarArrasto.current?.(), []);
+  const caixaDeErros = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!erros.length) return;
+    caixaDeErros.current?.focus({ preventScroll: true });
+    caixaDeErros.current?.scrollIntoView({ block: "center" });
+  }, [erros]);
 
   useEffect(() => { setErros([]); }, [escolhas, qtd]);
 
@@ -791,7 +809,7 @@ export function Produto({ pagina, loja }: { pagina: PaginaProduto; loja: Loja })
             </p>
           ) : null}
           {erros.length ? (
-            <div className="mensagem-erro" role="alert">
+            <div className="mensagem-erro" role="alert" tabIndex={-1} ref={caixaDeErros}>
               <strong>Falta pouco:</strong>
               <ul>{erros.map(e => <li key={e}>{e}</li>)}</ul>
             </div>

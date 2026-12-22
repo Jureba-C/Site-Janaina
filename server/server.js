@@ -452,7 +452,8 @@ function versaoDoAsset(relativo){
   return versao;
 }
 
-const SITE_URL = "https://nomedaloja.com.br";
+const DOMINIO_DA_MARCA = "https://nomedaloja.com.br";
+const SITE_URL = CLIENT_ORIGIN.startsWith("https://") ? CLIENT_ORIGIN.replace(/\/+$/, "") : DOMINIO_DA_MARCA;
 
 const POLITICA_TROCA_ID = `${SITE_URL}/politica.html#arrependimento`;
 const politicaTroca = {
@@ -494,6 +495,7 @@ function htmlVersionado(absoluto){
     return v ? `${rel}?v=${v}` : rel;
   };
   const html = fs.readFileSync(absoluto, "utf8")
+    .replaceAll(DOMINIO_DA_MARCA, SITE_URL)
     .replace(REF_ASSET, (inteiro, attr, rel) => {
       const versionado = versionar(rel);
       return versionado === rel ? inteiro : `${attr}="${versionado}"`;
@@ -653,7 +655,7 @@ app.get("/categoria/:slug", (req, res) => {
       titulo: pagina > 1 ? `${titulo} · página ${pagina}` : titulo,
       descricao: `${categoria.nome}: ${dados.pagina.total} ${dados.pagina.total === 1 ? "peça personalizada" : "peças personalizadas"} com nome, frase ou fotos, feitas em Brasília pela Arte Canecas. Pix com desconto e envio para todo o Brasil.`,
       canonico: `${SITE_URL}/categoria/${categoria.slug}${pagina > 1 && !filtrada ? `?pagina=${pagina}` : ""}`,
-      indexar: !filtrada,
+      indexar: !filtrada && dados.pagina.total > 0,
       imagem: imagemAbsoluta(produtos.find(p => p.foto)?.foto),
       jsonLd: [
         trilhaLd([{ nome: "Início", caminho: "/" }, { nome: categoria.nome, caminho: `/categoria/${categoria.slug}` }]),
@@ -720,7 +722,7 @@ function enviarProduto(req, res, prefixo){
     name: p.nome,
     description: descricao,
     url: SITE_URL + canonico,
-    image: (p.fotos.length ? p.fotos : [null]).map(imagemAbsoluta),
+    image: p.fotos.length ? p.fotos.map(imagemAbsoluta) : undefined,
     brand: { "@type": "Brand", name: "Arte Canecas" },
     ...(p.config.codigo ? { sku: p.config.codigo } : {}),
     category: p.categoriaPrincipal?.nome,
@@ -1794,13 +1796,16 @@ async function purchaseShippingLabel(order, externalReference){
     },
   });
 
-  if(externalReference) db.setMelhorEnvioShipmentId(externalReference, String(cartItem.id));
-
   await meFetch("/api/v2/me/shipment/checkout", {
     method: "POST",
     timeoutMs: 30000,
     body: { orders: [cartItem.id] },
+  }).catch(err => {
+    if(externalReference && !(err.status >= 400 && err.status < 500)) db.setMelhorEnvioShipmentId(externalReference, String(cartItem.id));
+    throw err;
   });
+
+  if(externalReference) db.setMelhorEnvioShipmentId(externalReference, String(cartItem.id));
 
   const generated = await meFetch("/api/v2/me/shipment/generate", {
     method: "POST",
@@ -3394,6 +3399,9 @@ app.patch("/api/admin/orders/:reference/tracking", auth.requireAdmin, auth.requi
   try {
     const reference = String(req.params.reference || "");
     const trackingCode = String(req.body?.trackingCode || "").trim().slice(0, 60);
+    if(!trackingCode){
+      return res.status(400).json({ error: "Digite o código de rastreio." });
+    }
     const order = db.getOrderByExternalReference(reference);
     if(!order){
       return res.status(404).json({ error: "Pedido não encontrado." });
@@ -3672,12 +3680,13 @@ app.put("/api/admin/products/order", auth.requireAdmin, auth.requireAdminTwoFact
 function isValidProductPrice(v){
   return typeof v === "number" && Number.isFinite(v) && v > 0 && v < 100000;
 }
+const PROVISORIA_PATTERN = /^\/img\/provisorias\/[\w-]+\.(jpe?g|png|webp)$/;
 const LOCAL_UPLOAD_PATTERN = /^\/img\/products\/produto-\d+-\d+\.(jpe?g|png|webp|gif)$/;
 const PHOTO_ROUTE_PATTERN = /^\/api\/products\/photos\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 function isValidPhotoUrl(v){
   if(!v) return true;
   if(typeof v !== "string" || v.length > 2000) return false;
-  if(LOCAL_UPLOAD_PATTERN.test(v) || PHOTO_ROUTE_PATTERN.test(v)) return true;
+  if(LOCAL_UPLOAD_PATTERN.test(v) || PHOTO_ROUTE_PATTERN.test(v) || PROVISORIA_PATTERN.test(v)) return true;
   try{
     const parsed = new URL(v);
     return parsed.protocol === "http:" || parsed.protocol === "https:";
@@ -3755,6 +3764,7 @@ app.patch("/api/admin/products/:id", auth.requireAdmin, auth.requireAdminTwoFact
 
     const body = req.body || {};
     const fields = {};
+    const fotosParaApagar = [];
 
     if("name" in body){
       const name = String(body.name || "").trim();
@@ -3777,7 +3787,7 @@ app.patch("/api/admin/products/:id", auth.requireAdmin, auth.requireAdminTwoFact
       }
       const previousPhotoUrl = effectiveProduct(id, getProductOverridesMap())?.photoUrl;
       if(previousPhotoUrl && previousPhotoUrl !== (photoUrl || null)){
-        deleteOldLocalPhoto(previousPhotoUrl);
+        fotosParaApagar.push(previousPhotoUrl);
       }
       fields.photoUrl = photoUrl || null;
     }
@@ -3805,7 +3815,7 @@ app.patch("/api/admin/products/:id", auth.requireAdmin, auth.requireAdminTwoFact
       const previousPhotos = effectiveProduct(id, getProductOverridesMap())?.photos || [];
       const nextPhotosSet = new Set(body.photos);
       for(const oldUrl of previousPhotos){
-        if(!nextPhotosSet.has(oldUrl)) deleteOldLocalPhoto(oldUrl);
+        if(!nextPhotosSet.has(oldUrl)) fotosParaApagar.push(oldUrl);
       }
       fields.photos = body.photos;
     }
@@ -3837,6 +3847,7 @@ app.patch("/api/admin/products/:id", auth.requireAdmin, auth.requireAdminTwoFact
 
     if(id >= CUSTOM_PRODUCT_ID_START) db.updateCustomProduct(id, fields);
     else db.upsertProductOverride(id, fields);
+    fotosParaApagar.forEach(deleteOldLocalPhoto);
 
     invalidarPaginasDaLoja();
     res.json(produtoParaApi(id, effectiveProduct(id, getProductOverridesMap())));
@@ -3858,8 +3869,9 @@ app.delete("/api/admin/products/:id", auth.requireAdmin, auth.requireAdminTwoFac
     if(!product){
       return res.status(404).json({ error: "Produto não encontrado." });
     }
-    deleteOldLocalPhoto(product.photo_url);
+    const fotos = [product.photo_url, ...(effectiveProduct(id, getProductOverridesMap())?.photos || [])];
     db.deleteCustomProduct(id);
+    new Set(fotos).forEach(deleteOldLocalPhoto);
     res.json({ ok: true });
   } catch (err) {
     console.error("Erro ao apagar produto:", registro.resumoDeErro(err));

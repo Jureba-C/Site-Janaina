@@ -893,7 +893,7 @@ const stmtUpdateOrderTracking = db.prepare(`
   UPDATE orders SET
     tracking_code = ?,
     updated_at = ?,
-    fulfillment_status = CASE WHEN ? IS NOT NULL THEN 'postado' ELSE fulfillment_status END,
+    fulfillment_status = CASE WHEN ? IS NOT NULL AND IFNULL(fulfillment_status, '') <> 'entregue' THEN 'postado' ELSE fulfillment_status END,
     shipped_at = CASE WHEN ? IS NOT NULL AND shipped_at IS NULL THEN ? ELSE shipped_at END
   WHERE external_reference = ?
 `);
@@ -1468,7 +1468,7 @@ function upsertProductOverride(productId, fields) {
   const description = "description" in fields ? (fields.description || null) : (current.description ?? null);
   const ncm = "ncm" in fields ? (fields.ncm || null) : (current.ncm ?? null);
   const hidden = "hidden" in fields ? (fields.hidden ? 1 : 0) : (current.hidden ?? 0);
-  const soldOut = "soldOut" in fields ? (fields.soldOut ? 1 : 0) : (current.sold_out ?? 0);
+  const soldOut = "soldOut" in fields ? (fields.soldOut ? 1 : 0) : (current.sold_out ?? null);
   stmtUpsertProductOverride.run(productId, name, price, photoUrl, category, badges, availableColors, photos, allowSecondColor, description, ncm, hidden, soldOut, Date.now());
   if ("config" in fields) stmtSetOverrideConfig.run(fields.config ? JSON.stringify(fields.config) : null, Date.now(), productId);
   return getProductOverride(productId);

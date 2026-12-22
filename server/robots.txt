@@ -13,6 +13,7 @@ Disallow: /pagamento-sucesso.html
 Disallow: /pagamento-erro.html
 Disallow: /pagamento-pendente.html
 Disallow: /pagamento-pix.html
+Allow: /api/products/photos/
 Disallow: /api/
 
 Sitemap: https://nomedaloja.com.br/sitemap.xml

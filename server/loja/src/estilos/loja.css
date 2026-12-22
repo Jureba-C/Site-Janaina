@@ -33,6 +33,7 @@
   --papel-2: #F2EBE2;
   --borda: #EADFD3;
   --borda-forte: #D9CBBB;
+  --borda-campo: #8F8172;
   --terracota: #CD7031;
   --terracota-forte: #9E4A18;
   --terracota-escura: #7E3A12;
@@ -398,7 +399,7 @@ main:focus { outline: none; }
 .campo { display: flex; flex-direction: column; gap: 6px; }
 .campo label { font-size: 14px; font-weight: 600; }
 .campo select, .campo input, .campo textarea {
-  min-height: 48px; padding: 0 14px; border: 1.5px solid var(--borda-forte); border-radius: 14px; background: var(--branco); font-size: 16px; color: var(--tinta);
+  min-height: 48px; padding: 0 14px; border: 1.5px solid var(--borda-campo); border-radius: 14px; background: var(--branco); font-size: 16px; color: var(--tinta);
 }
 .campo textarea { padding: 12px 14px; min-height: 96px; resize: vertical; }
 .campo select { padding-right: 36px; }
@@ -499,7 +500,9 @@ main:focus { outline: none; }
 .foto-controles button:disabled { opacity: .35; }
 .foto-controles button[aria-pressed="true"] { background: var(--rosa-claro); color: var(--terracota-forte); }
 .foto-ajuste { display: flex; align-items: flex-end; gap: 16px; margin-top: 12px; }
-.foto-ajuste .faixa { flex: 1; }
+.foto-ajuste { flex-wrap: wrap; }
+.foto-ajuste .faixa { flex: 1 1 60%; }
+.foto-ajuste .faixa-posicao { flex-basis: 40%; }
 .foto-ajuste .botao-link { flex: none; min-height: 44px; padding: 0 4px; border: 0; background: none; color: var(--terracota-forte); font: inherit; font-size: 14px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .dica { margin-top: 8px; font-size: 14px; color: var(--tinta-suave); }
 .marcar { display: flex; gap: 12px; align-items: flex-start; margin-top: 18px; font-size: 15px; cursor: pointer; }
@@ -598,7 +601,7 @@ main:focus { outline: none; }
 .frete { margin-top: 22px; padding-top: 20px; border-top: 1px solid var(--borda); }
 .frete > label { display: block; font-size: 15px; font-weight: 600; }
 .frete-linha { display: flex; gap: 8px; margin-top: 8px; max-width: 380px; }
-.frete-linha input { flex: 1; min-width: 0; min-height: 48px; padding: 0 14px; border: 1.5px solid var(--borda-forte); border-radius: 14px; background: var(--branco); font-size: 16px; }
+.frete-linha input { flex: 1; min-width: 0; min-height: 48px; padding: 0 14px; border: 1.5px solid var(--borda-campo); border-radius: 14px; background: var(--branco); font-size: 16px; }
 .frete-linha .botao { border-radius: 14px; }
 .opcoes-frete { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 8px; max-width: 460px; }
 .opcoes-frete li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid var(--borda); border-radius: 14px; background: var(--branco); }
@@ -963,7 +966,7 @@ a.vantagem-link:hover .vantagem-texto strong { color: var(--terracota-forte); te
 @keyframes demo3d-sobe { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 .demo3d-nome label { display: block; margin-bottom: 8px; font-size: 13px; font-weight: 700; color: var(--tinta); }
 .demo3d-linha { display: flex; gap: 8px; }
-.demo3d-linha input { flex: 1; min-width: 0; height: 48px; padding: 0 16px; border-radius: 999px; border: 1.5px solid var(--borda-forte); background: var(--branco); font-family: var(--fonte-cursiva); font-size: 26px; color: var(--tinta); }
+.demo3d-linha input { flex: 1; min-width: 0; height: 48px; padding: 0 16px; border-radius: 999px; border: 1.5px solid var(--borda-campo); background: var(--branco); font-family: var(--fonte-cursiva); font-size: 26px; color: var(--tinta); }
 .demo3d-linha input:focus { outline: none; border-color: var(--terracota-forte); box-shadow: 0 0 0 3px rgba(158, 74, 24, 0.15); }
 .demo3d-linha .botao { flex: none; min-height: 48px; padding: 0 20px; }
 .demo3d-de-novo { position: absolute; z-index: 2; right: 14px; top: 14px; display: inline-flex; align-items: center; gap: 6px; min-height: 38px; padding: 0 14px; border-radius: 999px; border: 0; background: rgba(255, 252, 248, 0.88); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); color: var(--terracota-forte); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; box-shadow: 0 6px 18px -12px rgba(110, 60, 30, 0.6); }
@@ -1191,3 +1194,6 @@ a.vantagem-link:hover .vantagem-texto strong { color: var(--terracota-forte); te
   .cabecalho, .cabecalho.rolou { background: rgba(251, 248, 243, 0.97); -webkit-backdrop-filter: none; backdrop-filter: none; }
   .demo3d-legenda, .demo3d-nome, .demo3d-de-novo { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(255, 252, 248, 0.96); }
 }
+.rodape :focus-visible { outline-color: var(--branco); }
+#carrinho-titulo:focus { outline: none; }
+.carrinho-secao .dica:empty { margin: 0; }

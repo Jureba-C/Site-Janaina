@@ -53,14 +53,15 @@ function BannerDoTopo({ pagina }: { pagina: PaginaInicio }) {
   const total = slides.length;
   const [atual, setAtual] = useState(0);
   const [pausado, setPausado] = useState(false);
+  const [parado, setParado] = useState(false);
   const inicioDoToque = useRef<number | null>(null);
   useEffect(() => {
-    if (pausado || total < 2 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (parado || pausado || total < 2 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const relogio = setInterval(() => {
       if (!document.hidden) setAtual(i => (i + 1) % total);
     }, 5000);
     return () => clearInterval(relogio);
-  }, [pausado, total, atual]);
+  }, [parado, pausado, total, atual]);
   const ir = (i: number) => setAtual((i + total) % total);
   return (
     <section
@@ -69,10 +70,11 @@ function BannerDoTopo({ pagina }: { pagina: PaginaInicio }) {
       aria-label="Destaques da loja"
       onMouseEnter={() => setPausado(true)}
       onMouseLeave={() => setPausado(false)}
+      onFocus={() => setParado(true)}
       onTouchStart={e => { inicioDoToque.current = e.touches[0].clientX; setPausado(true); }}
       onTouchEnd={e => {
         const dx = e.changedTouches[0].clientX - (inicioDoToque.current ?? e.changedTouches[0].clientX);
-        if (Math.abs(dx) > 40) ir(atual + (dx < 0 ? 1 : -1));
+        if (Math.abs(dx) > 40) { ir(atual + (dx < 0 ? 1 : -1)); setParado(true); }
         inicioDoToque.current = null;
         setPausado(false);
       }}

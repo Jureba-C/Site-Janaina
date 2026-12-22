@@ -138,7 +138,6 @@
       temporizador = setTimeout(() => fn(...args), ms);
     };
   }
-  const autoDetectarCategoriaEditar = comAtraso(autoDetectarCategoria, 400);
 
   const STATUS_LABELS = {
     "pendente":    { label:"Pagamento pendente", cls:"order-status-pending" },
@@ -696,7 +695,7 @@
   organizarCategoriasBtn?.addEventListener("click", async () => {
     const mudancas = [];
     for(const p of productsCache){
-      const rotulo = detectarCategoriaPorNome(p.name);
+      const rotulo = p.category === "botons" ? null : detectarCategoriaPorNome(p.name);
       if(!rotulo) continue;
       const atual = CATEGORY_LABELS[p.category] || p.category || "";
       if(atual.toLowerCase() === rotulo.toLowerCase()) continue;
@@ -852,7 +851,6 @@
     epPreviewPrice.textContent = Number.isFinite(price) && price > 0 ? formatMoney(price) : "—";
   }
   epName.addEventListener("input", syncPreviewText);
-  epName.addEventListener("input", () => autoDetectarCategoriaEditar(epName.value, epCategory));
   epCategory.addEventListener("change", () => { epCategory.dataset.categoriaManual = "true"; });
   epPrice.addEventListener("input", syncPreviewText);
 

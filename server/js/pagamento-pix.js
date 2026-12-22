@@ -83,6 +83,7 @@
       console.warn("Não foi possível limpar o carrinho salvo:", err);
     }
     showOnly(statePago);
+    statePago.querySelector("h1")?.focus();
   }
 
   async function checarStatus(){

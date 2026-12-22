@@ -35,7 +35,7 @@ export function CartaoProduto({ produto, prioridade = false }: { produto: Produt
     <article className={`cartao-produto${produto.esgotado ? " esgotado" : ""}`} data-tipo={produto.tipo || undefined}>
       <a className="cartao-produto-foto" href={produto.endereco} tabIndex={-1} aria-hidden="true">
         {produto.foto ? (
-          <Foto src={produto.foto} alt="" sizes="(max-width: 640px) 50vw, (max-width: 1100px) 33vw, 290px" prioridade={prioridade} />
+          <Foto src={produto.foto} alt={produto.nome} sizes="(max-width: 640px) 50vw, (max-width: 1100px) 33vw, 290px" prioridade={prioridade} />
         ) : (
           <IlustracaoDaPeca produto={produto} rotulo="" />
         )}

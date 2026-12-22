@@ -56,12 +56,12 @@
         <p class="pix-or">ou copie o código</p>
         <div class="pix-copy-row">
           <input type="text" class="form-control" id="pixCode" readonly aria-label="Código Pix copia e cola">
-          <button class="btn-outline-blush pix-copy-btn" id="pixCopyBtn" type="button">
+          <button class="btn-outline-blush pix-copy-btn" id="pixCopyBtn" type="button" aria-live="polite">
             <i class="bi bi-clipboard"></i> Copiar
           </button>
         </div>
 
-        <p class="pix-status" id="pixStatus">
+        <p class="pix-status" id="pixStatus" role="status">
           <span class="pix-spinner" aria-hidden="true"></span>
           Aguardando o pagamento…
         </p>
@@ -74,7 +74,7 @@
           <span class="thanks-mark-badge"><i class="bi bi-check-lg"></i></span>
         </span>
         <p class="section-eyebrow justify-content-center mt-3 mb-1">pedido confirmado</p>
-        <h1 class="section-title mb-2" style="font-size:1.9rem">Obrigada pela sua compra!</h1>
+        <h1 class="section-title mb-2" style="font-size:1.9rem" tabindex="-1">Obrigada pela sua compra!</h1>
         <p class="section-sub mb-4">Recebemos seu Pix. A partir de agora seu pedido entra na fila de produção — personalizado com carinho, uma peça de cada vez.</p>
 
         <ol class="thanks-steps">

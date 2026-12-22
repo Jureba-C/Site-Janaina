@@ -89,6 +89,10 @@ function MiniaturaDaLinha({ linha }: { linha: LinhaCarrinho }) {
 function LinhaDoCarrinho({ linha }: { linha: LinhaCarrinho }) {
   const [aberto, setAberto] = useState(false);
   const detalhes = linha.resumo.filter(r => r.rotulo !== "Aprovar a arte pelo WhatsApp");
+  const tirar = () => {
+    carrinho.remover(linha.chave);
+    document.getElementById("carrinho-titulo")?.focus();
+  };
   return (
     <li className={`linha${linha.erro ? " com-erro" : ""}`}>
       <a href={linha.endereco} className="linha-foto" tabIndex={-1} aria-hidden="true"><MiniaturaDaLinha linha={linha} /></a>
@@ -106,12 +110,12 @@ function LinhaDoCarrinho({ linha }: { linha: LinhaCarrinho }) {
         {linha.erro ? <p className="linha-erro" role="alert">{linha.erro}</p> : null}
         <div className="linha-controles">
           <div className="quantidade quantidade-pequena" role="group" aria-label={`Quantidade de ${linha.nome}`}>
-            <button type="button" onClick={() => (linha.qty <= (linha.qtdMinima || 1) ? carrinho.remover(linha.chave) : carrinho.quantidade(linha.chave, linha.qty - 1))} aria-label={linha.qty <= (linha.qtdMinima || 1) ? `Tirar ${linha.nome}` : "Diminuir"}><Icone nome="menos" tamanho={18} /></button>
-            <span>{linha.qty}</span>
+            <button type="button" onClick={() => (linha.qty <= (linha.qtdMinima || 1) ? tirar() : carrinho.quantidade(linha.chave, linha.qty - 1))} aria-label={linha.qty <= (linha.qtdMinima || 1) ? `Tirar ${linha.nome}` : "Diminuir"}><Icone nome="menos" tamanho={18} /></button>
+            <span aria-live="polite">{linha.qty}</span>
             <button type="button" onClick={() => carrinho.quantidade(linha.chave, linha.qty + 1)} aria-label="Aumentar"><Icone nome="mais" tamanho={18} /></button>
           </div>
           <a href={linha.endereco} className="link-botao">Editar</a>
-          <button type="button" className="link-botao" onClick={() => carrinho.remover(linha.chave)}>Remover</button>
+          <button type="button" className="link-botao" onClick={() => tirar()}>Remover</button>
         </div>
       </div>
     </li>
@@ -139,6 +143,10 @@ export function Carrinho({ loja }: { loja: Loja }) {
   const [enviando, setEnviando] = useState(false);
   const [erroGeral, setErroGeral] = useState("");
   const assinaturaConferida = useRef("");
+  const titulo = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    if (dialogo.current?.open) titulo.current?.focus();
+  }, [passo]);
 
   useEffect(() => {
     const d = dialogo.current;
@@ -295,7 +303,7 @@ export function Carrinho({ loja }: { loja: Loja }) {
     if (!frete) { setPasso(1); setFreteMsg("Calcule o frete para continuar."); return; }
     if (!enderecoOk) {
       const primeiro = REGRAS_ENDERECO.find(r => erros[r.campo]);
-      if (primeiro) document.getElementById(`end-${primeiro.campo}`)?.focus();
+      if (primeiro) requestAnimationFrame(() => document.getElementById(`end-${primeiro.campo}`)?.focus());
       return;
     }
     let quem = usuario;
@@ -361,7 +369,7 @@ export function Carrinho({ loja }: { loja: Loja }) {
       <div className="carrinho-conteudo">
         <div className="carrinho-topo">
           {passo === 2 ? <button type="button" className="botao-icone" onClick={() => setPasso(1)} aria-label="Voltar para os itens"><Icone nome="setaEsquerda" /></button> : null}
-          <h2 id="carrinho-titulo">{passo === 1 ? `Seu carrinho${itens ? ` (${itens})` : ""}` : "Entrega e pagamento"}</h2>
+          <h2 id="carrinho-titulo" ref={titulo} tabIndex={-1}>{passo === 1 ? `Seu carrinho${itens ? ` (${itens})` : ""}` : "Entrega e pagamento"}</h2>
           <button type="button" className="botao-icone" onClick={() => carrinho.fechar()} aria-label="Fechar o carrinho"><Icone nome="fechar" /></button>
         </div>
 
@@ -407,7 +415,7 @@ export function Carrinho({ loja }: { loja: Loja }) {
                   <button type="button" className="botao botao-escuro" onClick={aplicarCupom}>Aplicar</button>
                 </div>
               ) : null}
-              {cupomMsg ? <p className={cupom ? "dica dica-ok" : "dica"} aria-live="polite">{cupomMsg}</p> : null}
+              <p className={cupom ? "dica dica-ok" : "dica"} aria-live="polite">{cupomMsg}</p>
             </section>
           </div>
         ) : (
@@ -430,11 +438,11 @@ export function Carrinho({ loja }: { loja: Loja }) {
                 {campoDeEndereco("cidade", "Cidade", { autoComplete: "address-level2" })}
                 <div className="campo campo-endereco campo-uf">
                   <label htmlFor="end-uf">Estado</label>
-                  <select id="end-uf" value={endereco.uf} aria-invalid={Boolean(tentou && erros.uf)} onChange={e => setEndereco({ ...endereco, uf: e.target.value })} autoComplete="address-level1">
+                  <select id="end-uf" value={endereco.uf} aria-invalid={Boolean(tentou && erros.uf)} aria-describedby={tentou && erros.uf ? "end-uf-erro" : undefined} onChange={e => setEndereco({ ...endereco, uf: e.target.value })} autoComplete="address-level1">
                     <option value="">UF</option>
                     {UFS.map(uf => <option key={uf} value={uf}>{uf}</option>)}
                   </select>
-                  {tentou && erros.uf ? <span className="erro-campo">{erros.uf}</span> : null}
+                  {tentou && erros.uf ? <span className="erro-campo" id="end-uf-erro">{erros.uf}</span> : null}
                 </div>
                 </>}
               </div>
@@ -478,11 +486,11 @@ export function Carrinho({ loja }: { loja: Loja }) {
             {erroGeral ? <p className="mensagem-erro" role="alert">{erroGeral} <a href={linkWhatsApp(loja.whatsapp)} target="_blank" rel="noopener noreferrer">Finalizar pelo WhatsApp</a></p> : null}
             {temErroNasLinhas ? <p className="mensagem-erro" role="alert">Ajuste o item marcado acima para continuar.</p> : null}
             {passo === 1 ? (
-              <button type="button" className="botao botao-cheio botao-bloco botao-grande" disabled={temErroNasLinhas} onClick={() => { if (!frete) { setFreteMsg("Calcule o frete e escolha a entrega para continuar."); document.getElementById("cep-carrinho")?.focus(); return; } setPasso(2); }}>
+              <button key="continuar" type="button" className="botao botao-cheio botao-bloco botao-grande" disabled={temErroNasLinhas} onClick={() => { if (!frete) { setFreteMsg("Calcule o frete e escolha a entrega para continuar."); document.getElementById("cep-carrinho")?.focus(); return; } setPasso(2); }}>
                 {frete ? "Continuar" : <><Icone nome="caminhao" tamanho={20} />Calcule o frete para continuar</>}
               </button>
             ) : (
-              <button type="button" className="botao botao-cheio botao-bloco botao-grande" onClick={finalizar} disabled={enviando}>
+              <button key="pagar" type="button" className="botao botao-cheio botao-bloco botao-grande" onClick={finalizar} disabled={enviando}>
                 <Icone nome={usuario ? "cadeado" : "pessoa"} tamanho={20} />{enviando ? "Abrindo o pagamento…" : usuario ? `Ir para o pagamento · ${dinheiro(total)}` : "Entrar para finalizar"}
               </button>
             )}
