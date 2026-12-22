@@ -1,18 +1,12 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { useDeferredValue, useEffect, useId, useRef, useState } from "react";
+import { pecaEm3d } from "../compartilhado";
 import { useNome } from "../estado/nome";
 import type { CanecaDoBanner, FotoDestaque, PaginaInicio } from "../tipos";
 import { CampoNome } from "./CampoNome";
-import { IlustracaoDaPeca } from "./CartaoProduto";
-import { Folhas, RamoDeIpe } from "./Enfeites";
 import { Foto } from "./Foto";
 import { Icone } from "./Icone";
 import { Florzinha } from "./Marca";
-
-const GIROS = [-2, 1.5, -1, 2, -1.5];
-
-const FUNDOS_DO_BANNER = ["#F4E9DD", "#F6E1DE", "#EFE2D3", "#F1E6DA", "#F6E1DE"];
-
-const FLORES_DO_BANNER = ["#DFA1AC", "#CD7031", "#E9B824", "#DFA1AC"];
+import { NomeNaPeca, Peca } from "./Peca3d";
 
 function SeloFeitoAMao() {
   const id = `selo-${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
@@ -27,64 +21,71 @@ function SeloFeitoAMao() {
   );
 }
 
-function SlideDoNome({ destaque, caneca, idDaCor, aoEscolherCor }: { destaque: FotoDestaque; caneca: CanecaDoBanner; idDaCor: string; aoEscolherCor: (id: string) => void }) {
-  const nome = useNome();
-  const cor = caneca.cores.find(c => c.id === idDaCor);
-  const produto = cor ? { ...caneca.produto, corAlca: cor.hex } : caneca.produto;
-  const legenda = nome ? `feita para ${nome}` : "feita para você";
+function CenaDoSlide({ slide, nome, primeira, perto, pecaDaFrente }: { slide: FotoDestaque; nome: string; primeira: boolean; perto: boolean; pecaDaFrente?: string }) {
+  const texto = nome || slide.exemplo;
   return (
     <>
-      <div className="banner-texto">
-        <h2 className="banner-titulo">{destaque.titulo}</h2>
-        <p className="cursiva banner-frase">{destaque.frase}</p>
-      </div>
-      <div className="banner-colagem">
-        <span className="banner-arco" aria-hidden="true" />
-        <RamoDeIpe className="banner-ramo" />
-        <Folhas className="banner-folhas" />
-        {caneca.totalDeCores > 1 && destaque.src ? (
-          <div className="banner-atras" aria-hidden="true">
-            <Foto src={destaque.src} alt="" sizes="216px" largura={198} altura={211} />
-            <span className="cursiva">{caneca.totalDeCores} cores</span>
-          </div>
-        ) : null}
-        <figure className="banner-polaroide" style={{ ["--giro" as string]: "3deg" }}>
-          <span className="banner-fita" aria-hidden="true" />
-          <span className="banner-peca"><IlustracaoDaPeca produto={produto} rotulo={`${produto.nome}${nome ? ` com o nome ${nome}` : ""}`} nome={nome} /></span>
-          <figcaption className={`cursiva${legenda.length > 24 ? " legenda-longa" : ""}`}>{legenda}</figcaption>
-        </figure>
-        <SeloFeitoAMao />
-      </div>
-      <div className="banner-criar">
-        <div className="banner-campo">
-          <CampoNome id="nome-do-banner" />
-          <a className="botao botao-cheio banner-botao" href={cor ? `${produto.endereco}?cor=${cor.id}` : produto.endereco}>
-            {destaque.botao}<Icone nome="setaDireita" tamanho={18} traco={2} />
-          </a>
-        </div>
-        {caneca.cores.length > 1 ? (
-          <div className="banner-cores" role="radiogroup" aria-labelledby="cor-da-alca">
-            <span id="cor-da-alca">Cor da alça</span>
-            {caneca.cores.map(c => (
-              <input key={c.id} type="radio" name="cor-do-banner" value={c.id} checked={c.id === idDaCor} aria-label={c.nome} style={{ ["--cor" as string]: c.hex }} onChange={() => aoEscolherCor(c.id)} />
-            ))}
-          </div>
-        ) : null}
-      </div>
+      <picture>
+        <source media="(max-width: 759px)" srcSet={`/img/prateleira/bannerM_${slide.parede}.webp`} />
+        <img className="cena-fundo" src={`/img/prateleira/bannerD_${slide.parede}.webp`} alt="" fetchPriority={primeira ? "high" : undefined} loading={perto ? "eager" : "lazy"} decoding="async" />
+      </picture>
+      <figure className="banner-foto" aria-hidden="true">
+        <i />
+        <Foto src={slide.src} alt="" sizes="(max-width: 759px) 24vw, 160px" largura={198} altura={220} />
+        <figcaption className="cursiva">{slide.legenda}</figcaption>
+      </figure>
+      {slide.pecas.map(({ peca, larga, estreita }, i) => {
+        const mostrada = i === slide.pecas.length - 1 && pecaDaFrente ? pecaDaFrente : peca;
+        return (
+          <Peca key={`${i}-${mostrada}`} peca={mostrada} cena="bannerD" em={larga} noCelular={{ cena: "bannerM", em: estreita }} modo="larga" tamanhos="(max-width: 759px) 70vw, 36vw" classe={mostrada === peca ? "" : "peca-troca"} prioridade={perto}>
+            {texto ? <NomeNaPeca peca={mostrada} nome={texto} /> : null}
+          </Peca>
+        );
+      })}
     </>
   );
+}
+
+function CriarDoBanner({ slide, caneca, idDaCor, aoEscolherCor }: { slide: FotoDestaque; caneca: CanecaDoBanner; idDaCor: string; aoEscolherCor: (id: string) => void }) {
+  const cor = caneca.cores.find(c => c.id === idDaCor);
+  return (
+    <div className="banner-acao">
+      <CampoNome id="nome-do-banner" exemplo="Seu nome" />
+      <a className="botao botao-cheio banner-botao" href={cor ? `${caneca.produto.endereco}?cor=${cor.id}` : caneca.produto.endereco}>
+        {slide.botao}<Icone nome="setaDireita" tamanho={18} traco={2} />
+      </a>
+      {caneca.cores.length > 1 ? (
+        <div className="bolinhas banner-cores" role="radiogroup" aria-labelledby="cor-da-alca">
+          <span id="cor-da-alca">Cor da alça</span>
+          {caneca.cores.map(c => (
+            <input key={c.id} type="radio" name="cor-do-banner" value={c.id} checked={c.id === idDaCor} aria-label={c.nome} style={{ ["--cor" as string]: c.hex }} onChange={() => aoEscolherCor(c.id)} />
+          ))}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+export function canecaDaCor(caneca: CanecaDoBanner | null, idDaCor: string): string | undefined {
+  const cor = caneca?.cores.find(c => c.id === idDaCor);
+  return cor ? pecaEm3d({ nome: "", molde: "caneca", formato: "", corPeca: "#FFFFFF", corAlca: cor.hex }) ?? undefined : undefined;
 }
 
 export function BannerDoTopo({ pagina }: { pagina: PaginaInicio }) {
   const slides = pagina.destaques;
   const caneca = pagina.canecaDoBanner;
-  const nome = useNome();
+  const nome = useDeferredValue(useNome());
   const [idDaCor, setIdDaCor] = useState(caneca?.cores[0]?.id ?? "");
   const total = slides.length;
   const [atual, setAtual] = useState(0);
+  const [carregar, setCarregar] = useState(false);
   const [pausado, setPausado] = useState(false);
   const [parado, setParado] = useState(false);
   const inicioDoToque = useRef<number | null>(null);
+  useEffect(() => {
+    const relogio = setTimeout(() => setCarregar(true), 1500);
+    return () => clearTimeout(relogio);
+  }, []);
   useEffect(() => {
     if (parado || pausado || total < 2 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const relogio = setInterval(() => {
@@ -116,41 +117,28 @@ export function BannerDoTopo({ pagina }: { pagina: PaginaInicio }) {
             <article
               key={s.link}
               className={`banner-slide${i === atual ? " ativo" : ""}${i === 0 && caneca ? " banner-nome" : ""}`}
-              style={{ ["--fundo" as string]: FUNDOS_DO_BANNER[i % FUNDOS_DO_BANNER.length] }}
               aria-roledescription="slide"
               aria-label={`${i + 1} de ${total}`}
               inert={i !== atual}
             >
+              <CenaDoSlide slide={s} nome={nome} primeira={i === 0} perto={i === 0 || (carregar && [0, 1, total - 1].includes((i - atual + total) % total))} pecaDaFrente={i === 0 ? canecaDaCor(caneca, idDaCor) : undefined} />
+              <div className="banner-texto">
+                <h2 className="banner-titulo">{s.titulo}</h2>
+                <p className="cursiva banner-frase">{s.frase}</p>
+              </div>
               {i === 0 && caneca ? (
-                <SlideDoNome destaque={s} caneca={caneca} idDaCor={idDaCor} aoEscolherCor={setIdDaCor} />
+                <CriarDoBanner slide={s} caneca={caneca} idDaCor={idDaCor} aoEscolherCor={setIdDaCor} />
               ) : (
-                <>
-                  <div className="banner-texto">
-                    <h2 className="banner-titulo">{s.titulo || s.legenda}</h2>
-                    {s.frase ? <p className="cursiva banner-frase">{s.frase}</p> : null}
-                    <a className="botao botao-cheio banner-botao" href={s.link || "/categoria/canecas"}>
-                      {s.botao || "Ver mais"}<Icone nome="setaDireita" tamanho={18} traco={2} />
-                    </a>
-                  </div>
-                  <div className="banner-colagem">
-                    <span className="banner-arco" aria-hidden="true" />
-                    <RamoDeIpe className="banner-ramo" />
-                    <Folhas className="banner-folhas" />
-                    <figure className="banner-polaroide" style={{ ["--giro" as string]: `${GIROS[i % GIROS.length] * 1.6}deg` }}>
-                      <span className="banner-fita" aria-hidden="true" />
-                      {s.peca ? <span className="banner-peca"><IlustracaoDaPeca produto={s.peca} rotulo={s.alt} nome={nome} /></span> : s.src ? <Foto src={s.src} alt={s.alt} sizes="(max-width: 760px) 170px, 296px" largura={296} altura={300} className="banner-imagem" /> : null}
-                      <figcaption className="cursiva">{s.legenda}</figcaption>
-                    </figure>
-                    <SeloFeitoAMao />
-                  </div>
-                </>
+                <div className={`banner-acao banner-so-botao${s.titulo.length < 18 ? " banner-curto" : ""}`}>
+                  <a className="botao botao-cheio banner-botao" href={s.link}>
+                    {s.botao}<Icone nome="setaDireita" tamanho={18} traco={2} />
+                  </a>
+                </div>
               )}
-              {FLORES_DO_BANNER.map((cor, k) => (
-                <span key={k} className={`banner-flor banner-flor-${k + 1}`} aria-hidden="true"><Florzinha tamanho={28} cor={cor} traco={1.3} /></span>
-              ))}
             </article>
           ))}
         </div>
+        <SeloFeitoAMao />
         {total > 1 ? (
           <>
             <button type="button" className="banner-seta banner-seta-antes" onClick={() => ir(atual - 1)} aria-label="Destaque anterior"><Icone nome="setaEsquerda" tamanho={20} traco={2} /></button>

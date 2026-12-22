@@ -7,7 +7,7 @@ import type { Loja } from "../tipos";
 import { cotarFrete, mascararCep, type OpcaoDeFrete } from "./CalculoDeFrete";
 import { Foto } from "./Foto";
 import { Icone } from "./Icone";
-import { PecaSvg } from "./Previa";
+import { CenaPequena, CenaVazia } from "./Peca3d";
 
 const CHAVE_ENDERECO = "plc_endereco_digitado";
 const UFS = ["AC", "AL", "AP", "AM", "BA", "CE", "DF", "ES", "GO", "MA", "MT", "MS", "MG", "PA", "PB", "PR", "PE", "PI", "RJ", "RN", "RS", "RO", "RR", "SC", "SP", "SE", "TO"];
@@ -78,9 +78,7 @@ function errosDoEndereco(e: Endereco): Partial<Record<keyof Endereco, string>> {
 function MiniaturaDaLinha({ linha }: { linha: LinhaCarrinho }) {
   if (linha.config?.personalizacao?.ativa && linha.config.molde !== "nenhum") {
     return (
-      <svg viewBox="0 0 360 380" className="linha-miniatura" role="img" aria-label={`Prévia de ${linha.nome}`}>
-        <PecaSvg config={linha.config} escolhas={linha.escolhas} lado="frente" aquecida urlDaFoto={urlDaFotoEnviada} estampa={linha.estampa ?? null} medir={false} exemplos={false} />
-      </svg>
+      <CenaPequena nome={linha.nome} config={linha.config} escolhas={linha.escolhas} lado="frente" aquecida urlDaFoto={urlDaFotoEnviada} estampa={linha.estampa ?? null} medir={false} exemplos={false} fatias={12} />
     );
   }
   return linha.foto ? <Foto src={linha.foto} alt="" larguras={[160]} sizes="72px" largura={72} altura={72} className="linha-miniatura" /> : <span className="linha-miniatura" />;
@@ -375,7 +373,7 @@ export function Carrinho({ loja }: { loja: Loja }) {
 
         {!linhas.length ? (
           <div className="carrinho-vazio">
-            <Icone nome="sacola" tamanho={40} traco={1.4} />
+            <CenaVazia />
             <p>Seu carrinho está vazio.</p>
             <a className="botao botao-cheio" href="/categoria/canecas" onClick={() => carrinho.fechar()}>Ver as canecas</a>
           </div>

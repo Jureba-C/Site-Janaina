@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { FaixaDoNome } from "../componentes/CampoNome";
+import { CenaVazia } from "../componentes/Peca3d";
 import { CartaoProduto } from "../componentes/CartaoProduto";
 import { Icone } from "../componentes/Icone";
 import type { PaginaCategoria } from "../tipos";
@@ -101,7 +102,7 @@ export function Categoria({ pagina }: { pagina: PaginaCategoria }) {
         </div>
       ) : (
         <div className="vazio">
-          <Icone nome="filtro" tamanho={32} />
+          <CenaVazia />
           <p>Nenhum produto com esses filtros.</p>
           <a className="botao botao-vazado" href={`/categoria/${categoria.slug}`}>Limpar filtros</a>
         </div>

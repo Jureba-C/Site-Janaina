@@ -1,15 +1,13 @@
 import { useDeferredValue, useState } from "react";
 import { linkWhatsApp } from "../compartilhado";
-import { CartaoProduto, IlustracaoDaPeca } from "../componentes/CartaoProduto";
-import { BannerDoTopo } from "../componentes/BannerDoTopo";
-import { Foto } from "../componentes/Foto";
+import { CartaoProduto } from "../componentes/CartaoProduto";
+import { BannerDoTopo, canecaDaCor } from "../componentes/BannerDoTopo";
 import { BordaRasgada } from "../componentes/Enfeites";
 import { Icone } from "../componentes/Icone";
 import { PresenteGuiado } from "../componentes/PresenteGuiado";
-import { DemoEstudio } from "../componentes/DemoDaCaneca";
+import { NomeNaPeca, ParedeAteOFim, Peca, type Posicao } from "../componentes/Peca3d";
 import { useNome } from "../estado/nome";
-import type { Loja, PaginaInicio } from "../tipos";
-import { inclinacao } from "../componentes/efeitos/efeitos";
+import type { CanecaDoBanner, Loja, PaginaInicio } from "../tipos";
 
 function Vantagens({ loja }: { loja: Loja }) {
   const itens = [
@@ -69,27 +67,55 @@ function Vitrine({ pagina }: { pagina: PaginaInicio }) {
   );
 }
 
-function TiposDaHome({ pagina }: { pagina: PaginaInicio }) {
+function VejaComoFica({ caneca }: { caneca: CanecaDoBanner }) {
   const nome = useDeferredValue(useNome());
-  if (!pagina.tipos.length) return null;
+  const [idDaCor, setIdDaCor] = useState(caneca.cores[0]?.id ?? "");
+  const peca = canecaDaCor(caneca, idDaCor) ?? "caneca-branca";
   return (
-    <section className="secao envolve" aria-labelledby="tipos-titulo">
-      <div className="secao-topo secao-topo-lado">
-        <h2 id="tipos-titulo">Escolha por tipo</h2>
-      </div>
-      <ul className="tipos-grade">
-        {pagina.tipos.map((t, i) => (
-          <li key={t.slug}>
-            <a className="tipo-cartao" href={`/categoria/${t.slug}`} {...inclinacao}>
-              <span className={`tipo-imagem tipo-fundo-${i % 3}${t.slug === "botons" ? " adesivo" : ""}`}>
-                {t.exemplo ? <IlustracaoDaPeca produto={t.exemplo} rotulo="" nome={nome} /> : null}
-              </span>
-              <span className="tipo-nome">{t.nome}</span>
-              <span className="tipo-qtd">{t.quantidade} {t.quantidade === 1 ? "produto" : "produtos"}</span>
-            </a>
-          </li>
-        ))}
-      </ul>
+    <div className="cena cena-palco">
+      <img className="cena-fundo" src="/img/prateleira/palco_rosa.webp" alt="" loading="lazy" decoding="async" />
+      <Peca key={peca} peca={peca} cena="palco" em={[0.47, 1]} modo="larga" tamanhos="(max-width: 759px) 92vw, 520px" classe="peca-troca" rotulo={`Caneca com o nome ${nome || "Madrinha Lara"}`}>
+        <NomeNaPeca peca={peca} nome={nome || "Madrinha Lara"} />
+      </Peca>
+      {caneca.cores.length > 1 ? (
+        <div className="bolinhas cena-cores" role="radiogroup" aria-label="Cor da alça da demonstração">
+          {caneca.cores.map(c => <input key={c.id} type="radio" name="cor-da-demonstracao" value={c.id} checked={c.id === idDaCor} aria-label={c.nome} style={{ ["--cor" as string]: c.hex }} onChange={() => setIdDaCor(c.id)} />)}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+const PEDIDOS: { titulo: string; texto: string; exemplo: string; mensagem: string; parede: string; pecas: { peca: string; larga: Posicao; estreita: Posicao }[] }[] = [
+  {
+    titulo: "Casamentos e padrinhos", texto: "Xícaras, torres e lembrancinhas com os nomes e a data. Acima de 10 unidades, condição especial.", exemplo: "Os noivos", mensagem: "Olá! Quero um orçamento para casamento.", parede: "creme",
+    pecas: [{ peca: "torre", larga: [0.2, 0.86], estreita: [0.2, 0.72] }, { peca: "xicara", larga: [0.46, 0.84], estreita: [0.5, 0.72] }, { peca: "torre", larga: [0.73, 0.86], estreita: [0.79, 0.72] }],
+  },
+  {
+    titulo: "Brindes para empresas", texto: "Garrafas, canecas e kits com a sua marca, para equipe, clientes e eventos.", exemplo: "Sua marca", mensagem: "Olá! Quero um orçamento de brindes para empresa.", parede: "salvia",
+    pecas: [{ peca: "garrafa-inox", larga: [0.2, 0.92], estreita: [0.17, 0.76] }, { peca: "caneca-branca", larga: [0.46, 0.88], estreita: [0.46, 0.7] }, { peca: "garrafa-rosa", larga: [0.76, 0.92], estreita: [0.8, 0.76] }],
+  },
+];
+
+function PedidosEmQuantidade({ loja }: { loja: Loja }) {
+  return (
+    <section className="secao envolve pedidos" aria-label="Pedidos em quantidade">
+      {PEDIDOS.map(p => (
+        <a key={p.titulo} className="pedido" href={linkWhatsApp(loja.whatsapp, p.mensagem)} target="_blank" rel="noopener noreferrer">
+          <ParedeAteOFim larga={`pedidoD_${p.parede}`} estreita={`pedidoM_${p.parede}`} corte={759} />
+          <span className="pedido-cena">
+            {p.pecas.map(({ peca, larga, estreita }, i) => (
+              <Peca key={i} peca={peca} cena="pedidoD" em={larga} noCelular={{ cena: "pedidoM", em: estreita }}><NomeNaPeca peca={peca} nome={p.exemplo} /></Peca>
+            ))}
+          </span>
+          <span className="pedido-placa pr-placa">
+            <i className="pedido-corda" /><i className="pedido-corda" /><i className="pr-papel" /><i className="pr-linha" />
+            <span className="pedido-titulo">{p.titulo}</span>
+            <span className="pedido-texto">{p.texto}</span>
+            <span className="botao botao-whatsapp"><Icone nome="whatsapp" tamanho={20} />Pedir orçamento</span>
+          </span>
+        </a>
+      ))}
     </section>
   );
 }
@@ -128,8 +154,6 @@ function Avaliacoes({ pagina }: { pagina: PaginaInicio }) {
 }
 
 export function Inicio({ pagina, loja }: { pagina: PaginaInicio; loja: Loja }) {
-  const [passo, setPasso] = useState(3);
-  const nome = useDeferredValue(useNome());
   return (
     <>
       <BannerDoTopo pagina={pagina} />
@@ -137,26 +161,22 @@ export function Inicio({ pagina, loja }: { pagina: PaginaInicio; loja: Loja }) {
 
       <PresenteGuiado ocasioes={pagina.ocasioes} loja={loja} />
 
-      <TiposDaHome pagina={pagina} />
       <Vitrine pagina={pagina} />
 
       <Avaliacoes pagina={pagina} />
 
       <section className="secao envolve" id="previa" aria-labelledby="previa-titulo">
         <div className="chamada-previa">
-          <div className="chamada-previa-peca">
-            <div className="faixa-caramelo faixa-caramelo-esquerda" aria-hidden="true" />
-            <DemoEstudio aoMudarPasso={setPasso} linkProduto={pagina.vitrines[0]?.produtos[0]?.endereco ?? "/categoria/canecas"} />
-          </div>
+          {pagina.canecaDoBanner ? <VejaComoFica caneca={pagina.canecaDoBanner} /> : null}
           <div className="chamada-previa-texto" id="como-personalizar">
             <p className="etiqueta">Novo no site</p>
             <h2 id="previa-titulo">Veja como fica antes de comprar</h2>
             <ol className="passos">
-              <li className={passo === 1 ? "ativo" : undefined}><span className="passo-numero">1</span><span><strong>Escolha a peça e a cor</strong>: caneca, xícara, garrafa ou vidro.</span></li>
-              <li className={passo === 2 ? "ativo" : undefined}><span className="passo-numero">2</span><span><strong>Escreva o nome, a frase ou envie fotos</strong>: a prévia muda na hora.</span></li>
-              <li className={passo === 3 ? "ativo" : undefined}><span className="passo-numero">3</span><span><strong>A {loja.responsavel} finaliza a arte</strong> e, se você quiser, aprova com você pelo WhatsApp antes de produzir.</span></li>
+              <li><span className="passo-numero">1</span><span><strong>Escolha a peça e a cor</strong>: caneca, xícara, garrafa ou vidro.</span></li>
+              <li><span className="passo-numero">2</span><span><strong>Escreva o nome, a frase ou envie fotos</strong>: a prévia muda na hora.</span></li>
+              <li><span className="passo-numero">3</span><span><strong>A {loja.responsavel} finaliza a arte</strong> e, se você quiser, aprova com você pelo WhatsApp antes de produzir.</span></li>
             </ol>
-            <a className="botao botao-cheio botao-grande" href={pagina.vitrines[0]?.produtos[0]?.endereco ?? "/categoria/canecas"}>Experimentar agora</a>
+            <a className="botao botao-cheio botao-grande" href={pagina.canecaDoBanner?.produto.endereco ?? "/categoria/canecas"}>Experimentar agora</a>
           </div>
         </div>
       </section>
@@ -171,35 +191,15 @@ export function Inicio({ pagina, loja }: { pagina: PaginaInicio; loja: Loja }) {
             <p className="faixa-ipes-apoio">A beleza dos ipês em uma peça que floresce o ano inteiro: xícaras com line art da cidade e ipês feitos à mão, em fio náutico e base de madeira.</p>
             <a className="botao botao-escuro botao-grande" href="/categoria/ipes-brasilia">Ver a coleção</a>
           </div>
-          <div className="quadros">
-            {pagina.ipes.map(p => (
-              <a key={p.id} className="quadro" href={p.endereco} aria-label={p.nome}>
-                {p.foto ? (
-                  <Foto src={p.foto} alt="" sizes="(max-width: 640px) 30vw, 230px" largura={230} altura={300} />
-                ) : (
-                  <IlustracaoDaPeca produto={p} rotulo="" nome={nome} />
-                )}
-              </a>
-            ))}
-          </div>
+          <a className="cena cena-ipes" href="/categoria/ipes-brasilia" aria-label="Ver os ipês rosa e amarelo da coleção">
+            <img className="cena-fundo" src="/img/prateleira/trio_azul.webp" alt="" loading="lazy" decoding="async" />
+            <Peca peca="ipe-rosa" cena="trio" em={[0.3, 0.98]} modo="larga" tamanhos="(max-width: 759px) 60vw, 430px" />
+            <Peca peca="ipe-amarelo" cena="trio" em={[0.64, 1.14]} modo="larga" tamanhos="(max-width: 759px) 66vw, 500px" />
+          </a>
         </div>
       </section>
 
-      <section className="secao envolve grandes" aria-label="Pedidos em quantidade">
-        {[
-          { titulo: "Casamentos e padrinhos", texto: "Xícaras, torres e lembrancinhas com os nomes e a data. Acima de 10 unidades, condição especial.", peca: pagina.pedidos.casamento, exemplo: "Os noivos", mensagem: "Olá! Quero um orçamento para casamento." },
-          { titulo: "Brindes para empresas", texto: "Garrafas, canecas e kits com a sua marca, para equipe, clientes e eventos.", peca: pagina.pedidos.empresas, exemplo: "Sua marca", mensagem: "Olá! Quero um orçamento de brindes para empresa." },
-        ].map(g => (
-          <a key={g.titulo} className="cartao-grande" href={linkWhatsApp(loja.whatsapp, g.mensagem)} target="_blank" rel="noopener noreferrer">
-            {g.peca ? <span className="cartao-grande-peca"><IlustracaoDaPeca produto={g.peca} rotulo="" nome={g.exemplo} /></span> : null}
-            <span className="cartao-grande-texto">
-              <span className="cartao-grande-titulo">{g.titulo}</span>
-              <span className="cartao-grande-apoio">{g.texto}</span>
-              <span className="botao botao-whatsapp"><Icone nome="whatsapp" tamanho={20} />Pedir orçamento</span>
-            </span>
-          </a>
-        ))}
-      </section>
+      <PedidosEmQuantidade loja={loja} />
 
       <section className="secao envolve instagram" aria-labelledby="insta">
         <div className="secao-topo">

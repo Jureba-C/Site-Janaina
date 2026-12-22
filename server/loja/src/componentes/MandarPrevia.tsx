@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from "react";
+import { pecasComVerso } from "../compartilhado";
 import { svgComoImagem } from "../estado/arteEmImagem";
 import { urlDaFotoEnviada } from "../estado/fotos";
 import type { Escolhas, EstampaPublica, Loja, Produto } from "../tipos";
 import { Folhas, RamoDeIpe } from "./Enfeites";
 import { Icone } from "./Icone";
-import { PecaSvg, useMedirTexto, type Lado } from "./Previa";
+import { ArteNaPeca, imagemDaPeca, misturaDaArte, pecaDoProduto } from "./Peca3d";
+import { PecaSvg, coresDaPeca, useMedirTexto, type Lado } from "./Previa";
 
 const LARGURA = 1080;
 const ALTURA = 1920;
@@ -42,6 +44,8 @@ export function MandarPrevia({ produto, escolhas, lado, estampa, loja }: {
   const janela = useRef<HTMLDialogElement>(null);
   const cartaz = useRef<SVGSVGElement>(null);
   const medir = useMedirTexto();
+  const peca = pecaDoProduto(produto.nome, produto.config, escolhas, true);
+  const verso = Boolean(peca && lado === "verso" && pecasComVerso.includes(peca));
   const nome = escolhas.personalizacao.nome?.trim();
   const legenda = nome ? `feita para ${nome}` : "feita para você";
 
@@ -108,9 +112,19 @@ export function MandarPrevia({ produto, escolhas, lado, estampa, loja }: {
               <rect x="136" y="472" width="808" height="1008" rx="8" fill="#9E4A18" opacity="0.08" />
               <rect x="140" y="460" width="800" height="1000" rx="6" fill="#FFFCF8" />
               <rect x="176" y="496" width="728" height="769" fill="#F3EBDF" />
-              <svg x="176" y="496" width="728" height="769" viewBox="0 0 360 380">
-                <PecaSvg config={produto.config} escolhas={escolhas} lado={lado} aquecida urlDaFoto={urlDaFotoEnviada} estampa={estampa} medir={medir} />
-              </svg>
+              {peca ? (
+                <svg x="176" y="496" width="728" height="769" viewBox="-14 -9 123.7 130.67">
+                  <image href="/img/prateleira/cartao_rosa.webp" x="-22" y="-9" width="139" height="131" preserveAspectRatio="xMidYMax slice" />
+                  <image href={imagemDaPeca(verso ? "verso" : "larga", peca)} x={verso ? -7 : 0} y="0" width="150" height="130" />
+                  <g transform={verso ? "translate(-7 0)" : undefined} style={{ mixBlendMode: misturaDaArte(peca, coresDaPeca(produto.config, escolhas, true).tinta) }}>
+                    <ArteNaPeca peca={peca} config={produto.config} escolhas={escolhas} lado={lado} aquecida urlDaFoto={urlDaFotoEnviada} estampa={estampa} medir={medir} />
+                  </g>
+                </svg>
+              ) : (
+                <svg x="176" y="496" width="728" height="769" viewBox="0 0 360 380">
+                  <PecaSvg config={produto.config} escolhas={escolhas} lado={lado} aquecida urlDaFoto={urlDaFotoEnviada} estampa={estampa} medir={medir} />
+                </svg>
+              )}
               <text x="560" y="1390" textAnchor="middle" fontFamily="Allura" fontSize={Math.min(98, 1560 / legenda.length)} fill="#9E4A18">{legenda}</text>
               <g transform="rotate(-3 540 462)">
                 <rect x="410" y="404" width="260" height="70" fill="#E9B9C0" opacity="0.9" />

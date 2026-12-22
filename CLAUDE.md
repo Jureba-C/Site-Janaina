@@ -99,12 +99,12 @@ e que nenhum dado da Adriana voltou.
 | Cupom de boas-vindas | `WELCOME_COUPON_CODE = "BEMVINDA10"` no `server.js` |
 | Cores e fontes | `loja/src/estilos/loja.css` (loja), `css/style.css` (demais páginas), `CORES` em `lib/email.js` |
 | Textos da home | `loja/src/paginas/Inicio.tsx` |
-| "Escolha por tipo" da home (só tipos com produto) | `tiposDaHome()` e `MOLDE_DO_TIPO` (`lib/loja-dados.js`); usa a ilustração da peça com o nome |
+| Peça 3D em qualquer lugar (banner, cartão, produto, carrinho, busca) | `loja/src/componentes/Peca3d.tsx`: `Peca`, `PecaDoProduto`, `CenaPequena`, `CENAS` (medidas de cada parede), `CORPOS` (onde a arte encosta em cada peça); qual imagem usar em cada produto e cor: `js/pecas-3d.js` |
 | Abas da vitrine da home (Mais pedidas mistura os tipos) | `ABAS_POR_TIPO` e `vitrines()` em `lib/loja-dados.js` |
 | Bolinhas de cor no cartão | `coresDoProduto()` em `lib/loja-dados.js` (grupo de variação `cor` com `hex`) |
 | Nome da cliente em toda a loja (cartões, banner, prateleira, produto) | `loja/src/estado/nome.ts` (fica só no aparelho) e `CampoNome.tsx`; limite em `LIMITE_DO_NOME` (`js/regras-produto.js`) |
 | Presente guiado: o que aparece em cada ocasião | `lib/presentes.js` (ocasião → peças e produtos); visual em `PresenteGuiado.tsx`, lugar do nome em `LUGARES`, animação em `estado/prateleira.ts` |
-| Imagens 3D da prateleira | `scripts/prateleira/cena.html` (modelos e luz) e `node scripts/prateleira/gerar.js [larga-chopp ...]`, que grava em `img/prateleira/` (computador: `larga-*`; até 899 px: `estreita-*`) |
+| Imagens 3D das peças e das paredes | `scripts/prateleira/cena.html` (modelos e luz) e `node scripts/prateleira/gerar.js [larga-chopp ...]`, que grava em `img/prateleira/`: `larga-*` e `mini-*` (peça grande e pequena), `verso-*` (alça do outro lado), `estreita-*` (presente guiado até 899 px) e as paredes (`bannerD_*`, `bannerM_*`, `palco_*`, `cartao_*`, `presente_*`, `trio_*`, `pedidoD_*`, `pedidoM_*`) |
 | Botão "Mandar a prévia" (imagem 1080 × 1920 feita no aparelho) | `loja/src/componentes/MandarPrevia.tsx` |
 | Fotos que faltam tirar | `server/docs/FOTOS-PARA-FAZER.md`; print provisório não aparece em produto (`fotosDaLoja` em `lib/loja-dados.js`), só no banner |
 | Política de trocas/privacidade | `politica.html` (itens `[a confirmar]`) |

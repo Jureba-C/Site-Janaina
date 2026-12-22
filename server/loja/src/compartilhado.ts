@@ -1,6 +1,7 @@
 import precosJs from "../../js/pricing.js";
 import regrasJs from "../../js/regras-produto.js";
 import estampaPropriaJs from "../../js/estampa-propria.js";
+import pecas3dJs from "../../js/pecas-3d.js";
 import type { ConfigProduto, Escolhas, EstampaPropria, EstampaPublica, LinhaResumo, Molde, Produto, RegrasPagamento } from "./tipos";
 
 interface ProdutoDasRegras {
@@ -65,6 +66,12 @@ interface GeradorDeEstampa {
   desenhoDoMotivo(motivo: string, cor: string, fundo: string): string;
 }
 
+interface Pecas3d {
+  PECAS_COM_VERSO: string[];
+  pecaEm3d(p: { nome: string; molde: Molde; formato: string; corPeca: string; corAlca: string | null }): string | null;
+}
+
+export const { PECAS_COM_VERSO: pecasComVerso, pecaEm3d } = pecas3dJs as unknown as Pecas3d;
 export const precos = precosJs as unknown as Precos;
 export const regras = regrasJs as unknown as Regras;
 export const geradorDeEstampa = estampaPropriaJs as unknown as GeradorDeEstampa;

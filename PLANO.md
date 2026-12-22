@@ -178,6 +178,14 @@ foto, lista de produtos e preços, e as capturas de referência em
   do print pequeno. O nome fica só no aparelho dela. Desenho aprovado em
   `docs/superpowers/specs/2026-12-22-nome-em-tudo-design.md`.
 
+- 2026-12-22 — O site inteiro no estilo da prateleira 3D: banners, cartões,
+  página do produto (frente, verso, estampa, fotos), carrinho, busca, coleção
+  Ipês e pedidos em quantidade. Saiu "Escolha por tipo". Ipês só em rosa e
+  amarelo. As peças são imagens prontas e só a arte é desenhada na hora; o 3D
+  que gira continua no botão "Ver em 3D". Limite: a peça usa a cor pronta mais
+  parecida; cor nova muito diferente pede uma imagem nova em `js/pecas-3d.js` e
+  `gerar.js`. Exemplo aprovado em `docs/superpowers/specs/2026-12-22-site-em-3d/`.
+
 ## Decisões pendentes (Caio/cliente)
 
 1. Regra de troca para personalizados (a política está com `[a confirmar]`).

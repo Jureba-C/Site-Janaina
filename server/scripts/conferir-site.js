@@ -298,11 +298,12 @@ async function conferirBanner(navegador, tela, problemas){
   const pagina = await contexto.newPage();
   pagina.on("pageerror", erro => anotar(`erro de JavaScript — ${erro.message}`));
   await pagina.goto(ORIGEM + "/", { waitUntil: "networkidle" });
-  const legenda = pagina.locator(".banner-nome figcaption");
-  if((await legenda.textContent()) !== "feita para você") anotar("sem nome, a legenda não é «feita para você»");
+  const nasPecas = () => pagina.locator(".banner-nome .nome-na-peca").allTextContents();
+  if((await nasPecas()).join("|") !== "Seu nome|Seu nome") anotar("sem nome, as canecas não mostram «Seu nome»");
   await pagina.locator("#nome-do-banner").fill("Lara");
-  await pagina.getByRole("radio", { name: "Verde" }).check();
-  if((await legenda.textContent()) !== "feita para Lara") anotar("a legenda não acompanhou o nome");
+  await pagina.locator('.banner-cores input[aria-label="Verde"]').evaluate(e => e.click());
+  if((await nasPecas()).join("|") !== "Lara|Lara") anotar("as canecas do banner não acompanharam o nome");
+  if(!(await pagina.locator('.banner-nome [data-peca="caneca-verde"]').count())) anotar("a caneca do banner não acompanhou a cor");
   if(!(await pagina.locator("#mais-pedidas").textContent()).includes("com o nome Lara")) anotar("o título da vitrine não acompanhou o nome");
   if(opcoes.viewport.width === 360){
     const fim = await pagina.locator(".banner-cores").evaluate(e => e.getBoundingClientRect().bottom + scrollY);

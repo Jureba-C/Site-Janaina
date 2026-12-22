@@ -22,7 +22,7 @@ after(() => {
 });
 
 const inicio = () => dados.paginaInicio().pagina;
-const PERMITIDAS = ["/img/provisorias/canecas-alca-colorida.jpg", "/img/provisorias/xicaras-casamento.jpg", "/img/provisorias/garrafa-professores.jpg"];
+const PERMITIDAS = ["canecas-alca-colorida", "xicaras-casamento", "garrafa-professores", "ipe-amarelo", "caneca-caixa-presente"].map(n => `/img/provisorias/${n}.jpg`);
 
 test("a caneca do banner é a de alça colorida, com quatro cores", () => {
   const { canecaDoBanner } = inicio();
@@ -52,32 +52,26 @@ test("caneca colorida esgotada ou oculta: entra outra caneca, sem cores", () => 
   }
 });
 
-test("ipê e caixa de presente vão com desenho até ter foto da loja", () => {
-  const doTopo = (link) => inicio().destaques.find(d => d.link === link);
+test("a foto da loja troca o print no quadrinho do banner", () => {
+  const ipes = () => inicio().destaques.find(d => d.link === "/categoria/ipes-brasilia");
   assert.equal(inicio().destaques.length, 5);
-  assert.equal(doTopo("/categoria/ipes-brasilia").peca.molde, "flor");
-  assert.equal(doTopo("/categoria/acessorios-e-embalagens").peca.molde, "caixa");
+  assert.equal(ipes().src, "/img/provisorias/ipe-amarelo.jpg");
   mudancas[52] = { photos: ["/api/products/photos/9"] };
-  const comFoto = doTopo("/categoria/ipes-brasilia");
-  assert.equal(comFoto.src, "/api/products/photos/9");
-  assert.equal(comFoto.peca, null);
+  assert.equal(ipes().src, "/api/products/photos/9");
 });
 
-test("nenhum print provisório sobra na loja, fora os três dos banners", () => {
+test("todo banner tem os dois cenários e as peças prontas em imagem", () => {
+  const existe = (nome) => fs.existsSync(path.join(__dirname, "..", "img", "prateleira", `${nome}.webp`));
+  for(const d of inicio().destaques){
+    assert.ok(existe(`bannerD_${d.parede}`) && existe(`bannerM_${d.parede}`), d.parede);
+    for(const { peca } of d.pecas) assert.ok(existe(`larga-${peca}`) && existe(`mini-${peca}`), peca);
+  }
+});
+
+test("nenhum print provisório sobra na loja, fora os cinco dos banners", () => {
   mudancas[1] = { photos: ["/img/provisorias/caneca-rostinhos.jpg", "/api/products/photos/7"] };
   const paginas = [dados.paginaInicio(), dados.paginaBusca(""), ...catalogo.getAllCategories().map(c => dados.paginaCategoria(c.slug, {})), ...catalogo.getAllProductIds().map(id => dados.paginaProduto(id)).filter(Boolean)];
   const achadas = new Set(paginas.flatMap(p => JSON.stringify(p).match(/\/img\/provisorias\/[^"]+/g) || []));
   assert.deepEqual([...achadas].sort(), [...PERMITIDAS].sort());
   assert.equal(dados.paginaProduto(1).pagina.produto.foto, "/api/products/photos/7", "a foto enviada pelo painel continua");
-});
-
-test("ipês e pedidos em quantidade usam peças da própria coleção", () => {
-  const { ipes, pedidos } = inicio();
-  assert.equal(ipes.length, 3);
-  assert.equal(ipes[1].molde, "flor");
-  assert.equal(pedidos.casamento.molde, "xicara");
-  assert.equal(pedidos.empresas.molde, "garrafa");
-  const tipos = inicio().tipos;
-  assert.equal(tipos.find(t => t.slug === "ipes-brasilia").exemplo.molde, "flor");
-  assert.equal(tipos.find(t => t.slug === "acessorios-e-embalagens").exemplo.molde, "caixa");
 });

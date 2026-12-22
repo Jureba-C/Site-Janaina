@@ -102,3 +102,9 @@ acumuladas"), com a data.
 - 2026-12-22 — O banner do topo com polaroid, flores, selo, setas e a faixa de
   vantagens **ficam**: dão cara de loja profissional. Novidade na página inicial
   soma ao que existe, não substitui.
+- 2026-12-22 — **Mostrar como vai ficar antes de mudar** qualquer parte visual:
+  primeiro a imagem ou a página de exemplo, depois da aprovação o código.
+- 2026-12-22 — O estilo do site inteiro é o da **prateleira 3D** do presente
+  guiado (peças em 3D com luz e sombra, parede rosa, madeira, ipês, placas),
+  ajustado para cada lugar, inclusive na página do produto enquanto a cliente
+  escolhe. Tirar "Escolha por tipo" da página inicial.

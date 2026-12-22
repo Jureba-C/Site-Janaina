@@ -3,7 +3,7 @@ import { regras } from "../compartilhado";
 import { guardarNome, useNome } from "../estado/nome";
 import { Icone } from "./Icone";
 
-export function CampoNome({ id, aoTocar, focar = false }: { id: string; aoTocar?: () => void; focar?: boolean }) {
+export function CampoNome({ id, aoTocar, focar = false, exemplo }: { id: string; aoTocar?: () => void; focar?: boolean; exemplo?: string }) {
   const nome = useNome();
   const [texto, setTexto] = useState(nome);
   const campo = useRef<HTMLInputElement>(null);
@@ -21,7 +21,7 @@ export function CampoNome({ id, aoTocar, focar = false }: { id: string; aoTocar?
     <div className="campo-nome">
       <label htmlFor={id}>Escreva um nome</label>
       <span className="campo-nome-caixa">
-        <input ref={campo} id={id} type="text" value={texto} maxLength={regras.LIMITE_DO_NOME} autoComplete="off" autoCapitalize="words" spellCheck={false} enterKeyHint="done"
+        <input ref={campo} id={id} type="text" value={texto} placeholder={exemplo} maxLength={regras.LIMITE_DO_NOME} autoComplete="off" autoCapitalize="words" spellCheck={false} enterKeyHint="done"
           onFocus={aoTocar} onChange={e => mudar(e.target.value)} onBlur={() => setTexto(nome)} onKeyDown={e => { if (e.key === "Enter") e.currentTarget.blur(); }} />
         {texto ? <button type="button" aria-label="Apagar o nome" onClick={() => { mudar(""); campo.current?.focus(); }}><Icone nome="fechar" tamanho={18} /></button> : null}
       </span>

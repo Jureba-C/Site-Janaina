@@ -30,18 +30,6 @@ test("as abas da vitrine são por tipo e cada aba só tem aquele tipo", () => {
   assert.deepEqual(pagina.vitrines.map(v => v.id), ["mais-pedidas", "canecas", "garrafas-e-termicos", "xicaras-e-kits", "vidros-e-copos", "botons"]);
 });
 
-test("Escolha por tipo lista só tipos com produto, com contagem e desenho", () => {
-  const { pagina } = dados.paginaInicio();
-  const slugs = pagina.tipos.map(t => t.slug);
-  assert.ok(slugs.includes("botons"), "Botons aparece porque já tem produtos");
-  for(const t of pagina.tipos){
-    assert.ok(t.quantidade > 0);
-    assert.ok(t.exemplo, `${t.slug} sem ilustração`);
-  }
-  const vidros = pagina.tipos.find(t => t.slug === "vidros-e-copos");
-  assert.notEqual(vidros.exemplo.molde, "caneca", "a ilustração dos vidros não pode ser uma caneca");
-});
-
 test("o cartão leva as cores do produto quando ele tem variação de cor", () => {
   const { pagina } = dados.paginaInicio();
   const todos = pagina.vitrines.flatMap(v => v.produtos);

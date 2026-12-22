@@ -1,9 +1,9 @@
 import { useDeferredValue, useState } from "react";
 import { dinheiro, parcelas, precoNoPix } from "../compartilhado";
-import type { ConfigProduto, Molde, ProdutoResumo } from "../tipos";
+import type { ConfigProduto, ProdutoResumo } from "../tipos";
 import { Foto } from "./Foto";
 import { Icone } from "./Icone";
-import { PecaSvg } from "./Previa";
+import { CenaPequena } from "./Peca3d";
 import { useFavoritos } from "../estado/favoritos";
 import { useNome } from "../estado/nome";
 
@@ -16,23 +16,9 @@ export function configDeVitrine(p: Pick<ProdutoResumo, "molde" | "corPeca" | "co
   };
 }
 
-const QUADRO_DO_MOLDE: Partial<Record<Molde, string>> = {
-  caneca: "22 50 326 306",
-  xicara: "22 78 322 230",
-  copo: "50 4 270 380",
-  azulejo: "58 60 244 314",
-  botton: "44 30 272 306",
-  plano: "32 80 296 238",
-  caixa: "50 78 260 262",
-};
-
-export function IlustracaoDaPeca({ produto, rotulo, nome = "" }: { produto: ProdutoResumo; rotulo: string; nome?: string }) {
-  const comEstampa = Boolean(produto.estampaVitrine);
-  const config = configDeVitrine(produto);
+export function CenaDoResumo({ produto, nome = "", fatias = 12 }: { produto: ProdutoResumo; nome?: string; fatias?: number }) {
   return (
-    <svg className="ilustracao-peca" viewBox={QUADRO_DO_MOLDE[produto.molde] ?? "0 0 360 380"} role="img" aria-label={rotulo}>
-      <PecaSvg config={config} escolhas={{ variacoes: {}, adicionais: [], personalizacao: { arte: produto.arte, letra: produto.letra, nome } }} lado="frente" aquecida={produto.magica} urlDaFoto={() => null} medir={false} fatias={comEstampa ? 16 : 12} estampa={produto.estampaVitrine} />
-    </svg>
+    <CenaPequena nome={produto.nome} parede={produto.id % 2 ? "creme" : "rosa"} config={configDeVitrine(produto)} escolhas={{ variacoes: {}, adicionais: [], personalizacao: { arte: produto.arte, letra: produto.letra, nome } }} lado="frente" aquecida={produto.magica} urlDaFoto={() => null} medir={false} fatias={produto.estampaVitrine ? 16 : fatias} estampa={produto.estampaVitrine} />
   );
 }
 
@@ -48,14 +34,14 @@ export function CartaoProduto({ produto, prioridade = false }: { produto: Produt
   const selo = produto.esgotado ? "Esgotado" : produto.aviso === "ultimas" ? "Últimas peças" : produto.selos[0] || (produto.qtdEstampas > 1 ? `${produto.qtdEstampas} estampas` : undefined);
   return (
     <article className={`cartao-produto${produto.esgotado ? " esgotado" : ""}${soTexto ? " cartao-so-texto" : ""}`} data-tipo={produto.tipo || undefined}>
-      <a className="cartao-produto-foto" href={produto.endereco} tabIndex={-1} aria-hidden="true">
+      <a className={`cartao-produto-foto${comFoto || soTexto ? "" : " tem-cena"}`} href={produto.endereco} tabIndex={-1} aria-hidden="true">
         {comFoto && produto.foto ? (
           <Foto src={produto.foto} alt={produto.nome} sizes="(max-width: 640px) 50vw, (max-width: 1100px) 33vw, 290px" prioridade={prioridade} />
         ) : soTexto ? (
           <span className="cartao-titulo-solto">{produto.nome}</span>
         ) : (
           <>
-            <IlustracaoDaPeca produto={produto} rotulo="" nome={nomeDaPessoa} />
+            <CenaDoResumo produto={produto} nome={nomeDaPessoa} />
             {produto.magica ? <span className="cartao-calor"><Icone nome="calor" tamanho={14} />aparece com o calor</span> : null}
           </>
         )}

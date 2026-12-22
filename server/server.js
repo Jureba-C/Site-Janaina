@@ -614,13 +614,6 @@ function trilhaLd(itens){
   };
 }
 
-function preloadDoDestaque(dados){
-  const primeira = dados.pagina.destaques[0]?.src;
-  if(!primeira) return null;
-  const midia = dados.pagina.canecaDoBanner ? "(min-width: 1101px)" : null;
-  return /\.jpe?g$/.test(primeira) ? { href: primeira.replace(/\.jpe?g$/, ".webp"), tipo: "image/webp", midia } : { href: primeira, midia };
-}
-
 app.get("/", (req, res) => enviarPaginaDaLoja(res, () => {
   const dados = lojaDados.paginaInicio();
   return {
@@ -630,7 +623,6 @@ app.get("/", (req, res) => enviarPaginaDaLoja(res, () => {
     descricao: "Canecas, xícaras, garrafas e lembranças personalizadas com nome, frase ou fotos. Veja a prévia antes de comprar. Pix com desconto e envio para todo o Brasil.",
     canonico: `${SITE_URL}/`,
     imagem: OG_IMAGEM_PADRAO,
-    preloadImagem: preloadDoDestaque(dados),
     jsonLd: [{
       "@context": "https://schema.org",
       "@graph": [dadosDaLojaLd(), { "@type": "WebSite", "@id": `${SITE_URL}/#site`, url: SITE_URL, name: "Arte Canecas", inLanguage: "pt-BR", publisher: { "@id": `${SITE_URL}/#loja` }, potentialAction: { "@type": "SearchAction", target: `${SITE_URL}/busca?q={busca}`, "query-input": "required name=busca" } }],

@@ -3,10 +3,16 @@ const path = require("node:path");
 const playwright = require("playwright");
 const sharp = require("sharp");
 const { PECAS } = require("../../lib/presentes.js");
+const { PECAS_3D, PECAS_COM_VERSO } = require("../../js/pecas-3d.js");
 
 const RAIZ = path.join(__dirname, "..", "..");
 const DESTINO = path.join(RAIZ, "img", "prateleira");
-const MODOS = ["larga", "estreita"];
+const CENAS = [
+  "estreita", "presente_rosa", "trio_azul", "palco_rosa", "cartao_rosa", "cartao_creme",
+  ...["pedidoD", "pedidoM"].flatMap(v => [`${v}_creme`, `${v}_salvia`]),
+  ...["bannerD", "bannerM"].flatMap(v => ["rosa", "creme", "salvia", "azul", "caramelo"].map(cor => `${v}_${cor}`)),
+];
+const LARGURA_DA_MINI = 560;
 
 async function gerar(navegador, nome){
   const pagina = await navegador.newPage({ viewport: { width: 800, height: 600 } });
@@ -21,14 +27,16 @@ async function gerar(navegador, nome){
   await pagina.waitForFunction("window.pronto", null, { timeout: 90000 }).catch(() => { throw new Error(`${nome}: ${erros.join("; ") || "a cena não terminou"}`); });
   const imagem = await pagina.evaluate("saida.toDataURL('image/png')");
   await pagina.close();
-  await sharp(Buffer.from(imagem.split(",")[1], "base64")).webp({ quality: 82, alphaQuality: 92 }).toFile(path.join(DESTINO, `${nome}.webp`));
+  const png = Buffer.from(imagem.split(",")[1], "base64");
+  await sharp(png).webp({ quality: 82, alphaQuality: 92 }).toFile(path.join(DESTINO, `${nome}.webp`));
+  if(nome.startsWith("larga-")) await sharp(png).resize(LARGURA_DA_MINI).webp({ quality: 80, alphaQuality: 90 }).toFile(path.join(DESTINO, `${nome.replace("larga-", "mini-")}.webp`));
   console.log(nome);
 }
 
 (async () => {
   fs.mkdirSync(DESTINO, { recursive: true });
   const pedidas = process.argv.slice(2);
-  const fila = pedidas.length ? pedidas : MODOS.flatMap(modo => [modo, ...PECAS.map(peca => `${modo}-${peca}`)]);
+  const fila = pedidas.length ? pedidas : [...CENAS, ...PECAS_3D.map(p => `larga-${p}`), ...PECAS_COM_VERSO.map(p => `verso-${p}`), ...PECAS.map(p => `estreita-${p}`)];
   const navegador = await playwright.chromium.launch({ args: ["--use-angle=metal", "--enable-gpu", "--ignore-gpu-blocklist"] });
   try {
     await Promise.all([0, 1].map(async () => { while(fila.length) await gerar(navegador, fila.shift()); }));

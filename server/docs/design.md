@@ -50,16 +50,15 @@ que este arquivo.
 1. Faixa do topo: desconto no Pix · personalização inclusa · envio para todo o Brasil.
 2. Cabeçalho: busca (esq.), logo (centro), atendimento WhatsApp, entrar, carrinho.
 3. Menu de categorias com submenu (computador) e gaveta + chips roláveis (celular).
-4. Destaque em carrossel (trocado no painel em "Fotos do topo").
+4. Banner com cenário em 3D (5 slides: parede, prateleira, peças com o nome, polaroid e selo).
 5. Faixa de vantagens (4 itens).
-6. "Escolha pelo tipo": polaroids com fita.
-7. "Para cada momento": círculos por ocasião.
-8. Vitrine com abas (Mais pedidas, Novidades, Casamento, Coleção Brasília).
-9. "Veja como fica antes de comprar" (chamada para a prévia).
-10. Coleção Ipês Brasília (faixa rosa-claro).
-11. Casamentos e padrinhos / Brindes para empresas (orçamento no WhatsApp).
-12. Instagram @arte.canecasbsb.
-13. Rodapé em onda + botão flutuante de WhatsApp.
+6. "Para quem é o presente?": ocasiões e prateleira 3D com o nome.
+7. Vitrine com abas (Mais pedidas, Novidades, Casamento, Coleção Brasília).
+8. "Veja como fica antes de comprar" (chamada para a prévia).
+9. Coleção Ipês Brasília (faixa rosa-claro, ipês rosa e amarelo em 3D).
+10. Casamentos e padrinhos / Brindes para empresas (orçamento no WhatsApp).
+11. Instagram @arte.canecasbsb.
+12. Rodapé em onda + botão flutuante de WhatsApp.
 
 ## Fotos
 

@@ -89,12 +89,14 @@ test("sem foto no painel, a home usa as fotos fixas da loja", async () => {
   assert.ok(!home.includes("/api/hero/fotos/"), "não deve apontar para o banco sem foto cadastrada");
 });
 
-test("a foto do destaque só é adiantada no computador; no celular ela não aparece", async () => {
+test("só o cenário do primeiro banner vem adiantado, com um para o celular e outro para o computador", async () => {
   await apagarTodas();
   const home = await (await fetch(ORIGIN + "/")).text();
   const destaque = home.slice(home.indexOf('class="banner'), home.indexOf('class="vantagens'));
-  assert.match(home, /<link rel="preload" as="image"[^>]*media="\(min-width: 1101px\)"/);
-  assert.equal((destaque.match(/fetchpriority="high"/gi) || []).length, 0);
+  const adiantadas = destaque.match(/<img[^>]*fetchpriority="high"[^>]*>/gi) || [];
+  assert.equal(adiantadas.length, 1);
+  assert.match(adiantadas[0], /prateleira\/bannerD_rosa\.webp/);
+  assert.match(destaque, /<source media="\(max-width: 759px\)" srcSet="\/img\/prateleira\/bannerM_rosa\.webp"/);
   assert.equal((destaque.match(/class="banner-slide/g) || []).length, 5, "cinco slides no banner do topo");
   assert.ok((destaque.match(/loading="lazy"/g) || []).length >= 1);
 });
@@ -238,34 +240,10 @@ test("id inventado responde 404, sem revelar se existe", async () => {
   assert.equal(invalido.status, 404);
 });
 
-test("o preload do topo aponta para exatamente a mesma imagem do <picture>", async () => {
-  await apagarTodas();
+test("a cena Veja como fica chega pronta do servidor, com o nome e as cores", async () => {
   const home = await (await fetch(ORIGIN + "/")).text();
-  const preload = home.match(/<link rel="preload" as="image"[^>]*>/);
-  assert.ok(preload, "o preload da foto do topo sumiu");
-  const destaque = home.slice(home.indexOf('class="banner-slide'));
-  const source = destaque.match(/<source type="image\/webp"[^>]*>/);
-  assert.ok(source, "o <source> webp da primeira foto do banner sumiu");
-  const pegar = (tag, attr) => (tag.match(new RegExp(`${attr}="([^"]*)"`, "i")) || [])[1];
-  assert.equal(pegar(preload[0], "href"), pegar(source[0], "srcSet"), "preload e <source> discordam: o navegador baixaria duas imagens");
-  assert.match(preload[0], /type="image\/webp"/);
-});
-
-test("foto do painel não muda o preload do topo", async () => {
-  await apagarTodas();
-  await enviarFoto({ legenda: "Capa do painel" });
-  const home = await (await fetch(ORIGIN + "/")).text();
-  const preload = home.match(/<link rel="preload" as="image"[^>]*>/);
-  assert.ok(preload, "o preload sumiu");
-  assert.ok(preload[0].includes("canecas-alca-colorida.webp"), "o preload continua na primeira foto do topo");
-  await apagarTodas();
-});
-
-test("a demonstração da caneca chega pronta do servidor, com o nome e os passos", async () => {
-  const home = await (await fetch(ORIGIN + "/")).text();
-  const demo = home.slice(home.indexOf('class="demo-caneca'), home.indexOf('class="chamada-previa-texto'));
-  assert.ok(demo.length > 0, "a demonstração sumiu da home");
-  assert.match(demo, /Madrinha/);
-  assert.match(demo, /Florzinha/);
-  assert.match(home, /<li class="ativo"><span class="passo-numero">3<\/span>/);
+  const cena = home.slice(home.indexOf('class="cena cena-palco'), home.indexOf('class="chamada-previa-texto'));
+  assert.ok(cena.length > 0, "a cena sumiu da home");
+  assert.match(cena, /Madrinha/);
+  assert.equal((cena.match(/type="radio"/g) || []).length, 4);
 });

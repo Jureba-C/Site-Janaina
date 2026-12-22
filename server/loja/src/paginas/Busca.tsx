@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { FaixaDoNome } from "../componentes/CampoNome";
+import { CenaVazia } from "../componentes/Peca3d";
 import { CartaoProduto } from "../componentes/CartaoProduto";
-import { Icone } from "../componentes/Icone";
 import { useFavoritos } from "../estado/favoritos";
 import type { PaginaBusca, ProdutoResumo } from "../tipos";
 
@@ -16,7 +16,7 @@ function Favoritos() {
       .catch(() => setProdutos([]));
   }, [favoritos]);
   if (produtos === null) return <p className="lista-contagem">Carregando seus favoritos…</p>;
-  if (!produtos.length) return <div className="vazio"><Icone nome="coracao" tamanho={32} /><p>Você ainda não favoritou nada. Toque no coração de um produto para guardar aqui.</p></div>;
+  if (!produtos.length) return <div className="vazio"><CenaVazia /><p>Você ainda não favoritou nada. Toque no coração de um produto para guardar aqui.</p></div>;
   return <div className="grade-produtos">{produtos.map(p => <CartaoProduto key={p.id} produto={p} />)}</div>;
 }
 
@@ -42,7 +42,7 @@ export function Busca({ pagina }: { pagina: PaginaBusca }) {
         </div>
       ) : (
         <div className="vazio">
-          <Icone nome="busca" tamanho={32} />
+          <CenaVazia />
           <p>Não achamos nada com “{pagina.termo}”. Tente outra palavra, como “caneca”, “xícara” ou “garrafa”.</p>
           <a className="botao botao-vazado" href="/busca">Ver todos os produtos</a>
         </div>

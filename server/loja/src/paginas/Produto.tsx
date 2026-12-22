@@ -1,8 +1,9 @@
 import { Suspense, lazy, useEffect, useRef, useState, type ChangeEvent, type PointerEvent as EventoPonteiro } from "react";
-import { dinheiro, escolhasPadrao, geradorDeEstampa, linkWhatsApp, parcelas, precoNoPix, precoUnitario, regras, resumoDasEscolhas, validarEscolhas } from "../compartilhado";
+import { dinheiro, escolhasPadrao, geradorDeEstampa, linkWhatsApp, parcelas, pecasComVerso, precoNoPix, precoUnitario, regras, resumoDasEscolhas, validarEscolhas } from "../compartilhado";
 import { CartaoProduto } from "../componentes/CartaoProduto";
 import { Foto, urlDaFoto as urlDaFotoDoProduto } from "../componentes/Foto";
 import { Icone, type NomeIcone } from "../componentes/Icone";
+import { CenaPequena, PecaDoProduto, imagemDaPeca, pecaDoProduto } from "../componentes/Peca3d";
 import { voarParaSacola } from "../estado/voo";
 import { Florzinha } from "../componentes/Marca";
 import { MandarPrevia } from "../componentes/MandarPrevia";
@@ -291,9 +292,7 @@ function MiniPrevia({ produto, escolhas, lado, aquecida }: { produto: TipoProdut
   if (!mostrar) return null;
   return (
     <button type="button" className="mini-previa" onClick={() => document.querySelector(".galeria-palco")?.scrollIntoView({ behavior: "smooth", block: "center" })} aria-label="Ver a prévia grande">
-      <svg viewBox="0 0 360 380" aria-hidden="true">
-        <PecaSvg config={produto.config} escolhas={escolhas} lado={lado} aquecida={aquecida} urlDaFoto={urlDaFotoEnviada} estampa={estampaDe(produto, escolhas)} medir={medir} fatias={16} />
-      </svg>
+      <CenaPequena nome={produto.nome} config={produto.config} escolhas={escolhas} lado={lado} aquecida={aquecida} urlDaFoto={urlDaFotoEnviada} estampa={estampaDe(produto, escolhas)} medir={medir} fatias={16} />
       <span>prévia</span>
     </button>
   );
@@ -313,6 +312,7 @@ function Galeria({ produto, escolhas, lado, setLado, aquecida, setAquecida, foto
   const [modo3d, setModo3d] = useState(false);
   const anterior = useRef({ lado, aquecida });
   const efeito = useRef("");
+  const ultimaPeca = useRef<string | null>(null);
   if (anterior.current.lado !== lado) efeito.current = " vira";
   else if (anterior.current.aquecida !== aquecida) efeito.current = aquecida ? " aquece" : " esfria";
   anterior.current = { lado, aquecida };
@@ -323,10 +323,17 @@ function Galeria({ produto, escolhas, lado, setLado, aquecida, setAquecida, foto
   const indiceFoto = vista >= 0 ? vista : 0;
   const temVerso = config.personalizacao.ativa && config.personalizacao.verso;
   const descricao = descricaoDaPrevia(produto.nome, config, escolhas, lado, aquecida);
+  const estampa = estampaDe(produto, escolhas);
+  const noPalco = pecaDoProduto(produto.nome, config, escolhas, aquecida);
+  if (noPalco && ultimaPeca.current && ultimaPeca.current !== noPalco && !efeito.current) efeito.current = " peca-troca";
+  ultimaPeca.current = noPalco;
+  useEffect(() => {
+    if (temVerso && noPalco && pecasComVerso.includes(noPalco)) new Image().src = imagemDaPeca("verso", noPalco);
+  }, [temVerso, noPalco]);
   const pode3d = MOLDES_3D.includes(config.molde) && config.personalizacao.ativa;
   return (
     <div className="galeria">
-      <div className={`galeria-palco${mostrandoFoto ? " com-foto" : ""}`}>
+      <div className={`galeria-palco${mostrandoFoto ? " com-foto" : noPalco ? " cena-palco" : ""}`}>
         {modo3d && !mostrandoFoto ? (
           <Suspense fallback={<p className="previa-3d-aviso">Preparando o 3D…</p>}>
             <Previa3D config={config} escolhas={escolhas} estampa={estampaDe(produto, escolhas)} aquecida={aquecida} rotulo={`${descricao}, em 3D`} fechar={() => setModo3d(false)} />
@@ -339,7 +346,7 @@ function Galeria({ produto, escolhas, lado, setLado, aquecida, setAquecida, foto
           </div>
         ) : (
           <>
-            <ParedeDoEstudio className="estudio-galeria" />
+            {noPalco ? <img className="cena-fundo" src="/img/prateleira/palco_rosa.webp" alt="" fetchPriority="high" /> : <ParedeDoEstudio className="estudio-galeria" />}
             {temVerso ? (
               <div role="tablist" aria-label="Lado da peça" className="galeria-lados">
                 {(["frente", "verso"] as Lado[]).map(l => (
@@ -347,10 +354,14 @@ function Galeria({ produto, escolhas, lado, setLado, aquecida, setAquecida, foto
                 ))}
               </div>
             ) : null}
-            <span className="cursiva galeria-rotulo" aria-hidden="true">prévia ao vivo</span>
-            <svg key={`${lado}-${aquecida}`} className={`galeria-previa${efeito.current}`} viewBox="0 0 360 380" role="img" aria-label={descricao}>
-              <PecaSvg config={config} escolhas={escolhas} lado={lado} aquecida={aquecida} urlDaFoto={urlDaFotoEnviada} estampa={estampaDe(produto, escolhas)} medir={medir} fotoSelecionada={aoTocarFoto ? fotoSelecionada : undefined} aoTocarFoto={aoTocarFoto} urlDaFotoDoMolde={config.moldeFoto?.foto ? urlDaFotoDoProduto(config.moldeFoto.foto, 900) : null} noEstudio />
-            </svg>
+            {noPalco ? (
+              <PecaDoProduto key={`${lado}-${aquecida}-${noPalco}`} nome={produto.nome} rotulo={descricao} cena="palco" em={[0.47, 1.02]} modo="larga" classe={`galeria-previa${efeito.current}`} prioridade tamanhos="(max-width: 900px) 100vw, 620px"
+                config={config} escolhas={escolhas} lado={lado} aquecida={aquecida} urlDaFoto={urlDaFotoEnviada} estampa={estampa} medir={medir} fotoSelecionada={aoTocarFoto ? fotoSelecionada : undefined} aoTocarFoto={aoTocarFoto} />
+            ) : (
+              <svg key={`${lado}-${aquecida}`} className={`galeria-previa${efeito.current}`} viewBox="0 0 360 380" role="img" aria-label={descricao}>
+                <PecaSvg config={config} escolhas={escolhas} lado={lado} aquecida={aquecida} urlDaFoto={urlDaFotoEnviada} estampa={estampa} medir={medir} fotoSelecionada={aoTocarFoto ? fotoSelecionada : undefined} aoTocarFoto={aoTocarFoto} urlDaFotoDoMolde={config.moldeFoto?.foto ? urlDaFotoDoProduto(config.moldeFoto.foto, 900) : null} noEstudio />
+              </svg>
+            )}
             {pode3d || config.magica ? (
               <div className="galeria-acoes">
                 {config.magica ? (
@@ -531,9 +542,9 @@ function Personalizar({ produto, escolhas, mudar, fotoSelecionada, setFotoSeleci
               const ativo = (p.arte || pers.artes[0]) === id;
               return (
                 <button key={id} type="button" aria-pressed={ativo} className={`arte-opcao${ativo ? " ativo" : ""}`} onClick={() => { mudar({ arte: id }); setLado("frente"); }}>
-                  <svg className="arte-amostra" viewBox="24 50 320 300" aria-hidden="true">
-                    <PecaSvg config={produto.config} escolhas={{ ...escolhas, personalizacao: { ...p, arte: id } }} lado="frente" aquecida urlDaFoto={urlDaFotoEnviada} estampa={estampa} medir={medir} fatias={8} />
-                  </svg>
+                  <span className="arte-amostra">
+                    <CenaPequena nome={produto.nome} config={produto.config} escolhas={{ ...escolhas, personalizacao: { ...p, arte: id } }} lado="frente" aquecida urlDaFoto={urlDaFotoEnviada} estampa={estampa} medir={medir} fatias={8} />
+                  </span>
                   <span className="arte-nome">{regras.nomeDaArte(id)}</span>
                 </button>
               );

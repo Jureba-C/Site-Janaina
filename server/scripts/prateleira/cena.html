@@ -3,7 +3,11 @@
 import * as T from "three";
 import { RoundedBoxGeometry } from "http://cena.local/three/examples/jsm/geometries/RoundedBoxGeometry.js";
 const [modo, qual] = location.hash.slice(1).split(":"), mobile = modo === "estreita", PIT = 12 * Math.PI / 180;
-const L = mobile ? 3.6 : 12.32, A = mobile ? 5.4 : 8.4, PX = mobile ? 300 : 200;
+const [vista, tomParede] = modo.split("_");
+const VISTA = { pedidoD: { L: 6.6, A: 7.6, base: 2.72, PX: 180, dec: 'canto' }, pedidoM: { L: 4.1, A: 8, base: 2.72, PX: 240, dec: 'canto' }, trio: { L: 6.4, A: 3.8, base: 3.3, PX: 200, dec: '' }, bannerD: { L: 11.2, A: 3.75, base: 3.25, PX: 210, dec: "dir" }, bannerM: { L: 3.8, A: 4.6, base: 2.95, PX: 260, dec: "alto" }, presente: { L: 9.2, A: 8.8, base: 3.05, PX: 200, dec: "dois" }, cartao: { L: 2.9, A: 2.75, base: 2.38, PX: 220, dec: "" }, palco: { L: 4.1, A: 3.56, base: 3.05, PX: 300, dec: "canto" } }[vista];
+const PAREDES = { rosa: [[230, 184, 177], [244, 210, 203], "#EFCAC2"], creme: [[232, 214, 190], [246, 233, 214], "#F1E1CB"], caramelo: [[214, 160, 116], [231, 184, 142], "#E0AE80"], azul: [[158, 188, 204], [194, 216, 226], "#B7D0DC"], salvia: [[176, 186, 156], [202, 210, 184], "#C0C9AC"] };
+const PAR = PAREDES[tomParede] || PAREDES.rosa;
+const L = VISTA ? VISTA.L : mobile ? 3.6 : 12.32, A = VISTA ? VISTA.A : mobile ? 5.4 : 8.4, PX = VISTA ? VISTA.PX : mobile ? 300 : 200;
 let semente = 7; const rnd = () => (semente = (semente * 16807) % 2147483647) / 2147483647;
 const tab = Array.from({ length: 65536 }, rnd);
 const h = (x, y) => tab[((x & 255) + (y & 255) * 256)];
@@ -21,29 +25,27 @@ const madeira = (comp, alt, desl, cinza) => textura(2048, Math.max(64, Math.roun
   let c = mix([158, 104, 64], [190, 134, 88], largo); c = mix(c, [118, 70, 40], veio * .5); c = mix(c, [120, 70, 36], Math.max(0, fino - .5) * 1.1); c = mix(c, [84, 46, 22], Math.min(1, poro * .8)); return c;
 }, !cinza);
 const cena = new T.Scene();
-const parT = textura(1400, Math.round(1400 * 9 / 15), (u, v) => { const a = fbm(u * 5, v * 3.4, 5), b = fbm(u * 26 + 9, v * 15, 4), c = fbm(u * 2 + 50, v * 9, 4); return mix([230, 184, 177], [244, 210, 203], Math.min(1, Math.max(0, a * .75 + b * .3 + c * .25 - .15))); });
+const parT = textura(1400, Math.round(1400 * 9 / 15), (u, v) => { const a = fbm(u * 5, v * 3.4, 5), b = fbm(u * 26 + 9, v * 15, 4), c = fbm(u * 2 + 50, v * 9, 4); return mix(PAR[0], PAR[1], Math.min(1, Math.max(0, a * .75 + b * .3 + c * .25 - .15))); });
 const parB = textura(1400, Math.round(1400 * 9 / 15), (u, v) => { const k = fbm(u * 30, v * 13, 5) * 170 + fbm(u * 150, v * 90, 3) * 60; return [k, k, k]; }, false);
-const parede = new T.Mesh(new T.PlaneGeometry(15, 10), new T.MeshStandardMaterial({ map: parT, bumpMap: parB, bumpScale: 1.6, roughness: .96 })); parede.receiveShadow = true; cena.add(parede);
+const parede = new T.Mesh(new T.PlaneGeometry(18, 14), new T.MeshStandardMaterial({ map: parT, bumpMap: parB, bumpScale: 1.6, roughness: .96 })); parede.receiveShadow = true; cena.add(parede);
 const topo = mobile ? .893 : .884, slot = mobile ? 1.116 : 2.63;
-const comp = mobile ? 3.36 : 11.1, prof = mobile ? .9 : 2.1, esp = mobile ? .15 : .3;
+const comp = mobile ? 3.36 : VISTA && vista !== 'presente' ? 14.6 : vista === 'presente' ? 8.6 : 11.1, prof = mobile ? .9 : 2.1, esp = mobile ? .15 : .3;
 const mat = (c, a, d) => new T.MeshStandardMaterial({ map: madeira(c, a, d), bumpMap: madeira(c, a, d, true), bumpScale: .9, roughness: .58 });
 const geo = new RoundedBoxGeometry(comp, esp, prof, 5, esp * .16);
 const mTopo = mat(comp, prof, 3), mFrente = mat(comp, esp, 11), mLado = mat(prof, esp, 21);
 const prat = new T.Mesh(geo, [mLado, mLado, mTopo, mTopo, mFrente, mFrente]); prat.position.set(0, topo - esp / 2, prof / 2); prat.castShadow = prat.receiveShadow = true; cena.add(prat);
 const add = (g, m, x, y, z, pai = cena) => { const o = new T.Mesh(g, m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; pai.add(o); return o; };
-const lisa = new T.MeshStandardMaterial({ color: "#EFCAC2", roughness: .9 });
+const lisa = new T.MeshStandardMaterial({ color: PAR[2], roughness: .9 });
 const moldura = (x0, x1, y0, y1, e) => { for (const [g, d] of [[0, 1], [e * 2.1, .55]]) { const w = x1 - x0 - g * 2, h = y1 - y0 - g * 2, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2; for (const l of [-1, 1]) { add(new RoundedBoxGeometry(w + e * d, e * d, e * 1.5 * d, 4, e * .3 * d), lisa, cx, cy + l * h / 2, 0); add(new RoundedBoxGeometry(e * d, h + e * d, e * 1.5 * d, 4, e * .3 * d), lisa, cx + l * w / 2, cy, 0); } } };
-if (qual) {} else if (mobile) moldura(-1.6, 1.6, -2.35, 2.5, .055); else { moldura(-5.8, -2.1, -3.9, 3.75, .11); moldura(-1.75, 1.75, -3.9, 3.75, .11); moldura(2.1, 5.8, -3.9, 3.75, .11); }
-const barro = new T.MeshPhysicalMaterial({ color: "#E9DCCF", roughness: .5, clearcoat: .25, clearcoatRoughness: .4, bumpMap: parB, bumpScale: .4, side: T.DoubleSide });
-  const perfil = [[0, 0], [.27, 0], [.33, .04], [.44, .28], [.47, .5], [.41, .76], [.26, .95], [.17, 1.04], [.16, 1.14], [.215, 1.22], [.19, 1.22], [.13, 1.13], [.13, 1.02]].map(p => new T.Vector2(...p));
-const base = new T.Vector3(-4.72, topo + 1.1, .95);
-  const galho = new T.MeshStandardMaterial({ color: "#6E4A2E", roughness: .9 });
-  const pet = new T.Shape(); pet.moveTo(0, 0); pet.bezierCurveTo(.045, .02, .085, .1, .05, .165); pet.bezierCurveTo(.03, .185, .015, .165, 0, .172); pet.bezierCurveTo(-.015, .165, -.03, .185, -.05, .165); pet.bezierCurveTo(-.085, .1, -.045, .02, 0, 0);
-  const pg = new T.ShapeGeometry(pet, 10); { const p = pg.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i); p.setZ(i, y * .55 - y * y * 3.2 + x * x * 5); } pg.computeVertexNormals(); }
-  const amar = ["#F2B90F", "#F7C92B", "#E9A90A", "#FAD550"].map(c => new T.MeshStandardMaterial({ color: c, roughness: .7, side: T.DoubleSide }));
-  const miolo = new T.MeshStandardMaterial({ color: "#A8480F", roughness: .8 }), verde = new T.MeshStandardMaterial({ color: "#7D8250", roughness: .8, side: T.DoubleSide });
-  const flor = (p, dir, t) => { const g = new T.Group(); for (let i = 0; i < 5; i++) { const s = new T.Group(); const m = new T.Mesh(pg, amar[Math.floor(rnd() * 4)]); m.castShadow = m.receiveShadow = true; m.rotation.x = .38 + rnd() * .25; s.add(m); s.rotation.z = i * Math.PI * .4 + rnd() * .15; g.add(s); } add(new T.SphereGeometry(.026, 12, 10), miolo, 0, 0, .012, g); g.position.copy(p); g.lookAt(p.clone().add(dir)); g.scale.setScalar(t); cena.add(g); };
-  const fg = new T.ShapeGeometry((() => { const f = new T.Shape(); f.moveTo(0, 0); f.quadraticCurveTo(.1, .16, 0, .42); f.quadraticCurveTo(-.1, .16, 0, 0); return f; })(), 10);
+const MOLDURAS = { presente: [[-4.35, 4.35, -5.02, 3.6, .1]], bannerD: [[-5.35, -.6, -2, 3.72, .1], [-.2, 5.35, -2, 3.72, .1]], bannerM: [[-1.82, 1.82, -.945, 3.597, .07]], pedidoD: [[-3.08, 3.08, -4.11, 3.22, .08]], pedidoM: [[-1.87, 1.87, -4.56, 3.26, .07]], trio: [[-2.97, 2.97, -1, 3.8, .08]] };
+if (!qual) for (const m of VISTA ? MOLDURAS[vista] || [] : [[-1.6, 1.6, -2.56, 2.56, .055]]) moldura(...m);
+const galho = new T.MeshStandardMaterial({ color: "#6E4A2E", roughness: .9 });
+const pet = new T.Shape(); pet.moveTo(0, 0); pet.bezierCurveTo(.045, .02, .085, .1, .05, .165); pet.bezierCurveTo(.03, .185, .015, .165, 0, .172); pet.bezierCurveTo(-.015, .165, -.03, .185, -.05, .165); pet.bezierCurveTo(-.085, .1, -.045, .02, 0, 0);
+const pg = new T.ShapeGeometry(pet, 10); { const p = pg.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i); p.setZ(i, y * .55 - y * y * 3.2 + x * x * 5); } pg.computeVertexNormals(); }
+const amar = ["#F2B90F", "#F7C92B", "#E9A90A", "#FAD550"].map(c => new T.MeshStandardMaterial({ color: c, roughness: .7, side: T.DoubleSide }));
+const miolo = new T.MeshStandardMaterial({ color: "#A8480F", roughness: .8 }), verde = new T.MeshStandardMaterial({ color: "#7D8250", roughness: .8, side: T.DoubleSide });
+const flor = (p, dir, t) => { const g = new T.Group(); for (let i = 0; i < 5; i++) { const s = new T.Group(); const m = new T.Mesh(pg, amar[Math.floor(rnd() * 4)]); m.castShadow = m.receiveShadow = true; m.rotation.x = .38 + rnd() * .25; s.add(m); s.rotation.z = i * Math.PI * .4 + rnd() * .15; g.add(s); } add(new T.SphereGeometry(.026, 12, 10), miolo, 0, 0, .012, g); g.position.copy(p); g.lookAt(p.clone().add(dir)); g.scale.setScalar(t); cena.add(g); };
+const fg = new T.ShapeGeometry((() => { const f = new T.Shape(); f.moveTo(0, 0); f.quadraticCurveTo(.1, .16, 0, .42); f.quadraticCurveTo(-.1, .16, 0, 0); return f; })(), 10);
 const ramoDeIpe = (ini, fim, curva, n, t, fino) => { const m = ini.clone().lerp(fim, .5).add(curva), c = new T.CatmullRomCurve3([ini, m, fim]); add(new T.TubeGeometry(c, 40, fino, 8), galho, 0, 0, 0); for (let j = 0; j < n; j++) { const p = c.getPoint(.22 + .78 * j / (n - 1)), d = new T.Vector3((rnd() - .5) * 1.7, rnd() * 1.2 - .7, .55 + rnd()).normalize(); flor(p.add(d.clone().multiplyScalar(t * (.09 + rnd() * .1))), d, t * (.8 + rnd() * .5)); } for (let j = 0; j < 3; j++) { const p = c.getPoint(.12 + j * .24), f = add(fg, verde, p.x, p.y, p.z); f.scale.setScalar(t * .9); f.rotation.set(-.3, rnd() - .5, (j % 2 ? -1 : 1) * (1.6 + rnd() * .6)); } };
 if (mobile) {
   const V = (x, y, z) => new T.Vector3(x, y, z);
@@ -51,20 +53,12 @@ if (mobile) {
   ramoDeIpe(V(-2.1, 2.78, .3), V(-1.12, 2.3, .42), V(.02, .12, 0), 7, .66, .01); ramoDeIpe(V(-2.0, 2.45, .3), V(-1.42, 1.86, .4), V(.05, .05, 0), 5, .6, .009);
   for (const [x, z, e] of [[-.6, .8, .5], [.5, .83, .56], [.62, .7, .4], [1.52, .78, .46], [-.7, .7, .36]]) flor(V(x, topo + .02, z), V((rnd() - .5) * .5, 1, .55), e);
 }
-if (!mobile) {
-  const vaso = add(new T.LatheGeometry(new T.SplineCurve(perfil).getPoints(90), 96), barro, -4.72, topo, .95);
-  [[-.62, 1.5, .1], [-.18, 1.98, -.12], [.38, 1.72, .12], [.78, 1.12, .2], [-.95, .86, .2]].forEach((v, k) => {
-    const fim = base.clone().add(new T.Vector3(...v)), meio = base.clone().lerp(fim, .5).add(new T.Vector3(-v[0] * .28, .16, 0));
-    const c = new T.CatmullRomCurve3([base.clone().add(new T.Vector3(0, -.3, 0)), base, meio, fim]); add(new T.TubeGeometry(c, 40, .014, 8), galho, 0, 0, 0);
-    for (let j = 0; j < 9; j++) { const t = .55 + j * .056, p = c.getPoint(Math.min(1, t)), d = new T.Vector3((rnd() - .5) * 1.7, rnd() * .9 - .15, .55 + rnd()).normalize(); flor(p.add(d.clone().multiplyScalar(.09 + rnd() * .08)), d, .82 + rnd() * .5); }
-    for (let j = 0; j < 2; j++) { const p = c.getPoint(.44 + j * .13), f = add(fg, verde, p.x, p.y, p.z); f.rotation.set(-.3, rnd() - .5, (j ? -1 : 1) * (1 + rnd() * .5)); }
-  });
-  const papel = new T.MeshStandardMaterial({ color: "#D9A9A6", roughness: .8, bumpMap: parB, bumpScale: .3 }), fita = new T.MeshStandardMaterial({ color: "#F7ECDD", roughness: .5, side: T.DoubleSide }), kraft = new T.MeshStandardMaterial({ color: "#C08A5B", roughness: .9, bumpMap: parB, bumpScale: .4 });
-  const caixa = (w, hh, d, x, y, z, m, r) => { const g = new T.Group(); add(new RoundedBoxGeometry(w, hh, d, 3, .015), m, 0, hh / 2, 0, g); add(new RoundedBoxGeometry(w + .05, hh * .28, d + .05, 3, .015), m, 0, hh * .87, 0, g); add(new T.BoxGeometry(.13, hh + .035, d + .062), fita, 0, hh / 2 + .006, 0, g); add(new T.BoxGeometry(w + .062, hh + .035, .13), fita, 0, hh / 2 + .006, 0, g); g.position.set(x, y, z); g.rotation.y = r; cena.add(g); return g; };
-  caixa(1.24, .56, .98, 4.7, topo, 1.02, kraft, -.14); const cx = caixa(.86, .46, .72, 4.66, topo + .575, 1, papel, .2);
-  const tira = (pts, larg) => { const c = new T.CatmullRomCurve3(pts.map(p => new T.Vector3(...p))), n = 50, v = [], ix = []; for (let i = 0; i <= n; i++) { const p = c.getPoint(i / n), w = larg * (.45 + .55 * Math.sin(Math.PI * Math.min(1, i / n * 1.05))); v.push(p.x, p.y, p.z - w, p.x, p.y, p.z + w); if (i < n) ix.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2); } const g = new T.BufferGeometry(); g.setAttribute("position", new T.Float32BufferAttribute(v, 3)); g.setIndex(ix); g.computeVertexNormals(); return g; };
-  for (const s of [-1, 1]) { add(tira([[0, .5, 0], [s * .13, .66, .01], [s * .3, .74, .02], [s * .37, .65, .03], [s * .27, .555, .03], [s * .1, .52, .02], [0, .5, 0]], .085), fita, 0, 0, 0, cx); add(tira([[0, .5, .05], [s * .12, .53, .16], [s * .2, .47, .3], [s * .24, .38, .42], [s * .27, .3, .43]], .06), fita, 0, 0, 0, cx); }
-  add(new RoundedBoxGeometry(.11, .085, .12, 4, .03), fita, 0, .53, .02, cx);
+if (VISTA && !qual) {
+  const V = (x, y, z) => new T.Vector3(x, y, z), D = L / 2, y1 = 1.31 + 0, teto = topo + VISTA.base * 1.02 - .2;
+  const dir = (e, q = 1) => { ramoDeIpe(V(D + .5, teto + .5, .7), V(D - 1.5 * e, teto - 1.0 * e, 1.1), V(-.05, .3 * e, 0), Math.round(11 * q), 1.5 * e, .024); ramoDeIpe(V(D + .4, teto - .6 * e, .6), V(D - .85 * e, teto - 1.35 * e, .95), V(.1, .1, 0), Math.round(7 * q), 1.35 * e, .02); ramoDeIpe(V(D - .6 * e, teto + .8, .6), V(D - 1.6 * e, teto - .15 * e, .9), V(-.08, .15, 0), Math.round(6 * q), 1.3 * e, .02); };
+  const esq = e => { ramoDeIpe(V(-D - .5, teto + .5, .65), V(-D + 1.25 * e, teto - .5 * e, .95), V(.05, .25 * e, 0), 8, 1.35 * e, .022); ramoDeIpe(V(-D - .4, teto - .5 * e, .6), V(-D + .65 * e, teto - 1.4 * e, .9), V(.1, .1, 0), 5, 1.25 * e, .02); };
+  if (VISTA.dec === "dir") dir(1); if (VISTA.dec === "dois") { dir(1.05); esq(1.05); } if (VISTA.dec === "canto") dir(.72, .8); if (VISTA.dec === "alto") { dir(.62, .8); }
+  for (const [x, z, e] of { bannerD: [[-3.6, 1.8, 1.1], [-2.7, 1.95, .8]], bannerM: [[1.42, 1.75, .95]], presente: [[-1.17, 1.95, .8], [1.37, 1.9, .95], [4, 1.7, .8]] }[vista] || []) flor(V(x, topo + .05, z), V((rnd() - .5) * .5, 1, .55), e);
 }
 const obj = new T.Group(); obj.visible = false; cena.add(obj);
 const Z0 = prof * .5, ESC = slot;
@@ -89,13 +83,13 @@ const xicara = (cor, y = 0, e = 1, o = {}) => {
 const bambu = () => new T.MeshStandardMaterial({ map: madeira(1, .4, 55), color: new T.Color(1.75, 1.95, 1.95), bumpMap: madeira(1, .4, 55, true), bumpScale: .25, roughness: .6 });
 const aco = (cor, o = {}) => ceramica(cor, { metalness: .82, roughness: .34, clearcoat: .35, clearcoatRoughness: .3, envMapIntensity: .62, ...o });
 if (familia === "caneca") {
-  const branco = "#EDEAE6", preto = "#24211F", cor = { rosa: "#DE7F9E", azul: "#2272BC", amarela: "#EDBB25", coracao: "#DE7F9E" }[tom] || branco;
+  const branco = "#EDEAE6", preto = "#24211F", cor = { rosa: "#DE7F9E", azul: "#2272BC", amarela: "#EDBB25", coracao: "#DE7F9E", verde: "#2B7A4B", vermelha: "#B8322F", clara: "#5DB4DA", marinho: "#25336E", laranja: "#E0701F", dourada: "#B98F3C", roxa: "#66408A", vinho: "#7A2438", limao: "#93BE34" }[tom] || branco;
   if (tom === "preta") caneca(preto, preto, preto, false, { roughness: .5, clearcoat: .45, clearcoatRoughness: .42, envMapIntensity: .3 }); else if (tom === "coracao") caneca(branco, branco, cor, true); else caneca(branco, cor, cor);
 }
-if (familia === "xicara") xicara({ branca: "#EDEAE6", marrom: "#83604A" }[tom] || "#E6DDCD", 0, 1, tom === "marrom" ? { roughness: .55, clearcoat: .25, clearcoatRoughness: .5 } : {});
+if (familia === "xicara") xicara({ branca: "#EDEAE6", marrom: "#83604A", preta: "#24211F", verde: "#A9C6A4", rosa: "#E3BDBD" }[tom] || "#E6DDCD", 0, 1, ["marrom", "preta", "verde", "rosa"].includes(tom) ? { roughness: .55, clearcoat: .25, clearcoatRoughness: .5 } : {});
 if (familia === "torre") { xicara("#EDEAE6", 0, .92); xicara("#EDEAE6", .405, .92); }
 if (familia === "garrafa") {
-  const corpo = tom === "rosa" ? ceramica("#DFA3B0", { roughness: .58, clearcoat: .2, clearcoatRoughness: .6 }) : aco("#D5D8DB"), tampa = aco(tom === "rosa" ? "#D9DBDD" : "#C2C5C9");
+  const corpo = { rosa: "#DFA3B0", branca: "#EFEDE9", dourada: "#CFAC5C", azul: "#7FA3CB", verde: "#8AB893" }[tom] ? ceramica({ rosa: "#DFA3B0", branca: "#EFEDE9", dourada: "#CFAC5C", azul: "#7FA3CB", verde: "#8AB893" }[tom], { roughness: .58, clearcoat: .2, clearcoatRoughness: .6 }) : aco("#D5D8DB"), tampa = aco(tom === "rosa" ? "#D9DBDD" : "#C2C5C9");
   add(torno([[0, 0], [.165, 0], [.18, .008], [.186, .03], [.186, .1], [.186, .35], [.186, .56], [.183, .6], [.166, .645], [.135, .675], [.118, .69], [.116, .72], [0, .72]]), corpo, 0, 0, 0, obj);
   add(torno([[0, .712], [.124, .712], [.131, .72], [.132, .75], [.132, .83], [.129, .845], [.118, .853], [0, .853]]), tampa, 0, 0, 0, obj);
   add(torno([[.1865, .034], [.189, .037], [.189, .043], [.1865, .046]]), tampa, 0, 0, 0, obj);
@@ -104,12 +98,14 @@ if (familia === "copo") {
   const vidro = ceramica("#E9ECEA", { roughness: .72, clearcoat: .3, clearcoatRoughness: .55 });
   add(torno([[0, 0], [.17, 0], [.186, .01], [.194, .04], [.203, .15], [.214, .32], [.226, .52], [.232, .61], [.234, .622], [.228, .626], [0, .62]]), vidro, 0, 0, 0, obj);
   add(torno([[0, .626], [.236, .626], [.244, .632], [.246, .65], [.244, .668], [.236, .674], [0, .674]]), bambu(), 0, 0, 0, obj);
-  const canudo = add(new T.CylinderGeometry(.0165, .0165, .34, 28), ceramica("#F3F1EC"), .075, .8, .02, obj); canudo.rotation.z = -.13;
+  const canudo = add(new T.CylinderGeometry(.0165, .0165, .28, 28), ceramica("#F3F1EC"), .075, .77, .02, obj); canudo.rotation.z = -.13;
 }
-if (familia === "chopp") {
+if (familia === "chopp" || familia === "vidro") {
   const x = -.08, vidro = o => ceramica("#F4F6F4", { transparent: true, opacity: o, roughness: .4, clearcoatRoughness: .4, envMapIntensity: .45, depthWrite: false });
+  if (familia === "chopp") {
   add(torno([[0, .075], [.2, .075], [.226, .09], [.232, .13], [.236, .3], [.24, .52], [.24, .555], [0, .555]]), new T.MeshPhysicalMaterial({ color: "#D97F0C", emissive: "#C76A00", emissiveIntensity: .22, roughness: .25, clearcoat: .6, clearcoatRoughness: .4, envMapIntensity: .25 }), x, 0, 0, obj);
   add(torno([[0, .553], [.24, .553], [.246, .6], [.251, .66], [.25, .69], [.236, .715], [.2, .733], [.12, .742], [0, .745]]), new T.MeshStandardMaterial({ color: "#FBF3E2", roughness: .95, bumpMap: parB, bumpScale: .8 }), x, 0, 0, obj);
+  }
   add(torno([[0, 0], [.235, 0], [.252, .012], [.257, .04], [.257, .12], [.26, .4], [.264, .66], [.264, .674], [.257, .678], [.252, .668]]), vidro(.1), x, 0, 0, obj).castShadow = false;
   add(torno([[0, .004], [.23, .004], [.246, .016], [.25, .04], [.236, .07], [0, .07]]), vidro(.55), x, 0, 0, obj);
   alca([[.25, .57], [.33, .585], [.43, .56], [.475, .46], [.47, .31], [.41, .19], [.33, .145], [.25, .155]], .044, .032, vidro(.62), x, 0);
@@ -119,6 +115,93 @@ if (familia === "botton") {
   const disco = add(torno([[0, .052], [.12, .051], [.22, .046], [.275, .036], [.297, .02], [.302, .004], [.298, -.01], [.285, -.016], [0, -.016]]), ceramica("#EDEAE6", { roughness: .16, envMapIntensity: .4 }), 0, .302, 0, g); disco.rotation.x = Math.PI / 2;
   const aro = add(torno([[.297, -.02], [.305, -.014], [.3065, 0], [.303, .01], [.299, .014]]), aco("#C9CCD0"), 0, .302, 0, g); aro.rotation.x = Math.PI / 2;
 }
+if (familia === "ipe") {
+  const cores = { amarelo: ["#F6B70A", "#FFCB1F", "#F2A900"], rosa: ["#D9709A", "#E88FB2", "#C95C88"] }[tom] || ["#F6B70A", "#FFCB1F", "#F2A900"];
+  const bolas = [[-.2, .5, .02, .118], [-.1, .665, -.03, .122], [.085, .71, 0, .118], [.225, .565, .03, .125], [.055, .515, .1, .12], [.17, .425, .09, .092], [-.055, .43, -.06, .1]];
+  const fio = new T.CapsuleGeometry(.0075, .03, 3, 7), aux = new T.Object3D(), eixo = new T.Vector3(0, 1, 0);
+  for (const [bx, by, bz, br] of bolas) {
+    const n = 1150, im = new T.InstancedMesh(fio, new T.MeshStandardMaterial({ roughness: .95 }), n), c = new T.Color();
+    for (let i = 0; i < n; i++) { const y = 1 - 2 * (i + .5) / n, rr = Math.sqrt(1 - y * y), a = i * 2.39996, d = new T.Vector3(Math.cos(a) * rr, y, Math.sin(a) * rr), rb = br * (.84 + rnd() * .2); aux.position.set(bx, by, bz).addScaledVector(d, rb); d.x += (rnd() - .5) * .7; d.y += (rnd() - .5) * .7; d.z += (rnd() - .5) * .7; aux.quaternion.setFromUnitVectors(eixo, d.normalize()); aux.updateMatrix(); im.setMatrixAt(i, aux.matrix); im.setColorAt(i, c.set(cores[Math.floor(rnd() * 3)])); }
+    im.castShadow = im.receiveShadow = true; im.frustumCulled = false; obj.add(im);
+    add(new T.SphereGeometry(br * .87, 28, 20), new T.MeshStandardMaterial({ color: cores[2], roughness: 1 }), bx, by, bz, obj);
+    const p0 = new T.Vector3(.0, .27, 0), curva = new T.CatmullRomCurve3([p0, new T.Vector3(bx * .35, .27 + (by - .27) * .45, bz * .4), new T.Vector3(bx, by, bz)]);
+    add(new T.TubeGeometry(curva, 20, .0085, 8), new T.MeshStandardMaterial({ color: "#5B4030", roughness: .9 }), 0, 0, 0, obj);
+  }
+  for (const [f, cor] of [[0, "#5B4030"], [Math.PI, "#CDB38E"]]) { const pts = Array.from({ length: 60 }, (_, i) => { const u = i / 59, a = u * 15 + f; return new T.Vector3(Math.cos(a) * .0125 + Math.sin(u * 3) * .015, .07 + u * .23, Math.sin(a) * .0125); }); add(new T.TubeGeometry(new T.CatmullRomCurve3(pts), 160, .0135, 9), new T.MeshStandardMaterial({ color: cor, roughness: .9, bumpMap: parB, bumpScale: .4 }), 0, 0, 0, obj); }
+  const casca = new T.MeshStandardMaterial({ map: madeira(.7, .1, 61), color: "#9C7355", bumpMap: madeira(.7, .1, 61, true), bumpScale: 2, roughness: .95 }), face = new T.MeshStandardMaterial({ color: "#D9A871", roughness: .8, bumpMap: parB, bumpScale: .3 });
+  add(new T.CylinderGeometry(.15, .158, .085, 60), [casca, face, face], 0, .0425, 0, obj);
+  for (const q of [.13, .1, .068, .035]) { const a = add(new T.TorusGeometry(q, .0016, 6, 60), casca, 0, .0855, 0, obj); a.rotation.x = Math.PI / 2; }
+}
+if (familia === "presente") {
+  const papel = new T.MeshStandardMaterial({ color: "#F2ECE4", roughness: .75, bumpMap: parB, bumpScale: .15 }), ouro = new T.MeshPhysicalMaterial({ color: tom === "rosa" ? "#D98BA0" : "#D8A851", roughness: .38, clearcoat: .3, clearcoatRoughness: .5, envMapIntensity: .3, side: T.DoubleSide });
+  const g = new T.Group(); g.rotation.y = -.3; obj.add(g);
+  add(new RoundedBoxGeometry(.5, .4, .42, 4, .008), papel, 0, .2, 0, g); add(new RoundedBoxGeometry(.525, .115, .445, 4, .008), papel, 0, .4, 0, g);
+  add(new T.BoxGeometry(.066, .402, .426), ouro, 0, .2, 0, g); add(new T.BoxGeometry(.066, .118, .451), ouro, 0, .4005, 0, g); add(new T.BoxGeometry(.506, .402, .066), ouro, 0, .2, 0, g); add(new T.BoxGeometry(.531, .118, .066), ouro, 0, .4005, 0, g);
+  const laco = (pts, larg) => { const c = new T.CatmullRomCurve3(pts.map(p => new T.Vector3(...p))), n = 70, v = [], ix = []; for (let i = 0; i <= n; i++) { const p = c.getPoint(i / n), w = larg * (.4 + .6 * Math.sin(Math.PI * Math.min(1, i / n * 1.05))); v.push(p.x, p.y, p.z - w, p.x, p.y, p.z + w); if (i < n) ix.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2); } const b = new T.BufferGeometry(); b.setAttribute("position", new T.Float32BufferAttribute(v, 3)); b.setIndex(ix); b.computeVertexNormals(); return b; };
+  for (const s of [-1, 1]) { add(laco([[0, .463, 0], [s * .07, .55, .01], [s * .17, .6, .02], [s * .215, .55, .03], [s * .16, .487, .03], [s * .06, .468, .02], [0, .463, 0]], .05), ouro, 0, 0, 0, g); add(laco([[0, .47, .03], [s * .07, .475, .1], [s * .12, .465, .19], [s * .145, .4, .245], [s * .165, .31, .25]], .034), ouro, 0, 0, 0, g); }
+  add(new RoundedBoxGeometry(.066, .05, .075, 4, .018), ouro, 0, .478, .012, g);
+}
+if (familia === "mdf") {
+  const g = new T.Group(); g.rotation.y = -.28; obj.add(g); const m = (d) => new T.MeshStandardMaterial({ map: madeira(1.2, .8, d), color: new T.Color(1.55, 1.62, 1.6), bumpMap: madeira(1.2, .8, d, true), bumpScale: .2, roughness: .75 });
+  add(new RoundedBoxGeometry(.66, .36, .46, 4, .01), m(71), 0, .18, 0, g); add(new RoundedBoxGeometry(.69, .1, .49, 4, .01), m(83), 0, .4, 0, g);
+}
+if (familia === "cheia") {
+  const c = { verde: "#79AE93", amarela: "#E6C76C", rosa: "#E0AFAF", azul: "#9DC3DB", agua: "#9CCFBE", prata: "#C9CDD1" }[tom];
+  caneca(c, c, c, false, tom === "prata" ? { metalness: .82, roughness: .34, clearcoat: .35, clearcoatRoughness: .3, envMapIntensity: .62 } : { roughness: .5, clearcoat: .4, clearcoatRoughness: .42 });
+}
+const transparente = (cor, o) => ceramica(cor, { transparent: true, opacity: o, roughness: .4, clearcoatRoughness: .4, envMapIntensity: .45, depthWrite: false });
+const canudo = (cor, y) => { const c = add(new T.CylinderGeometry(.0165, .0165, .28, 28), ceramica(cor), .075, y, .02, obj); c.rotation.z = -.13; };
+if (familia === "mason") {
+  const x = -.08, v = o => transparente("#EEF4F2", o);
+  add(torno([[0, 0], [.2, 0], [.228, .015], [.236, .05], [.236, .3], [.236, .47], [.226, .53], [.192, .575], [.186, .6], [0, .6]]), v(.5), x, 0, 0, obj);
+  add(torno([[0, .012], [.2, .012], [.222, .035], [.222, .06], [0, .06]]), v(.5), x, 0, 0, obj);
+  alca([[.225, .49], [.3, .505], [.39, .48], [.43, .39], [.425, .27], [.37, .165], [.3, .13], [.22, .135]], .04, .03, v(.62), x, 0);
+  const metal = aco("#D9C39A");
+  add(torno([[0, .59], [.196, .59], [.203, .596], [.203, .63], [.207, .634], [.203, .64], [.203, .664], [.194, .672], [0, .672]]), metal, x, 0, 0, obj);
+  canudo("#F3F1EC", .77); obj.children.at(-1).position.x = -.04;
+}
+if (familia === "cerveja") {
+  const v = ceramica("#E9ECEA", { roughness: .72, clearcoat: .3, clearcoatRoughness: .55 });
+  add(torno([[0, 0], [.15, 0], [.164, .008], [.168, .03], [.17, .12], [.182, .28], [.202, .46], [.214, .62], [.217, .76], [.215, .772], [.208, .775], [.203, .768]]), v, 0, 0, 0, obj);
+  add(torno([[.204, .768], [.2, .62], [.186, .46], [.168, .28], [.155, .12], [0, .1]]), v, 0, 0, 0, obj);
+}
+if (familia === "whisky") {
+  add(torno([[0, .085], [.225, .085], [.238, .098], [.243, .14], [.2475, .29], [.248, .298], [.24, .3], [.2, .3], [0, .3]]), new T.MeshPhysicalMaterial({ color: "#B5661A", emissive: "#8A4308", emissiveIntensity: .12, roughness: .25, clearcoat: .6, clearcoatRoughness: .4, envMapIntensity: .25 }), 0, 0, 0, obj);
+  add(torno([[0, 0], [.235, 0], [.252, .012], [.258, .04], [.262, .2], [.27, .46], [.27, .474], [.263, .478], [.258, .468]]), transparente("#F4F6F4", .12), 0, 0, 0, obj).castShadow = false;
+  add(torno([[0, .004], [.23, .004], [.246, .016], [.25, .045], [.24, .08], [0, .08]]), transparente("#F4F6F4", .6), 0, 0, 0, obj);
+}
+if (familia === "termico") {
+  add(torno([[0, 0], [.142, 0], [.155, .008], [.16, .03], [.164, .15], [.174, .3], [.187, .46], [.198, .6], [.2, .622], [0, .622]]), aco("#D5D8DB"), 0, 0, 0, obj);
+  add(torno([[0, .618], [.205, .618], [.212, .625], [.213, .655], [.21, .672], [.198, .68], [0, .68]]), ceramica("#4B4745"), 0, 0, 0, obj);
+  canudo("#4B4745", .77);
+}
+if (familia === "chaveiro") {
+  const g = new T.Group(); g.position.set(0, .01, .06); g.rotation.x = -.2; obj.add(g);
+  add(new RoundedBoxGeometry(.5, .5, .035, 6, .017), transparente("#EEF4F5", .75), 0, .25, 0, g);
+  add(new RoundedBoxGeometry(.45, .45, .02, 6, .01), ceramica("#EDEAE6", { roughness: .16, envMapIntensity: .4 }), 0, .25, .012, g);
+  const aro = aco("#C9CCD0"), elo = (rr, x, y, z, gx) => { const e = add(new T.TorusGeometry(rr, rr * .13, 14, 60), aro, x, y, z, g); e.rotation.y = gx; };
+  elo(.026, 0, .515, .01, .9); elo(.03, .004, .56, .01, .2); elo(.095, .01, .675, .01, .12);
+}
+if (familia === "buque") {
+  const papel = new T.MeshStandardMaterial({ color: "#C99B6B", roughness: .9, bumpMap: parB, bumpScale: .5, side: T.DoubleSide });
+  add(torno([[.05, 0], [.075, .004], [.09, .08], [.125, .22], [.18, .36], [.2, .4], [.196, .402], [.172, .36], [.1, .2]]), papel, 0, 0, 0, obj);
+  add(torno([[.094, .1], [.108, .115], [.112, .135], [.108, .155], [.112, .165]]), new T.MeshStandardMaterial({ color: "#F7ECDD", roughness: .6, side: T.DoubleSide }), 0, 0, 0, obj);
+  const tons = ["#DFA1AC", "#F0D9B8", "#F7EDE0", "#E9B824", "#C9788A", "#E8C6A0"].map(c => new T.MeshStandardMaterial({ color: c, roughness: .95 })), haste = new T.MeshStandardMaterial({ color: "#9A8A5B", roughness: .9 });
+  for (let i = 0; i < 46; i++) {
+    const q = Math.sqrt((i + .5) / 46), a = i * 2.39996, fim = new T.Vector3(Math.cos(a) * q * .27, .72 - q * q * .2 + rnd() * .07, Math.sin(a) * q * .2);
+    add(new T.TubeGeometry(new T.CatmullRomCurve3([new T.Vector3(fim.x * .3, .22, fim.z * .3), new T.Vector3(fim.x * .72, .45, fim.z * .72), fim]), 14, .0035, 6), haste, 0, 0, 0, obj);
+    const m = tons[i % 6], n = 26 + Math.floor(rnd() * 14), rr = .028 + rnd() * .018, im = new T.InstancedMesh(new T.SphereGeometry(.0095, 10, 8), m, n), aux = new T.Object3D();
+    for (let k = 0; k < n; k++) { const y = 1 - 2 * (k + .5) / n, s = Math.sqrt(1 - y * y), b = k * 2.39996; aux.position.set(fim.x + Math.cos(b) * s * rr, fim.y + y * rr, fim.z + Math.sin(b) * s * rr); aux.updateMatrix(); im.setMatrixAt(k, aux.matrix); }
+    im.castShadow = im.receiveShadow = true; im.frustumCulled = false; obj.add(im);
+  }
+}
+if (familia === "placa") {
+  const g = new T.Group(); g.position.set(0, .085, .04); g.rotation.x = -.14; obj.add(g);
+  add(new RoundedBoxGeometry(.78, .56, .03, 8, .014), ceramica("#EDEAE6", { roughness: .45, clearcoat: .4 }), 0, .29, 0, g);
+  const md = new T.MeshStandardMaterial({ map: madeira(1, .1, 40), color: "#F1CFA3", bumpMap: madeira(1, .1, 40, true), bumpScale: .3, roughness: .6 });
+  add(new RoundedBoxGeometry(.52, .05, .13, 4, .012), md, 0, .075, .045, obj); add(new RoundedBoxGeometry(.52, .035, .022, 4, .008), md, 0, .113, .1, obj);
+  for (const l of [-1, 1]) add(new RoundedBoxGeometry(.05, .035, .3, 4, .012), md, l * .17, .018, -.01, obj);
+}
 if (qual === "azulejo") {
   const g = new T.Group(); g.position.set(0, .085, .04); g.rotation.x = -.14; obj.add(g);
   add(new RoundedBoxGeometry(.64, .64, .062, 8, .014), ceramica("#E8E5E0", { roughness: .2, envMapIntensity: .5 }), 0, .33, 0, g);
@@ -127,7 +210,7 @@ if (qual === "azulejo") {
   for (const l of [-1, 1]) { const p = add(new RoundedBoxGeometry(.045, .5, .035, 4, .01), md, l * .17, .24, -.07, obj); p.rotation.x = -.16; const q = add(new RoundedBoxGeometry(.05, .035, .3, 4, .012), md, l * .17, .018, -.01, obj); }
 }
 if (qual === "azulejo") obj.rotation.y = -.32;
-obj.scale.setScalar(ESC); obj.position.set(0, topo, Z0);
+obj.scale.set(modo === "verso" ? -ESC : ESC, ESC, ESC); obj.position.set(0, topo, Z0);
 const bloco = new T.MeshBasicMaterial({ colorWrite: false, depthWrite: false, side: T.DoubleSide });
 const alvo = new T.Vector3(0, 0, 0), dirSol = new T.Vector3(-.66, .56, .95).normalize();
 const jan = new T.Group(); jan.position.copy(dirSol.clone().multiplyScalar(9)); jan.lookAt(0, 0, 0); cena.add(jan);
@@ -143,7 +226,7 @@ const luz = (i, cor, tam, res) => { const l = new T.DirectionalLight(cor, i); l.
 const sol = luz(2.55, "#FFE9D0", mobile ? 3.4 : 8.5, 4096), ceu = luz(2.35, "#FFF3F0", mobile ? 3.4 : 8.5, 1024);
 cena.add(new T.HemisphereLight("#FFF6F2", "#DDB0A4", .7));
 const r = new T.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(L * PX, A * PX); r.shadowMap.enabled = true; r.shadowMap.type = T.PCFShadowMap; r.toneMapping = T.NoToneMapping; document.body.append(r.domElement);
-const cam = new T.OrthographicCamera(-L / 2, L / 2, A / 2, -A / 2, .1, 60); const pit = PIT; cam.position.set(0, Math.sin(pit) * 20, Math.cos(pit) * 20); cam.lookAt(0, 0, 0);
+const cam = new T.OrthographicCamera(-L / 2, L / 2, A / 2, -A / 2, .1, 60); const pit = PIT; cam.position.set(0, Math.sin(pit) * 20, Math.cos(pit) * 20); cam.lookAt(0, 0, 0); if (VISTA) { const c0 = topo * Math.cos(PIT) - Z0 * Math.sin(PIT) + VISTA.base - A / 2; cam.top = c0 + A / 2; cam.bottom = c0 - A / 2; cam.updateProjectionMatrix(); }
 const op = { type: T.HalfFloatType, samples: 4 }, um = new T.WebGLRenderTarget(L * PX, A * PX, op), soma = new T.WebGLRenderTarget(L * PX, A * PX, { type: T.FloatType });
 const tela = new T.Scene(), q = new T.Mesh(new T.PlaneGeometry(2, 2)), oc = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1); tela.add(q);
 const somar = new T.ShaderMaterial({ uniforms: { t: { value: um.texture } }, vertexShader: "varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}", fragmentShader: "varying vec2 u;uniform sampler2D t;void main(){gl_FragColor=vec4(texture2D(t,u).rgb,1.);}", blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneFactor, depthTest: false });

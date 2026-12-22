@@ -6,7 +6,7 @@ import type { Categoria, Loja, ProdutoResumo } from "../tipos";
 import { Foto } from "./Foto";
 import { Icone } from "./Icone";
 import { Florzinha, Logo } from "./Marca";
-import { IlustracaoDaPeca } from "./CartaoProduto";
+import { CenaDoResumo } from "./CartaoProduto";
 
 function FaixaDoTopo({ loja }: { loja: Loja }) {
   const mensagens: [string, string][] = [
@@ -91,7 +91,7 @@ export function CampoDeBusca({ id, termoInicial = "" }: { id: string; termoInici
         {sugestoes.map((p, i) => (
           <li key={p.id} id={`${idLista}-${i}`} role="option" aria-selected={i === ativa} className={i === ativa ? "ativa" : undefined}>
             <a href={p.endereco} tabIndex={-1}>
-              <span className="busca-miniatura">{p.foto ? <Foto src={p.foto} alt="" sizes="48px" larguras={[160]} largura={48} altura={48} /> : <IlustracaoDaPeca produto={p} rotulo="" />}</span>
+              <span className="busca-miniatura">{p.foto ? <Foto src={p.foto} alt="" sizes="48px" larguras={[160]} largura={48} altura={48} /> : <CenaDoResumo produto={p} fatias={6} />}</span>
               <span className="busca-nome">{p.nome}{p.medida ? <small>{p.medida}</small> : null}</span>
               <span className="busca-preco">{dinheiro(precoNoPix(p.precoMinimo))}<small>no Pix</small></span>
             </a>

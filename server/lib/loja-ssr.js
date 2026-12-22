@@ -53,9 +53,6 @@ function montarDocumento({ dados, meta }){
   const { js, css } = arquivosDoCliente();
   const corpo = renderizador().renderizarPagina(dados);
   const jsonLd = (meta.jsonLd || []).map(bloco => `<script type="application/ld+json">${jsonSeguro(bloco)}</script>`).join("\n");
-  const preloadImagem = meta.preloadImagem
-    ? `<link rel="preload" as="image" href="${escapar(meta.preloadImagem.href)}"${meta.preloadImagem.tipo ? ` type="${meta.preloadImagem.tipo}"` : ""}${meta.preloadImagem.midia ? ` media="${meta.preloadImagem.midia}"` : ""} fetchpriority="high">`
-    : "";
   return `<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -85,7 +82,6 @@ ${(meta.produto ? [
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="/css/fonts/fraunces-500-800-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/css/fonts/josefin-300-700-latin.woff2" as="font" type="font/woff2" crossorigin>
-${preloadImagem}
 ${css.map(href => `<link rel="stylesheet" href="${href}">`).join("\n")}
 ${jsonLd}
 </head>

@@ -312,7 +312,7 @@ export function Arte({ config, escolhas, lado, largura, altura, tinta, urlDaFoto
   );
 }
 
-function ArteCurva({ id, raio, largura, fatias, children }: { id: string; raio: number; largura: number; fatias: number; children: ReactNode }) {
+export function ArteCurva({ id, raio, largura, fatias, queda = 0, children }: { id: string; raio: number; largura: number; fatias: number; queda?: number; children: ReactNode }) {
   const passo = largura / fatias;
   const sobra = (i: number) => {
     const escala = Math.max(0.2, Math.cos((-largura / 2 + (i + 0.5) * passo) / raio));
@@ -334,8 +334,10 @@ function ArteCurva({ id, raio, largura, fatias, children }: { id: string; raio: 
         if (Math.abs(angulo) >= Math.PI / 2) return null;
         const escala = Math.cos(angulo);
         const tx = raio * Math.sin(angulo) - escala * meio;
+        const inclina = (-queda * Math.sin(angulo)) / raio;
+        const ty = -queda * (1 - escala) - inclina * meio;
         return (
-          <g key={i} transform={`translate(${tx.toFixed(3)} 0) scale(${escala.toFixed(4)} 1)`}>
+          <g key={i} transform={`matrix(${escala.toFixed(4)} ${inclina.toFixed(4)} 0 1 ${tx.toFixed(3)} ${ty.toFixed(3)})`}>
             <g clipPath={`url(#${id}-f${i})`}><use href={`#${id}`} /></g>
           </g>
         );
@@ -449,7 +451,7 @@ function superficiePlana(forma: string, x: number, y: number, largura: number, a
   return { forma, cx: x + largura / 2, cy: y + altura / 2, raio: 0, altura, luz: null, plana: { x, y, largura, altura } };
 }
 
-function geometria(molde: Molde, config: ConfigProduto, cores: Cores, lado: Lado, idBase: string, urlDaFotoDoMolde: string | null): Geometria {
+export function geometria(molde: Molde, config: ConfigProduto, cores: Cores, lado: Lado, idBase: string, urlDaFotoDoMolde: string | null): Geometria {
   const formato = config.formato;
   if (molde === "caneca") {
     const w = 220, h = 262, x = lado === "frente" ? 48 : 92, y = 74;
@@ -765,12 +767,15 @@ interface MedidasDaCurva {
   larguraDaImagem: number;
   alturaDaImagem: number;
   inicio: number;
+  queda?: number;
 }
 
 async function entortarEstampa(textura: string, m: MedidasDaCurva): Promise<string | null> {
   const imagem = await imagemDaCurva(textura);
   const largura = Math.round(2 * m.raio * PIXELS_POR_UNIDADE);
-  const altura = Math.max(1, Math.round(m.alturaDaImagem * PIXELS_POR_UNIDADE));
+  const queda = m.queda ?? 0;
+  const alturaDaColuna = Math.max(1, Math.round(m.alturaDaImagem * PIXELS_POR_UNIDADE));
+  const altura = alturaDaColuna + Math.ceil(queda * PIXELS_POR_UNIDADE);
   const canvas = document.createElement("canvas");
   canvas.width = largura;
   canvas.height = altura;
@@ -797,7 +802,7 @@ async function entortarEstampa(textura: string, m: MedidasDaCurva): Promise<stri
     const passo = Math.max(b - a, 0.0001);
     const sx = origemX + (x / m.larguraDaImagem) * visivelW;
     const sw = Math.max(0.5, (passo / m.larguraDaImagem) * visivelW);
-    contexto.drawImage(imagem, Math.min(sx, iw - sw), origemY, sw, visivelH, coluna, 0, 1, altura);
+    contexto.drawImage(imagem, Math.min(sx, iw - sw), origemY, sw, visivelH, coluna, queda * PIXELS_POR_UNIDADE * Math.cos((a + b) / 2 / m.raio), 1, alturaDaColuna);
   }
   try {
     return canvas.toDataURL("image/png");
@@ -807,7 +812,7 @@ async function entortarEstampa(textura: string, m: MedidasDaCurva): Promise<stri
 }
 
 function useEstampaCurva(textura: string, m: MedidasDaCurva): string | null {
-  const chave = `${textura}|${m.raio}|${m.larguraDaImagem.toFixed(2)}|${m.alturaDaImagem.toFixed(2)}|${m.inicio.toFixed(2)}`;
+  const chave = `${textura}|${m.raio}|${m.larguraDaImagem.toFixed(2)}|${m.alturaDaImagem.toFixed(2)}|${m.inicio.toFixed(2)}|${(m.queda ?? 0).toFixed(2)}`;
   const [pronta, setPronta] = useState<string | null>(() => curvasProntas.get(chave) ?? null);
   useEffect(() => {
     const guardada = curvasProntas.get(chave);
@@ -825,18 +830,18 @@ function useEstampaCurva(textura: string, m: MedidasDaCurva): string | null {
   return pronta;
 }
 
-function EstampaCurva({ superficie, estampa, medidas, idBase, fatias }: { superficie: Superficie; estampa: EstampaPublica; medidas: MedidasDaCurva; idBase: string; fatias: number }) {
+export function EstampaCurva({ superficie, estampa, medidas, idBase, fatias }: { superficie: Superficie; estampa: EstampaPublica; medidas: MedidasDaCurva; idBase: string; fatias: number }) {
   const curva = useEstampaCurva(estampa.textura, medidas);
-  const { raio: r, larguraDaImagem, alturaDaImagem, inicio } = medidas;
+  const { raio: r, larguraDaImagem, alturaDaImagem, inicio, queda = 0 } = medidas;
   return (
     <g>
       <defs><clipPath id={`${idBase}-corpo`}><path d={superficie.forma} /></clipPath></defs>
       <g clipPath={`url(#${idBase}-corpo)`}>
         {curva ? (
-          <image href={curva} x={superficie.cx - r} y={superficie.cy - alturaDaImagem / 2} width={2 * r} height={alturaDaImagem} preserveAspectRatio="none" />
+          <image href={curva} x={superficie.cx - r} y={superficie.cy - alturaDaImagem / 2 - queda} width={2 * r} height={alturaDaImagem + queda} preserveAspectRatio="none" />
         ) : (
           <g transform={`translate(${superficie.cx} ${superficie.cy})`}>
-            <ArteCurva id={`${idBase}-estampa`} raio={r} largura={Math.PI * r} fatias={fatias}>
+            <ArteCurva id={`${idBase}-estampa`} raio={r} largura={Math.PI * r} fatias={fatias} queda={queda}>
               <g>
                 <image href={estampa.textura} x={inicio} y={-alturaDaImagem / 2} width={larguraDaImagem} height={alturaDaImagem} preserveAspectRatio="xMidYMid slice" />
                 <image href={estampa.textura} x={inicio + 2 * Math.PI * r} y={-alturaDaImagem / 2} width={larguraDaImagem} height={alturaDaImagem} preserveAspectRatio="xMidYMid slice" />
@@ -850,6 +855,14 @@ function EstampaCurva({ superficie, estampa, medidas, idBase, fatias }: { superf
   );
 }
 
+export function medidasDaEstampa(estampa: EstampaPublica, molde: Molde, lado: Lado, raio: number, altura: number): MedidasDaCurva {
+  const volta = regras.voltaDaPeca(molde);
+  const larguraDaImagem = volta.cobertura * 2 * Math.PI * raio;
+  const alturaDaImagem = Math.min(larguraDaImagem / (estampa.proporcao || 2.105), altura);
+  const anguloInicial = lado === "frente" ? Math.PI / 2 + (volta.vao * Math.PI) - 2 * Math.PI : -Math.PI / 2 + volta.vao * Math.PI;
+  return { raio, larguraDaImagem, alturaDaImagem, inicio: anguloInicial * raio };
+}
+
 function EstampaNaPeca({ superficie, estampa, molde, lado, idBase, fatias }: { superficie: Superficie; estampa: EstampaPublica; molde: Molde; lado: Lado; idBase: string; fatias: number }) {
   if (superficie.plana) {
     const p = superficie.plana;
@@ -860,13 +873,9 @@ function EstampaNaPeca({ superficie, estampa, molde, lado, idBase, fatias }: { s
       </g>
     );
   }
-  const volta = regras.voltaDaPeca(molde);
-  const r = superficie.raio;
-  const larguraDaImagem = volta.cobertura * 2 * Math.PI * r;
-  const alturaDaImagem = Math.min(larguraDaImagem / (estampa.proporcao || 2.105), superficie.altura);
-  const anguloInicial = lado === "frente" ? Math.PI / 2 + (volta.vao * Math.PI) - 2 * Math.PI : -Math.PI / 2 + volta.vao * Math.PI;
-  return <EstampaCurva superficie={superficie} estampa={estampa} medidas={{ raio: r, larguraDaImagem, alturaDaImagem, inicio: anguloInicial * r }} idBase={idBase} fatias={fatias} />;
+  return <EstampaCurva superficie={superficie} estampa={estampa} medidas={medidasDaEstampa(estampa, molde, lado, superficie.raio, superficie.altura)} idBase={idBase} fatias={fatias} />;
 }
+
 export function PecaSvg({ config, escolhas, lado, aquecida, urlDaFoto, medir, fotoSelecionada, aoTocarFoto, urlDaFotoDoMolde = null, comArte = true, exemplos = true, fatias = 28, estampa = null, noEstudio = false }: PropsPeca) {
   const idBase = useId().replace(/[^a-zA-Z0-9]/g, "");
   const cores = coresDaPeca(config, escolhas, aquecida);

@@ -47,7 +47,7 @@ test("acessório que não é caixa não usa o desenho da caixa", () => {
   const comCaixa = todos().filter(p => p.molde === "caixa").map(p => p.nome).sort();
   assert.deepEqual(comCaixa, ["Caixa de MDF com tampa personalizada", "Caixa de presente", "Potinho do amor"]);
   const { pagina } = dados.paginaInicio();
-  const naHome = [...pagina.vitrines.flatMap(v => v.produtos), ...pagina.tipos.map(t => t.exemplo).filter(Boolean)];
+  const naHome = pagina.vitrines.flatMap(v => v.produtos);
   assert.ok(naHome.every(p => p.molde !== "nenhum"));
 });
 

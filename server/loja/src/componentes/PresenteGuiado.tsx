@@ -1,10 +1,11 @@
-import { useDeferredValue, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { useDeferredValue, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { dinheiro, linkWhatsApp } from "../compartilhado";
 import { useNome } from "../estado/nome";
 import { animarPrateleira, decodificar } from "../estado/prateleira";
 import type { Loja, Ocasiao } from "../tipos";
 import { recorteCirculo } from "./Enfeites";
 import { Icone } from "./Icone";
+import { NomeNaPeca, ParedeAteOFim, imagemDaPeca } from "./Peca3d";
 
 const GIROS = [-2, 1.5, -1, 2, -1.5];
 
@@ -18,69 +19,6 @@ const DESENHO_DA_OCASIAO: Record<string, string> = {
   "aniversario": "M4 21h16M5 21v-8h14v8M5 16c2 1 3-1 4.7 0s3 1 4.6 0 3-1 4.7 0M12 13V9M12 6.5V6",
   "namorados": "M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.6-7 10-7 10z",
 };
-
-interface LugarDoNome { arco?: string; posicao?: string; largura: number; letra: number; claro?: boolean }
-
-const NA_CANECA: LugarDoNome = { arco: "M14 58.5A31 6.4 0 0 0 76 58.5", largura: 54, letra: 25 };
-const NA_XICARA: LugarDoNome = { arco: "M22 71A28 5.8 0 0 0 78 71", largura: 48, letra: 21 };
-const NA_GARRAFA: LugarDoNome = { arco: "M36.5 67A18.5 3.8 0 0 0 73.5 67", largura: 34, letra: 19 };
-
-const LUGARES: Record<string, LugarDoNome[]> = {
-  "caneca-preta": [{ ...NA_CANECA, claro: true }],
-  "caneca-coracao": [{ ...NA_CANECA, arco: "M12 58.5A31 6.4 0 0 0 74 58.5" }],
-  "xicara": [NA_XICARA],
-  "xicara-branca": [NA_XICARA],
-  "xicara-marrom": [{ ...NA_XICARA, claro: true }],
-  "torre": [
-    { arco: "M24.6 33.3A25.8 5.3 0 0 0 76.200 33.300", largura: 44, letra: 19 },
-    { arco: "M24.6 72.9A25.8 5.3 0 0 0 76.200 72.900", largura: 44, letra: 19 },
-  ],
-  "azulejo": [{ posicao: "translate(55 57) skewY(3.9) scale(.95 .98)", largura: 54, letra: 25 }],
-  "garrafa-inox": [NA_GARRAFA],
-  "garrafa-rosa": [NA_GARRAFA],
-  "copo": [{ arco: "M34.5 65A20.5 4.2 0 0 0 75.500 65", largura: 38, letra: 20 }],
-  "chopp": [{ arco: "M23 65A24 4.900 0 0 0 71 65", largura: 42, letra: 22 }],
-  "botton": [{ posicao: "translate(55 71)", largura: 50, letra: 24 }],
-};
-
-function emLinhas(nome: string): string[] {
-  const palavras = nome.split(" ");
-  if (nome.length <= 10 || palavras.length < 2) return [nome];
-  const cortes = palavras.slice(1).map((_, i) => [palavras.slice(0, i + 1).join(" "), palavras.slice(i + 1).join(" ")]);
-  return cortes.reduce((melhor, corte) => (Math.max(...corte.map(l => l.length)) < Math.max(...melhor.map(l => l.length)) ? corte : melhor));
-}
-
-function larguraEmLetras(linha: string): number {
-  return Array.from(linha).reduce((soma, letra) => soma + (/[MW]/.test(letra) ? 2.6 : /[mw]/.test(letra) ? 1.7 : /\p{Lu}/u.test(letra) ? 1.7 : /[iljt' ]/.test(letra) ? 0.75 : 1), 0);
-}
-
-function NomeNaPeca({ peca, nome }: { peca: string; nome: string }) {
-  const id = useId().replace(/[^a-zA-Z0-9]/g, "");
-  const linhas = emLinhas(nome);
-  const letras = Math.max(...linhas.map(larguraEmLetras));
-  return (
-    <svg viewBox="0 0 150 130" aria-hidden="true" focusable="false">
-      {(LUGARES[peca] ?? [NA_CANECA]).map((lugar, k) => {
-        const tamanho = Math.min(lugar.letra, lugar.largura / (letras * 0.4));
-        return (
-          <g key={k} className={lugar.claro ? "pr-nome pr-nome-claro" : "pr-nome"} transform={lugar.posicao} style={{ fontSize: `${tamanho.toFixed(2)}px` }}>
-            {lugar.arco ? <path id={`${id}-${k}`} d={lugar.arco} fill="none" /> : null}
-            {linhas.map((linha, i) => {
-              const desce = (i - (linhas.length - 1) / 2) * tamanho * 0.95 - (linhas.length > 1 ? tamanho * 0.12 : 0);
-              return (
-                <text key={i} transform={`translate(0 ${desce.toFixed(2)})`}>
-                  {lugar.arco ? <textPath href={`#${id}-${k}`} startOffset="50%">{linha}</textPath> : linha}
-                </text>
-              );
-            })}
-          </g>
-        );
-      })}
-    </svg>
-  );
-}
-
-const imagemDaPeca = (modo: "larga" | "estreita", peca: string) => `/img/prateleira/${modo}-${peca}.webp`;
 
 export function PresenteGuiado({ ocasioes, loja }: { ocasioes: Ocasiao[]; loja: Loja }) {
   const inicial = ocasioes.find(o => o.slug === "dia-das-maes") ?? ocasioes[0];
@@ -119,7 +57,7 @@ export function PresenteGuiado({ ocasioes, loja }: { ocasioes: Ocasiao[]; loja: 
   };
 
   return (
-    <section className="secao envolve" aria-labelledby="momentos">
+    <section className="secao envolve presente-lado" aria-labelledby="momentos">
       <div className="secao-topo"><h2 id="momentos">Para quem é o presente?</h2></div>
       <ul className="momentos" ref={adesivos}>
         {ocasioes.map((o, i) => (
@@ -136,10 +74,7 @@ export function PresenteGuiado({ ocasioes, loja }: { ocasioes: Ocasiao[]; loja: 
         ))}
       </ul>
       <div className="pr" ref={cenario}>
-        <picture className="pr-fundo">
-          <source media="(max-width: 899px)" srcSet="/img/prateleira/estreita.webp" width={1080} height={1620} />
-          <img src="/img/prateleira/larga.webp" alt="" width={2464} height={1680} loading="lazy" decoding="async" />
-        </picture>
+        <div className="pr-fundo"><ParedeAteOFim larga="presente_rosa" estreita="estreita" /></div>
         <p className="pr-titulo cursiva" aria-live="polite" style={{ ["--letras" as string]: atual.para.length }}>{atual.para}</p>
         <div className="pr-grade" key={atual.slug} style={{ ["--ideias" as string]: atual.ideias.length }}>
           {atual.ideias.map(({ peca, cor, produto }) => (

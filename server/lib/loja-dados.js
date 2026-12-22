@@ -130,20 +130,35 @@ function dadosDaLoja(visiveis){
 }
 
 const TIPOS_DO_TOPO = [
-  { src: "/img/provisorias/canecas-alca-colorida.jpg", legenda: "Canecas", alt: "Canecas com alça e interior coloridos", link: "/categoria/canecas", titulo: "Canecas com o seu nome", frase: "do jeito que você imaginou", botao: "Criar a minha" },
-  { src: "/img/provisorias/xicaras-casamento.jpg", legenda: "Xícaras e kits", alt: "Xícaras de casamento empilhadas", link: "/categoria/xicaras-e-kits", titulo: "Casamentos e padrinhos", frase: "lembrança que fica", botao: "Ver xícaras e kits" },
-  { src: "/img/provisorias/garrafa-professores.jpg", legenda: "Garrafas", alt: "Garrafa personalizada com fotos de alunos", link: "/categoria/garrafas-e-termicos", titulo: "Garrafas personalizadas", frase: "para o dia a dia", botao: "Ver garrafas" },
-  { src: "/img/provisorias/ipe-amarelo.jpg", legenda: "Ipês Brasília", alt: "Ipê amarelo feito à mão", link: "/categoria/ipes-brasilia", categoria: "ipes-brasilia", molde: "flor", titulo: "Ipês de Brasília", frase: "brasiliense de coração", botao: "Ver coleção" },
-  { src: "/img/provisorias/caneca-caixa-presente.jpg", legenda: "Presentes", alt: "Caneca com caixa de presente e laço", link: "/categoria/acessorios-e-embalagens", categoria: "acessorios-e-embalagens", molde: "caixa", titulo: "Presentes prontos", frase: "com laço e cartão", botao: "Ver presentes" },
+  {
+    src: "/img/provisorias/canecas-alca-colorida.jpg", legenda: "Canecas", link: "/categoria/canecas", titulo: "Canecas com o seu nome", frase: "do jeito que você imaginou", botao: "Criar a minha", exemplo: "Seu nome", parede: "rosa",
+    pecas: [{ peca: "caneca-amarela", larga: [0.555, 0.8], estreita: [0.2, 0.5] }, { peca: "caneca-rosa", larga: [0.705, 1.02], estreita: [0.5, 0.68] }],
+  },
+  {
+    src: "/img/provisorias/xicaras-casamento.jpg", legenda: "feito para eles", link: "/categoria/xicaras-e-kits", titulo: "Casamentos e padrinhos", frase: "lembrança que fica", botao: "Ver xícaras e kits", exemplo: "Os noivos", parede: "creme",
+    pecas: [{ peca: "torre", larga: [0.56, 1], estreita: [0.24, 0.66] }, { peca: "xicara", larga: [0.71, 0.9], estreita: [0.55, 0.62] }],
+  },
+  {
+    src: "/img/provisorias/garrafa-professores.jpg", legenda: "Garrafas", link: "/categoria/garrafas-e-termicos", titulo: "Garrafas personalizadas", frase: "para o dia a dia", botao: "Ver garrafas", exemplo: "Seu nome", parede: "salvia",
+    pecas: [{ peca: "garrafa-inox", larga: [0.54, 1], estreita: [0.17, 0.68] }, { peca: "garrafa-rosa", larga: [0.645, 1], estreita: [0.38, 0.68] }, { peca: "copo", larga: [0.75, 0.95], estreita: [0.59, 0.62] }],
+  },
+  {
+    src: "/img/provisorias/ipe-amarelo.jpg", legenda: "Ipês Brasília", link: "/categoria/ipes-brasilia", molde: "flor", titulo: "Ipês de Brasília", frase: "brasiliense de coração", botao: "Ver coleção", exemplo: "", parede: "azul",
+    pecas: [{ peca: "ipe-rosa", larga: [0.555, 0.82], estreita: [0.2, 0.56] }, { peca: "ipe-amarelo", larga: [0.7, 1.04], estreita: [0.51, 0.72] }],
+  },
+  {
+    src: "/img/provisorias/caneca-caixa-presente.jpg", legenda: "Presentes", link: "/categoria/acessorios-e-embalagens", molde: "caixa", titulo: "Presentes prontos", frase: "com laço e cartão", botao: "Ver presentes", exemplo: "Seu nome", parede: "caramelo",
+    pecas: [{ peca: "presente", larga: [0.55, 1.05], estreita: [0.21, 0.68] }, { peca: "caneca-coracao", larga: [0.695, 0.95], estreita: [0.49, 0.62] }],
+  },
 ];
 
 function destaques(disponiveis){
-  return TIPOS_DO_TOPO.map(({ categoria, molde, ...destaque }) => {
-    if(!molde) return { ...destaque, peca: null };
-    const pecas = comCategoria(disponiveis, categoria).filter(({ p }) => p.config.molde === molde).map(({ id, p }) => resumo(id, p));
-    if(!pecas.length) return null;
-    const comFoto = pecas.find(peca => peca.foto);
-    return comFoto ? { ...destaque, src: comFoto.foto, alt: comFoto.nome, peca: null } : { ...destaque, src: null, peca: pecas[0] };
+  return TIPOS_DO_TOPO.map(({ molde, ...destaque }) => {
+    if(!molde) return destaque;
+    const doTipo = comCategoria(disponiveis, destaque.link.split("/").pop()).filter(({ p }) => p.config.molde === molde);
+    if(!doTipo.length) return null;
+    const [foto] = doTipo.flatMap(({ p }) => fotosDaLoja(p));
+    return { ...destaque, src: foto || destaque.src };
   }).filter(Boolean);
 }
 
@@ -161,22 +176,6 @@ function canecaDoBanner(disponiveis){
   }
   const outra = disponiveis.map(({ id, p }) => resumo(id, p)).find(r => r.molde === "caneca" && r.recebeNome);
   return outra ? { produto: outra, cores: [], totalDeCores: 0 } : null;
-}
-
-function ipesDaHome(disponiveis){
-  const ipes = comCategoria(disponiveis, "ipes-brasilia").map(({ id, p }) => resumo(id, p));
-  const flor = ipes.find(r => r.molde === "flor");
-  const [primeira, ...outras] = ipes.filter(r => r !== flor);
-  return [primeira, flor, ...outras].filter(Boolean).slice(0, 3);
-}
-
-function pedidosDaHome(disponiveis){
-  const peca = (categoria, molde) => {
-    const daOcasiao = comCategoria(disponiveis, categoria);
-    const achada = daOcasiao.find(({ p }) => p.config.molde === molde) || daOcasiao[0];
-    return achada ? resumo(achada.id, achada.p) : null;
-  };
-  return { casamento: peca("casamento", "xicara"), empresas: peca("empresas", "garrafa") };
 }
 
 function comCategoria(visiveis, slug){
@@ -218,24 +217,6 @@ function vitrines(visiveis){
     { id: "mais-pedidas", nome: "Mais pedidas", produtos: unicos(maisPedidas) },
     ...ABAS_POR_TIPO.map(aba => ({ ...aba, produtos: unicos(comCategoria(disponiveis, aba.id)) })),
   ];
-}
-
-const MOLDE_DO_TIPO = { "ipes-brasilia": "flor", "acessorios-e-embalagens": "caixa", "lembrancas": "azulejo" };
-
-function tiposDaHome(visiveis){
-  const disponiveis = visiveis.filter(({ p }) => !p.soldOut);
-  return categoriasComContagem(visiveis)
-    .filter(c => c.grupo === "tipo" && c.quantidade > 0)
-    .map(c => {
-      const doTipo = disponiveis.filter(({ p }) => p.config.categorias.includes(c.slug) && p.config.molde !== "nenhum");
-      const exemplo = doTipo.find(({ p }) => p.config.molde === MOLDE_DO_TIPO[c.slug]) || (c.slug !== "canecas" && doTipo.find(({ p }) => p.config.molde !== "caneca")) || doTipo[0];
-      return {
-        slug: c.slug,
-        nome: c.nome,
-        quantidade: c.quantidade,
-        exemplo: exemplo ? resumo(exemplo.id, exemplo.p) : null,
-      };
-    });
 }
 
 const CARTOES_DE_AVALIACAO = 6;
@@ -280,10 +261,7 @@ function paginaInicio(){
       destaques: destaques(disponiveis),
       canecaDoBanner: canecaDoBanner(disponiveis),
       ocasioes: ocasioesDePresente(disponiveis, resumo),
-      tipos: tiposDaHome(visiveis),
       vitrines: vitrines(visiveis),
-      ipes: ipesDaHome(disponiveis),
-      pedidos: pedidosDaHome(disponiveis),
       avaliacoes: avaliacoesDaHome(),
     },
     caminho: "/",

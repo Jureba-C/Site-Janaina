@@ -138,14 +138,15 @@ export interface Loja {
 }
 
 export interface FotoDestaque {
-  src: string | null;
-  peca: ProdutoResumo | null;
+  src: string;
   legenda: string;
-  alt: string;
-  link?: string;
-  titulo?: string;
-  frase?: string;
-  botao?: string;
+  link: string;
+  titulo: string;
+  frase: string;
+  botao: string;
+  exemplo: string;
+  parede: string;
+  pecas: { peca: string; larga: [number, number]; estreita: [number, number] }[];
 }
 
 export interface Avaliacao {
@@ -162,13 +163,6 @@ export interface CartaoDeAvaliacao {
   produto?: string;
   origem?: string;
   foto: string | null;
-}
-
-export interface TipoDaHome {
-  slug: string;
-  nome: string;
-  quantidade: number;
-  exemplo: ProdutoResumo | null;
 }
 
 export interface CanecaDoBanner {
@@ -190,9 +184,6 @@ export interface PaginaInicio {
   destaques: FotoDestaque[];
   canecaDoBanner: CanecaDoBanner | null;
   ocasioes: Ocasiao[];
-  ipes: ProdutoResumo[];
-  pedidos: { casamento: ProdutoResumo | null; empresas: ProdutoResumo | null };
-  tipos: TipoDaHome[];
   vitrines: { id: string; nome: string; produtos: ProdutoResumo[] }[];
   avaliacoes: { total: number; media: number; itens: CartaoDeAvaliacao[] };
 }
