@@ -16,7 +16,7 @@ Escrito em 22/12/2026. Nada daqui entra no site antes de o Caio ver o exemplo de
 
 | Página | Imagem principal aparece em | Tudo que baixa |
 |---|---|---|
-| Início | 0,98 s | 691 KB |
+| Início | 0,98 s | 664 KB |
 | Categoria | 1,19 s | 533 KB |
 | Produto | 1,06 s | 601 KB |
 | Conta | 1,17 s | 206 KB |
@@ -70,7 +70,7 @@ Regras: uma animação de destaque por tela, nada que faça a cliente esperar pa
 Cada etapa só termina se passar nestes limites, no mesmo celular simulado:
 
 - Imagem principal em até 1,2 s.
-- Início com até 600 KB. Hoje são 691 KB.
+- Início com até 600 KB. Hoje são 664 KB.
 - Nenhuma tela pulando enquanto carrega.
 - Rolagem sem quadro perdido, com as animações ligadas.
 - 3D aberto em até 1,5 s, e baixado só quando a cliente pedir.
