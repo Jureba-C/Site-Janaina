@@ -72,6 +72,15 @@ const soReflexo = <M extends T.Material>(m: M, forca = 0.3, deVidro = false): M 
   };
   return m;
 };
+const lustroso = (forca: number, brilho: number) => {
+  const m = soReflexo(new T.MeshPhysicalMaterial({ roughness: 0.4, clearcoat: 0.35, clearcoatRoughness: 0.3, envMapIntensity: 0.4 }), brilho), base = m.onBeforeCompile;
+  m.customProgramCacheKey = () => `lustroso${forca}${brilho}`;
+  m.onBeforeCompile = (s, renderizador) => {
+    base.call(m, s, renderizador);
+    s.fragmentShader = s.fragmentShader.replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>\n totalEmissiveRadiance += pow(diffuseColor.rgb, vec3(1.25)) * ${forca.toFixed(2)};`);
+  };
+  return m;
+};
 export const ceramica = (cor: string, o: Opcoes = {}) => soReflexo(new T.MeshPhysicalMaterial({
   color: new T.Color(cor).multiplyScalar(0.86), roughness: 0.45, clearcoat: 1, clearcoatRoughness: 0.04, envMapIntensity: 0.8, side: T.DoubleSide, ...o,
 }));
@@ -557,20 +566,20 @@ const FAMILIAS: Record<string, Montador> = {
     }
   },
   ipe(tom) {
-    const cores = tom === "rosa" ? ["#D9709A", "#E88FB2", "#C95C88"] : ["#F6B70A", "#FFCB1F", "#F2A900"];
+    const cores = tom === "rosa" ? ["#E8488C", "#F573AB", "#D42C74"] : ["#F9A800", "#FFBE0A", "#F09000"];
     const bolas = [[-0.2, 0.5, 0.02, 0.118], [-0.1, 0.665, -0.03, 0.122], [0.085, 0.71, 0, 0.118], [0.225, 0.565, 0.03, 0.125], [0.055, 0.515, 0.1, 0.12], [0.17, 0.425, 0.09, 0.092], [-0.055, 0.43, -0.06, 0.1]];
-    const fiapo = new T.CapsuleGeometry(0.0075, 0.03, 3, 7), aux = new T.Object3D(), cima = new T.Vector3(0, 1, 0);
-    const marrom = new T.MeshStandardMaterial({ color: "#5B4030", roughness: 0.6 });
+    const fios = lustroso(0.08, 0.1), fiapo = new T.CapsuleGeometry(0.0075, 0.03, 3, 7), aux = new T.Object3D(), cima = new T.Vector3(0, 1, 0);
+    const cera: Opcoes = { roughness: 0.5, clearcoat: 0.8, clearcoatRoughness: 0.22, envMapIntensity: 0.4 }, marrom = ceramica("#6B4934", cera);
     for (const [bx, by, bz, br] of bolas) {
-      const n = 1150, im = new T.InstancedMesh(fiapo, new T.MeshStandardMaterial({ roughness: 0.42 }), n), c = new T.Color();
+      const n = 1150, im = new T.InstancedMesh(fiapo, fios, n), c = new T.Color();
       for (let i = 0; i < n; i++) {
-        const y = 1 - (2 * (i + 0.5)) / n, rr = Math.sqrt(1 - y * y), a = i * 2.39996, d = new T.Vector3(Math.cos(a) * rr, y, Math.sin(a) * rr);
-        aux.position.set(bx, by, bz).addScaledVector(d, br * (0.84 + rnd() * 0.2));
+        const y = 1 - (2 * (i + 0.5)) / n, rr = Math.sqrt(1 - y * y), a = i * 2.39996, d = new T.Vector3(Math.cos(a) * rr, y, Math.sin(a) * rr), fora = rnd();
+        aux.position.set(bx, by, bz).addScaledVector(d, br * (0.84 + fora * 0.2));
         d.x += (rnd() - 0.5) * 0.7; d.y += (rnd() - 0.5) * 0.7; d.z += (rnd() - 0.5) * 0.7;
         aux.quaternion.setFromUnitVectors(cima, d.normalize());
         aux.updateMatrix();
         im.setMatrixAt(i, aux.matrix);
-        im.setColorAt(i, c.set(cores[Math.floor(rnd() * 3)]).multiplyScalar(0.86 + rnd() * 0.24));
+        im.setColorAt(i, c.set(cores[Math.floor(rnd() * 3)]).multiplyScalar(0.62 + fora * 0.4 + rnd() * 0.08));
       }
       im.castShadow = im.receiveShadow = true;
       im.frustumCulled = false;
@@ -578,11 +587,11 @@ const FAMILIAS: Record<string, Montador> = {
       add(new T.SphereGeometry(br * 0.87, 28, 20), new T.MeshStandardMaterial({ color: cores[2], roughness: 1 }), bx, by, bz);
       fio([[0, 0.27, 0], [bx * 0.35, 0.27 + (by - 0.27) * 0.45, bz * 0.4], [bx, by, bz]], 0.0085, marrom);
     }
-    for (const [f, cor] of [[0, "#5B4030"], [Math.PI, "#CDB38E"]] as [number, string][]) {
+    for (const [f, cor] of [[0, "#6B4934"], [Math.PI, "#DDBF92"]] as [number, string][]) {
       const pts = Array.from({ length: 60 }, (_, i) => { const u = i / 59, a = u * 15 + f; return new T.Vector3(Math.cos(a) * 0.0125 + Math.sin(u * 3) * 0.015, 0.07 + u * 0.23, Math.sin(a) * 0.0125); });
-      add(new T.TubeGeometry(new T.CatmullRomCurve3(pts), 160, 0.0135, 9), new T.MeshStandardMaterial({ color: cor, roughness: 0.6 }));
+      add(new T.TubeGeometry(new T.CatmullRomCurve3(pts), 160, 0.0135, 9), ceramica(cor, cera));
     }
-    const verniz: Opcoes = { clearcoat: 1, clearcoatRoughness: 0.3, envMapIntensity: 0.22, roughness: 0.75 };
+    const verniz: Opcoes = { clearcoat: 1, clearcoatRoughness: 0.16, envMapIntensity: 0.4, roughness: 0.6 };
     const casca = ceramica("#FFFFFF", { map: madeira(0.7, 0.1, 61), color: "#9C7355", ...verniz }), face = ceramica("#D9A871", { color: "#D9A871", ...verniz });
     add(new T.CylinderGeometry(0.15, 0.158, 0.085, 60), [casca, face, face], 0, 0.0425);
     for (const q of [0.13, 0.1, 0.068, 0.035]) add(new T.TorusGeometry(q, 0.0016, 6, 60), casca, 0, 0.0855).rotation.x = Math.PI / 2;

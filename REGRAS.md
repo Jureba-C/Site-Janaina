@@ -120,3 +120,6 @@ acumuladas"), com a data.
   (prévia, 3D, cartões, carrinho e busca): `noCentro` em `Peca3d.tsx`.
 - 2026-12-22 — Flores e decorações das cenas têm que ter vida: flor com volume e
   miolo, folhas, pétalas caídas. Nada chapado.
+- 2026-12-22 — **Cada banner e cada parte do site com a flor que combina com o tema**
+  (primavera, laranjeira, cerejeira, ipês, rosas), sempre com cor viva, brilho nas
+  pétalas e cara de flor de verdade. Nada apagado, embaçado ou artificial.
