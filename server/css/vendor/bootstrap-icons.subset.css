@@ -1,7 +1,7 @@
 /* GERADO por scripts/subset-icones.js — não editar à mão.
-   74 de 2050 ícones do Bootstrap Icons v1.11.3 (MIT).
+   69 de 2050 ícones do Bootstrap Icons v1.11.3 (MIT).
    Para adicionar um ícone: use a classe no HTML/JS e rode o script de novo. */
-@font-face{font-display:block;font-family:bootstrap-icons;src:url("fonts/bootstrap-icons.subset-29b2a1a2.woff2") format("woff2")}
+@font-face{font-display:block;font-family:bootstrap-icons;src:url("fonts/bootstrap-icons.subset-28190766.woff2") format("woff2")}
 .bi::before,[class*=" bi-"]::before,[class^=bi-]::before{display:inline-block;font-family:bootstrap-icons!important;font-style:normal;font-weight:400!important;font-variant:normal;text-transform:none;line-height:1;vertical-align:-.125em;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
 .bi-arrow-down::before{content:"\f128"}
 .bi-arrow-left::before{content:"\f12f"}
@@ -34,10 +34,8 @@
 .bi-eye::before{content:"\f341"}
 .bi-eye-slash::before{content:"\f340"}
 .bi-facebook::before{content:"\f344"}
-.bi-gear::before{content:"\f3e5"}
 .bi-gift::before{content:"\f3ec"}
 .bi-gift-fill::before{content:"\f3eb"}
-.bi-graph-up::before{content:"\f3f2"}
 .bi-heart-fill::before{content:"\f415"}
 .bi-hourglass::before{content:"\f421"}
 .bi-hourglass-split::before{content:"\f41f"}
@@ -48,9 +46,7 @@
 .bi-link-45deg::before{content:"\f470"}
 .bi-lock::before{content:"\f47b"}
 .bi-lock-fill::before{content:"\f47a"}
-.bi-palette::before{content:"\f4b1"}
 .bi-pencil::before{content:"\f4cb"}
-.bi-people::before{content:"\f4d0"}
 .bi-person::before{content:"\f4e1"}
 .bi-phone::before{content:"\f4e7"}
 .bi-pinterest::before{content:"\f663"}
@@ -71,7 +67,6 @@
 .bi-tag::before{content:"\f5b0"}
 .bi-tags::before{content:"\f5b2"}
 .bi-three-dots::before{content:"\f5d4"}
-.bi-ticket-perforated::before{content:"\f6ca"}
 .bi-trash3::before{content:"\f78b"}
 .bi-truck::before{content:"\f5ea"}
 .bi-whatsapp::before{content:"\f618"}

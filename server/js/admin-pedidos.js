@@ -330,6 +330,7 @@
 
   window.ArteAdminPedidos = {
     nomeDaSituacao,
+    clientes: () => clientes,
     abrir,
     render(lista, ajudantes){
       aj = ajudantes;

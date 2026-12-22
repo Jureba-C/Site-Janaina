@@ -75,5 +75,5 @@
     tela.querySelector(`[data-mes="${escolhido}"]`).focus({ preventScroll: true });
   });
 
-  window.ArteAdminVendas = { render(lista, ajudantes){ pedidos = lista; aj = ajudantes; desenhar(); } };
+  window.ArteAdminVendas = { pedidosDoMes: () => meses().at(-1).pedidos.length, render(lista, ajudantes){ pedidos = lista; aj = ajudantes; desenhar(); } };
 })();

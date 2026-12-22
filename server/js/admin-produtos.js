@@ -765,6 +765,7 @@
   window.ArteAdminProdutos = {
     lista: () => produtos,
     estampas: () => estampas,
+    cupons: () => cupons,
     categorias: () => categorias,
     prazo: () => regras.prazoProducao,
     usar(nome, container, { achar: acharItem, ficha, lista, acoes, ...uso }){

@@ -41,14 +41,17 @@
     return `<h2 class="mini-titulo">${titulo}</h2><ul>${itens.slice(0, ate[situacao]).map(cartao).join("")}</ul>${sobra > 0 ? `<button type="button" class="leve" data-a="vermais" data-grupo="${situacao}">Ver mais ${Math.min(POR_VEZ, sobra)}</button>` : ""}`;
   }
 
+  const esperando = () => avaliacoes.filter(a => a.status === "pendente").length;
+
   function desenhar(){
     const vazio = falhou ? `<p class="nada">Não deu para carregar as avaliações.</p><button type="button" class="leve" data-a="denovo">Tentar de novo</button>` : `<p class="nada">Nenhuma avaliação ainda. Elas chegam depois da entrega.</p>`;
     tela.innerHTML = `<div class="estreito"><h1>Avaliações</h1><p class="estado">Nada aparece na loja antes de você publicar. A cliente aparece só com o primeiro nome e a cidade.</p>${GRUPOS.map(grupo).join("") || vazio}</div>`;
-    const esperando = avaliacoes.filter(a => a.status === "pendente").length;
+    const n = esperando();
     for(const contador of document.querySelectorAll("[data-contador-avaliacoes]")){
-      contador.textContent = String(esperando);
-      contador.classList.toggle("d-none", !esperando);
+      contador.textContent = String(n);
+      contador.classList.toggle("d-none", !n);
     }
+    aj.resumirMais();
   }
 
   async function carregar(){
@@ -98,5 +101,5 @@
     ACOES[botao.dataset.a](avaliacoes.find(a => a.id === id), botao);
   });
 
-  window.ArteAdminAvaliacoes = { render(ajudantes){ aj = ajudantes; return carregar(); } };
+  window.ArteAdminAvaliacoes = { esperando, render(ajudantes){ aj = ajudantes; return carregar(); } };
 })();

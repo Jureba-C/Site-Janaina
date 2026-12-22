@@ -160,6 +160,30 @@
   const tabButtons = [...document.querySelectorAll("[data-tab]")];
   const tabPanels = [...document.querySelectorAll(".admin-tab-panel")];
 
+  const contar = (n, um, varios, nenhum) => n ? `${n} ${n === 1 ? um : varios}` : nenhum;
+  const RESUMOS = {
+    estampas: () => [contar(window.ArteAdminProdutos.estampas().length, "na coleção", "na coleção", "Nenhuma ainda")],
+    clientes: () => [contar(window.ArteAdminPedidos.clientes().length, "cliente", "clientes", "Ninguém ainda")],
+    avaliacoes(){
+      const n = window.ArteAdminAvaliacoes.esperando();
+      return [contar(n, "para publicar", "para publicar", "Nenhuma esperando"), n > 0];
+    },
+    cupons: () => [contar(window.ArteAdminProdutos.cupons().length, "cupom", "cupons", "Nenhum ainda")],
+    dashboard: () => [contar(window.ArteAdminVendas.pedidosDoMes(), "pedido pago", "pedidos pagos", "Nenhuma este mês")],
+    loja(){
+      const n = window.ArteAdminAjustes.mensagens();
+      return [contar(n, "mensagem", "mensagens", "Prazo, frete e avisos"), n > 0];
+    },
+  };
+
+  function resumirMais(){
+    for(const lugar of document.querySelectorAll("[data-resumo]")){
+      const [dizer, atencao] = RESUMOS[lugar.dataset.resumo]();
+      lugar.textContent = dizer;
+      lugar.classList.toggle("tem", Boolean(atencao));
+    }
+  }
+
   function switchTab(tabName){
     const target = tabPanels.find(p => p.dataset.tabPanel === tabName);
     if(!target) return;
@@ -172,6 +196,7 @@
     window.ArteAdminProducao.aoTrocarDeAba();
     window.ArteAdminPedidos.aoTrocarDeAba();
     window.ArteAdminProdutos.aoTrocarDeAba();
+    if(tabName === "mais") resumirMais();
   }
 
   tabButtons.forEach(btn => btn.addEventListener("click", () => {
@@ -285,7 +310,7 @@
 
   const ajudantes = {
     formatMoney, fetchWithTimeout, copiarTexto, whatsappUrl, whatsappPostagemUrl, mascararCep, mascararCpf, baixarArtePng,
-    trocarDeAba: switchTab, recarregar: () => recarregarPedidos(), recarregarTudo: () => loadDashboard(),
+    trocarDeAba: switchTab, resumirMais, recarregar: () => recarregarPedidos(), recarregarTudo: () => loadDashboard(),
     verPedidoCompleto: ref => window.ArteAdminPedidos.abrir("pedidos", ref),
     abrirNaProducao(ref){
       switchTab("producao");

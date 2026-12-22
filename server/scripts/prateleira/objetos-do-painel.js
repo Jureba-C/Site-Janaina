@@ -90,3 +90,69 @@ Object.assign(FAMILIAS, {
     add(recorte(chave, 0.014, 0.005), furo, 0, 0.29, 0.122, g);
   },
 });
+
+const estrela = (fora, dentro) => { const s = new T.Shape(), p = Array.from({ length: 10 }, (_, i) => { const a = Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? dentro : fora; return new T.Vector2(Math.cos(a) * r, Math.sin(a) * r); }); const entre = (a, b, t) => a.clone().lerp(b, t); s.moveTo(...entre(p[9], p[0], 0.8).toArray()); for (let i = 0; i < 10; i++) { const q = p[(i + 1) % 10]; s.quadraticCurveTo(p[i].x, p[i].y, ...entre(p[i], q, i % 2 ? 0.1 : 0.2).toArray()); s.lineTo(...entre(p[i], q, i % 2 ? 0.8 : 0.9).toArray()); } s.closePath(); return s; };
+const florido = () => {
+  const c = document.createElement("canvas"); c.width = c.height = 1024;
+  const g = c.getContext("2d"); g.fillStyle = "#FBF1E6"; g.fillRect(0, 0, 1024, 1024);
+  const florzinha = (x, y, e, cor, giro) => { for (const dx of [-1024, 0, 1024]) for (const dy of [-1024, 0, 1024]) { g.save(); g.translate(x + dx, y + dy); g.rotate(giro); g.fillStyle = "#7FA37C"; for (const s of [-1, 1]) { g.beginPath(); g.ellipse(s * e * 1.35, e * 0.75, e * 0.62, e * 0.26, s * 0.6, 0, 7); g.fill(); } g.fillStyle = cor; for (let i = 0; i < 5; i++) { g.save(); g.rotate(i * Math.PI * 0.4); g.beginPath(); g.ellipse(0, -e * 0.62, e * 0.42, e * 0.6, 0, 0, 7); g.fill(); g.restore(); } g.fillStyle = "#E9AE3C"; g.beginPath(); g.arc(0, 0, e * 0.3, 0, 7); g.fill(); g.restore(); } };
+  [[190, 190, "#D9576A", 0.2], [700, 190, "#B4582A", 0.9], [445, 445, "#E08A98", 0.5], [955, 445, "#D9576A", 1.3], [190, 700, "#B4582A", 1.1], [700, 700, "#E08A98", 0.1], [445, 955, "#D9576A", 0.8], [955, 955, "#B4582A", 0.4]].forEach(([x, y, cor, giro]) => florzinha(x, y, 92, cor, giro));
+  const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = 8; return t;
+};
+
+Object.assign(FAMILIAS, {
+  estampas() {
+    const g = grupo(-0.32), t = florido(), papel = o => massa("#FFFFFF", { map: t, color: "#F4F0EA", clearcoat: 0.12, roughness: 0.75, ...o });
+    const folha = new T.PlaneGeometry(0.72, 1, 1, 90), n = folha.attributes.position, uv = folha.attributes.uv;
+    for (let i = 0; i < n.count; i++) { const s = (0.5 - n.getY(i)) * 1.05; let y, z; if (s < 0.62) { y = 0.72 - s; z = -0.06; } else { const a = Math.min((s - 0.62) / 0.1, Math.PI / 2), r = 0.1; y = 0.1 - Math.sin(a) * r + 0.004; z = -0.06 + (1 - Math.cos(a)) * r + Math.max(0, s - 0.62 - r * Math.PI / 2); } n.setXYZ(i, n.getX(i), y, z); uv.setXY(i, uv.getX(i) * 1.4, uv.getY(i) * 1.95); }
+    folha.computeVertexNormals();
+    add(folha, papel(), 0, 0, 0, g);
+    const tubo = new T.CylinderGeometry(0.105, 0.105, 0.72, 72, 1, true), uvt = tubo.attributes.uv; for (let i = 0; i < uvt.count; i++) uvt.setXY(i, uvt.getX(i), uvt.getY(i) * 1.4);
+    add(tubo, papel(), 0, 0.76, -0.06, g).rotation.z = Math.PI / 2;
+    add(new T.CylinderGeometry(0.06, 0.06, 0.82, 48), massa("#B98553", { clearcoat: 0.1, roughness: 0.8 }), 0, 0.76, -0.06, g).rotation.z = Math.PI / 2;
+    for (const x of [-0.361, 0.361]) add(new T.RingGeometry(0.06, 0.105, 60), massa("#F1E4D3", { clearcoat: 0 }), x, 0.76, -0.06, g).rotation.y = Math.PI / 2;
+    for (const x of [-0.42, 0.42]) add(new T.SphereGeometry(0.078, 40, 30), massa(TOM.barro), x, 0.76, -0.06, g);
+  },
+  clientes() {
+    const pessoa = (x, z, e, roupa, pele, cabelo, coque) => { const g = grupo(-0.12, 0, e); g.position.set(x, 0, z); add(torno([[0, 0.02], [0.27, 0.02], [0.3, 0.05], [0.29, 0.16], [0.25, 0.29], [0.17, 0.385], [0.08, 0.42], [0, 0.425]]), massa(roupa), 0, 0, 0, g); const cabeca = add(new T.SphereGeometry(0.19, 64, 48), massa(pele, { roughness: 0.6 }), 0, 0.585, 0, g); cabeca.scale.set(0.97, 1.03, 0.97); const h = massa(cabelo, { roughness: 0.55 }); const topo = add(new T.SphereGeometry(0.208, 64, 40, 0, Math.PI * 2, 0, Math.PI * 0.52), h, 0, 0.6, -0.018, g); topo.rotation.x = -0.52; if (coque) add(new T.SphereGeometry(0.085, 40, 30), h, 0, 0.845, -0.05, g); else add(new T.SphereGeometry(0.22, 64, 48), h, 0, 0.53, -0.085, g).scale.set(1.08, 1.22, 0.82); };
+    pessoa(0.24, -0.12, 0.92, TOM.verde, "#C58A62", "#3A2620", false);
+    pessoa(-0.16, 0.12, 1, TOM.rosa, "#EDBE9C", "#7A4326", true);
+    add(recorte(coracao(0.13), 0.03, 0.01), massa("#D9576A"), -0.19, 0.24, 0.39, grupo(-0.05));
+  },
+  avaliacoes() {
+    const g = grupo(-0.3), ouro = massa(TOM.ouro, { roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.08, envMapIntensity: 0.9 });
+    add(recorte(estrela(0.45, 0.235), 0.2, 0.055), ouro, 0, 0.41, -0.1, g);
+    const rosto = massa(TOM.escuro); for (const x of [-0.085, 0.085]) add(new T.SphereGeometry(0.026, 28, 20), rosto, x, 0.46, 0.1, g).scale.set(1, 1.35, 0.5);
+    fio([[-0.07, 0.375, 0.104], [-0.04, 0.35, 0.106], [0, 0.34, 0.107], [0.04, 0.35, 0.106], [0.07, 0.375, 0.104]], 0.011, rosto, 0, 0, 0, false, g);
+  },
+  cupons() {
+    const tira = (giro, z, cor, letra, y, tomba) => {
+      const g = grupo(giro, -0.12); g.position.set(0.02, y, z); g.rotation.z = tomba;
+      const s = new T.Shape(), w = 0.49, h = 0.26, r = 0.065; s.moveTo(-w + 0.03, -h); s.lineTo(w - 0.03, -h); s.quadraticCurveTo(w, -h, w, -h + 0.03); s.lineTo(w, -r); s.absarc(w, 0, r, -Math.PI / 2, Math.PI / 2, true); s.lineTo(w, h - 0.03); s.quadraticCurveTo(w, h, w - 0.03, h); s.lineTo(-w + 0.03, h); s.quadraticCurveTo(-w, h, -w, h - 0.03); s.lineTo(-w, r); s.absarc(-w, 0, r, Math.PI / 2, -Math.PI / 2, true); s.lineTo(-w, -h + 0.03); s.quadraticCurveTo(-w, -h, -w + 0.03, -h);
+      add(recorte(s, 0.05, 0.014), massa(cor), 0, 0, 0, g);
+      if (!letra) return;
+      const m = massa(letra); for (let i = 0; i < 6; i++) add(caixa(0.014, 0.045, 0.012, 0.004), m, 0.22, -0.2 + i * 0.08, 0.052, g);
+      for (const [x, yy] of [[-0.23, 0.085], [-0.02, -0.085]]) add(new T.TorusGeometry(0.055, 0.021, 18, 48), m, x, yy, 0.056, g);
+      const barra = add(caixa(0.04, 0.35, 0.03, 0.014), m, -0.125, 0, 0.056, g); barra.rotation.z = -0.62;
+      add(recorte(coracao(0.13), 0.02, 0.006), m, 0.35, 0, 0.045, g);
+    };
+    tira(-0.3, -0.13, "#EFC079", null, 0.46, 0.2);
+    tira(-0.24, 0.08, "#CF5A3A", "#FBF1E6", 0.33, -0.06);
+  },
+  vendas() {
+    const g = grupo(-0.36), ouro = massa(TOM.ouro, { roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.08, envMapIntensity: 0.9 });
+    add(caixa(0.86, 0.05, 0.32, 0.02), massa(TOM.creme), 0, 0.027, 0, g);
+    [[-0.28, 0.24, TOM.rosa], [-0.03, 0.42, "#D98A5E"], [0.22, 0.66, TOM.barro]].forEach(([x, h, cor]) => add(caixa(0.19, h, 0.19, 0.03), massa(cor), x, 0.05 + h / 2, -0.03, g));
+    const moeda = (x, y, z, pai) => { const o = new T.Group(); o.position.set(x, y, z); pai.add(o); add(new T.CylinderGeometry(0.1, 0.1, 0.034, 64), ouro, 0, 0, 0, o); add(new T.TorusGeometry(0.088, 0.01, 14, 64), ouro, 0, 0.017, 0, o).rotation.x = Math.PI / 2; return o; };
+    for (let i = 0; i < 4; i++) moeda(-0.3 + (i % 2) * 0.012, 0.018 + i * 0.036, 0.29, g);
+    for (let i = 0; i < 2; i++) moeda(-0.05, 0.018 + i * 0.036, 0.32, g);
+    const emPeNaPilha = moeda(-0.26, 0.255, 0.27, g); emPeNaPilha.rotation.set(Math.PI / 2 - 0.12, 0, 0.1);
+    add(recorte(coracao(0.085), 0.012, 0.004), massa("#C98A1C"), -0.26, 0.255, 0.288, g);
+  },
+  ajustes() {
+    const roda = (x, y, z, raio, dentes, cor, giro, pai) => { const s = new T.Shape(), N = dentes * 4; for (let i = 0; i <= N; i++) { const a = (i - 0.5) / N * Math.PI * 2 + giro, r = i % 4 < 2 ? raio : raio * 0.8; s[i ? "lineTo" : "moveTo"](Math.cos(a) * r, Math.sin(a) * r); } const furo = new T.Path(); furo.absarc(0, 0, raio * 0.34, 0, Math.PI * 2, true); s.holes.push(furo); add(recorte(s, 0.15, 0.028), massa(cor), x, y, z, pai); add(new T.TorusGeometry(raio * 0.52, 0.016, 16, 70), massa(cor), x, y, z + 0.15, pai); };
+    const g = grupo(-0.34);
+    roda(-0.13, 0.385, -0.05, 0.37, 9, "#CC7443", 0.17, g);
+    roda(0.325, 0.245, 0.02, 0.21, 7, TOM.rosa, 0.1, g);
+  },
+});

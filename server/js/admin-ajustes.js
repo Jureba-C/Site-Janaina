@@ -355,5 +355,5 @@
     if(e.target.matches("[data-j=foto]") && e.target.files[0]) alvo().querySelector(".enviar small").textContent = e.target.files[0].name;
   });
 
-  window.ArteAdminAjustes = { receber(lista, ajudantes){ mensagens = lista; aj = ajudantes; } };
+  window.ArteAdminAjustes = { mensagens: () => mensagens.length, receber(lista, ajudantes){ mensagens = lista; aj = ajudantes; } };
 })();
