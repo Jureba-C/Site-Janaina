@@ -108,3 +108,9 @@ acumuladas"), com a data.
   guiado (peças em 3D com luz e sombra, parede rosa, madeira, ipês, placas),
   ajustado para cada lugar, inclusive na página do produto enquanto a cliente
   escolhe. Tirar "Escolha por tipo" da página inicial.
+- 2026-12-22 — O 3D e as prévias têm que ser **iguais entre si e iguais à peça
+  real** (catálogos em `server/docs/referencias/`), com brilho nas peças. Sem
+  risquinhos nem linhas em cima delas.
+- 2026-12-22 — Todas as telas com o mesmo visual, animações que dão imersão e o
+  melhor desempenho possível. Plano em
+  `docs/superpowers/plans/2026-12-22-site-imersivo/plano.md`.
