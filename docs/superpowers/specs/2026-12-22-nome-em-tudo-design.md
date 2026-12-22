@@ -81,10 +81,11 @@ Prévia feita sobre o site real: `2026-12-22-previa-computador.png` e
      colunas no tablet e no celular: Noivos, Padrinhos, Mãe, Pai, Professora,
      Empresa, Aniversário, Namorados. O escolhido fica em terracota; Mãe já vem
      escolhida.
-   - Embaixo, um **cenário com profundidade**: parede rosa com luz de janela e
-     sombra de folhas, prateleira de madeira com veio e sombra na parede. No
-     computador há um vaso de ipê à esquerda e caixas de presente à direita; no
-     tablet e no celular ficam só a prateleira e as peças, para sobrar espaço.
+   - Embaixo, um **cenário com profundidade**: parede rosa com molduras em
+     relevo, luz de janela e sombra de folhas, prateleira de madeira com veio e
+     sombra na parede. No computador há um vaso de ipê à esquerda e caixas de
+     presente à direita; no tablet e no celular, galhos de ipê entram pelos
+     cantos de cima e há flores caídas na madeira.
    - "para a mãe" em letra cursiva no alto, três peças apoiadas em cima da
      madeira com sombra de contato, e nome e preço em etiquetas de presente
      (cantos recortados, filete, ilhós e cordão) penduradas na prateleira. Embaixo, o botão "Ver tudo para a mãe", que leva
@@ -99,12 +100,23 @@ Prévia feita sobre o site real: `2026-12-22-previa-computador.png` e
      JavaScript, tudo aparece parado no lugar.
    - Visual e animação testados: `2026-12-22-prateleira/prateleira.css` e
      `prateleira.js`, para levar à loja em React.
-   - O fundo são duas imagens prontas (computador e celular), feitas em 3D com o
-     Three.js que o projeto já tem. O celular não monta 3D nenhum. A cena e as
-     imagens estão em `2026-12-22-prateleira/`; para refazer:
+   - **Fundo e produtos são imagens prontas**, feitas em 3D com o Three.js que o
+     projeto já tem. O celular não monta 3D nenhum. Cada produto é uma imagem
+     transparente com a própria sombra, por isso troca com o adesivo e cai na
+     animação. Celular: 31 KB de fundo e cerca de 20 KB por peça; computador:
+     59 KB e cerca de 45 KB por peça. Carregam só quando a seção se aproxima e
+     são decodificadas antes de a animação começar.
+   - O **nome é texto do site** por cima da imagem, em curva na caneca e na
+     xícara e inclinado no azulejo, então muda na hora. Nome comprido diminui a
+     letra para caber na peça.
+   - A cena, as imagens, o CSS e a animação estão em `2026-12-22-prateleira/`.
+     Para refazer, com o `playwright` do projeto:
      `node docs/superpowers/specs/2026-12-22-prateleira/fotografar.js "$PWD/server"`
-     (gera PNG; converter para WebP com o sharp, qualidade 82).
-   - As peças, o nome e os preços continuam sendo do site, por cima do fundo.
+     (gera PNG; converter para WebP com o sharp, qualidade 82 e alfa 92).
+   - **Falta modelar** as peças das outras ocasiões (garrafa, copo, boton, caixa
+     e outras cores de alça). Até lá só "Mãe" está pronta; nenhuma ocasião vai ao
+     ar com desenho plano misturado ao cenário. Quando houver foto real do
+     produto, ela pode entrar recortada no lugar do 3D.
    - Ideias vêm das categorias que já existem, só com produto disponível.
      Cada opção começa por um tipo diferente e nenhum produto é a primeira ideia
      de duas opções, quando houver alternativa. É automático, sem painel.
