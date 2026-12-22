@@ -99,3 +99,6 @@ acumuladas"), com a data.
 - 2026-10-27 — **Nada de deslizar para o lado no celular** (vitrines, vantagens,
   tipos, momentos, chips): tudo cabe na tela e os produtos vão para baixo.
   O `npm run conferir` acusa se voltar.
+- 2026-12-22 — O banner do topo com polaroid, flores, selo, setas e a faixa de
+  vantagens **ficam**: dão cara de loja profissional. Novidade na página inicial
+  soma ao que existe, não substitui.

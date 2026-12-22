@@ -22,7 +22,8 @@ completo e bonito sem as fotos, e recebê-las sem novo trabalho de design.
 
 - Digitar um nome muda as peças em menos de 200 ms num celular comum.
 - Página inicial não mais alta que hoje a 390 px de largura (7.103 px).
-- Nenhuma foto borrada na loja.
+- Nenhuma foto esticada além do tamanho original. As três fotos provisórias dos
+  banners ainda perdem nitidez em tela de celular; trocar é a prioridade nº 1.
 - LCP de laboratório da página inicial até 1,6 s, sem three.js nela.
 - `npm run verificar` e `npm run conferir` sem nenhum erro.
 
@@ -49,21 +50,32 @@ fotos prontas.
 
 ## A nova página inicial, na ordem
 
-1. **Banner (fica), com um destaque novo na frente.** Os cinco banners atuais
-   continuam, com setas, bolinhas e troca automática. Entra um sexto, que é o
-   primeiro: "Escreva um nome e veja na caneca".
-   - A caneca, o campo do nome e o botão cabem sem rolar em 360 × 640. Com o
-     teclado aberto, a caneca continua à vista.
-   - Fica 10 segundos antes de passar. Tocou no campo ou na cor, o banner para
-     de trocar e não foge enquanto a pessoa escreve.
-   - A peça é a "Caneca alça e dentro colorida"; quatro bolinhas trocam a cor da
-     alça e do interior. "Personalizar esta caneca" mostra o preço e abre o
-     produto já com o nome e a cor. Se ela estiver esgotada ou oculta, entra a
-     primeira caneca disponível, sem as bolinhas.
-   - Os outros cinco mantêm título, frase e botão. O print borrado da polaroid dá
-     lugar ao desenho da peça, com o nome digitado quando ela leva nome, até
-     chegar a foto do Caio.
-2. **Vantagens** (fica): frete, parcelas, Pix e dúvidas.
+Prévia feita sobre o site real: `2026-12-22-previa-computador.png` e
+`2026-12-22-previa-celular.png`, nesta pasta. Vale como referência visual.
+
+1. **Banner (fica).** Os cinco banners continuam com título, frase em letra
+   cursiva, polaroid com fita, flores, folhas, selo "Feito à mão", setas,
+   bolinhas e troca automática. O primeiro, "Canecas com o seu nome", ganha:
+   - Campo "Escreva um nome" ao lado do botão "Criar a minha" e quatro bolinhas
+     de "Cor da alça". A caneca da polaroid muda na hora e a legenda vira "feita
+     para Lara". Sem nome: "feita para você".
+   - No computador, uma segunda polaroid atrás, com a foto das canecas coloridas
+     e a legenda "11 cores", ocupa o vazio do meio.
+   - Título dividido em duas linhas iguais, sem a palavra "nome" sozinha.
+   - O arco do fundo perde a segunda borda, que aparece cortada embaixo.
+   - No celular, a caneca fica em cima do campo, para o teclado não a cobrir.
+     Tudo até as cores cabe sem rolar em 360 × 640.
+   - Fica 10 segundos antes de passar. Tocou no campo ou na cor, para de trocar.
+   - A peça é a "Caneca alça e dentro colorida"; o botão abre o produto já com o
+     nome e a cor. Se ela estiver esgotada ou oculta, entra a primeira caneca
+     disponível, sem as bolinhas.
+   - Nos outros quatro, ficam as fotos de xícaras e garrafa. As de ipê e caixa de
+     presente têm só 168 px de altura e dão lugar ao desenho da peça até a foto
+     nova chegar.
+   - Flor decorativa nunca fica em cima de texto; no celular e no tablet, somem
+     as que não cabem.
+2. **Vantagens** (fica igual), mais perto do banner: 28 px em vez de 56 px no
+   computador.
 3. **Para quem é o presente?** É a seção "Para cada momento" melhorada: os
    adesivos redondos continuam e agora, ao tocar, aparecem três ideias ali mesmo
    e "Ver tudo para…". Oito opções: Mãe, Pai, Professora, Padrinhos, Namorados,
@@ -126,7 +138,8 @@ ilustrativa".
 
 ## Fotos
 
-- Os prints provisórios (até 362 px de largura) saem da loja toda: página
+- Os prints provisórios (até 362 px de largura) saem da loja, menos as três fotos
+  dos banners citadas acima (canecas coloridas, xícaras e garrafa): página
   inicial, cartões, galeria e topo das categorias. Isso vale também para produto
   já salvo no painel com o endereço antigo. Os arquivos ficam no projeto.
 - A imagem que aparece ao mandar o link no WhatsApp (`og-loja.jpg`) também usa um
@@ -164,7 +177,7 @@ Sem estes pontos o design fica pronto, mas a divulgação é arriscada:
 
 ## Escolhas do Claude, para o Caio conferir
 
-- O banner do nome é o primeiro e dura mais que os outros.
+- O campo do nome entra no primeiro banner, que dura mais que os outros.
 - A caneca do primeiro banner é a de alça colorida (R$ 45), por ter cores para brincar.
 - Os cartões perdem a flor e ficam só com o nome, iguais à página do produto.
 - Acessórios sem foto viram cartão de texto, em vez de um desenho errado.
