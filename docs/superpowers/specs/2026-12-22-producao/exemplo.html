@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exemplo: aba Produção</title>
+<link rel="stylesheet" href="../../../../server/css/vendor/bootstrap-icons.min.css">
+<style>
+@font-face{font-family:Fraunces;src:url(../../../../server/css/fonts/fraunces-500-800-latin.woff2) format("woff2");font-weight:500 800}
+@font-face{font-family:"Josefin Sans";src:url(../../../../server/css/fonts/josefin-300-700-latin.woff2) format("woff2");font-weight:300 700}
+:root{--papel:#FBF8F3;--papel2:#F2EBE2;--borda:#EADFD3;--forte:#D9CBBB;--barro:#9E4A18;--barro2:#7E3A12;--rosa:#F6E1DE;--tinta:#323230;--suave:#6B6259;--erro:#A8231C;--erro2:#FBEBE8;--sol:#FFF1D6;--sol2:#7A4B00;--verde:#2F6B4F;--verde2:#E6F1EA}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--papel);color:var(--tinta);font:400 17px/1.4 "Josefin Sans",sans-serif;-webkit-text-size-adjust:100%}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+h1,h2,h3,p,ul,ol,dl,dd{margin:0;padding:0}
+ul,ol{list-style:none}
+:focus-visible{outline:3px solid #CD7031;outline-offset:2px}
+.demo{background:#323230;color:#fff;padding:10px 16px;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:15px}
+.demo div{display:flex;flex-wrap:wrap;gap:6px}
+.demo button{min-height:36px;padding:4px 12px;border-radius:99px;border:1px solid #8b867f;background:none;color:#fff}
+.demo button[aria-pressed=true]{background:#fff;color:#323230}
+.topo{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;background:#fff;border-bottom:1px solid var(--borda)}
+.topo img{height:52px;display:block}
+.topo button{min-height:44px;padding:0 16px;border:1px solid var(--forte);border-radius:99px;background:#fff;font-weight:600}
+.menu{display:none}
+.casca{max-width:1560px;margin:0 auto;padding:20px 16px 120px}
+h1{font:600 28px/1.15 Fraunces,serif}
+.sub{color:var(--suave);margin-top:4px}
+.dia{margin:16px 0 20px;display:grid;gap:8px;grid-template-columns:1fr 1fr}
+.frase.urgente,.frase.hoje{grid-column:1/-1}
+.frase{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:8px 14px;text-align:left;background:#fff;border:1px solid var(--borda);border-radius:16px}
+.frase i:first-child{font-size:20px;color:var(--barro);width:24px;text-align:center;line-height:1}
+.frase span{flex:1;font-size:17px}
+.frase b{font:700 22px/1 Fraunces,serif;margin-right:4px}
+.frase .seta{color:var(--suave);font-size:14px}
+.frase:not(.urgente,.hoje) .seta{display:none}
+.frase.urgente{background:var(--erro);border-color:var(--erro);color:#fff}
+.frase.urgente i{color:#fff}
+.frase.hoje{background:var(--sol);border-color:#E7C98C;color:#5F3A00}
+.frase.hoje i:first-child{color:#7A4B00}
+.frase[aria-pressed=true]{box-shadow:0 0 0 3px var(--papel),0 0 0 5px var(--barro)}
+.barra{display:flex;gap:8px;margin-bottom:12px}
+.busca{flex:1;min-width:0;height:48px;border:1px solid #8F8172;border-radius:99px;padding:0 18px;background:#fff}
+.redondo{min-height:48px;padding:0 16px;border-radius:99px;border:1px solid var(--forte);background:#fff;font-weight:600;white-space:nowrap}
+.redondo[aria-pressed=true]{background:var(--tinta);color:#fff;border-color:var(--tinta)}
+.filtro{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;font-weight:600}
+.link{min-height:44px;padding:0 6px;border:0;background:none;color:var(--barro);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.fila{display:grid;gap:10px}
+.fila>li{background:#fff;border:1px solid var(--borda);border-radius:20px;overflow:clip}
+.linha{display:flex;align-items:center;gap:12px;width:100%;padding:10px 12px;border:0;background:none;text-align:left;min-height:80px}
+.mini{position:relative;width:60px;height:60px;flex:none;border-radius:12px;overflow:hidden;background:var(--rosa)}
+.mini img,.foto img{position:absolute;width:132%;height:132%;left:-16%;top:-25%;max-width:none}
+.mini em{position:absolute;right:0;bottom:0;padding:2px 6px;border-radius:10px 0 0 0;background:var(--tinta);color:#fff;font:600 13px/1.2 "Josefin Sans"}
+.quem{flex:1;min-width:0;display:grid;gap:1px}
+.quem strong{font:600 18px/1.2 Fraunces,serif;overflow-wrap:anywhere}
+.quem span{color:var(--suave);font-size:15px}
+.marca{width:28px;height:28px;flex:none;border:2px solid #8F8172;border-radius:8px;display:grid;place-items:center;color:#fff;font-size:18px;background:#fff}
+.on .marca,.marca.on{background:var(--verde);border-color:var(--verde)}
+.prazo{display:inline-flex;align-items:center;gap:6px;padding:6px 11px 5px;border-radius:99px;background:var(--papel2);font-weight:600;font-size:15px;line-height:1.1;color:var(--tinta)!important;justify-self:start;margin-top:3px}
+.prazo.a{background:var(--erro);color:#fff!important}.prazo.h{background:var(--sol);color:var(--sol2)!important}
+.pedido{padding:4px 14px 14px;display:grid;gap:14px}
+.pedido>.cab{display:none}
+.trilha{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;font-size:14px;color:var(--suave);line-height:1.15}
+.trilha li{border-top:4px solid var(--borda);padding-top:7px}
+.trilha .feito{border-color:var(--verde)}
+.trilha .agora{border-color:var(--barro);color:var(--tinta);font-weight:700}
+.dados{display:flex;flex-wrap:wrap;gap:4px 16px;color:var(--suave);font-size:16px}
+.dados i{margin-right:5px;color:var(--barro)}
+.recado{display:flex;gap:12px;padding:14px;border-radius:16px;background:var(--sol);border:2px solid #D79A2B;line-height:1.35}
+.recado i{font-size:22px;line-height:1.1;color:var(--sol2)}
+.recado b{display:block;font-size:16px;color:var(--sol2)}
+.recado p{font-size:18px;overflow-wrap:anywhere}
+.recado.risco{background:var(--erro2);border-color:var(--erro)}
+.recado.risco i,.recado.risco b{color:var(--erro)}
+.progresso{display:grid;gap:6px;font-weight:600}
+.progresso div{height:10px;border-radius:9px;background:var(--papel2);overflow:hidden}
+.progresso div span{display:block;height:100%;background:var(--verde);border-radius:9px}
+.peca{border-top:1px solid var(--borda);padding-top:14px;display:grid;gap:12px}
+.peca:first-child{border:0;padding-top:0}
+.fotos{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px}
+.foto{position:relative;margin:0;aspect-ratio:1;border-radius:18px;overflow:hidden;background:var(--rosa);border:0;padding:0;width:100%}
+.fotos figure{margin:0;display:grid;gap:5px;text-align:center;font-size:15px;color:var(--suave)}
+.fotos.uma .foto{aspect-ratio:5/4}.fotos.uma .foto img{width:112%;height:auto;left:-6%;top:-20%}
+.nome{display:flex;gap:10px;align-items:baseline;font-size:19px;font-weight:600;line-height:1.25}
+.nome b{font:700 28px/1 Fraunces,serif;color:var(--barro);white-space:nowrap}
+.cor{display:flex;align-items:center;gap:8px;font-size:17px}
+.cor i{width:22px;height:22px;border-radius:50%;border:1px solid rgba(0,0,0,.25);flex:none}
+.textos{border:1px solid var(--forte);border-radius:16px;overflow:hidden}
+.textos li{display:flex;align-items:center;gap:8px;padding:8px 6px 8px 14px;border-top:1px solid var(--borda)}
+.textos li:first-child{border:0}
+.textos div{flex:1;min-width:0}
+.textos small{display:block;color:var(--suave);font-size:15px;line-height:1.2}
+.textos strong{font-size:21px;line-height:1.25;overflow-wrap:anywhere;white-space:pre-wrap}
+.copiar{min-width:88px;min-height:44px;border:0;border-radius:99px;background:var(--papel2);font-weight:600;font-size:15px}
+.copiar i{margin-right:5px}
+.letra{color:var(--suave);font-size:16px}
+.feita{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:8px 14px;border:1px solid var(--forte);border-radius:16px;background:#fff;font-weight:600;text-align:left}
+.feita.on{background:var(--verde2);border-color:var(--verde)}
+details summary{list-style:none;cursor:pointer;min-height:44px;display:inline-flex;align-items:center;gap:8px;font-weight:600;color:var(--barro)}
+details summary::-webkit-details-marker{display:none}
+details summary i{transition:rotate .2s}
+details[open] summary i{rotate:180deg}
+.mais{display:grid;gap:2px;border:1px solid var(--borda);border-radius:16px;padding:6px;background:var(--papel)}
+.mais button{display:flex;align-items:center;gap:10px;min-height:46px;padding:6px 10px;border:0;background:none;text-align:left;border-radius:10px}
+.mais button:hover{background:var(--papel2)}
+.mais i{color:var(--barro);width:22px}
+.rodape{position:sticky;bottom:0;margin:0 -14px -14px;padding:12px 14px calc(12px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--borda);display:grid;gap:8px;z-index:2}
+.pri{min-height:56px;border:0;border-radius:99px;background:var(--barro);color:#fff;font-weight:700;font-size:18px;padding:8px 20px;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;line-height:1.15;text-align:center}
+.pri:hover{background:var(--barro2)}
+.pri.zap{background:var(--verde)}
+.pri:disabled{background:#E4DBD0;color:#5F574F;cursor:not-allowed}
+.sec{min-height:48px;border:1.5px solid var(--barro);border-radius:99px;background:#fff;color:var(--barro);font-weight:600;padding:6px 18px;display:flex;align-items:center;justify-content:center;gap:8px}
+.passos{display:grid;gap:10px}
+.passo{display:grid;grid-template-columns:34px 1fr;gap:4px 12px;color:var(--suave)}
+.passo>b{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--forte);font:600 17px/1 Fraunces,serif}
+.passo h3{font-size:18px;font-weight:600;padding-top:6px}
+.passo.agora{color:var(--tinta)}.passo.agora>b{background:var(--barro);border-color:var(--barro);color:#fff}
+.passo.feito>b{background:var(--verde);border-color:var(--verde);color:#fff}
+.passo .corpo{grid-column:2;display:grid;gap:8px}
+.valor{font:700 24px/1.1 Fraunces,serif}
+.destino{padding:12px 14px;border-radius:14px;background:var(--papel2);display:flex;gap:8px;align-items:center;overflow-wrap:anywhere}
+.destino span{flex:1;min-width:0}
+.destino .copiar{background:#fff}
+.vazio{text-align:center;padding:48px 20px;background:#fff;border:1px solid var(--borda);border-radius:24px;display:grid;gap:10px;justify-items:center}
+.vazio .mini{width:170px;height:170px;border-radius:24px}
+.vazio h2{font:600 24px/1.2 Fraunces,serif}
+.lote{position:fixed;inset:auto 0 0;background:#fff;border-top:1px solid var(--forte);padding:12px 16px calc(12px + env(safe-area-inset-bottom));display:grid;gap:8px;z-index:5;box-shadow:0 -12px 30px -18px rgba(80,40,20,.5)}
+.aviso{position:fixed;left:16px;right:16px;bottom:96px;margin:auto;max-width:520px;background:#323230;color:#fff;border-radius:16px;padding:8px 8px 8px 18px;min-height:56px;display:flex;align-items:center;gap:10px;z-index:9;box-shadow:0 18px 40px -16px rgba(0,0,0,.5)}
+.aviso span{flex:1}
+.aviso button{min-height:44px;padding:0 16px;border:0;border-radius:99px;background:#fff;color:#323230;font-weight:700}
+dialog{border:0;padding:0;color:inherit;background:#fff}
+.janela{width:min(460px,calc(100% - 24px));border-radius:26px;padding:24px}
+.janela::backdrop,.folhas::backdrop{background:rgba(50,40,32,.55)}
+.janela h2{font:600 24px/1.2 Fraunces,serif;margin-bottom:10px}
+.janela p{margin-bottom:12px}
+.janela .botoes{display:grid;gap:8px;margin-top:16px}
+.folhas{width:100%;max-width:none;height:100%;max-height:none;margin:0;background:#CFC5B9;padding:0}
+.folhas nav{position:sticky;top:0;background:#fff;padding:10px 16px;display:flex;gap:8px;justify-content:center;border-bottom:1px solid var(--forte);z-index:2}
+.folhas nav .pri{width:auto;min-height:48px;font-size:17px}
+.a4{width:210mm;min-height:297mm;margin:18px auto;background:#fff;padding:13mm;color:#1c1c1b;font-size:12.5pt;line-height:1.35;display:flex;flex-direction:column;gap:5mm}
+.a4 header{display:flex;justify-content:space-between;gap:8mm;border-bottom:2px solid #1c1c1b;padding-bottom:4mm}
+.a4 h2{font:700 24pt/1.1 Fraunces,serif}
+.a4 .quando{text-align:right;font-size:13pt}.a4 .quando b{display:block;font:700 19pt/1.1 Fraunces,serif}
+.a4 .item{display:grid;grid-template-columns:auto 1fr;gap:6mm;border-bottom:1px solid #b9aea2;padding-bottom:5mm;break-inside:avoid}
+.a4 .imgs{display:grid;gap:2mm;grid-auto-flow:column}
+.a4 .imgs .foto{width:52mm;border-radius:3mm}
+.a4 .imgs figure{margin:0;text-align:center;font-size:10.5pt}
+.a4 .duas .foto{width:41mm}
+.a4 .uma-peca .foto{width:80mm}
+.a4 h3{font-size:15pt;line-height:1.2;margin-bottom:2mm}
+.a4 h3 b{font:700 20pt/1 Fraunces,serif}
+.a4 dl{display:grid;grid-template-columns:auto 1fr;gap:.8mm 4mm}
+.a4 dt{color:#55504a}.a4 dd{font-weight:600;overflow-wrap:anywhere;white-space:pre-wrap}
+.a4 dd.texto{font-size:15pt}
+.a4 .quad{display:flex;gap:2mm 5mm;font-size:11.5pt;margin-top:3mm;flex-wrap:wrap}
+.a4 .quad span::before{content:"";display:inline-block;width:5mm;height:5mm;border:1.5px solid #1c1c1b;margin-right:2mm;vertical-align:-1mm}
+.a4 .nota{border:2px solid #1c1c1b;padding:3mm 4mm;border-radius:2mm;font-size:13.5pt;overflow-wrap:anywhere}
+@media screen and (max-width:850px){.a4{width:auto;min-height:0;margin:12px;padding:18px}.a4 .item{grid-template-columns:1fr}.a4 .imgs{justify-content:start}}
+@media(min-width:700px){
+.dia{display:flex;flex-wrap:wrap}
+.frase{width:auto}
+.peca{grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:12px 20px;align-items:start}
+.peca>.info{display:grid;gap:12px}
+.fotos.uma .foto{aspect-ratio:1}
+.fotos.uma .foto img{width:132%;height:132%;left:-16%;top:-25%}
+.rodape.dois{grid-template-columns:auto 1fr}
+.lote{grid-template-columns:1fr auto auto;align-items:center}
+.lote .pri,.lote .sec{width:auto}
+}
+.peca>.info{display:grid;gap:12px}
+@media(min-width:1024px){
+.casca{padding:28px 28px 60px}
+h1{font-size:34px}
+.mesa{display:grid;grid-template-columns:minmax(300px,360px) minmax(0,1fr);gap:22px;align-items:start}
+.lado{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto;padding:4px}
+.aberto{background:#fff;border:1px solid var(--borda);border-radius:26px;overflow:clip}
+.pedido{padding:24px 28px 28px;gap:18px}
+.pedido>.cab{display:flex;justify-content:space-between;align-items:start;gap:16px}
+.cab h2{font:600 30px/1.1 Fraunces,serif}
+.cab .prazo{font-size:17px;padding:9px 16px 8px}
+.rodape{margin:0 -28px -28px;padding:16px 28px}
+.fila>li.ativo{border-color:var(--barro);box-shadow:0 0 0 2px var(--barro)}
+.fila .linha>.bi{display:none}
+.aviso{bottom:120px}
+}
+@media(min-width:1240px){
+.casca{display:grid;grid-template-columns:200px minmax(0,1fr);gap:28px}
+.menu{display:block;position:sticky;top:16px;align-self:start}
+.menu a{display:flex;gap:10px;align-items:center;min-height:46px;padding:6px 12px;border-radius:14px;color:var(--suave);font-size:16px}
+.menu a.on{background:var(--rosa);color:var(--barro2);font-weight:700}
+.topo{padding:10px 28px}.topo .abrir{display:none}
+.peca{grid-template-columns:minmax(0,340px) minmax(0,1fr)}
+}
+@media(prefers-reduced-motion:no-preference){.aviso{animation:sobe .25s ease-out}@keyframes sobe{from{translate:0 16px;opacity:0}}}
+@media print{body{background:#fff}body>*:not(#papel){display:none!important}#papel{display:block!important}.a4{margin:0;padding:0;width:auto;min-height:0;break-after:page}.a4:last-child{break-after:auto}@page{size:A4;margin:12mm}}
+</style>
+</head>
+<body>
+<div class="demo"><span>Exemplo com pedidos inventados</span><div id="demo">
+<button data-c="normal" aria-pressed="true">Dia normal</button><button data-c="vazio" aria-pressed="false">Sem pedidos</button><button data-c="falha" aria-pressed="false">Melhor Envio sem saldo</button><button data-c="offline" aria-pressed="false">Sem internet</button></div></div>
+<header class="topo"><img src="../../../../server/img/logo.svg" alt="Arte Canecas"><button class="abrir"><i class="bi bi-list"></i> Menu</button></header>
+<div class="casca">
+<nav class="menu" aria-label="Seções do painel"><a class="on"><i class="bi bi-clipboard-check"></i>Produção</a><a><i class="bi bi-bag-check"></i>Vendas e pedidos</a><a><i class="bi bi-tags"></i>Produtos</a><a><i class="bi bi-palette"></i>Estampas</a><a><i class="bi bi-speedometer2"></i>Dashboard</a><a><i class="bi bi-ticket-perforated"></i>Cupons</a><a><i class="bi bi-people"></i>Clientes</a><a><i class="bi bi-star-fill"></i>Avaliações</a><a><i class="bi bi-gear"></i>Loja e configurações</a></nav>
+<main id="tela"></main>
+</div>
+<div class="lote" id="lote" hidden></div>
+<div class="aviso" id="aviso" role="status" hidden></div>
+<dialog class="janela" id="janela"></dialog>
+<dialog class="folhas" id="folhas"></dialog>
+<div id="papel" hidden></div>
+<script>
+const CANECA = "240 × 95 mm";
+const base = () => [
+  { id: "a41c77e2", cliente: "Marina Alves", etapa: "produzir", faltam: -2, data: "18 dez", pago: "11 dez", entrega: "Envio, PAC", frete: "24,90", cidade: "Goiânia, GO", pecas: [
+    { q: 1, produto: "Caneca alça e dentro colorida", cor: ["Vinho", "#7B1E3A"], nome: "Vó Lourdes", letra: "Letra cursiva, na cor vinho", img: "marina", medida: CANECA, foto: 1, risco: 1,
+      obs: "Oi Janaina! É presente de 80 anos da minha avó. Pode tirar a escritinha que aparece em cima da foto e deixar as flores bem no meio? O nome é com acento no ó, por favor. Se precisar cortar um pouco dos lados não tem problema." }] },
+  { id: "7be0932d", cliente: "Renata Costa", etapa: "produzir", faltam: 0, data: "22 dez", pago: "15 dez", entrega: "Envio, Sedex", frete: "38,40", cidade: "Belo Horizonte, MG", pecas: [
+    { q: 1, produto: "Caneca alça e dentro colorida", cor: ["Vermelho", "#D8262C"], nome: "Prof. Renata", frase: "Ensinar é um ato de amor", letra: "Letra cursiva, em preto", img: "renata1", verso: 1, medida: CANECA, pronta: true },
+    { q: 2, produto: "Xícara Ipês Brasília", nome: "Helena", letra: "Letra cursiva, em preto", img: "renata2", medida: "XICARA" },
+    { q: 1, produto: "Caneca porcelana branca", nome: "Turma 5ºB", letra: "Letra cursiva, na cor azul", img: "renata3", medida: CANECA, foto: 1 }] },
+  { id: "c19d5f08", cliente: "Beatriz Lima", etapa: "aprovar", faltam: 2, data: "24 dez", pago: "17 dez", entrega: "Envio, PAC", frete: "21,30", cidade: "Anápolis, GO", pecas: [
+    { q: 2, produto: "Caneca alça e dentro colorida", cor: ["Rosa", "#F2B8CC"], nome: "Bia & Léo", frase: "Para sempre", dataTexto: "14.02.2027", letra: "Letra cursiva, em preto", img: "beatriz", verso: 1, medida: CANECA }] },
+  { id: "5f2e8a61", cliente: "Carla Mendes", etapa: "pronto", passo: 0, faltam: 1, data: "23 dez", pago: "16 dez", entrega: "Envio, PAC", frete: "24,90", cidade: "Rua das Acácias, 120, Taguatinga, DF", pecas: [
+    { q: 1, produto: "Mason Jar", nome: "Carla", letra: "Letra cursiva, em preto", img: "carla", medida: "MASON" }] },
+  { id: "e8840b3c", cliente: "Diego Ramos", etapa: "pronto", passo: 0, faltam: 1, data: "23 dez", pago: "16 dez", entrega: "Retirada na Asa Norte", retirada: true, pecas: [
+    { q: 1, produto: "Caneca porcelana branca", nome: "Diego", letra: "Letra cursiva, em preto", img: "diego", medida: CANECA }] },
+  { id: "20a6cd94", cliente: "Paulo Nunes", etapa: "produzir", faltam: 7, data: "29 dez", pago: "21 dez", entrega: "Envio, PAC", frete: "24,90", cidade: "Uberlândia, MG", pecas: [
+    { q: 1, produto: "Caneca alça e dentro colorida", cor: ["Azul claro", "#69C6EA"], nome: "Paulo", letra: "Letra cursiva, em preto", img: "paulo", medida: CANECA }] },
+  { id: "93f7124e", cliente: "Luana Prado", etapa: "enviado", faltam: 3, data: "26 dez", pago: "12 dez", entrega: "Envio, PAC", rastreio: "EXEMPLO123BR", cidade: "Salvador, BA", pecas: [
+    { q: 1, produto: "Garrafa de alumínio 2 bicos", nome: "Luana", letra: "Letra cursiva, em preto", img: "luana", medida: "GARRAFA" }] },
+];
+const GRUPOS = [
+  ["atrasado", "atrasado", "atrasados", "bi-exclamation-octagon-fill", "urgente"],
+  ["hoje", "para produzir hoje", "para produzir hoje", "bi-brush", "hoje"],
+  ["postar", "para postar", "para postar", "bi-box-seam", ""],
+  ["retirar", "para retirar", "para retirar", "bi-shop", ""],
+  ["aprovar", "aprovar arte", "aprovar arte", "bi-chat-heart", ""],
+  ["calma", "sem pressa", "sem pressa", "bi-calendar3", ""],
+  ["caminho", "a caminho", "a caminho", "bi-truck", ""],
+];
+let pedidos = base(), filtro = null, aberto = pedidos[0].id, busca = "", escolhendo = null, cenario = "normal", relogio, antes;
+const largo = matchMedia("(min-width:1024px)");
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const ic = n => `<i class="bi bi-${n}" aria-hidden="true"></i>`;
+const grupo = p => p.etapa === "enviado" ? "caminho" : p.faltam < 0 ? "atrasado" : p.etapa === "pronto" ? (p.retirada ? "retirar" : "postar") : p.etapa === "aprovar" ? "aprovar" : p.faltam === 0 ? "hoje" : "calma";
+const ordem = p => GRUPOS.findIndex(g => g[0] === grupo(p));
+const prazo = p => p.etapa === "enviado" ? `<span class="prazo">${ic("truck")}Postado</span>` : p.faltam < 0 ? `<span class="prazo a">${ic("exclamation-triangle-fill")}Atrasado ${-p.faltam} dias</span>` : p.faltam === 0 ? `<span class="prazo h">${ic("clock-fill")}Vence hoje</span>` : p.faltam <= 2 ? `<span class="prazo h">${ic("clock")}${p.faltam === 1 ? "Vence amanhã" : "Faltam 2 dias"}</span>` : `<span class="prazo">${ic("calendar3")}Faltam ${p.faltam} dias</span>`;
+const total = p => p.pecas.reduce((s, x) => s + x.q, 0);
+const plural = (n, a, b) => `${n} ${n === 1 ? a : b}`;
+const lista = () => pedidos.filter(p => (!filtro || grupo(p) === filtro) && (p.cliente + p.id).toLowerCase().includes(busca.toLowerCase())).sort((a, b) => ordem(a) - ordem(b) || a.faltam - b.faltam);
+const foto = (img, alt) => `<div class="foto"><img src="pecas/${img}.webp" alt="${esc(alt)}" loading="lazy"></div>`;
+const fotos = x => `<div class="fotos${x.verso ? "" : " uma"}"><figure>${foto(x.img, "Frente da peça")}${x.verso ? "Frente" : ""}</figure>${x.verso ? `<figure>${foto(x.img + "-verso", "Verso da peça")}Verso</figure>` : ""}</div>`;
+const medida = x => ({ XICARA: M.xicara, MASON: M.mason, GARRAFA: M.garrafa })[x.medida] || x.medida;
+const M = { xicara: "210 × 60 mm", mason: "230 × 110 mm", garrafa: "200 × 150 mm" };
+
+function peca(p, x, i) {
+  const textos = [["Nome", x.nome], ["Frase no verso", x.frase], ["Data", x.dataTexto]].filter(t => t[1]);
+  return `<li class="peca">${fotos(x)}<div class="info">
+    <p class="nome"><b>${x.q}×</b><span>${esc(x.produto)}</span></p>
+    ${x.cor ? `<p class="cor"><i style="background:${x.cor[1]}"></i>Alça e parte de dentro: <b>${x.cor[0]}</b></p>` : ""}
+    ${x.obs ? `<div class="recado">${ic("chat-left-text-fill")}<div><b>Recado da cliente</b><p>${esc(x.obs)}</p></div></div>` : ""}
+    ${x.risco ? `<div class="recado risco">${ic("exclamation-triangle-fill")}<div><b>Foto pequena, pode sair serrilhada</b><p>A cliente viu o aviso e aceitou assim mesmo.</p></div></div>` : ""}
+    <ul class="textos">${textos.map(t => `<li><div><small>${t[0]}</small><strong>${esc(t[1])}</strong></div><button class="copiar" data-a="copiar" data-t="${esc(t[1])}">${ic("copy")}Copiar</button></li>`).join("")}</ul>
+    <p class="letra">${x.letra}. Área de impressão: ${medida(x)}.</p>
+    ${p.etapa === "produzir" ? `<button class="feita${x.pronta ? " on" : ""}" data-a="peca" data-i="${i}" aria-pressed="${!!x.pronta}"><span class="marca">${x.pronta ? ic("check-lg") : ""}</span>${x.pronta ? "Peça pronta" : "Marcar esta peça como pronta"}</button>` : ""}
+    ${p.etapa !== "enviado" ? `<details><summary>Arquivos desta peça ${ic("chevron-down")}</summary><div class="mais">
+      <button data-a="baixar">${ic("vector-pen")}Arte para Corel ou Illustrator</button><button data-a="baixar">${ic("image")}Arte em PNG${x.verso ? ", frente e verso" : ""}</button>${x.foto ? `<button data-a="baixar">${ic("camera")}Foto que a cliente mandou</button>` : ""}<button data-a="baixar">${ic("eye")}Imagem da prévia</button></div></details>` : ""}
+  </div></li>`;
+}
+
+function trilha(p) {
+  const e = ["aprovar", "produzir", "pronto", "enviado"], n = e.indexOf(p.etapa);
+  return `<ol class="trilha" aria-label="Etapas do pedido">${["Aprovar arte", "Produzir", p.retirada ? "Retirada" : "Embalar e postar", p.retirada ? "Entregue" : "A caminho"].map((t, i) => `<li class="${i < n ? "feito" : i === n ? "agora" : ""}"${i === n ? ' aria-current="step"' : ""}>${i < n ? ic("check-lg") + " " : ""}${t}</li>`).join("")}</ol>`;
+}
+
+const CHECAR = ["É a peça certa, com o nome certo", "A quantidade está certa", "Está bem embalada"];
+function passos(p) {
+  if (p.etapa !== "pronto") return "";
+  const ok = p.checar || [];
+  const lista = p.retirada ? [["Conferir e embalar"], ["Avisar que está pronto"], ["Cliente retirou"]] : [["Conferir e embalar"], ["Comprar a etiqueta"], ["Imprimir e colar a etiqueta"], ["Levar aos Correios"]];
+  const corpo = [
+    CHECAR.map((c, i) => `<button class="feita${ok[i] ? " on" : ""}" data-a="checar" data-i="${i}" aria-pressed="${!!ok[i]}"><span class="marca">${ok[i] ? ic("check-lg") : ""}</span>${c}</button>`).join(""),
+    p.retirada ? "<p>O WhatsApp abre com a mensagem pronta. Você só confere e envia.</p>" : `<div class="destino"><span><b>${esc(p.cliente)}</b><br>${esc(p.cidade)}</span><button class="copiar" data-a="copiar" data-t="${esc(p.cliente + "\n" + p.cidade)}">${ic("copy")}Copiar</button></div><p>${p.entrega.replace("Envio, ", "")}: <span class="valor">R$ ${p.frete}</span></p>${p.erro ? `<div class="recado risco">${ic("wallet2")}<div><b>Sem saldo no Melhor Envio</b><p>Nada foi comprado. Coloque saldo na sua conta do Melhor Envio e toque em comprar de novo. Se preferir, poste no balcão e cole o rastreio em "Mais opções".</p></div></div>` : ""}`,
+    p.retirada ? "<p>Aviso enviado. Quando vierem buscar, toque no botão abaixo.</p>" : `<p>Etiqueta comprada por R$ ${p.frete}. Rastreio <b>EXEMPLO456BR</b>.</p>`,
+    "<p>A cliente ainda não foi avisada. O rastreio só é enviado quando você tocar em \"Já postei\".</p>",
+  ];
+  return `<ol class="passos">${lista.map(([t], i) => `<li class="passo ${i < p.passo ? "feito" : i === p.passo ? "agora" : ""}"><b>${i < p.passo ? ic("check-lg") : i + 1}</b><h3>${t}</h3>${i === p.passo ? `<div class="corpo">${corpo[i]}</div>` : ""}</li>`).join("")}</ol>`;
+}
+
+function principal(p) {
+  const b = (a, i, t, c = "", d = "") => `<button class="pri ${c}" data-a="${a}"${d}>${ic(i)}${t}</button>`;
+  if (p.etapa === "aprovar") return p.mandou ? b("aprovou", "check-circle", "Cliente aprovou a arte") : b("mandar", "whatsapp", "Mandar a arte no WhatsApp", "zap");
+  if (p.etapa === "produzir") return p.pecas.every(x => x.pronta) ? b("embalar", "box-seam", "Tudo pronto, embalar") : b("baixar", "download", "Baixar tudo para produzir");
+  if (p.etapa === "enviado") return b("entregue", "check-circle", "Chegou para a cliente");
+  if (p.passo === 0) return b("fechar", "box-seam", (p.checar || []).filter(Boolean).length === 3 ? "Conferido e embalado" : "Marque os 3 itens acima", "", (p.checar || []).filter(Boolean).length === 3 ? "" : " disabled");
+  if (p.retirada) return p.passo === 1 ? b("avisar", "whatsapp", "Avisar que está pronto", "zap") : b("retirou", "check-circle", "Cliente retirou");
+  return [null, b("comprar", "tag", `Comprar etiqueta de R$ ${p.frete}`), b("imprimir", "printer", "Imprimir etiqueta"), b("postei", "send", "Já postei")][p.passo];
+}
+
+function pedido(p) {
+  const n = p.pecas.filter(x => x.pronta).length, t = p.pecas.length, prod = p.etapa === "produzir";
+  return `<article class="pedido" data-id="${p.id}">
+    <header class="cab"><div><h2>${esc(p.cliente)}</h2><p class="sub">Pedido ${p.id}, pago em ${p.pago}</p></div>${prazo(p)}</header>
+    ${trilha(p)}
+    <p class="dados"><span>${ic(p.retirada ? "shop" : "truck")}${p.entrega}</span><span>${ic("calendar3")}Prazo: ${p.data}</span><span>${ic("cup-hot")}${plural(total(p), "peça", "peças")}</span></p>
+    ${prod && t > 1 ? `<div class="progresso"><span>${n} de ${t} prontas</span><div><span style="width:${n / t * 100}%"></span></div></div>` : ""}
+    ${passos(p)}
+    <ul class="pecas" style="display:grid;gap:18px">${p.pecas.map((x, i) => peca(p, x, i)).join("")}</ul>
+    <details><summary>Mais opções do pedido ${ic("chevron-down")}</summary><div class="mais">
+      ${prod || p.etapa === "aprovar" ? `<button data-a="ficha">${ic("printer")}Imprimir ficha</button>` : ""}
+      ${prod && n === t ? `<button data-a="baixar">${ic("download")}Baixar tudo de novo</button>` : ""}
+      ${p.mandou && p.etapa === "aprovar" ? `<button data-a="mandar">${ic("whatsapp")}Mandar a arte de novo</button>` : ""}
+      ${p.etapa === "pronto" && !p.retirada && p.passo < 2 ? `<button data-a="colar">${ic("upc-scan")}Já tenho o código de rastreio</button>` : ""}
+      ${p.etapa === "enviado" ? `<button data-a="baixar">${ic("whatsapp")}Mandar o rastreio no WhatsApp</button>` : ""}
+      ${p.etapa !== "aprovar" && (!prod || p.mandou) ? `<button data-a="voltar">${ic("arrow-counterclockwise")}Voltar uma etapa</button>` : ""}
+      <button>${ic("receipt")}Ver o pedido completo</button></div></details>
+    <div class="rodape${prod ? " dois" : ""}">${prod ? `<button class="sec" data-a="ficha">${ic("printer")}Imprimir ficha</button>` : ""}${principal(p)}</div>
+  </article>`;
+}
+
+function desenhar() {
+  const tela = $("tela"), l = lista(), y = scrollY;
+  if (!l.some(p => p.id === aberto) && (largo.matches || filtro)) aberto = l[0]?.id;
+  const frases = GRUPOS.map(([g, um, varios, i, c]) => { const n = pedidos.filter(p => grupo(p) === g).length; return n ? `<button class="frase ${c}" data-g="${g}" aria-pressed="${filtro === g}">${ic(i.slice(3))}<span><b>${n}</b>${n === 1 ? um : varios}</span><i class="bi bi-chevron-right seta" aria-hidden="true"></i></button>` : ""; }).join("");
+  if (!pedidos.length) {
+    tela.innerHTML = `<h1>Produção</h1><div class="vazio" style="margin-top:16px"><div class="mini"><img src="pecas/diego.webp" alt=""></div><h2>Nenhum pedido para fazer agora</h2><p>Quando uma cliente pagar, o pedido aparece aqui com a imagem da peça e o prazo.</p></div>`;
+    $("lote").hidden = true; return;
+  }
+  const linhas = l.map(p => {
+    const sel = escolhendo?.has(p.id), ab = !escolhendo && p.id === aberto;
+    return `<li class="${ab ? "ativo" : ""}${sel ? " on" : ""}"><button class="linha" data-p="${p.id}" ${escolhendo ? `aria-pressed="${!!sel}"` : `aria-expanded="${ab}"`}>${escolhendo ? `<span class="marca">${sel ? ic("check-lg") : ""}</span>` : ""}<span class="mini"><img src="pecas/${p.pecas[0].img}.webp" alt="" loading="lazy">${total(p) > 1 ? `<em>${total(p)}</em>` : ""}</span><span class="quem"><strong>${esc(p.cliente)}</strong><span>${plural(total(p), "peça", "peças")}, ${p.retirada ? "retirada" : "envio"}</span>${prazo(p)}</span>${escolhendo ? "" : ic(ab ? "chevron-up" : "chevron-down")}</button>${ab && !largo.matches ? pedido(p) : ""}</li>`;
+  }).join("");
+  const p = pedidos.find(x => x.id === aberto);
+  tela.innerHTML = `<h1>O que fazer agora</h1><div class="dia">${frases}</div>
+    <div class="mesa"><div class="lado"><div class="barra"><input class="busca" id="busca" type="search" placeholder="Nome ou número" aria-label="Buscar pedido" value="${esc(busca)}"><button class="redondo" data-a="varios" aria-pressed="${!!escolhendo}">${escolhendo ? "Cancelar" : "Escolher vários"}</button></div>
+    ${filtro ? `<div class="filtro"><span>${plural(l.length, "pedido", "pedidos")} aqui</span><button class="link" data-a="todos">Ver todos</button></div>` : ""}
+    <ul class="fila">${linhas || '<li style="padding:20px">Nenhum pedido com esse nome.</li>'}</ul></div>${largo.matches ? `<section class="aberto" aria-label="Pedido aberto">${p ? pedido(p) : ""}</section>` : ""}</div>`;
+  const lote = $("lote"); lote.hidden = !escolhendo;
+  if (escolhendo) { const n = escolhendo.size; lote.innerHTML = `<b>${n ? plural(n, "pedido escolhido", "pedidos escolhidos") : "Toque nos pedidos que quer juntar"}</b><button class="sec" data-a="fichas"${n ? "" : " disabled"}>${ic("printer")}Imprimir fichas</button><button class="pri" data-a="baixarvarios"${n ? "" : " disabled"}>${ic("download")}Baixar arquivos</button>`; }
+  scrollTo(0, y);
+}
+
+function avisar(t, desfazer) {
+  clearTimeout(relogio); const a = $("aviso");
+  a.innerHTML = `<span>${t}</span>${desfazer ? '<button data-a="desfazer">Desfazer</button>' : ""}`; a.hidden = false;
+  relogio = setTimeout(() => { a.hidden = true; }, desfazer ? 9000 : 3500);
+}
+function janela(titulo, texto, sim, fazer, nao = "Agora não") {
+  const j = $("janela");
+  j.innerHTML = `<h2>${titulo}</h2>${texto}<div class="botoes"><button class="pri" id="sim">${sim}</button>${nao ? `<button class="sec" id="nao">${nao}</button>` : ""}</div>`;
+  $("sim").onclick = () => { j.close(); fazer?.(); };
+  if (nao) $("nao").onclick = () => j.close();
+  j.showModal();
+}
+function mudar(fn, texto) {
+  if (cenario === "offline") return janela("Você está sem internet", "<p>Nada foi perdido, mas isto ainda não foi salvo. Confira o Wi-Fi ou os dados do celular e toque de novo.</p>", "Entendi", null, "");
+  antes = structuredClone(pedidos); fn(); if (filtro && !lista().some(p => p.id === aberto)) filtro = null; desenhar(); $("aviso").hidden = true; if (texto) avisar(texto, true);
+  document.querySelector(`[data-p="${aberto}"]`)?.scrollIntoView({ block: "nearest" });
+}
+function fichas(ps) {
+  $("folhas").innerHTML = `<nav><button class="sec" data-a="fecharficha">Fechar</button><button class="pri" onclick="print()">${ic("printer")}Imprimir ou salvar PDF</button></nav>` + ps.map(p => `<section class="a4"><header><div><h2>${esc(p.cliente)}</h2><p>Pedido ${p.id}. ${p.entrega}. ${plural(total(p), "peça", "peças")}.</p></div><p class="quando">Entregar até<b>${p.data}</b></p></header>${p.pecas.map((x, i) => `<div class="item"><div class="imgs ${x.verso ? "duas" : p.pecas.length === 1 ? "uma-peca" : ""}"><figure>${foto(x.img, "Frente")}${x.verso ? "Frente" : ""}</figure>${x.verso ? `<figure>${foto(x.img + "-verso", "Verso")}Verso</figure>` : ""}</div><div><h3><b>${x.q}×</b> ${esc(x.produto)}</h3><dl>${[["Cor", x.cor?.[0]], ["Nome", x.nome, 1], ["Frase no verso", x.frase, 1], ["Data", x.dataTexto, 1], ["Letra", x.letra.replace("Letra ", "")], ["Impressão", medida(x)], ["Atenção", x.risco && "Foto pequena. A cliente aceitou."]].filter(d => d[1]).map(d => `<dt>${d[0]}</dt><dd class="${d[2] ? "texto" : ""}">${esc(d[1])}</dd>`).join("")}</dl><div class="quad"><span>Produzida</span><span>Textos conferidos</span><span>Embalada</span></div></div>${x.obs ? `<p class="nota" style="grid-column:1/-1"><b>Recado da cliente:</b> ${esc(x.obs)}</p>` : ""}</div>`).join("")}</section>`).join("");
+  $("papel").innerHTML = [...document.querySelectorAll("#folhas .a4")].map(a => a.outerHTML.replaceAll('loading="lazy"', "")).join("");
+  $("folhas").showModal(); $("folhas").scrollTop = 0;
+}
+document.addEventListener("click", e => {
+  const c = e.target.closest("[data-c]");
+  if (c) { cenario = c.dataset.c; document.querySelectorAll("[data-c]").forEach(b => b.setAttribute("aria-pressed", b === c)); pedidos = cenario === "vazio" ? [] : base(); if (cenario === "falha") pedidos.find(p => p.id === "5f2e8a61").passo = 1; filtro = null; escolhendo = null; aberto = cenario === "falha" ? "5f2e8a61" : pedidos[0]?.id; $("aviso").hidden = true; desenhar(); return; }
+  const g = e.target.closest("[data-g]");
+  if (g) { filtro = filtro === g.dataset.g ? null : g.dataset.g; busca = ""; aberto = lista()[0]?.id; desenhar(); if (filtro) document.querySelector(".mesa").scrollIntoView({ behavior: "smooth" }); return; }
+  const l = e.target.closest("[data-p]");
+  if (l) { const id = l.dataset.p; if (escolhendo) { escolhendo.has(id) ? escolhendo.delete(id) : escolhendo.add(id); } else aberto = aberto === id && !largo.matches ? null : id; desenhar(); if (!escolhendo && aberto && !largo.matches) document.querySelector(`[data-p="${id}"]`).scrollIntoView({ behavior: "smooth" }); return; }
+  const b = e.target.closest("[data-a]"); if (!b) return;
+  const p = pedidos.find(x => x.id === b.closest("[data-id]")?.dataset.id), i = b.dataset.i;
+  const quem = p && p.cliente.split(" ")[0];
+  ({
+    copiar() { navigator.clipboard?.writeText(b.dataset.t); b.innerHTML = ic("check-lg") + "Copiado"; setTimeout(() => { b.innerHTML = ic("copy") + "Copiar"; }, 1800); },
+    baixar() { avisar("No painel de verdade o arquivo baixa aqui."); },
+    baixarvarios() { avisar(`Um ZIP com ${plural(escolhendo.size, "pasta", "pastas")}, uma por pedido.`); },
+    fichas() { fichas(pedidos.filter(x => escolhendo.has(x.id))); },
+    ficha() { fichas([p]); }, fecharficha() { $("folhas").close(); },
+    varios() { escolhendo = escolhendo ? null : new Set(); desenhar(); }, todos() { filtro = null; desenhar(); },
+    peca() { mudar(() => { p.pecas[i].pronta = !p.pecas[i].pronta; }); },
+    checar() { mudar(() => { p.checar = p.checar || []; p.checar[i] = !p.checar[i]; }); },
+    mandar() { mudar(() => { p.mandou = true; }); avisar("Aqui o WhatsApp abre com a mensagem pronta."); },
+    aprovou() { mudar(() => { p.etapa = "produzir"; }, `${quem} foi para Produzir.`); },
+    embalar() { mudar(() => { p.etapa = "pronto"; p.passo = 0; p.checar = []; }, `${quem} foi para Embalar.`); },
+    fechar() { mudar(() => { p.passo = 1; }, "Conferência salva."); },
+    avisar() { mudar(() => { p.passo = 2; }); avisar("Aqui o WhatsApp abre com a mensagem pronta."); },
+    comprar() { janela(`Comprar a etiqueta de R$ ${p.frete}?`, `<p>O valor sai do seu saldo no Melhor Envio. ${esc(quem)} ainda não recebe nenhum aviso.</p>`, `Comprar por R$ ${p.frete}`, () => mudar(() => { if (cenario === "falha") p.erro = true; else p.passo = 2; })); },
+    imprimir() { mudar(() => { p.passo = 3; }, "Aqui a etiqueta abre para imprimir."); },
+    postei() { janela("O pacote já saiu com os Correios?", `<p>${esc(quem)} vai receber um e-mail com o rastreio agora.</p>`, "Sim, já postei", () => mudar(() => { p.etapa = "enviado"; p.rastreio = "EXEMPLO456BR"; }, `${quem} recebeu o rastreio. O pedido está a caminho.`)); },
+    colar() { janela("Colar o código de rastreio", '<p>Use quando você comprou o envio no balcão.</p><input class="busca" style="width:100%" placeholder="Código de rastreio" aria-label="Código de rastreio">', "Salvar código", () => mudar(() => { p.passo = 3; }, "Código salvo.")); },
+    retirou() { mudar(() => { pedidos = pedidos.filter(x => x !== p); }, `Pedido de ${quem} entregue.`); },
+    entregue() { mudar(() => { pedidos = pedidos.filter(x => x !== p); }, `Pedido de ${quem} entregue.`); },
+    voltar() {
+      const pago = p.etapa === "enviado" || (p.etapa === "pronto" && p.passo > 1 && !p.retirada);
+      const destino = { produzir: "Aprovar arte", pronto: "Produzir", enviado: "Embalar e postar" }[p.etapa];
+      const fazer = () => mudar(() => { p.etapa = { produzir: "aprovar", pronto: "produzir", enviado: "pronto" }[p.etapa]; if (p.etapa === "pronto") p.passo = 3; }, `${quem} voltou para ${destino}.`);
+      pago ? janela(`Voltar para ${destino}?`, "<p>A etiqueta já foi paga e continua guardada neste pedido. Para cancelar e receber o dinheiro de volta, use o site do Melhor Envio.</p><p>A cliente não recebe nenhum aviso.</p>", "Voltar mesmo assim", fazer) : fazer();
+    },
+    desfazer() { pedidos = antes; $("aviso").hidden = true; desenhar(); },
+  })[b.dataset.a]?.();
+});
+document.addEventListener("input", e => { if (e.target.id !== "busca") return; busca = e.target.value; desenhar(); const c = $("busca"); c.focus(); c.setSelectionRange(busca.length, busca.length); });
+largo.addEventListener("change", desenhar);
+desenhar();
+</script>
+</body>
+</html>
