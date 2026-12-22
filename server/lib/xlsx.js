@@ -201,4 +201,4 @@ function sanitizeSheetName(name, index) {
   return cleaned.slice(0, 31) || `Planilha${index + 1}`;
 }
 
-module.exports = { buildXlsx, neutralizeFormula, crc32 };
+module.exports = { buildZip, buildXlsx, neutralizeFormula, crc32 };

@@ -62,6 +62,20 @@ function prazoDoPedido(pagoEm, diasUteis, agora = Date.now()){
   return { data, faltam, atrasado: faltam < 0 };
 }
 
+function previsaoDeEntrega(diasDeProducao, diasDeFrete, agora = Date.now()){
+  const producao = Number.isInteger(diasDeProducao) && diasDeProducao > 0 ? diasDeProducao : null;
+  const frete = Number.isInteger(diasDeFrete) && diasDeFrete > 0 ? diasDeFrete : null;
+  return {
+    prazo_producao_dias_uteis: producao,
+    prazo_frete_dias_uteis: frete,
+    data_estimada: producao ? somarDiasUteis(agora, producao + (frete || 0)) : null,
+  };
+}
+
+function diasDeProducaoDoPedido(row, diasAtuais){
+  try { return JSON.parse(row.shipping_json || "{}").prazo_producao_dias_uteis || diasAtuais; } catch { return diasAtuais; }
+}
+
 function textoDoPrazo(prazo){
   if(!prazo) return "";
   if(prazo.faltam < 0) return prazo.faltam === -1 ? "Atrasado 1 dia" : `Atrasado ${-prazo.faltam} dias`;
@@ -125,6 +139,10 @@ function pecaDoItem(item, overridesMap){
     data: pers.data || "",
     observacoes: pers.observacoes || "",
     letra: pers.letra ? regras.nomeDaLetra(pers.letra) : "",
+    corTexto: pers.corTexto ? regras.nomeDaCorDoTexto(pers.corTexto) : "",
+    aceiteEm: item.aceite?.accepted_terms_at || "",
+    aceiteVersao: item.aceite?.terms_version || "",
+    resolucaoBaixa: (item.qualidade || []).filter(f => f.nivel === "risco").length,
     arte: pers.arte ? regras.nomeDaArte(pers.arte) : "",
     estampa: ((item.resumo || []).find(l => l && l.rotulo === "Estampa") || {}).valor || "",
     estampaId: pers.estampa || "",
@@ -136,6 +154,6 @@ function pecaDoItem(item, overridesMap){
 
 module.exports = {
   pecaDoItem,
-  PRAZO_PADRAO_DIAS_UTEIS, ehDiaUtil, somarDiasUteis, prazoDoPedido, textoDoPrazo,
+  PRAZO_PADRAO_DIAS_UTEIS, ehDiaUtil, somarDiasUteis, previsaoDeEntrega, diasDeProducaoDoPedido, prazoDoPedido, textoDoPrazo,
   precisaAprovarArte, etapaDoPedido, rotuloDaEtapa, ehRetiradaDoPedido, itensDoPedido,
 };

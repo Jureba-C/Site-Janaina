@@ -12,6 +12,8 @@ function fonte(arquivo){
 function escolherFonte(familia, peso, estilo){
   const f = String(familia || "").toLowerCase();
   if(f.includes("allura")) return fonte("allura-400.ttf");
+  if(f.includes("poppins")) return fonte("poppins-600.ttf");
+  if(f.includes("manrope")) return fonte("manrope-500.ttf");
   if(f.includes("fraunces")){
     if(estilo === "italic") return fonte("fraunces-italico-500.ttf");
     return fonte(Number(peso) >= 700 ? "fraunces-800.ttf" : "fraunces-600.ttf");

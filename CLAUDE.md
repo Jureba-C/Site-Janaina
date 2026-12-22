@@ -96,6 +96,8 @@ e que nenhum dado da Adriana voltou.
 | Peso e caixa para o frete | painel → produto; cálculo em `lib/empacotamento.js` |
 | Retirada grátis | `OPCAO_RETIRADA` e `LOCAL_DE_RETIRADA` no `server.js` |
 | Pix com desconto e parcelas | `js/pricing.js` → `PAYMENT_RULES` |
+| Regra Pix × cupom, guias de impressão por categoria | painel → Produtos (`regraDeDesconto`, `categoriasComGabarito` em `lib/db.js`) |
+| Cor do texto, letras, resolução mínima, conferência obrigatória, combinação sem estoque | `js/regras-produto.js` (ver `server/docs/ESTUDIO-E-PEDIDO.md`); telas em `loja/src/componentes/Conferencia.tsx` |
 | Prazo de produção | painel → Produtos (campo "Prazo de produção") |
 | Cupom de boas-vindas | `WELCOME_COUPON_CODE = "BEMVINDA10"` no `server.js` |
 | Cores e fontes | `loja/src/estilos/loja.css` (loja), `css/style.css` (demais páginas), `CORES` em `lib/email.js` |
@@ -222,5 +224,6 @@ Tudo fica em `server/` (é a pasta que a hospedagem usa como raiz). O
 - `server/docs/instagram-setup.md` — token do Instagram.
 - `server/docs/PEDIDO-DA-CLIENTE.md` — lista do que pedir para a Janaina.
 - `server/docs/PAINEL-PRODUCAO.md` — etapas do pedido, prazo e planilhas da aba Produção.
+- `server/docs/ESTUDIO-E-PEDIDO.md` — cor do texto, resolução, guias, conferência, combinações sem estoque, regra Pix × cupom, pacote de produção e conciliação.
 - `server/docs/CHECKLIST-DEPLOY.md` — o que conferir antes e depois de publicar.
 - `server/docs/RESPOSTA-A-INCIDENTE.md` — o que fazer se algo der errado.

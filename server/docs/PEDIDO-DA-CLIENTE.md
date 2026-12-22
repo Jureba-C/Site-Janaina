@@ -42,7 +42,11 @@ idas e vindas.
 
 - [ ] Confirmar Pix com 10% de desconto e cartão em até 3x sem juros (é o que está no site)
 - [ ] Cupom de boas-vindas (código e %) — "leve 4, pague 3" já saiu do site
-- [ ] Política de troca e devolução (prazo, quem paga o frete)
+- [ ] Política de troca e devolução (prazo, quem paga o frete) e a regra para **peça personalizada já produzida**: a cliente marca que leu essa regra antes de comprar
+- [ ] Cupom de primeira compra e desconto do Pix: somam (como está hoje), vale um só, ou vale o maior?
+- [ ] Prazo de produção em dias úteis: sem ele o site não mostra data de entrega
+- [ ] Cuidados de cada material (micro-ondas, lava-louças, tampa de bambu): conferir os textos que estão no site
+- [ ] Imprime dourado? Hoje o site avisa que é um tom chapado, sem brilho de metal
 - [ ] CEP e endereço de onde saem os envios (remetente da etiqueta) e endereço da retirada na Asa Norte
 
 ## Contas (ela cria; o Caio cola as chaves direto na hospedagem, nunca no chat)

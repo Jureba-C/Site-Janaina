@@ -42,4 +42,10 @@ async function cancelarPagamento(id){
   return chamar("PUT", `/v1/payments/${id}`, { status: "cancelled" });
 }
 
-module.exports = { buscarPagamento, cancelarPagamento, idValido };
+async function buscarPagamentosDoPedido(referencia){
+  const filtro = new URLSearchParams({ external_reference: referencia, sort: "id", criteria: "asc", limit: "50" });
+  const dados = await chamar("GET", `/v1/payments/search?${filtro}`);
+  return (dados?.results || []).filter(p => String(p.external_reference) === referencia && idValido(p.id));
+}
+
+module.exports = { buscarPagamentosDoPedido, buscarPagamento, cancelarPagamento, idValido };

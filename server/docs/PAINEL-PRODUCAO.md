@@ -33,8 +33,15 @@ Produtos, que a loja mostra para a cliente; se estiver em branco, o painel usa
 A data do pagamento fica em `orders.pago_em` (gravada quando o Mercado Pago
 confirma). Pedidos pagos antes desta mudança usam a data de criação.
 
-Selo em cada cartão: **Atrasado X dias** (vermelho), **Vence hoje** /
-**Vence amanhã** (amarelo) ou **Faltam X dias**.
+Selo em cada cartão: **Atrasado X dias** (vermelho), **Vence hoje**,
+**Vence amanhã** ou **Faltam 2 dias** (amarelo) ou **Faltam X dias**. O cartão
+ganha a mesma cor, e os contadores "Vencem logo" e "Atrasados" filtram a fila.
+O prazo é o que valia na compra, mesmo que o painel mude depois.
+
+## Pacote completo
+
+Botão em cada peça, em Aprovar arte e Produzir: baixa um ZIP com a arte, as
+fotos, a prévia e os dados. Conteúdo em `ESTUDIO-E-PEDIDO.md`.
 
 ## Planilhas e impressão
 

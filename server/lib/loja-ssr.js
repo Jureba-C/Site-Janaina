@@ -98,6 +98,8 @@ const FONTES_EMBUTIDAS = [
   { familia: "Fraunces", estilo: "italic", peso: "500", arquivo: "fraunces-italico-500-latin.woff2" },
   { familia: "Josefin Sans", estilo: "normal", peso: "300 700", arquivo: "josefin-300-700-latin.woff2" },
   { familia: "Allura", estilo: "normal", peso: "400", arquivo: "allura-400-latin.woff2" },
+  { familia: "Poppins", estilo: "normal", peso: "600", arquivo: "poppins-600-latin.woff2" },
+  { familia: "Manrope", estilo: "normal", peso: "200 800", arquivo: "manrope-200-800-latin.woff2" },
 ];
 let cssDasFontes = null;
 

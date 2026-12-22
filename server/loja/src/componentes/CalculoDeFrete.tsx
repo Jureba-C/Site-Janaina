@@ -8,6 +8,24 @@ export interface OpcaoDeFrete {
   price: number;
   delivery_time: string;
   retirada?: boolean;
+  prazo_producao_dias_uteis?: number | null;
+  prazo_frete_dias_uteis?: number | null;
+  data_estimada?: string | null;
+}
+
+function emDias(n: number): string {
+  return `${n} ${n === 1 ? "dia útil" : "dias úteis"}`;
+}
+
+export function PrazoDaEntrega({ opcao }: { opcao: OpcaoDeFrete }) {
+  const { prazo_producao_dias_uteis: producao, prazo_frete_dias_uteis: frete, data_estimada: data } = opcao;
+  const producaoEmTexto = `Produção: ${producao ? emDias(producao) : "a combinar pelo WhatsApp"}`;
+  return (
+    <small>
+      {opcao.retirada ? `${producaoEmTexto}. Depois é só combinar o dia` : `${producaoEmTexto} + Frete: ${frete ? emDias(frete) : opcao.delivery_time}`}
+      {data ? <b>{opcao.retirada ? "Pronto até" : "Chega até"} {data.slice(8, 10)}/{data.slice(5, 7)}, se pagar hoje</b> : null}
+    </small>
+  );
 }
 
 export function mascararCep(valor: string): string {
@@ -60,14 +78,14 @@ export function CalculoDeFrete({ itens, retirada }: { itens: { id: number; qty: 
         <input id="cep-produto" inputMode="numeric" autoComplete="postal-code" placeholder="00000-000" value={cep} onChange={e => setCep(mascararCep(e.target.value))} aria-describedby="frete-ajuda" />
         <button type="submit" className="botao botao-escuro" disabled={estado === "calculando"}>{estado === "calculando" ? "Calculando…" : "Calcular"}</button>
       </div>
-      <p id="frete-ajuda" className="dica">Correios e transportadoras pelo Melhor Envio{retirada ? " · retirada grátis na Asa Norte" : ""}</p>
+      <p id="frete-ajuda" className="dica">O frete conta depois da produção. Correios e transportadoras pelo Melhor Envio{retirada ? " · retirada grátis na Asa Norte" : ""}</p>
       <div aria-live="polite">
         {mensagem ? <p className={estado === "erro" ? "mensagem-erro" : "dica"}>{mensagem}</p> : null}
         {estado === "pronto" && opcoes.length ? (
           <ul className="opcoes-frete">
             {opcoes.map(o => (
               <li key={String(o.service_id)}>
-                <span><strong>{o.name}</strong><small>{o.delivery_time}</small></span>
+                <span><strong>{o.name}</strong><PrazoDaEntrega opcao={o} /></span>
                 <strong>{o.price > 0 ? dinheiro(o.price) : "Grátis"}</strong>
               </li>
             ))}

@@ -17,6 +17,7 @@ const TMP_DB = path.join(os.tmpdir(), `plc-api-test-${process.pid}-${Date.now()}
 process.env.DB_PATH = TMP_DB;
 const db = require("../lib/db.js");
 const auth = require("../lib/auth.js");
+const { VERSAO_DOS_TERMOS } = require("../js/regras-produto.js");
 
 let child;
 let sharedAdminCookie = null;
@@ -227,7 +228,7 @@ test("esgotado: PATCH admin reflete no catálogo e bloqueia o checkout (incl. a 
     numero: "100", bairro: "Centro", cidade: "Brasília", uf: "DF",
   };
   const checkoutBody = () => ({
-    items: [{ id: 1, qty: 1 }],
+    items: [{ id: 1, qty: 1, escolhas: { personalizacao: { aceite: VERSAO_DOS_TERMOS } } }],
     cep: "70040020",
     shipping_service_id: "1",
     address: endereco,

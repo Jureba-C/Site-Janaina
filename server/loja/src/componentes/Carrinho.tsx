@@ -1,10 +1,11 @@
 import { Component, useEffect, useRef, useState, type ReactNode } from "react";
-import { dinheiro, linkWhatsApp, parcelas, precos } from "../compartilhado";
+import { dinheiro, linkWhatsApp, parcelas, precos, regras } from "../compartilhado";
 import { carrinho, subtotal, totalDeItens, useCarrinho, type LinhaCarrinho } from "../estado/carrinho";
 import { sessaoAtual, useSessao } from "../estado/sessao";
 import { urlDaFotoEnviada } from "../estado/fotos";
 import type { Loja } from "../tipos";
-import { cotarFrete, mascararCep, type OpcaoDeFrete } from "./CalculoDeFrete";
+import { PrazoDaEntrega, cotarFrete, mascararCep, type OpcaoDeFrete } from "./CalculoDeFrete";
+import { CaixaDeAceite } from "./Conferencia";
 import { Foto } from "./Foto";
 import { Icone } from "./Icone";
 import { CenaPequena, CenaVazia } from "./Peca3d";
@@ -84,6 +85,10 @@ function MiniaturaDaLinha({ linha }: { linha: LinhaCarrinho }) {
   return linha.foto ? <Foto src={linha.foto} alt="" larguras={[160]} sizes="72px" largura={72} altura={72} className="linha-miniatura" /> : <span className="linha-miniatura" />;
 }
 
+function faltaConferir(linha: LinhaCarrinho): boolean {
+  return regras.faltaAceite(linha.config, linha.escolhas);
+}
+
 function LinhaDoCarrinho({ linha }: { linha: LinhaCarrinho }) {
   const [aberto, setAberto] = useState(false);
   const detalhes = linha.resumo.filter(r => r.rotulo !== "Aprovar a arte pelo WhatsApp");
@@ -106,6 +111,10 @@ function LinhaDoCarrinho({ linha }: { linha: LinhaCarrinho }) {
           </div>
         ) : null}
         {linha.erro ? <p className="linha-erro" role="alert">{linha.erro}</p> : null}
+        {!linha.erro && faltaConferir(linha) ? <CaixaDeAceite marcado={false} mudar={() => carrinho.aceitar(linha.chave, { aceite: regras.VERSAO_DOS_TERMOS })} /> : null}
+        {!linha.erro && linha.faltaAceitarResolucao ? (
+          <label className="marcar"><input type="checkbox" checked={false} onChange={() => carrinho.aceitar(linha.chave, { aceiteResolucao: true })} /><span>Uma das imagens tem resolução baixa e pode sair serrilhada. Quero imprimir assim mesmo.</span></label>
+        ) : null}
         <div className="linha-controles">
           <div className="quantidade quantidade-pequena" role="group" aria-label={`Quantidade de ${linha.nome}`}>
             <button type="button" onClick={() => (linha.qty <= (linha.qtdMinima || 1) ? tirar() : carrinho.quantidade(linha.chave, linha.qty - 1))} aria-label={linha.qty <= (linha.qtdMinima || 1) ? `Tirar ${linha.nome}` : "Diminuir"}><Icone nome="menos" tamanho={18} /></button>
@@ -211,7 +220,7 @@ export function Carrinho({ loja }: { loja: Loja }) {
       const atualizadas = agora.map((l, i) => {
         const r = dados.itens[i];
         if (!r || l.chave !== linhas[i]?.chave) return l;
-        return { ...l, preco: r.preco ?? l.preco, resumo: r.resumo ?? l.resumo, erro: r.erro || undefined };
+        return { ...l, preco: r.preco ?? l.preco, resumo: r.resumo ?? l.resumo, erro: r.erro || undefined, faltaAceitarResolucao: Boolean(r.faltaAceitarResolucao) };
       });
       carrinho.atualizar(atualizadas);
     }).catch(() => { assinaturaConferida.current = ""; });
@@ -236,16 +245,20 @@ export function Carrinho({ loja }: { loja: Loja }) {
   }
 
   const sub = subtotal(linhas);
-  const desconto = cupom ? Math.round(sub * cupom.percentOff) / 100 : 0;
-  const depoisDoCupom = precos.round2(sub - desconto);
-  const descontoPix = passo === 2 && pagamento === "pix" ? precos.pixDiscountFor(depoisDoCupom) : 0;
+  const calcularCom = (pix: boolean) => precos.calcularDescontos({
+    itens: linhas.map(l => ({ preco: l.preco, qty: l.qty })), percentualCupom: cupom?.percentOff ?? 0, pix, regra: loja.regrasPagamento.regraDesconto,
+  });
+  const noPix = calcularCom(true);
+  const noCartao = calcularCom(false);
+  const conta = passo === 2 && pagamento === "pix" ? noPix : noCartao;
   const valorFrete = frete ? frete.price : 0;
-  const total = precos.round2(depoisDoCupom - descontoPix + valorFrete);
+  const total = precos.round2(conta.total + valorFrete);
   const soDados = Boolean(frete?.retirada);
   const errosCompletos = errosDoEndereco(endereco);
   const erros = soDados ? Object.fromEntries(Object.entries(errosCompletos).filter(([campo]) => ["nome", "telefone", "cpf"].includes(campo))) as typeof errosCompletos : errosCompletos;
   const enderecoOk = Object.keys(erros).length === 0;
   const temErroNasLinhas = linhas.some(l => l.erro);
+  const temPendencia = linhas.some(l => faltaConferir(l) || l.faltaAceitarResolucao);
 
   async function calcular() {
     if (cep.replace(/\D/g, "").length !== 8) { setFreteMsg("Digite o CEP com 8 números."); return; }
@@ -351,7 +364,7 @@ export function Carrinho({ loja }: { loja: Loja }) {
   function campoDeEndereco(campo: keyof Endereco, rotulo: string, extra: Record<string, string> = {}, mascara?: (v: string) => string) {
     const erro = tentou ? erros[campo] : undefined;
     return (
-      <div className={`campo campo-endereco campo-${campo}`}>
+      <div className={`campo campo-endereco endereco-${campo}`}>
         <label htmlFor={`end-${campo}`}>{rotulo}</label>
         <input id={`end-${campo}`} value={endereco[campo]} aria-invalid={Boolean(erro)} aria-describedby={erro ? `end-${campo}-erro` : undefined}
           onChange={e => setEndereco({ ...endereco, [campo]: mascara ? mascara(e.target.value) : e.target.value })} {...extra} />
@@ -381,7 +394,7 @@ export function Carrinho({ loja }: { loja: Loja }) {
           <div className="carrinho-rolagem">
             {aviso ? <p className="aviso-quantidade" role="alert">{aviso}</p> : null}
             <ul className="linhas">{linhas.map(l => <LinhaDoCarrinho key={l.chave} linha={l} />)}</ul>
-            {itens > 10 ? <p className="aviso-quantidade">Mais de 10 unidades? <a href={linkWhatsApp(loja.whatsapp, "Olá! Quero fazer um pedido com mais de 10 unidades.")} target="_blank" rel="noopener noreferrer">Fale com a {loja.responsavel}</a> sobre condições especiais.</p> : null}
+            {itens >= regras.QTD_CONDICAO_ESPECIAL ? <p className="aviso-quantidade">{regras.QTD_CONDICAO_ESPECIAL} unidades ou mais? <a href={linkWhatsApp(loja.whatsapp, `Olá! Quero fazer um pedido de ${itens} unidades.`)} target="_blank" rel="noopener noreferrer">Fale com a {loja.responsavel}</a> sobre condições especiais.</p> : null}
 
             <section className="carrinho-secao" aria-labelledby="entrega-titulo">
               <h3 id="entrega-titulo">Entrega</h3>
@@ -396,7 +409,7 @@ export function Carrinho({ loja }: { loja: Loja }) {
                   {opcoes.map(o => (
                     <label key={String(o.service_id)} className={`opcao-entrega${frete?.service_id === o.service_id ? " escolhida" : ""}`}>
                       <input type="radio" name="frete" checked={frete?.service_id === o.service_id} onChange={() => setFrete(o)} />
-                      <span><strong>{o.name}</strong><small>{o.delivery_time}{loja.prazoProducao && !o.retirada ? ` · + ${loja.prazoProducao} dias úteis de produção` : ""}</small></span>
+                      <span><strong>{o.name}</strong><PrazoDaEntrega opcao={o} /></span>
                       <strong>{o.price > 0 ? dinheiro(o.price) : "Grátis"}</strong>
                     </label>
                   ))}
@@ -419,7 +432,7 @@ export function Carrinho({ loja }: { loja: Loja }) {
         ) : (
           <div className="carrinho-rolagem">
             {frete ? (
-              <p className="entrega-escolhida"><Icone nome={frete.retirada ? "local" : "caminhao"} tamanho={20} /><span><strong>{frete.name}</strong><small>{frete.delivery_time}</small></span><strong>{frete.price > 0 ? dinheiro(frete.price) : "Grátis"}</strong></p>
+              <p className="entrega-escolhida"><Icone nome={frete.retirada ? "local" : "caminhao"} tamanho={20} /><span><strong>{frete.name}</strong><PrazoDaEntrega opcao={frete} /></span><strong>{frete.price > 0 ? dinheiro(frete.price) : "Grátis"}</strong></p>
             ) : null}
             <section className="carrinho-secao" aria-labelledby="endereco-titulo">
               <h3 id="endereco-titulo">{frete?.retirada ? "Seus dados" : "Endereço de entrega"}</h3>
@@ -475,16 +488,20 @@ export function Carrinho({ loja }: { loja: Loja }) {
             ) : null}
             <dl className="totais">
               <div><dt>Subtotal</dt><dd>{dinheiro(sub)}</dd></div>
-              {desconto > 0 ? <div className="desconto"><dt>Cupom {cupom?.code}</dt><dd>-{dinheiro(desconto)}</dd></div> : null}
-              {passo === 2 && descontoPix > 0 ? <div className="desconto"><dt>Desconto Pix ({loja.regrasPagamento.pixDiscountPercent}%)</dt><dd>-{dinheiro(descontoPix)}</dd></div> : null}
+              {conta.descontoCupom > 0 ? <div className="desconto"><dt>Cupom {cupom?.code} ({cupom?.percentOff}%)</dt><dd>-{dinheiro(conta.descontoCupom)}</dd></div> : null}
+              {conta.descontoPix > 0 ? <div className="desconto"><dt>Desconto Pix ({loja.regrasPagamento.pixDiscountPercent}%)</dt><dd>-{dinheiro(conta.descontoPix)}</dd></div> : null}
               {frete ? <div><dt>Entrega</dt><dd>{frete.price > 0 ? dinheiro(frete.price) : "Grátis"}</dd></div> : null}
               <div className="total"><dt>Total</dt><dd>{dinheiro(total)}</dd></div>
             </dl>
-            {passo === 1 ? <p className="dica">ou {dinheiro(precos.pixPriceFor(depoisDoCupom) + valorFrete)} no Pix · {parcelas(depoisDoCupom + valorFrete)}</p> : null}
+            {passo === 1 ? <p className="dica">ou {dinheiro(noPix.total + valorFrete)} no Pix · {parcelas(noCartao.total + valorFrete)}</p> : null}
+            {cupom && noPix.ficouDeFora && (passo === 1 || pagamento === "pix") ? (
+              <p className="dica">{noPix.ficouDeFora === "pix" ? "O cupom e o desconto do Pix não somam: no Pix vale o cupom." : "O cupom e o desconto do Pix não somam: no Pix vale o desconto do Pix, que é maior, e o cupom fica guardado para outra compra."}</p>
+            ) : null}
+            {!temErroNasLinhas && temPendencia ? <p className="mensagem-erro" role="alert">Marque a conferência no item acima para continuar.</p> : null}
             {erroGeral ? <p className="mensagem-erro" role="alert">{erroGeral} <a href={linkWhatsApp(loja.whatsapp)} target="_blank" rel="noopener noreferrer">Finalizar pelo WhatsApp</a></p> : null}
             {temErroNasLinhas ? <p className="mensagem-erro" role="alert">Ajuste o item marcado acima para continuar.</p> : null}
             {passo === 1 ? (
-              <button key="continuar" type="button" className="botao botao-cheio botao-bloco botao-grande" disabled={temErroNasLinhas} onClick={() => { if (!frete) { setFreteMsg("Calcule o frete e escolha a entrega para continuar."); document.getElementById("cep-carrinho")?.focus(); return; } setPasso(2); }}>
+              <button key="continuar" type="button" className="botao botao-cheio botao-bloco botao-grande" disabled={temErroNasLinhas || temPendencia} onClick={() => { if (!frete) { setFreteMsg("Calcule o frete e escolha a entrega para continuar."); document.getElementById("cep-carrinho")?.focus(); return; } setPasso(2); }}>
                 {frete ? "Continuar" : <><Icone nome="caminhao" tamanho={20} />Calcule o frete para continuar</>}
               </button>
             ) : (

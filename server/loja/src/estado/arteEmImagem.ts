@@ -3,6 +3,8 @@ const FONTES = [
   { familia: "Fraunces", estilo: "italic", peso: "500", arquivo: "/css/fonts/fraunces-italico-500-latin.woff2" },
   { familia: "Josefin Sans", estilo: "normal", peso: "300 700", arquivo: "/css/fonts/josefin-300-700-latin.woff2" },
   { familia: "Allura", estilo: "normal", peso: "400", arquivo: "/css/fonts/allura-400-latin.woff2" },
+  { familia: "Poppins", estilo: "normal", peso: "600", arquivo: "/css/fonts/poppins-600-latin.woff2" },
+  { familia: "Manrope", estilo: "normal", peso: "200 800", arquivo: "/css/fonts/manrope-200-800-latin.woff2" },
 ];
 
 let fontesEmbutidas: Promise<string> | null = null;

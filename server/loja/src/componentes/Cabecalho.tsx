@@ -14,7 +14,7 @@ function FaixaDoTopo({ loja }: { loja: Loja }) {
     ["Personalização inclusa em todos os produtos", "Personalização inclusa"],
     ["Enviamos para todo o Brasil", "Enviamos para todo o Brasil"],
     ...(loja.retirada ? [["Retire grátis na Asa Norte", "Retire grátis na Asa Norte"] as [string, string]] : []),
-    ["Acima de 10 unidades, valor especial", "Valor especial acima de 10"],
+    ["A partir de 10 unidades, valor especial", "Valor especial a partir de 10"],
   ];
   const [atual, setAtual] = useState(0);
   const [pausada, setPausada] = useState(false);

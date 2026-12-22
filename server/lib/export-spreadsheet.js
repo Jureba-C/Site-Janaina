@@ -212,7 +212,7 @@ function pedidosNaProducao(diasDeProducao) {
   return db.listAllOrders()
     .map(o => ({ o, etapa: etapas.etapaDoPedido(o) }))
     .filter(({ etapa }) => ["aprovar", "produzir", "pronto"].includes(etapa))
-    .map(({ o, etapa }) => ({ o, etapa, prazo: etapas.prazoDoPedido(o.pago_em || o.created_at, diasDeProducao) }))
+    .map(({ o, etapa }) => ({ o, etapa, prazo: etapas.prazoDoPedido(o.pago_em || o.created_at, etapas.diasDeProducaoDoPedido(o, diasDeProducao)) }))
     .sort((a, b) => a.prazo.data.localeCompare(b.prazo.data) || a.o.created_at - b.o.created_at);
 }
 

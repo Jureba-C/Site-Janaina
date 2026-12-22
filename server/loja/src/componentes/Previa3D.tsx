@@ -110,7 +110,7 @@ export default function Previa3D({ peca, config, escolhas, lado, estampa = null,
   const id = useId().replace(/[^a-zA-Z0-9]/g, "");
   const medir = useMedirTexto();
   const cores = coresDaPeca(config, escolhas, aquecida);
-  const tinta = config.molde === "copo" ? "#2E2A28" : cores.tinta;
+  const tinta = cores.tinta;
   const fria = config.magica && !aquecida;
   const { frenteDaArte: area } = geometria(config.molde, config, cores, "frente", id, null);
   const lados: Lado[] = config.personalizacao.verso ? ["frente", "verso"] : ["frente"];

@@ -19,6 +19,8 @@ export const FONTES: Record<string, FonteDaLetra> = {
   cursiva: { familia: "Allura, cursive", peso: 400, estilo: "normal", caixa: "none", espaco: 0, fator: 0.4, escala: 1 },
   classica: { familia: "Fraunces, serif", peso: 500, estilo: "italic", caixa: "none", espaco: 0, fator: 0.52, escala: 0.72 },
   delicada: { familia: "Josefin Sans, sans-serif", peso: 300, estilo: "normal", caixa: "uppercase", espaco: 0.22, fator: 0.62, escala: 0.46 },
+  moderna: { familia: "Poppins, sans-serif", peso: 600, estilo: "normal", caixa: "none", espaco: 0, fator: 0.6, escala: 0.6 },
+  limpa: { familia: "Manrope, sans-serif", peso: 500, estilo: "normal", caixa: "none", espaco: 0.01, fator: 0.56, escala: 0.6 },
 };
 
 let contexto: CanvasRenderingContext2D | null = null;
@@ -66,15 +68,6 @@ function quebrarLinhas(texto: string, fonte: FonteDaLetra, tamanho: number, larg
   return linhas;
 }
 
-function luminancia(hex: string): number {
-  const n = parseInt(hex.slice(1), 16);
-  const canais = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map(c => {
-    const v = c / 255;
-    return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
-  });
-  return 0.2126 * canais[0] + 0.7152 * canais[1] + 0.0722 * canais[2];
-}
-
 function escurecer(hex: string, quanto: number): string {
   const n = parseInt(hex.slice(1), 16);
   const ajusta = (c: number) => Math.max(0, Math.min(255, Math.round(c * (1 - quanto))));
@@ -99,7 +92,7 @@ export function coresDaPeca(config: ConfigProduto, escolhas: Escolhas, aquecida:
     if (grupo.previa === "peca") { peca = opcao.hex; if (!config.corAlca) alca = opcao.hex; }
   }
   if (config.magica && aquecida) { peca = "#FFFFFF"; alca = config.corAlca && config.corAlca !== config.corPeca ? config.corAlca : "#FFFFFF"; }
-  const tinta = luminancia(peca) < 0.25 ? "#F6F1EA" : "#2E2A28";
+  const tinta = config.magica && !aquecida ? regras.tintaPadrao(peca) : regras.tintaDoTexto(config, escolhas);
   return { peca, alca, interior: alca, tinta };
 }
 
@@ -129,14 +122,6 @@ export interface PropsArte {
   aoTocarFoto?: (indice: number, evento: EventoPonteiro<SVGElement>) => void;
   exemplos?: boolean;
   comContorno?: boolean;
-}
-
-function gradeDeFotos(quantidade: number): { colunas: number; linhas: number } {
-  if (quantidade <= 1) return { colunas: 1, linhas: 1 };
-  if (quantidade <= 2) return { colunas: 2, linhas: 1 };
-  if (quantidade <= 4) return { colunas: 2, linhas: 2 };
-  if (quantidade <= 6) return { colunas: 3, linhas: 2 };
-  return { colunas: 4, linhas: 2 };
 }
 
 export function Arte({ config, escolhas, lado, largura, altura, tinta, urlDaFoto, medir, idBase, fotoSelecionada, aoTocarFoto, exemplos = true, comContorno }: PropsArte) {
@@ -197,10 +182,9 @@ export function Arte({ config, escolhas, lado, largura, altura, tinta, urlDaFoto
     const usaFotos = config.personalizacao.fotos.max > 0 && (arteDeFoto || !config.personalizacao.artes.some(a => a === "fotos" || a === "foto"));
     if (usaFotos && (arteDeFoto || fotos.length > 0) && (exemplos || fotos.length > 0)) {
       const quantidade = Math.max(1, fotos.length || (arte === "fotos" ? Math.min(4, config.personalizacao.fotos.max) : 1));
-      const { colunas, linhas } = gradeDeFotos(quantidade);
+      const { colunas, linhas } = regras.gradeDeFotos(quantidade);
       const vao = largura * 0.03;
-      const alturaMax = soFoto ? altura * 0.98 : (pers.nome || campos.nome) ? altura * 0.62 : altura * 0.9;
-      const lado2 = Math.min((largura * (soFoto ? 0.98 : 0.92) - vao * (colunas - 1)) / colunas, (alturaMax - vao * (linhas - 1)) / linhas);
+      const lado2 = regras.ladoDaFoto(config, pers, quantidade, largura, altura);
       const larguraGrade = colunas * lado2 + (colunas - 1) * vao;
       const alturaGrade = linhas * lado2 + (linhas - 1) * vao;
       const circulo = config.personalizacao.fotos.formato !== "quadrado";
@@ -300,7 +284,7 @@ export function Arte({ config, escolhas, lado, largura, altura, tinta, urlDaFoto
   }
 
   const total = partes.reduce((s, p) => s + p.altura, 0) + espaco * Math.max(0, partes.length - 1);
-  const halo = contorno && partes.length ? (tinta === "#F6F1EA" ? "#2E2A28" : "#FFFCF8") : null;
+  const halo = contorno && partes.length ? (regras.tintaClara(tinta) ? "#2E2A28" : "#FFFCF8") : null;
   const posicoes = partes.reduce<number[]>((ys, _parte, i) => [...ys, i === 0 ? -total / 2 : ys[i - 1] + partes[i - 1].altura + espaco], []);
   return (
     <g>
@@ -884,7 +868,7 @@ export function PecaSvg({ config, escolhas, lado, aquecida, urlDaFoto, medir, fo
   const g = geometria(molde, config, cores, lado, idBase, urlDaFotoDoMolde ?? config.moldeFoto?.foto ?? null);
   const area = g.frenteDaArte;
   const mostrarArte = comArte && config.personalizacao.ativa && area.largura > 0 && !(config.magica && !aquecida);
-  const tinta = molde === "copo" ? "#2E2A28" : cores.tinta;
+  const tinta = cores.tinta;
   const arte = mostrarArte ? (
     <Arte config={config} escolhas={escolhas} lado={lado} largura={area.largura} altura={area.altura} tinta={tinta} urlDaFoto={urlDaFoto} medir={medir} idBase={`${idBase}-a`} fotoSelecionada={fotoSelecionada} aoTocarFoto={aoTocarFoto} exemplos={exemplos} comContorno={Boolean(estampa && g.superficie)} />
   ) : null;

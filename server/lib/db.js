@@ -2,6 +2,7 @@ const { DatabaseSync } = require("node:sqlite");
 const path = require("path");
 const crypto = require("crypto");
 const { diasDoFrete } = require("./prazoFrete.js");
+const pricing = require("../js/pricing.js");
 
 const DB_PATH = process.env.DB_PATH || path.join(__dirname, "..", "data.db");
 const db = new DatabaseSync(DB_PATH);
@@ -210,6 +211,8 @@ ensureColumn("orders", "pagamento_aprovado_id", "TEXT");
 ensureColumn("orders", "efeitos_pagamento_em", "INTEGER");
 ensureColumn("orders", "etiqueta_reservada_em", "INTEGER");
 ensureColumn("orders", "arquivado_em", "INTEGER");
+ensureColumn("orders", "regra_desconto", "TEXT");
+ensureColumn("orders", "conciliado_em", "INTEGER");
 db.exec(`
   CREATE TABLE IF NOT EXISTS cupons_reservados (
     codigo    TEXT NOT NULL,
@@ -872,8 +875,8 @@ const stmtInsertOrder = db.prepare(`
   INSERT INTO orders (
     external_reference, user_id, status, items_json, address_json, shipping_json,
     coupon_code, subtotal, discount, pix_discount, promo_discount, payment_method,
-    shipping_price, total, customer_phone, customer_email, created_at, updated_at, customer_phone_indice
-  ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    shipping_price, total, customer_phone, customer_email, created_at, updated_at, customer_phone_indice, regra_desconto
+  ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 `);
 const stmtGetOrderByRef = db.prepare(`SELECT * FROM orders WHERE external_reference = ?`);
 const stmtUpdateOrderStatus = db.prepare(
@@ -937,7 +940,8 @@ function createOrder(order) {
     order.customerEmail ?? null,
     now,
     now,
-    cofre.indiceCego(order.customerPhone ?? null)
+    cofre.indiceCego(order.customerPhone ?? null),
+    order.regraDesconto ?? null
   );
   return getOrderByExternalReference(order.externalReference);
 }
@@ -1039,7 +1043,7 @@ const stmtUpdateOrderDraft = db.prepare(`
   UPDATE orders SET
     items_json = ?, address_json = ?, shipping_json = ?, coupon_code = ?,
     subtotal = ?, discount = ?, pix_discount = ?, promo_discount = ?, shipping_price = ?, total = ?,
-    customer_phone = ?, customer_phone_indice = ?, updated_at = ?
+    customer_phone = ?, customer_phone_indice = ?, regra_desconto = ?, updated_at = ?
   WHERE external_reference = ?
 `);
 function updateOrderDraft(ref, order) {
@@ -1056,6 +1060,7 @@ function updateOrderDraft(ref, order) {
     order.total,
     cofre.cifrar(order.customerPhone ?? null),
     cofre.indiceCego(order.customerPhone ?? null),
+    order.regraDesconto ?? null,
     Date.now(),
     ref
   );
@@ -1160,6 +1165,17 @@ const stmtSoltaEtiqueta = db.prepare(
   `UPDATE orders SET etiqueta_reservada_em = NULL WHERE external_reference = ? AND (melhor_envio_shipment_id IS NULL OR melhor_envio_shipment_id = '')`
 );
 function soltarEtiqueta(ref){ stmtSoltaEtiqueta.run(ref); }
+const DIAS_DE_CONCILIACAO = 10;
+const stmtPedidosParaConciliar = db.prepare(`
+  SELECT external_reference FROM orders
+  WHERE status IN ('pendente', 'em análise', 'recusado') AND created_at < ? AND created_at > ?
+  ORDER BY IFNULL(conciliado_em, 0) ASC, created_at DESC LIMIT ?
+`);
+const stmtMarcaConciliado = db.prepare(`UPDATE orders SET conciliado_em = ? WHERE external_reference = ?`);
+function pedidosParaConciliar(limite, agora = Date.now()){
+  return stmtPedidosParaConciliar.all(agora - 10 * 60000, agora - DIAS_DE_CONCILIACAO * 86400000, limite).map(l => l.external_reference);
+}
+function marcarConciliado(ref, agora = Date.now()){ stmtMarcaConciliado.run(agora, ref); }
 const stmtArquivaPedido = db.prepare(
   `UPDATE orders SET arquivado_em = ?, updated_at = ? WHERE external_reference = ? AND arquivado_em IS NULL`
 );
@@ -2267,6 +2283,36 @@ function freteGratisAcima(){
 function definirFreteGratisAcima(valor){
   gravarEstado("frete_gratis_acima", Number.isFinite(valor) && valor > 0 ? valor : null);
 }
+function regraDeDesconto(){
+  return pricing.regraDeDesconto(lerEstado("regra_desconto")?.valor);
+}
+function definirRegraDeDesconto(regra){
+  gravarEstado("regra_desconto", pricing.regraDeDesconto(regra));
+}
+function categoriasComGabarito(){
+  const valor = lerEstado("gabarito_categorias")?.valor;
+  if(!valor) return null;
+  try { return JSON.parse(valor); } catch { return null; }
+}
+function definirCategoriasComGabarito(slugs){
+  gravarEstado("gabarito_categorias", Array.isArray(slugs) ? JSON.stringify(slugs) : null);
+}
+function liberarLetrasNovas(){
+  if(lerEstado("letras_novas_liberadas")) return 0;
+  let mudados = 0;
+  for(const [tabela, chave] of [["product_overrides", "product_id"], ["custom_products", "id"]]){
+    for(const linha of db.prepare(`SELECT ${chave} AS id, config_json FROM ${tabela} WHERE config_json IS NOT NULL`).all()){
+      let config;
+      try { config = JSON.parse(linha.config_json); } catch { continue; }
+      if([...(config?.personalizacao?.letras || [])].sort().join() !== "classica,cursiva,delicada") continue;
+      config.personalizacao.letras.push("moderna", "limpa");
+      db.prepare(`UPDATE ${tabela} SET config_json = ?, updated_at = ? WHERE ${chave} = ?`).run(JSON.stringify(config), Date.now(), linha.id);
+      mudados++;
+    }
+  }
+  gravarEstado("letras_novas_liberadas", "1");
+  return mudados;
+}
 function definirPrazoDeProducao(dias){
   gravarEstado("prazo_producao", Number.isInteger(dias) && dias > 0 ? dias : null);
 }
@@ -2469,6 +2515,13 @@ module.exports = {
   tentarTravarRodada,
   destravarRodada,
   gravarEstado,
+  regraDeDesconto,
+  definirRegraDeDesconto,
+  categoriasComGabarito,
+  definirCategoriasComGabarito,
+  liberarLetrasNovas,
+  pedidosParaConciliar,
+  marcarConciliado,
   lerEstado,
   catalogVersion,
   enqueueEmail,

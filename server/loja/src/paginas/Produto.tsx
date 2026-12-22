@@ -9,6 +9,7 @@ import { Florzinha } from "../componentes/Marca";
 import { MandarPrevia } from "../componentes/MandarPrevia";
 import { FONTES, PecaSvg, coresDaPeca, descricaoDaPrevia, useMedirTexto, type Lado } from "../componentes/Previa";
 import { CalculoDeFrete } from "../componentes/CalculoDeFrete";
+import { AvisoDeResolucao, CaixaDeAceite, Cuidados, Gabarito } from "../componentes/Conferencia";
 import { ParedeDoEstudio } from "../componentes/Estudio";
 import { corposDaPeca } from "../modelo/formas";
 import { carrinho } from "../estado/carrinho";
@@ -16,11 +17,16 @@ import { nomeGuardado } from "../estado/nome";
 import { enviarFoto, urlDaFotoEnviada, lembrarFotoLocal } from "../estado/fotos";
 import { estampaPropriaPublica, lembrarFotoDaEstampa } from "../estado/estampa-propria";
 import { inclinacao, soltarFaiscas } from "../componentes/efeitos/efeitos";
-import type { Escolhas, EstampaPropria, EstampaPublica, FotoEnviada, IdCampo, Loja, PaginaProduto, Personalizacao, Produto as TipoProduto } from "../tipos";
+import type { ConfigProduto, Escolhas, EstampaPropria, EstampaPublica, FotoDaEstampa, FotoEnviada, IdCampo, Loja, PaginaProduto, Personalizacao, Produto as TipoProduto } from "../tipos";
 
 type Padrao = Extract<EstampaPropria, { tipo: "padrao" }>;
 type AbaDaEstampa = "loja" | "padrao" | "imagem";
 const LIMITE_DA_FOTO = 15 * 1024 * 1024;
+
+interface RiscoAceito {
+  aceitas: string[];
+  aceitar: (ids: string[], sim: boolean) => void;
+}
 
 const Previa3D = lazy(() => import("../componentes/Previa3D"));
 
@@ -60,13 +66,13 @@ function Passo({ numero }: { numero?: number }) {
   return numero ? <span className="passo-numero" aria-hidden="true">{numero}</span> : null;
 }
 
-async function prepararFoto(arquivo: File | undefined): Promise<{ id: string; chave: string; arquivo: File }> {
+async function prepararFoto(arquivo: File | undefined): Promise<{ foto: FotoDaEstampa; arquivo: File }> {
   if (!arquivo) throw new Error("");
   if (!arquivo.type.startsWith("image/")) throw new Error(`"${arquivo.name}" não é uma imagem.`);
   if (arquivo.size > LIMITE_DA_FOTO) throw new Error(`"${arquivo.name}" passa de 15 MB.`);
-  const enviada = await enviarFoto(arquivo);
-  lembrarFotoLocal(enviada.id, arquivo);
-  return { ...enviada, arquivo };
+  const foto = await enviarFoto(arquivo);
+  lembrarFotoLocal(foto.id, arquivo);
+  return { foto, arquivo };
 }
 
 function Paleta({ rotulo, valor, mudar }: { rotulo: string; valor: string; mudar: (hex: string) => void }) {
@@ -97,8 +103,8 @@ function MontadorDePadrao({ valor, mudar }: { valor: Padrao; mudar: (p: Partial<
     setEnviando(true);
     try {
       const enviada = await prepararFoto(arquivo);
-      await lembrarFotoDaEstampa(enviada.id, enviada.arquivo);
-      mudar({ motivo: "foto", foto: { id: enviada.id, chave: enviada.chave } });
+      await lembrarFotoDaEstampa(enviada.foto.id, enviada.arquivo);
+      mudar({ motivo: "foto", foto: enviada.foto });
     } catch (e) {
       if (e instanceof Error && e.message) setErro(e.message);
     } finally {
@@ -157,7 +163,7 @@ function EnvioDaImagem({ produto, escolhas, aoEscolher }: { produto: TipoProduto
     setEnviando(true);
     try {
       const enviada = await prepararFoto(arquivo);
-      aoEscolher({ tipo: "imagem", foto: { id: enviada.id, chave: enviada.chave } });
+      aoEscolher({ tipo: "imagem", foto: enviada.foto });
     } catch (e) {
       if (e instanceof Error && e.message) setErro(e.message);
     } finally {
@@ -183,7 +189,7 @@ function EnvioDaImagem({ produto, escolhas, aoEscolher }: { produto: TipoProduto
   );
 }
 
-function SeletorDeEstampa({ produto, escolhas, aoEscolher, aoEscolherPropria, numero }: { produto: TipoProduto; escolhas: Escolhas; aoEscolher: (id: string | undefined) => void; aoEscolherPropria: (e: EstampaPropria | undefined) => void; numero?: number }) {
+function SeletorDeEstampa({ produto, escolhas, aoEscolher, aoEscolherPropria, risco, numero }: { produto: TipoProduto; risco: RiscoAceito; escolhas: Escolhas; aoEscolher: (id: string | undefined) => void; aoEscolherPropria: (e: EstampaPropria | undefined) => void; numero?: number }) {
   const lista = produto.estampasDisponiveis || [];
   const permitida = regras.estampaPropriaPermitida(produto.config);
   const propria = escolhas.personalizacao.estampaPropria;
@@ -248,6 +254,7 @@ function SeletorDeEstampa({ produto, escolhas, aoEscolher, aoEscolherPropria, nu
       ) : null}
       {atual === "padrao" ? <MontadorDePadrao valor={padrao} mudar={p => aoEscolherPropria({ ...padrao, ...p })} /> : null}
       {atual === "imagem" ? <EnvioDaImagem produto={produto} escolhas={escolhas} aoEscolher={aoEscolherPropria} /> : null}
+      {atual !== "loja" ? <AvisoDeResolucao config={produto.config} escolhas={escolhas} onde="estampa" {...risco} /> : null}
       {atual !== "loja" && propria && !obrigatoria ? (
         <button type="button" className="botao-link tirar-estampa" onClick={() => aoEscolherPropria(undefined)}>Tirar a estampa</button>
       ) : null}
@@ -298,8 +305,9 @@ function MiniPrevia({ produto, escolhas, lado, aquecida }: { produto: TipoProdut
   );
 }
 
-function Galeria({ produto, escolhas, lado, setLado, aquecida, setAquecida, fotoSelecionada, aoTocarFoto }: {
+function Galeria({ produto, comGuias, escolhas, lado, setLado, aquecida, setAquecida, fotoSelecionada, aoTocarFoto }: {
   produto: TipoProduto;
+  comGuias: boolean;
   escolhas: Escolhas;
   lado: Lado;
   setLado: (l: Lado) => void;
@@ -382,6 +390,7 @@ function Galeria({ produto, escolhas, lado, setLado, aquecida, setAquecida, foto
           {config.personalizacao.ativa ? <p className="galeria-nota">{modo3d ? "Arraste a peça para girar." : "Prévia ilustrativa. A Janaina ajusta a arte à mão."}</p> : null}
         </div>
       ) : null}
+      {!mostrandoFoto && comGuias ? <Gabarito config={config} escolhas={escolhas} estampa={estampa} /> : null}
       {(temPrevia ? 1 : 0) + produto.fotos.length > 1 ? (
         <div className="galeria-miniaturas" role="group" aria-label="Fotos do produto">
           {temPrevia ? (
@@ -401,12 +410,12 @@ function Galeria({ produto, escolhas, lado, setLado, aquecida, setAquecida, foto
 function CampoDeTexto({ id, campo, valor, aoMudar, multilinha = false }: { id: IdCampo; campo: { rotulo: string; limite: number; obrigatorio: boolean }; valor: string; aoMudar: (v: string) => void; multilinha?: boolean }) {
   const passou = valor.length > campo.limite;
   const ajuda = `${id}-ajuda`;
-  const exemplos: Record<IdCampo, string> = { nome: "Ex.: Madrinha Lara", frase: "Ex.: obrigada por tanto amor", data: "Ex.: 12.04.2027", observacoes: "Cores, ideias, detalhes da arte…" };
+  const exemplos: Record<IdCampo, string> = { nome: "Ex.: Madrinha Lara", frase: "Ex.: obrigada por tanto amor", data: "Ex.: 12.04.2027", observacoes: "Ex.: tirar o fundo da foto, centralizar o nome" };
   return (
     <div className={`campo campo-personalizacao${multilinha ? " campo-largo" : ""}`}>
       <label htmlFor={`pers-${id}`}>{campo.rotulo}{campo.obrigatorio ? <span className="obrigatorio"> (obrigatório)</span> : null}</label>
       {multilinha ? (
-        <textarea id={`pers-${id}`} value={valor} rows={3} placeholder={exemplos[id]} aria-describedby={ajuda} aria-invalid={passou} onChange={e => aoMudar(e.target.value)} />
+        <textarea id={`pers-${id}`} value={valor} rows={2} placeholder={exemplos[id]} aria-describedby={ajuda} aria-invalid={passou} onChange={e => aoMudar(e.target.value)} />
       ) : (
         <input id={`pers-${id}`} type="text" value={valor} placeholder={exemplos[id]} aria-describedby={ajuda} aria-invalid={passou} onChange={e => aoMudar(e.target.value)} />
       )}
@@ -443,7 +452,7 @@ function EnvioDeFotos({ produto, fotos, setFotos, selecionada, setSelecionada }:
       try {
         const enviada = await enviarFoto(arquivo);
         lembrarFotoLocal(enviada.id, arquivo);
-        const nova: FotoEnviada = { id: enviada.id, chave: enviada.chave, x: 0, y: 0, zoom: 1 };
+        const nova: FotoEnviada = { ...enviada, x: 0, y: 0, zoom: 1 };
         setFotos([...atual.current, nova]);
         setSelecionada(atual.current.length);
       } catch (e) {
@@ -509,8 +518,9 @@ function EnvioDeFotos({ produto, fotos, setFotos, selecionada, setSelecionada }:
   );
 }
 
-function Personalizar({ produto, escolhas, mudar, fotoSelecionada, setFotoSelecionada, setLado, aoEscolherEstampa, aoEscolherPropria }: {
+function Personalizar({ produto, escolhas, mudar, fotoSelecionada, setFotoSelecionada, setLado, aoEscolherEstampa, aoEscolherPropria, risco }: {
   produto: TipoProduto;
+  risco: RiscoAceito;
   escolhas: Escolhas;
   mudar: (p: Partial<Personalizacao>) => void;
   fotoSelecionada: number;
@@ -531,11 +541,14 @@ function Personalizar({ produto, escolhas, mudar, fotoSelecionada, setFotoSeleci
   const numeroArte = pers.artes.length > 1 ? ++passo : undefined;
   const numeroTexto = temTexto ? ++passo : undefined;
   const numeroLetra = pers.letras.length > 1 ? ++passo : undefined;
+  const cores = regras.coresDoTexto(produto.config, escolhas);
+  const numeroCor = cores.length > 1 && !soFoto ? ++passo : undefined;
+  const corAtual = cores.find(c => c.id === p.corTexto);
   const numerar = passo > 1;
   return (
     <div className="caixa-personalizar">
       <h2>Personalize {produto.config.molde === "caneca" ? "a sua" : "do seu jeito"}</h2>
-      <SeletorDeEstampa produto={produto} escolhas={escolhas} aoEscolher={aoEscolherEstampa} aoEscolherPropria={aoEscolherPropria} numero={numerar ? numeroEstampa : undefined} />
+      <SeletorDeEstampa produto={produto} escolhas={escolhas} aoEscolher={aoEscolherEstampa} aoEscolherPropria={aoEscolherPropria} risco={risco} numero={numerar ? numeroEstampa : undefined} />
       {pers.artes.length > 1 ? (
         <fieldset className="grupo-escolha">
           <legend><Passo numero={numerar ? numeroArte : undefined} />Arte: <span>{regras.nomeDaArte(p.arte || pers.artes[0])}</span></legend>
@@ -572,7 +585,7 @@ function Personalizar({ produto, escolhas, mudar, fotoSelecionada, setFotoSeleci
               const f = FONTES[id];
               return (
                 <button key={id} type="button" aria-pressed={p.letra === id} className={`letra${p.letra === id ? " ativo" : ""}`} onClick={() => mudar({ letra: id })}>
-                  <span style={{ fontFamily: f.familia, fontWeight: f.peso, fontStyle: f.estilo, textTransform: f.caixa, letterSpacing: `${f.espaco}em`, fontSize: id === "cursiva" ? 30 : id === "classica" ? 22 : 15 }}>{(p.nome || "").trim().split(/\s+/).pop() || "Lara"}</span>
+                  <span style={{ fontFamily: f.familia, fontWeight: f.peso, fontStyle: f.estilo, textTransform: f.caixa, letterSpacing: `${f.espaco}em`, fontSize: id === "cursiva" ? 30 : id === "classica" ? 22 : id === "delicada" ? 15 : 19 }}>{(p.nome || "").trim().split(/\s+/).pop() || "Lara"}</span>
                   <span className="letra-nome">{regras.nomeDaLetra(id)}</span>
                 </button>
               );
@@ -580,9 +593,26 @@ function Personalizar({ produto, escolhas, mudar, fotoSelecionada, setFotoSeleci
           </div>
         </fieldset>
       ) : null}
+      {numeroCor ? (
+        <fieldset className="grupo-escolha">
+          <legend><Passo numero={numerar ? numeroCor : undefined} />Cor do texto: <span>{corAtual?.nome ?? "automática"}</span></legend>
+          <div className="cores">
+            <button type="button" className={`cor cor-automatica${corAtual ? "" : " ativo"}`} aria-pressed={!corAtual} aria-label="Automática, a que mais aparece nesta peça" title="Automática" onClick={() => mudar({ corTexto: undefined })}>
+              <span style={{ background: regras.tintaDoTexto(produto.config, { ...escolhas, personalizacao: {} }) }}>A</span>
+            </button>
+            {cores.map(c => (
+              <button key={c.id} type="button" className={`cor${corAtual?.id === c.id ? " ativo" : ""}`} aria-pressed={corAtual?.id === c.id} aria-label={c.nome} title={c.nome} onClick={() => mudar({ corTexto: c.id })}>
+                <span style={{ background: c.hex }} />
+              </button>
+            ))}
+          </div>
+          <p className="dica">Só aparecem as cores que dão boa leitura nesta peça.{corAtual?.id === "dourado" ? " O dourado é impresso em tom chapado, sem brilho de metal." : ""}</p>
+        </fieldset>
+      ) : null}
       {usaFotos(produto, escolhas) ? (
         <EnvioDeFotos produto={produto} fotos={p.fotos || []} setFotos={fotos => mudar({ fotos })} selecionada={fotoSelecionada} setSelecionada={setFotoSelecionada} />
       ) : null}
+      {usaFotos(produto, escolhas) ? <AvisoDeResolucao config={produto.config} escolhas={escolhas} onde="foto" {...risco} /> : null}
       {campos.observacoes ? <CampoDeTexto id="observacoes" campo={campos.observacoes} valor={p.observacoes || ""} aoMudar={v => mudar({ observacoes: v })} multilinha /> : null}
       <label className="marcar">
         <input type="checkbox" checked={p.aprovarWhatsApp !== false} onChange={e => mudar({ aprovarWhatsApp: e.target.checked })} />
@@ -597,17 +627,29 @@ function Avisos({ loja, produto }: { loja: Loja; produto: TipoProduto }) {
     <ul className="avisos-produto">
       {produto.config.personalizacao.ativa ? <li><Icone nome="lapis" tamanho={20} /><span><strong>Personalização inclusa</strong> no valor: nome, frase, arte ou fotos.</span></li> : null}
       <li><Icone nome="relogio" tamanho={20} />{loja.prazoProducao ? (
-        <span><strong>Prazo de produção:</strong> {`${loja.prazoProducao} ${loja.prazoProducao === 1 ? "dia útil" : "dias úteis"}`} + frete.</span>
+        <span><strong>Produção:</strong> {`${loja.prazoProducao} ${loja.prazoProducao === 1 ? "dia útil" : "dias úteis"}`}. O prazo do frete começa a contar depois que a peça fica pronta.</span>
       ) : (
-        <span><strong>Prazo de produção</strong> <a href={linkWhatsApp(loja.whatsapp, `Olá! Qual o prazo de produção de ${produto.nome}?`)} target="_blank" rel="noopener noreferrer">combinado pelo WhatsApp</a>, mais o frete.</span>
+        <span><strong>Prazo de produção</strong> <a href={linkWhatsApp(loja.whatsapp, `Olá! Qual o prazo de produção de ${produto.nome}?`)} target="_blank" rel="noopener noreferrer">combinado pelo WhatsApp</a>. O prazo do frete começa a contar depois que a peça fica pronta.</span>
       )}</li>
-      <li><Icone nome="caixas" tamanho={20} /><span>Acima de 10 unidades, <a href={linkWhatsApp(loja.whatsapp, `Olá! Quero mais de 10 unidades de ${produto.nome}.`)} target="_blank" rel="noopener noreferrer">condições especiais no WhatsApp</a>.</span></li>
+      <li><Icone nome="caixas" tamanho={20} /><span>A partir de {regras.QTD_CONDICAO_ESPECIAL} unidades, <a href={linkWhatsApp(loja.whatsapp, `Olá! Quero ${regras.QTD_CONDICAO_ESPECIAL} unidades ou mais de ${produto.nome}.`)} target="_blank" rel="noopener noreferrer">condições especiais no WhatsApp</a>.</span></li>
       {produto.config.aviso === "ultimas" ? <li className="aviso-ultimas"><Icone nome="alerta" tamanho={20} /><span><strong>Últimas unidades.</strong> Confirme a disponibilidade com a Janaina se for para uma data especial.</span></li> : null}
     </ul>
   );
 }
 
 const ESTAMPAS_DE_INICIO = 11;
+
+function temGuias(produto: TipoProduto, loja: Loja): boolean {
+  const { molde, categorias } = produto.config;
+  if (["flor", "nenhum"].includes(molde) || !regras.precisaDeAceite(produto.config)) return false;
+  return !loja.gabaritoEm || categorias.some(c => loja.gabaritoEm?.includes(c));
+}
+
+function comCorQueAparece(config: ConfigProduto, escolhas: Escolhas): Escolhas {
+  const { corTexto } = escolhas.personalizacao;
+  if (!corTexto || regras.coresDoTexto(config, escolhas).some(c => c.id === corTexto)) return escolhas;
+  return { ...escolhas, personalizacao: { ...escolhas.personalizacao, corTexto: undefined } };
+}
 
 export function Produto({ pagina, loja }: { pagina: PaginaProduto; loja: Loja }) {
   const produto = pagina.produto;
@@ -630,7 +672,16 @@ export function Produto({ pagina, loja }: { pagina: PaginaProduto; loja: Loja })
     caixaDeErros.current?.scrollIntoView({ block: "center" });
   }, [erros]);
 
-  useEffect(() => { setErros([]); }, [escolhas, qtd]);
+  const [conferido, setConferido] = useState("");
+  const [aceitas, setAceitas] = useState<string[]>([]);
+  useEffect(() => { setErros([]); }, [escolhas, qtd, conferido, aceitas]);
+
+  const paraConferir = JSON.stringify([escolhas.variacoes, { ...escolhas.personalizacao, observacoes: undefined, aprovarWhatsApp: undefined }]);
+  const parada = regras.combinacaoParada(config, escolhas);
+  const risco: RiscoAceito = {
+    aceitas,
+    aceitar: (ids, sim) => setAceitas(atuais => [...atuais.filter(id => !ids.includes(id)), ...(sim ? ids : [])]),
+  };
 
   useEffect(() => {
     const cor = new URLSearchParams(window.location.search).get("cor");
@@ -697,9 +748,19 @@ export function Produto({ pagina, loja }: { pagina: PaginaProduto; loja: Loja })
 
   async function adicionar() {
     if (adicionando.current) return;
-    const resultado = validarEscolhas(produto, escolhas, qtd);
-    if (!resultado.ok) {
-      setErros(resultado.erros);
+    const riscos = regras.qualidadeDasFotos(config, escolhas).filter(q => q.nivel === "risco");
+    const aceitouRisco = riscos.length > 0 && riscos.every(q => aceitas.includes(q.id));
+    const resultado = validarEscolhas(produto, {
+      ...escolhas,
+      personalizacao: { ...escolhas.personalizacao, aceite: conferido === paraConferir ? regras.VERSAO_DOS_TERMOS : undefined, aceiteResolucao: aceitouRisco || undefined },
+    }, qtd);
+    const faltas = [
+      ...resultado.erros,
+      ...(riscos.length && !aceitouRisco ? ["Uma das imagens tem resolução baixa. Troque a imagem ou marque que quer imprimir assim mesmo."] : []),
+      ...(regras.faltaAceite(config, resultado.escolhas) ? ["Marque que você conferiu a ortografia, as cores, o enquadramento e a regra de troca."] : []),
+    ];
+    if (faltas.length) {
+      setErros(faltas);
       return;
     }
     adicionando.current = true;
@@ -745,7 +806,7 @@ export function Produto({ pagina, loja }: { pagina: PaginaProduto; loja: Loja })
       </nav>
 
       <div className="produto-grade">
-        <Galeria produto={produto} escolhas={escolhas} lado={lado} setLado={setLado} aquecida={aquecida} setAquecida={setAquecida} fotoSelecionada={fotoSelecionada} aoTocarFoto={podeArrastar ? aoTocarFoto : undefined} />
+        <Galeria produto={produto} comGuias={temGuias(produto, loja)} escolhas={escolhas} lado={lado} setLado={setLado} aquecida={aquecida} setAquecida={setAquecida} fotoSelecionada={fotoSelecionada} aoTocarFoto={podeArrastar ? aoTocarFoto : undefined} />
         {config.personalizacao.ativa && config.molde !== "nenhum" ? <MiniPrevia produto={produto} escolhas={escolhas} lado={lado} aquecida={aquecida} /> : null}
 
         <div className="produto-info">
@@ -770,15 +831,16 @@ export function Produto({ pagina, loja }: { pagina: PaginaProduto; loja: Loja })
                 <div className={comCor ? "cores" : "chips"}>
                   {grupo.opcoes.map(o => {
                     const ativo = escolhas.variacoes[grupo.id] === o.id;
-                    const rotulo = `${o.nome}${o.preco ? ` (${o.preco > 0 ? "+" : ""}${dinheiro(o.preco)})` : ""}${o.esgotado ? " — esgotado" : ""}`;
-                    const aoEscolher = () => setEscolhas(e => ({ ...e, variacoes: { ...e.variacoes, [grupo.id]: o.id } }));
+                    const semEstoque = o.esgotado || Boolean(regras.combinacaoParada(config, { variacoes: { ...escolhas.variacoes, [grupo.id]: o.id }, adicionais: [], personalizacao: {} }));
+                    const rotulo = `${o.nome}${o.preco ? ` (${o.preco > 0 ? "+" : ""}${dinheiro(o.preco)})` : ""}${semEstoque ? ", esgotado" : ""}`;
+                    const aoEscolher = () => setEscolhas(e => comCorQueAparece(config, { ...e, variacoes: { ...e.variacoes, [grupo.id]: o.id } }));
                     return comCor ? (
-                      <button key={o.id} type="button" className={`cor${ativo ? " ativo" : ""}`} aria-pressed={ativo} aria-label={rotulo} title={rotulo} disabled={o.esgotado} onClick={aoEscolher}>
+                      <button key={o.id} type="button" className={`cor${ativo ? " ativo" : ""}${semEstoque ? " parada" : ""}`} aria-pressed={ativo} aria-label={rotulo} title={rotulo} disabled={o.esgotado} onClick={aoEscolher}>
                         <span style={{ background: o.hex }} />
                       </button>
                     ) : (
-                      <button key={o.id} type="button" className={`chip${ativo ? " ativo" : ""}`} aria-pressed={ativo} disabled={o.esgotado} onClick={aoEscolher}>
-                        {o.nome}{o.preco ? <small> {o.preco > 0 ? "+" : ""}{dinheiro(o.preco)}</small> : null}{o.esgotado ? <small> esgotado</small> : null}
+                      <button key={o.id} type="button" className={`chip${ativo ? " ativo" : ""}${semEstoque ? " parada" : ""}`} aria-pressed={ativo} disabled={o.esgotado} onClick={aoEscolher}>
+                        {o.nome}{o.preco ? <small> {o.preco > 0 ? "+" : ""}{dinheiro(o.preco)}</small> : null}{semEstoque ? <small> esgotado</small> : null}
                       </button>
                     );
                   })}
@@ -788,18 +850,21 @@ export function Produto({ pagina, loja }: { pagina: PaginaProduto; loja: Loja })
           })}
 
           {config.personalizacao.ativa ? (
-            <Personalizar produto={produto} escolhas={escolhas} mudar={mudarPers} fotoSelecionada={fotoSelecionada} setFotoSelecionada={setFotoSelecionada} setLado={setLado} aoEscolherEstampa={escolherEstampa} aoEscolherPropria={escolherPropria} />
+            <Personalizar produto={produto} escolhas={escolhas} mudar={mudarPers} fotoSelecionada={fotoSelecionada} setFotoSelecionada={setFotoSelecionada} setLado={setLado} aoEscolherEstampa={escolherEstampa} aoEscolherPropria={escolherPropria} risco={risco} />
           ) : (
-            <SeletorDeEstampa produto={produto} escolhas={escolhas} aoEscolher={escolherEstampa} aoEscolherPropria={escolherPropria} />
+            <SeletorDeEstampa produto={produto} escolhas={escolhas} aoEscolher={escolherEstampa} aoEscolherPropria={escolherPropria} risco={risco} />
           )}
 
-          {config.adicionais.map(a => (
+          {config.adicionais.map(a => {
+            const semEstoque = a.esgotado || (!escolhas.adicionais.includes(a.id) && Boolean(regras.combinacaoParada(config, { ...escolhas, adicionais: [...escolhas.adicionais, a.id] })));
+            return (
             <label key={a.id} className="marcar marcar-adicional">
-              <input type="checkbox" disabled={a.esgotado} checked={escolhas.adicionais.includes(a.id)} onChange={e => setEscolhas(es => ({ ...es, adicionais: e.target.checked ? [...es.adicionais, a.id] : es.adicionais.filter(x => x !== a.id) }))} />
+              <input type="checkbox" disabled={semEstoque} checked={escolhas.adicionais.includes(a.id)} onChange={e => setEscolhas(es => ({ ...es, adicionais: e.target.checked ? [...es.adicionais, a.id] : es.adicionais.filter(x => x !== a.id) }))} />
               <span className="adicional-nome">Adicionar <strong>{a.nome.toLowerCase()}</strong></span>
-              <span className="adicional-preco">+ {dinheiro(a.preco)}</span>
+              <span className="adicional-preco">{semEstoque ? "esgotado" : `+ ${dinheiro(a.preco)}`}</span>
             </label>
-          ))}
+            );
+          })}
 
           {config.personalizacao.ativa ? (
             <a className="link-exclusiva" href={linkWhatsApp(loja.whatsapp, `Olá, ${loja.responsavel}! Quero uma arte 100% exclusiva para: ${produto.nome}.`)} target="_blank" rel="noopener noreferrer">
@@ -807,15 +872,24 @@ export function Produto({ pagina, loja }: { pagina: PaginaProduto; loja: Loja })
             </a>
           ) : null}
 
+          {parada ? <p className="mensagem-erro" role="alert">{regras.avisoDaCombinacao(config, parada)} Escolha outra opção para continuar.</p> : null}
+          {erros.length ? (
+            <div className="mensagem-erro" role="alert" tabIndex={-1} ref={caixaDeErros}>
+              <strong>Falta pouco:</strong>
+              <ul>{erros.map(e => <li key={e}>{e}</li>)}</ul>
+            </div>
+          ) : null}
+          {regras.precisaDeAceite(config) && !produto.esgotado ? <CaixaDeAceite marcado={conferido === paraConferir} mudar={sim => setConferido(sim ? paraConferir : "")} /> : null}
+
           <div className="comprar">
             <div className="quantidade" role="group" aria-label="Quantidade">
               <button type="button" onClick={() => setQtd(q => Math.max(qtdMinima, q - 1))} aria-label="Diminuir quantidade" disabled={qtd <= qtdMinima}><Icone nome="menos" tamanho={20} /></button>
               <span aria-live="polite">{qtd}</span>
               <button type="button" onClick={() => setQtd(q => Math.min(regras.QTD_MAXIMA, q + 1))} aria-label="Aumentar quantidade" disabled={qtd >= regras.QTD_MAXIMA}><Icone nome="mais" tamanho={20} /></button>
             </div>
-            <button type="button" className={`botao botao-cheio botao-comprar${adicionado ? " feito" : ""}`} onClick={e => { soltarFaiscas(e); adicionar(); }} disabled={produto.esgotado}>
+            <button type="button" className={`botao botao-cheio botao-comprar${adicionado ? " feito" : ""}`} onClick={e => { soltarFaiscas(e); adicionar(); }} disabled={produto.esgotado || Boolean(parada)}>
               <Icone nome={adicionado ? "check" : "sacola"} tamanho={20} traco={1.8} />
-              {produto.esgotado ? "Esgotado" : adicionado ? <><span className="so-largo">Adicionado ao carrinho</span><span className="so-curto">Adicionado</span></> : <><span className="so-largo">Adicionar ao carrinho · {dinheiro(total)}</span><span className="so-curto">Adicionar · {dinheiro(total)}</span></>}
+              {produto.esgotado || parada ? "Esgotado" : adicionado ? <><span className="so-largo">Adicionado ao carrinho</span><span className="so-curto">Adicionado</span></> : <><span className="so-largo">Adicionar ao carrinho · {dinheiro(total)}</span><span className="so-curto">Adicionar · {dinheiro(total)}</span></>}
             </button>
           </div>
           {config.personalizacao.ativa && config.molde !== "nenhum" ? <MandarPrevia produto={produto} escolhas={escolhas} lado={lado} estampa={estampaDe(produto, escolhas)} loja={loja} /> : null}
@@ -832,16 +906,10 @@ export function Produto({ pagina, loja }: { pagina: PaginaProduto; loja: Loja })
             <li><Icone nome="cadeado" tamanho={18} /><span>Pagamento seguro pelo <strong>Mercado Pago</strong></span></li>
           </ul>
           {qtdMinima > 1 ? <p className="dica">Pedido mínimo de {qtdMinima} unidades.</p> : null}
-          {qtd > regras.QTD_CONDICAO_ESPECIAL ? (
+          {qtd >= regras.QTD_CONDICAO_ESPECIAL ? (
             <p className="aviso-quantidade">
-              Mais de 10 unidades? A {loja.responsavel} faz <a href={linkWhatsApp(loja.whatsapp, `Olá! Quero ${qtd} unidades de ${produto.nome}.`)} target="_blank" rel="noopener noreferrer">condições especiais pelo WhatsApp</a>.
+              {regras.QTD_CONDICAO_ESPECIAL} unidades ou mais? A {loja.responsavel} faz <a href={linkWhatsApp(loja.whatsapp, `Olá! Quero ${qtd} unidades de ${produto.nome}.`)} target="_blank" rel="noopener noreferrer">condições especiais pelo WhatsApp</a>.
             </p>
-          ) : null}
-          {erros.length ? (
-            <div className="mensagem-erro" role="alert" tabIndex={-1} ref={caixaDeErros}>
-              <strong>Falta pouco:</strong>
-              <ul>{erros.map(e => <li key={e}>{e}</li>)}</ul>
-            </div>
           ) : null}
 
           <CalculoDeFrete itens={[{ id: produto.id, qty: qtd }]} retirada={loja.retirada} />
@@ -861,7 +929,7 @@ export function Produto({ pagina, loja }: { pagina: PaginaProduto; loja: Loja })
           </div>
           <div className="cartao-texto">
             <h3>Cuidados</h3>
-            <p>{config.cuidados || "[orientações de lavagem e uso da Janaina]"}</p>
+            <Cuidados nome={produto.nome} config={config} escolhas={escolhas} />
           </div>
         </div>
       </section>

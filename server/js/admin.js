@@ -1398,6 +1398,44 @@
     }
   });
 
+  let regrasDeDesconto = [];
+
+  function explicarRegraDeDesconto(){
+    document.getElementById("regraDescontoMsg").textContent = regrasDeDesconto.find(r => r.id === document.getElementById("regraDesconto").value)?.explicacao || "";
+  }
+
+  function renderRegrasDaLoja(dados){
+    regrasDeDesconto = Array.isArray(dados.regrasDeDesconto) ? dados.regrasDeDesconto : [];
+    document.getElementById("regraDesconto").innerHTML = regrasDeDesconto.map(r => `<option value="${escapeHTML(r.id)}"${r.id === dados.regraDesconto ? " selected" : ""}>${escapeHTML(r.nome)}</option>`).join("");
+    explicarRegraDeDesconto();
+    document.getElementById("gabaritoLista").innerHTML = currentCategories.map(c => `<label class="al-check"><input type="checkbox" value="${escapeHTML(c.slug)}"${!dados.gabaritoEm || dados.gabaritoEm.includes(c.slug) ? " checked" : ""}> ${escapeHTML(c.label)}</label>`).join("");
+  }
+
+  async function salvarRegraDaLoja(caminho, corpo, aviso, textoSalvo){
+    aviso.textContent = "Salvando…";
+    try{
+      const res = await fetchWithTimeout(`/api/admin/${caminho}`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(corpo) });
+      const data = await res.json().catch(() => ({}));
+      if(!res.ok) throw new Error(data.error || "Não foi possível salvar.");
+      aviso.textContent = textoSalvo;
+    }catch(err){
+      aviso.textContent = err.message;
+    }
+  }
+
+  document.getElementById("regraDesconto").addEventListener("change", explicarRegraDeDesconto);
+  document.getElementById("regraDescontoForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const campo = document.getElementById("regraDesconto");
+    salvarRegraDaLoja("regra-desconto", { regra: campo.value }, document.getElementById("regraDescontoMsg"), `Salvo: ${campo.selectedOptions[0]?.textContent || ""}.`);
+  });
+  document.getElementById("gabaritoForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const caixas = [...document.querySelectorAll("#gabaritoLista input")];
+    const marcadas = caixas.filter(c => c.checked).map(c => c.value);
+    salvarRegraDaLoja("gabarito-categorias", { categorias: marcadas.length === caixas.length ? null : marcadas }, document.getElementById("gabaritoMsg"), "Salvo na loja.");
+  });
+
   const addProductModalEl = document.getElementById("addProductModal");
   const addProductModal = new bootstrap.Modal(addProductModalEl);
   const addProductForm = document.getElementById("addProductForm");
@@ -2761,6 +2799,7 @@
       window.ArteAdminEstampas?.carregar().catch(() => {});
       const freteInput = document.getElementById("freteGratis");
       if(freteInput) freteInput.value = productsData.freteGratisAcima || "";
+      renderRegrasDaLoja(productsData);
       renderStats(ordersData.stats || { totalRevenue: 0, totalOrders: 0 });
       renderSalesChart(orders);
       renderCategoryChart(orders, products);

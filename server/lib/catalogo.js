@@ -17,6 +17,8 @@ const CORES_ALCA = [
 ];
 
 const CUIDADOS_PORCELANA = "Pode ir ao micro-ondas e à lava-louças com sabão neutro. Evite esponja abrasiva na arte. A cor pode variar um pouco da tela.";
+const CUIDADOS_METALIZADA = "Lave à mão, com esponja macia. Não vai ao micro-ondas nem à lava-louças, por causa do acabamento metalizado.";
+const CUIDADOS_A_CONFIRMAR = "Lave à mão, com esponja macia. Micro-ondas: confirme com a Janaina antes de usar.";
 const CUIDADOS_MAGICA = "Lave à mão, sem esponja abrasiva. Não use no micro-ondas nem na lava-louças, para a arte continuar aparecendo com o calor.";
 const CUIDADOS_VIDRO = "Lave à mão, com esponja macia. Não vai ao micro-ondas.";
 const CUIDADOS_GARRAFA = "Lave à mão, com esponja macia e sabão neutro. Não vai ao micro-ondas, ao freezer nem à lava-louças.";
@@ -27,9 +29,9 @@ const PERSONALIZACAO_PECA = {
     nome: { ativo: true, obrigatorio: false, limite: 20, rotulo: "Nome na frente" },
     frase: { ativo: true, obrigatorio: false, limite: 60, rotulo: "Frase no verso" },
     data: { ativo: true, obrigatorio: false, limite: 20, rotulo: "Data" },
-    observacoes: { ativo: true, obrigatorio: false, limite: 300, rotulo: "Observações para a Janaina" },
+    observacoes: { ativo: true, obrigatorio: false, limite: 240, rotulo: "Observações para a Janaina" },
   },
-  letras: ["cursiva", "classica", "delicada"],
+  letras: regras.LETRAS.map(l => l.id),
   artes: ["nome", "flor", "brasilia", "fotos", "foto"],
   fotos: { min: 0, max: 8, formato: "circulo" },
   verso: true,
@@ -41,7 +43,7 @@ const PERSONALIZACAO_PLANA = {
     nome: { ativo: true, obrigatorio: false, limite: 30, rotulo: "Nome" },
     frase: { ativo: true, obrigatorio: false, limite: 80, rotulo: "Frase" },
     data: { ativo: true, obrigatorio: false, limite: 20, rotulo: "Data" },
-    observacoes: { ativo: true, obrigatorio: false, limite: 300, rotulo: "Observações para a Janaina" },
+    observacoes: { ativo: true, obrigatorio: false, limite: 240, rotulo: "Observações para a Janaina" },
   },
   fotos: { min: 0, max: 8, formato: "quadrado" },
   verso: false,
@@ -51,9 +53,9 @@ const PERSONALIZACAO_SO_NOME = {
   ativa: true,
   campos: {
     nome: { ativo: true, obrigatorio: false, limite: 30, rotulo: "Nome ou frase" },
-    observacoes: { ativo: true, obrigatorio: false, limite: 300, rotulo: "Observações para a Janaina" },
+    observacoes: { ativo: true, obrigatorio: false, limite: 240, rotulo: "Observações para a Janaina" },
   },
-  letras: ["cursiva", "classica", "delicada"],
+  letras: regras.LETRAS.map(l => l.id),
   artes: [],
   fotos: { min: 0, max: 1, formato: "circulo" },
   verso: false,
@@ -185,7 +187,7 @@ function botton(nome, medida, preco, precoAtacado, extra = {}){
       molde: "botton",
       faixas: [{ min: 11, preco: precoAtacado }],
       qtdMinima: 3,
-      personalizacao: { ...PERSONALIZACAO_PLANA, fotos: { min: 0, max: 1, formato: "circulo" }, campos: { nome: { ativo: true, limite: 30, rotulo: "Nome ou frase" }, observacoes: { ativo: true, limite: 300, rotulo: "Observações para a Janaina" } } },
+      personalizacao: { ...PERSONALIZACAO_PLANA, fotos: { min: 0, max: 1, formato: "circulo" }, campos: { nome: { ativo: true, limite: 30, rotulo: "Nome ou frase" }, observacoes: { ativo: true, limite: 240, rotulo: "Observações para a Janaina" } } },
       peso: 0.02, caixa: { largura: 10, altura: 3, comprimento: 10 },
       ...extra,
     },
@@ -199,21 +201,21 @@ const LISTA = [
   caneca("Caneca mini branca", 180, 42, { codigo: "CAN-MIN-180", formato: "mini" }),
   caneca("Caneca Imperial", 325, 50, { codigo: "CAN-IMP-325", formato: "imperial", variacoes: [grupoCor("Cor da alça e do interior", ["Verde", "Vermelho", "Azul", "Amarelo"])] }),
   caneca("Caneca Perla", 280, 60, { codigo: "CAN-PER-280", formato: "perla" }),
-  caneca("Caneca alça e borda dourada", 440, 90, { codigo: "CAN-DOU-440", corAlca: "#C9A24B" }),
+  caneca("Caneca alça e borda dourada", 440, 90, { codigo: "CAN-DOU-440", cuidados: CUIDADOS_METALIZADA, corAlca: "#C9A24B" }),
   caneca("Caneca Perla base quadrada roxa", 240, 50, { codigo: "CAN-PRQ-240", formato: "perla-quadrada", corPeca: "#A794C6", corAlca: "#A794C6", aviso: "ultimas" }),
-  caneca("Caneca borda dourada colorida", 280, 60, { codigo: "CAN-BDC-280", formato: "esmaltada", variacoes: [grupoCor("Cor", [{ nome: "Verde", hex: "#A9CB66" }, { nome: "Amarela", hex: "#EFD27A" }, { nome: "Rosé", hex: "#C07C6B" }], "peca")] }),
+  caneca("Caneca borda dourada colorida", 280, 60, { codigo: "CAN-BDC-280", cuidados: CUIDADOS_METALIZADA, formato: "esmaltada", variacoes: [grupoCor("Cor", [{ nome: "Verde", hex: "#A9CB66" }, { nome: "Amarela", hex: "#EFD27A" }, { nome: "Rosé", hex: "#C07C6B" }], "peca")] }),
   caneca("Caneca colorida com colher", 320, 55, { codigo: "CAN-COL-320", formato: "colher", variacoes: [grupoModelo("Base", ["Cônica", "Reta"])], cuidados: CUIDADOS_PORCELANA + " Cores disponíveis: confirme com a Janaina." }),
   caneca("Caneca Candy Color areia fosco", 325, 55, { codigo: "CAN-CAN-325", variacoes: [grupoCor("Cor", [{ nome: "Azul", hex: "#A9CFE6" }, { nome: "Rosa", hex: "#F3C1CB" }, { nome: "Verde-água", hex: "#A8DCCB" }], "peca")] }),
   caneca("Caneca com tampa e base de silicone", 365, 60, { codigo: "CAN-SIL-365", formato: "silicone", adicionais: [], variacoes: [grupoModelo("Alça", ["Tradicional", { nome: "Coração", esgotado: true }])] }),
   caneca("Caneca alça coração", 325, 55, { codigo: "CAN-COR-ALC", formato: "coracao", corAlca: "#F2A7BE" }),
-  caneca("Caneca de polímero", null, 30, { codigo: "CAN-POL", formato: "polimero", medida: "plástico resistente", categorias: ["canecas", "aniversario", "professores", "empresas"], variacoes: [grupoModelo("Cor", ["Branca", { nome: "Colorida", preco: 5 }])] }),
+  caneca("Caneca de polímero", null, 30, { codigo: "CAN-POL", cuidados: CUIDADOS_A_CONFIRMAR, formato: "polimero", medida: "plástico resistente", categorias: ["canecas", "aniversario", "professores", "empresas"], variacoes: [grupoModelo("Cor", ["Branca", { nome: "Colorida", preco: 5 }])] }),
   caneca("Caneca mágica tradicional fosca", 325, 55, { codigo: "CAN-MAG-325", magica: true, corPeca: "#2A2827", corAlca: "#2A2827", cuidados: CUIDADOS_MAGICA, badges: ["Mágica"] }),
   caneca("Caneca mágica colorida com colher", 325, 65, { codigo: "CAN-MAC-325", formato: "colher", magica: true, corPeca: "#2A2827", corAlca: "#2A2827", cuidados: CUIDADOS_MAGICA }),
-  caneca("Caneca Glow com glitter", 325, 55, { codigo: "CAN-GLO-325", formato: "glow", corPeca: "#C4C8CC", aviso: "ultimas" }),
-  caneca("Caneca branca com faixa de glitter", 325, 55, { codigo: "CAN-FGL-325", formato: "faixa", aviso: "ultimas" }),
+  caneca("Caneca Glow com glitter", 325, 55, { codigo: "CAN-GLO-325", cuidados: CUIDADOS_A_CONFIRMAR, formato: "glow", corPeca: "#C4C8CC", aviso: "ultimas" }),
+  caneca("Caneca branca com faixa de glitter", 325, 55, { codigo: "CAN-FGL-325", cuidados: CUIDADOS_A_CONFIRMAR, formato: "faixa", aviso: "ultimas" }),
   caneca("Caneca perolada", 325, 50, { codigo: "CAN-PRL-325", formato: "perolada", corPeca: "#E9A3BB" }),
   caneca("Caneca neon", 325, 50, { codigo: "CAN-NEO-325", formato: "neon", corPeca: "#D3F53C", cuidados: CUIDADOS_PORCELANA + " Rosa e laranja estão esgotadas; confira as outras cores com a Janaina." }),
-  caneca("Caneca espelhada", 325, 55, { codigo: "CAN-ESP-325", formato: "espelhada", corPeca: "#D9B65A", aviso: "ultimas" }),
+  caneca("Caneca espelhada", 325, 55, { codigo: "CAN-ESP-325", cuidados: CUIDADOS_METALIZADA, formato: "espelhada", corPeca: "#D9B65A", aviso: "ultimas" }),
   { ...caneca("Caneca tigela", 480, 60, { codigo: "CAN-TIG-480", formato: "tigela" }), soldOut: true },
 
   vidro("Caneca de vidro", 325, 47, { codigo: "VID-CAN-325", formato: "vidro", molde: "caneca", corPeca: "#EEF1F2", variacoes: [grupoModelo("Modelo", ["Transparente", "Transparente com alça coração", "Jateada"])] }),

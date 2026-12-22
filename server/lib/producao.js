@@ -2,17 +2,6 @@ const sharp = require("sharp");
 const { textoEmCurvas } = require("./texto-em-curvas.js");
 const regras = require("../js/regras-produto.js");
 
-const ARTE_POR_MOLDE = {
-  caneca: { largura: 189, altura: 194 },
-  xicara: { largura: 184, altura: 98 },
-  garrafa: { largura: 121, altura: 168 },
-  copo: { largura: 134, altura: 146 },
-  azulejo: { largura: 186, altura: 214 },
-  plano: { largura: 240, altura: 170 },
-  botton: { largura: 190, altura: 190 },
-  caixa: { largura: 150, altura: 120 },
-};
-
 const LADO_MAXIMO_DA_FOTO = 2400;
 
 function gabaritoDoItem(config, escolhas){
@@ -76,24 +65,15 @@ async function arquivoDeProducao({ config, escolhas, lerFoto, svgDaArte, titulo,
     foto.giro = 0;
     foto.espelho = false;
   }
-  const area = config.molde === "foto" && config.moldeFoto?.area
-    ? { largura: config.moldeFoto.area.w * 360, altura: config.moldeFoto.area.h * 380 }
-    : ARTE_POR_MOLDE[config.molde] || ARTE_POR_MOLDE.caneca;
   const lados = ["frente"];
   if(config.personalizacao?.verso && escolhasDaProducao.personalizacao?.frase) lados.push("verso");
 
   const grupos = lados.map(lado => {
     const interno = textoEmCurvas(semSvgExterno(svgDaArte({ config, escolhas: escolhasDaProducao, lado, fotos })))
       .replace(/<image\b([^>]*?)\shref="/g, '<image$1 xlink:href="');
-    let escala, cx;
-    if(gabarito.cilindro){
-      const volta = regras.voltaDaPeca(config.molde);
-      escala = gabarito.largura / (volta.cobertura * 2 * Math.PI * gabarito.cilindro);
-      cx = gabarito.largura * (lado === "frente" ? volta.centroDaFrente : volta.centroDoVerso);
-    } else {
-      escala = Math.min(gabarito.largura / area.largura, gabarito.altura / area.altura) * 0.92;
-      cx = gabarito.largura / 2;
-    }
+    const escala = regras.milimetrosPorUnidade(config, escolhas);
+    const volta = regras.voltaDaPeca(config.molde);
+    const cx = gabarito.largura * (gabarito.cilindro ? (lado === "frente" ? volta.centroDaFrente : volta.centroDoVerso) : 0.5);
     const cy = gabarito.altura / 2;
     return `<g id="${lado === "frente" ? "Frente" : "Verso"}" transform="translate(${cx.toFixed(3)} ${cy.toFixed(3)}) scale(${escala.toFixed(5)})">${interno}</g>`;
   });
@@ -102,6 +82,11 @@ async function arquivoDeProducao({ config, escolhas, lerFoto, svgDaArte, titulo,
   const guias = [
     `<rect x="0.1" y="0.1" width="${largura - 0.2}" height="${altura - 0.2}" fill="none" stroke="#A9521D" stroke-width="0.2" stroke-dasharray="2 1.5"/>`,
   ];
+  const { seguranca, redonda } = regras.guiasDaPeca(config, escolhas);
+  const linhaDeSeguranca = `fill="none" stroke="#3F6B4F" stroke-width="0.2" stroke-dasharray="1 1"`;
+  guias.push(redonda
+    ? `<circle id="MargemDeSeguranca" cx="${largura / 2}" cy="${altura / 2}" r="${Math.min(largura, altura) / 2 - seguranca}" ${linhaDeSeguranca}/>`
+    : `<rect id="MargemDeSeguranca" x="${seguranca}" y="${seguranca}" width="${largura - 2 * seguranca}" height="${altura - 2 * seguranca}" ${linhaDeSeguranca}/>`);
   if(gabarito.cilindro){
     guias.push(`<line x1="${largura / 2}" y1="0" x2="${largura / 2}" y2="${altura}" stroke="#D4935E" stroke-width="0.15" stroke-dasharray="1 1"/>`);
     if(gabarito.alca){

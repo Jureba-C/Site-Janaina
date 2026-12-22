@@ -1,5 +1,5 @@
 import { useId, type CSSProperties, type ReactNode } from "react";
-import { pecaEm3d, pecasComVerso } from "../compartilhado";
+import { pecaEm3d, pecasComVerso, regras } from "../compartilhado";
 import { useNome } from "../estado/nome";
 import { Arte, ArteCurva, EstampaCurva, PecaSvg, coresDaPeca, geometria, medidasDaEstampa, type PropsPeca } from "./Previa";
 import type { ConfigProduto, Escolhas } from "../tipos";
@@ -141,7 +141,7 @@ export function pecaDoProduto(nome: string, config: ConfigProduto, escolhas: Esc
 type PropsArteNaPeca = Omit<PropsPeca, "urlDaFotoDoMolde" | "comArte" | "noEstudio"> & { peca: string };
 
 export function misturaDaArte(peca: string, tinta: string): CSSProperties["mixBlendMode"] {
-  return tinta === "#F6F1EA" || peca === "ipe-amarelo" ? "normal" : "multiply";
+  return regras.tintaClara(tinta) || peca === "ipe-amarelo" ? "normal" : "multiply";
 }
 
 export function ArteNaPeca({ peca, config, escolhas, lado, aquecida, urlDaFoto, medir, fotoSelecionada, aoTocarFoto, exemplos = true, fatias = 28, estampa = null }: PropsArteNaPeca) {
@@ -159,7 +159,7 @@ export function ArteNaPeca({ peca, config, escolhas, lado, aquecida, urlDaFoto, 
       </text>
     ) : null;
   }
-  const tinta = peca === "ipe-amarelo" ? "#F6F1EA" : config.molde === "copo" ? "#2E2A28" : cores.tinta;
+  const tinta = peca === "ipe-amarelo" ? "#F6F1EA" : cores.tinta;
   const arte = (k: number) => comArte ? (
     <Arte config={config} escolhas={escolhas} lado={lado} largura={area.largura} altura={area.altura} tinta={tinta} urlDaFoto={urlDaFoto} medir={medir} idBase={`${id}-a${k}`} fotoSelecionada={fotoSelecionada} aoTocarFoto={aoTocarFoto} exemplos={exemplos} comContorno={Boolean(estampa)} />
   ) : null;

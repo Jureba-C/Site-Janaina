@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from "react";
 import { regras } from "../compartilhado";
-import type { ConfigProduto, Escolhas, EstampaPublica, LinhaResumo, Molde } from "../tipos";
+import type { ConfigProduto, Escolhas, EstampaPublica, LinhaResumo, Molde, Personalizacao } from "../tipos";
 
 export interface LinhaCarrinho {
   chave: string;
@@ -19,6 +19,7 @@ export interface LinhaCarrinho {
   config: ConfigProduto;
   estampa?: EstampaPublica | null;
   erro?: string;
+  faltaAceitarResolucao?: boolean;
 }
 
 interface Estado {
@@ -104,6 +105,9 @@ export const carrinho = {
   quantidade(chave: string, qty: number) {
     const linhas = estado.linhas.map(l => (l.chave === chave ? { ...l, qty: Math.min(regras.QTD_MAXIMA, Math.max(l.qtdMinima || 1, qty)) } : l));
     mudar({ linhas });
+  },
+  aceitar(chave: string, aceites: Pick<Personalizacao, "aceite" | "aceiteResolucao">) {
+    mudar({ linhas: estado.linhas.map(l => (l.chave === chave ? { ...l, faltaAceitarResolucao: l.faltaAceitarResolucao && !aceites.aceiteResolucao, escolhas: { ...l.escolhas, personalizacao: { ...l.escolhas.personalizacao, ...aceites } } } : l)) });
   },
   remover(chave: string) {
     mudar({ linhas: estado.linhas.filter(l => l.chave !== chave) });

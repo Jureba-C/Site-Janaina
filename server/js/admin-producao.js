@@ -8,6 +8,7 @@
     { id: "enviado", titulo: "A caminho", curto: "Enviados", icone: "bi-truck", vazio: "Nenhum pedido a caminho." },
   ];
   const ETAPAS_COM_PRAZO = new Set(["aprovar", "produzir", "pronto"]);
+  const DIAS_DE_ALERTA = 2;
   const MESES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
 
   let aj = null;
@@ -15,6 +16,7 @@
   let diasDeProducao = 5;
   let busca = "";
   let soAtrasados = false;
+  let soPertoDoPrazo = false;
   let etapaAberta = null;
   let ligado = false;
 
@@ -57,12 +59,16 @@
   function classeDoPrazo(prazo){
     if(!prazo) return "";
     if(prazo.faltam < 0) return "is-atrasado";
-    if(prazo.faltam <= 1) return "is-hoje";
+    if(prazo.faltam <= DIAS_DE_ALERTA) return "is-hoje";
     return "";
   }
 
   function atrasado(order){
     return ETAPAS_COM_PRAZO.has(order.etapa) && Boolean(order.prazo?.atrasado);
+  }
+
+  function pertoDoPrazo(order){
+    return ETAPAS_COM_PRAZO.has(order.etapa) && classeDoPrazo(order.prazo) === "is-hoje";
   }
 
   function ordenar(lista){
@@ -78,7 +84,7 @@
   }
 
   function pedidosDaEtapa(etapa){
-    return ordenar(pedidos.filter(o => o.etapa === etapa && casaComBusca(o) && (!soAtrasados || atrasado(o))));
+    return ordenar(pedidos.filter(o => o.etapa === etapa && casaComBusca(o) && (!soAtrasados || atrasado(o)) && (!soPertoDoPrazo || pertoDoPrazo(o))));
   }
 
   function linhaDeDetalhe(rotulo, valor){
@@ -95,10 +101,13 @@
       linhaDeDetalhe("Frase", peca.frase),
       linhaDeDetalhe("Data", peca.data),
       linhaDeDetalhe("Letra", peca.letra),
+      linhaDeDetalhe("Cor do texto", peca.corTexto),
       linhaDeDetalhe("Arte", peca.arte),
       linhaDeDetalhe("Estampa", peca.estampa),
       linhaDeDetalhe("Fotos", peca.fotos ? String(peca.fotos) : ""),
       linhaDeDetalhe("Obs.", peca.observacoes),
+      linhaDeDetalhe("Conferido", peca.aceiteEm ? `${new Date(peca.aceiteEm).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })} (termos ${peca.aceiteVersao})` : ""),
+      linhaDeDetalhe("Atenção", peca.resolucaoBaixa ? "foto com resolução baixa, a cliente aceitou o risco" : ""),
     ].join("");
     return linhas ? `<dl class="prod-peca-detalhes">${linhas}</dl>` : "";
   }
@@ -107,8 +116,11 @@
     const ref = order.reference;
     const botoes = [];
     if(item.temArte){
+      if(etapa === "produzir" || etapa === "aprovar"){
+        botoes.push(`<a class="btn-blush prod-btn-arquivo" href="/api/admin/pedidos/${encodeURIComponent(ref)}/itens/${indice}/pacote.zip" download title="Arte para produção, fotos originais, prévia e dados do pedido"><i class="bi bi-box-seam me-1" aria-hidden="true"></i>Pacote completo</a>`);
+      }
       if(etapa === "produzir"){
-        botoes.push(`<a class="btn-blush prod-btn-arquivo" href="/api/admin/pedidos/${encodeURIComponent(ref)}/itens/${indice}/producao.svg" download><i class="bi bi-vector-pen me-1" aria-hidden="true"></i>Corel / Illustrator</a>`);
+        botoes.push(`<a class="btn-outline-blush prod-btn-arquivo" href="/api/admin/pedidos/${encodeURIComponent(ref)}/itens/${indice}/producao.svg" download><i class="bi bi-vector-pen me-1" aria-hidden="true"></i>Corel / Illustrator</a>`);
       }
       botoes.push(`<button type="button" class="btn-outline-blush prod-btn-arquivo" data-acao="arte-png" data-ref="${esc(ref)}" data-indice="${indice}" data-lado="frente"><i class="bi bi-download me-1" aria-hidden="true"></i>Arte${item.temVerso ? " frente" : ""} (PNG)</button>`);
       if(item.temVerso) botoes.push(`<button type="button" class="btn-outline-blush prod-btn-arquivo" data-acao="arte-png" data-ref="${esc(ref)}" data-indice="${indice}" data-lado="verso"><i class="bi bi-download me-1" aria-hidden="true"></i>Arte verso (PNG)</button>`);
@@ -223,7 +235,7 @@
     const comPrazo = ETAPAS_COM_PRAZO.has(order.etapa) && order.prazo;
     const entrega = retirada ? `<i class="bi bi-shop me-1" aria-hidden="true"></i>Retirada` : `<i class="bi bi-truck me-1" aria-hidden="true"></i>Envio${order.shipping?.name ? " · " + esc(order.shipping.name) : ""}`;
     return `
-      <article class="prod-card${atrasado(order) ? " is-atrasado" : ""}" data-ref="${esc(ref)}">
+      <article class="prod-card${atrasado(order) ? " is-atrasado" : pertoDoPrazo(order) ? " is-perto" : ""}" data-ref="${esc(ref)}">
         <header class="prod-card-topo">
           <span class="prod-card-quem">
             <strong>${esc(order.customer?.nome || order.address?.nome || "Cliente")}</strong>
@@ -255,6 +267,7 @@
 
   function renderContadores(){
     const atrasados = pedidos.filter(atrasado).length;
+    const perto = pedidos.filter(pertoDoPrazo).length;
     const prontos = pedidos.filter(o => o.etapa === "pronto");
     const retirar = prontos.filter(o => o.shipping?.retirada).length;
     const vendas = vendasDoMes();
@@ -263,10 +276,11 @@
       { etapa: "produzir", valor: contagem("produzir"), rotulo: "Produzir" },
       { etapa: "pronto", valor: prontos.length, rotulo: "Postar ou retirar", sub: prontos.length ? `${prontos.length - retirar} postar · ${retirar} retirar` : "" },
       { etapa: "enviado", valor: contagem("enviado"), rotulo: "A caminho" },
-      { etapa: "atrasados", valor: atrasados, rotulo: "Atrasados", cls: atrasados ? " is-alerta" : "" },
+      { etapa: "perto", valor: perto, rotulo: "Vencem logo", sub: `em até ${DIAS_DE_ALERTA} dias`, cls: perto ? " is-perto" : "", ativo: soPertoDoPrazo },
+      { etapa: "atrasados", ativo: soAtrasados, valor: atrasados, rotulo: "Atrasados", cls: atrasados ? " is-alerta" : "" },
     ];
     el("prodContadores").innerHTML = blocos.map(b => `
-      <button type="button" class="prod-contador${b.cls || ""}${(b.etapa === "atrasados" ? soAtrasados : false) ? " is-ativo" : ""}" data-contador="${b.etapa}" aria-pressed="${b.etapa === "atrasados" ? String(soAtrasados) : "false"}">
+      <button type="button" class="prod-contador${b.cls || ""}${b.ativo ? " is-ativo" : ""}" data-contador="${b.etapa}" aria-pressed="${Boolean(b.ativo)}">
         <span class="prod-contador-valor">${b.valor}</span>
         <span class="prod-contador-rotulo">${esc(b.rotulo)}</span>
         ${b.sub ? `<span class="prod-contador-sub">${esc(b.sub)}</span>` : ""}
@@ -298,7 +312,7 @@
     }).join("");
     el("prodQuadro").innerHTML = ETAPAS.map(e => {
       const lista = pedidosDaEtapa(e.id);
-      const vazio = busca || soAtrasados ? "Nenhum pedido com esse filtro aqui." : e.vazio;
+      const vazio = busca || soAtrasados || soPertoDoPrazo ? "Nenhum pedido com esse filtro aqui." : e.vazio;
       return `
         <section class="prod-coluna${e.id === etapaAberta ? " is-ativa" : ""}" id="prod-coluna-${e.id}" role="tabpanel" aria-label="${esc(e.titulo)}">
           <h3 class="prod-coluna-titulo"><i class="bi ${e.icone}" aria-hidden="true"></i>${esc(e.titulo)} <span class="prod-aba-n">${lista.length}</span></h3>
@@ -500,9 +514,11 @@
     el("prodContadores").addEventListener("click", (e) => {
       const botao = e.target.closest("[data-contador]");
       if(!botao) return;
-      if(botao.dataset.contador === "atrasados"){
-        soAtrasados = !soAtrasados;
-        if(soAtrasados) etapaAberta = ETAPAS.find(et => pedidosDaEtapa(et.id).length)?.id || etapaAberta;
+      if(["atrasados", "perto"].includes(botao.dataset.contador)){
+        const eraAtivo = botao.getAttribute("aria-pressed") === "true";
+        soAtrasados = !eraAtivo && botao.dataset.contador === "atrasados";
+        soPertoDoPrazo = !eraAtivo && botao.dataset.contador === "perto";
+        if(!eraAtivo) etapaAberta = ETAPAS.find(et => pedidosDaEtapa(et.id).length)?.id || etapaAberta;
         render();
         return;
       }

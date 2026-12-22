@@ -33,6 +33,8 @@
 .prod-contador-sub{ font-size:.74rem; color:var(--ink-soft); }
 .prod-contador.is-alerta{ border-color:var(--color-danger); background:var(--color-danger-soft); }
 .prod-contador.is-alerta .prod-contador-valor{ color:var(--color-danger); }
+.prod-contador.is-perto{ border-color:#C98A1B; background:#FFF7E8; }
+.prod-contador.is-perto .prod-contador-valor{ color:#7A4B00; }
 .prod-contador.is-ativo{ outline:2px solid var(--color-danger); outline-offset:1px; }
 .prod-contador.is-vendas{ cursor:default; background:var(--blush-50); }
 .prod-contador.is-vendas .prod-contador-valor{ font-size:1.05rem; color:var(--blush-700); }
@@ -79,6 +81,7 @@
   box-shadow:var(--shadow-card); padding:1rem; display:flex; flex-direction:column; gap:.6rem;
 }
 .prod-card.is-atrasado{ border-color:var(--color-danger); box-shadow:inset 4px 0 0 var(--color-danger), var(--shadow-card); }
+.prod-card.is-perto{ border-color:#C98A1B; box-shadow:inset 4px 0 0 #C98A1B, var(--shadow-card); }
 .prod-card-topo{ display:flex; align-items:flex-start; justify-content:space-between; gap:.6rem; }
 .prod-card-quem{ display:flex; flex-direction:column; min-width:0; }
 .prod-card-quem strong{ font-size:1rem; overflow-wrap:anywhere; }

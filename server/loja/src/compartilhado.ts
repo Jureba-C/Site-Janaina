@@ -2,7 +2,8 @@ import precosJs from "../../js/pricing.js";
 import regrasJs from "../../js/regras-produto.js";
 import estampaPropriaJs from "../../js/estampa-propria.js";
 import pecas3dJs from "../../js/pecas-3d.js";
-import type { ConfigProduto, Escolhas, EstampaPropria, EstampaPublica, LinhaResumo, Molde, Produto, RegrasPagamento } from "./tipos";
+import type { NomeIcone } from "./componentes/Icone";
+import type { CombinacaoParada, ConfigProduto, Escolhas, EstampaPropria, EstampaPublica, LinhaResumo, Molde, Personalizacao, Produto, RegrasPagamento } from "./tipos";
 
 interface ProdutoDasRegras {
   price: number;
@@ -16,6 +17,35 @@ export interface VoltaDaPeca {
   centroDaFrente: number;
   centroDoVerso: number;
   inicioNaTextura: number;
+}
+
+export interface QualidadeDaFoto {
+  id: string;
+  onde: "foto" | "estampa";
+  largura: number;
+  altura: number;
+  ppp: number;
+  nivel: "ok" | "atencao" | "risco";
+}
+
+export interface GuiasDaPeca {
+  largura: number;
+  altura: number;
+  corte: number;
+  seguranca: number;
+  redonda: boolean;
+  volta: boolean;
+  alca: boolean;
+}
+
+export interface Descontos {
+  subtotal: number;
+  descontoCupom: number;
+  descontoPix: number;
+  unitarios: number[];
+  total: number;
+  regra: string;
+  ficouDeFora: "cupom" | "pix" | null;
 }
 
 interface PlanoParcelas {
@@ -33,6 +63,7 @@ interface Precos {
   pixPriceFor(n: number): number;
   installmentPlanFor(n: number): PlanoParcelas;
   installmentLabelFor(n: number): string;
+  calcularDescontos(p: { itens: { preco: number; qty: number }[]; percentualCupom?: number; pix?: boolean; regra?: string }): Descontos;
 }
 
 interface Regras {
@@ -58,6 +89,23 @@ interface Regras {
   estampaPropriaPermitida(config: ConfigProduto): { padrao: boolean; imagem: boolean; preco: number };
   descreverEstampaPropria(e: EstampaPropria | undefined): string;
   medidaDaPeca(config: ConfigProduto, escolhas: Escolhas): { largura: number; altura: number; cilindro?: number };
+  coresDoTexto(config: ConfigProduto, escolhas: Escolhas): { id: string; nome: string; hex: string }[];
+  tintaDoTexto(config: ConfigProduto, escolhas: Escolhas): string;
+  tintaPadrao(fundo: string): string;
+  tintaClara(hex: string): boolean;
+  areaDaArte(config: ConfigProduto): { largura: number; altura: number };
+  milimetrosPorUnidade(config: ConfigProduto, escolhas: Escolhas): number;
+  gradeDeFotos(quantidade: number): { colunas: number; linhas: number };
+  ladoDaFoto(config: ConfigProduto, personalizacao: Personalizacao, quantidade: number, largura: number, altura: number): number;
+  qualidadeDasFotos(config: ConfigProduto, escolhas: Escolhas): QualidadeDaFoto[];
+  guiasDaPeca(config: ConfigProduto, escolhas: Escolhas): GuiasDaPeca;
+  combinacaoParada(config: ConfigProduto, escolhas: Escolhas): CombinacaoParada | null;
+  avisoDaCombinacao(config: ConfigProduto, combinacao: CombinacaoParada): string;
+  cuidadosDaPeca(nome: string, config: ConfigProduto, escolhas: Escolhas): { avisos: { icone: NomeIcone; rotulo: string }[]; texto: string };
+  VERSAO_DOS_TERMOS: string;
+  precisaDeAceite(config: ConfigProduto): boolean;
+  faltaAceite(config: ConfigProduto, escolhas: Escolhas): boolean;
+  faltaAceitarResolucao(config: ConfigProduto, escolhas: Escolhas): boolean;
 }
 
 interface GeradorDeEstampa {

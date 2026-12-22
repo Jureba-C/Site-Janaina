@@ -34,7 +34,7 @@ async function reduzir(arquivo: File): Promise<Blob> {
   }
 }
 
-export async function enviarFoto(arquivo: File): Promise<{ id: string; chave: string }> {
+export async function enviarFoto(arquivo: File): Promise<{ id: string; chave: string; largura: number; altura: number }> {
   const dados = new FormData();
   const pronto = await reduzir(arquivo);
   dados.append("foto", pronto, pronto === arquivo ? arquivo.name : "foto.jpg");
@@ -47,5 +47,5 @@ export async function enviarFoto(arquivo: File): Promise<{ id: string; chave: st
   }
   const corpo = await resposta.json().catch(() => ({}));
   if (!resposta.ok) throw new Error(corpo.error || "Não deu para enviar a foto. Tente de novo.");
-  return { id: corpo.id, chave: corpo.chave };
+  return { id: corpo.id, chave: corpo.chave, largura: corpo.largura, altura: corpo.altura };
 }

@@ -188,6 +188,12 @@ async function conferirCarrinho(contexto, tela, problemas){
   if(await nome.count()) await nome.fill("Teste");
   const botao = pagina.locator(".botao-comprar");
   if(!(await botao.count())){ anotar("a página do produto não tem o botão de adicionar"); await pagina.close(); return; }
+  const aceite = pagina.locator(".caixa-aceite input");
+  if(await aceite.count()){
+    await botao.click();
+    if(await pagina.locator("dialog.carrinho[open]").count()) anotar("o produto entrou no carrinho sem a conferência marcada");
+    await aceite.check();
+  }
   await botao.click();
   await pagina.waitForTimeout(700);
   const itens = await pagina.evaluate(() => {

@@ -461,10 +461,28 @@ function linhaResumo(rotulo, valor, forte){
   `;
 }
 
+function linhasDePrazo(previsao){
+  if(!previsao || !previsao.prazo_producao_dias_uteis) return [];
+  const dias = n => `${n} ${n === 1 ? "dia útil" : "dias úteis"}`;
+  const [ano, mes, dia] = String(previsao.data_estimada).split("-");
+  return [
+    ["Produção", dias(previsao.prazo_producao_dias_uteis)],
+    ...(previsao.prazo_frete_dias_uteis ? [["Transporte, depois de pronto", dias(previsao.prazo_frete_dias_uteis)]] : []),
+    [previsao.retirada ? "Pronto para retirar até" : "Chega até", `${dia}/${mes}/${ano} (data estimada)`],
+  ];
+}
+
+function linhasDeCuidado(items){
+  const vistos = new Set();
+  return items.filter(i => i.cuidados && !vistos.has(i.name) && vistos.add(i.name)).map(i => ({ nome: i.name, texto: i.cuidados }));
+}
+
 function formatOrderConfirmationEmail({
   externalReference, items, subtotal, discount, pixDiscount, shippingPrice,
-  total, couponCode, address, paidAt, trackUrl,
+  total, couponCode, address, paidAt, trackUrl, previsao = null,
 }){
+  const prazos = linhasDePrazo(previsao);
+  const cuidados = linhasDeCuidado(items);
   const subject = `Pedido confirmado — ${externalReference}`;
   const itens = linhasDeItens(items);
   const entrega = deliveryLineFor(address);
@@ -488,6 +506,8 @@ function formatOrderConfirmationEmail({
     `Total: ${formatCurrency(total)}`,
     "",
     `Entrega: ${entrega || "-"}`,
+    ...prazos.map(([rotulo, valor]) => `${rotulo}: ${valor}`),
+    ...(cuidados.length ? ["", "Como cuidar:", ...cuidados.map(c => `${c.nome}: ${c.texto}`)] : []),
     "",
     "Cada peça é personalizada com carinho, uma de cada vez. Assim que despacharmos, você",
     "recebe outro e-mail com o código de rastreio.",
@@ -530,6 +550,8 @@ function formatOrderConfirmationEmail({
       <tr>
         <td class="e-apoio e-caixa" align="left" style="font-family:${FONT_CORPO}; color:${CORES.apoio}; font-size:13px; line-height:1.6; background:${CORES.caixaSuave}; border-radius:14px; padding:14px 16px;">
           ${linhaDado("Entrega", entrega || "-")}
+          ${prazos.map(([rotulo, valor]) => linhaDado(rotulo, valor)).join("")}
+          ${cuidados.length ? `<br><strong class="e-texto" style="color:${CORES.texto};">Como cuidar</strong>${cuidados.map(c => `<br>${escapeHTML(c.nome)}: ${escapeHTML(c.texto)}`).join("")}` : ""}
         </td>
       </tr>
       <tr><td style="height:22px;"></td></tr>

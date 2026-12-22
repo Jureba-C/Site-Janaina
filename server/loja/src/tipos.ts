@@ -27,9 +27,16 @@ export interface ConfigPersonalizacao {
   ativa: boolean;
   campos: Partial<Record<IdCampo, CampoTexto>>;
   letras: string[];
+  coresTexto?: string[] | null;
   artes: string[];
   fotos: { min: number; max: number; formato: "circulo" | "quadrado" };
   verso: boolean;
+}
+
+export interface CombinacaoParada {
+  variacoes: Record<string, string>;
+  adicionais: string[];
+  situacao: "esgotado" | "pausado";
 }
 
 export interface AreaMolde {
@@ -54,6 +61,7 @@ export interface ConfigProduto {
   moldeFoto: { foto: string | null; area: AreaMolde | null } | null;
   variacoes: GrupoVariacao[];
   adicionais: Opcao[];
+  combinacoes?: CombinacaoParada[];
   faixas: { min: number; preco: number }[];
   qtdMinima: number;
   personalizacao: ConfigPersonalizacao;
@@ -119,6 +127,7 @@ export interface RegrasPagamento {
   interestFreeInstallments: number;
   monthlyInterestRate: number;
   minInstallmentValue: number;
+  regraDesconto?: string;
 }
 
 export interface Loja {
@@ -135,6 +144,7 @@ export interface Loja {
   regrasPagamento: RegrasPagamento;
   categorias: Categoria[];
   retirada: boolean;
+  gabaritoEm?: string[] | null;
 }
 
 export interface FotoDestaque {
@@ -236,11 +246,15 @@ export interface FotoEnviada {
   zoom: number;
   giro?: number;
   espelho?: boolean;
+  largura?: number;
+  altura?: number;
 }
 
 export interface FotoDaEstampa {
   id: string;
   chave: string;
+  largura?: number;
+  altura?: number;
 }
 
 export type EstampaPropria =
@@ -253,6 +267,9 @@ export interface Personalizacao {
   data?: string;
   observacoes?: string;
   letra?: string;
+  corTexto?: string;
+  aceite?: string;
+  aceiteResolucao?: boolean;
   arte?: string;
   estampa?: string;
   estampaPropria?: EstampaPropria;

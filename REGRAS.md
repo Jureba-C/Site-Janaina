@@ -123,3 +123,8 @@ acumuladas"), com a data.
 - 2026-12-22 — **Cada banner e cada parte do site com a flor que combina com o tema**
   (primavera, laranjeira, cerejeira, ipês, rosas), sempre com cor viva, brilho nas
   pétalas e cara de flor de verdade. Nada apagado, embaçado ou artificial.
+- 2026-12-22 — Peça personalizada só vai para o carrinho depois que a cliente marca
+  a conferência (ortografia, cor, enquadramento e regra de troca), e o pedido guarda
+  a hora e a versão da regra. Foto com resolução baixa avisa, mas não impede.
+- 2026-12-22 — Produção e frete sempre aparecem como prazos separados. Condição
+  especial vale **a partir de 10 unidades**, pelo WhatsApp.

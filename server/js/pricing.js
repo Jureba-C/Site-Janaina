@@ -28,6 +28,39 @@
     return round2((Number(amount) || 0) - pixDiscountFor(amount));
   }
 
+  const REGRAS_DE_DESCONTO = [
+    { id: "cumulativo", nome: "Somar os dois", explicacao: "O cupom sai primeiro e o desconto do Pix vale sobre o que sobrou." },
+    { id: "excludente", nome: "Um ou outro", explicacao: "Com cupom, o desconto do Pix não entra." },
+    { id: "maior", nome: "Vale o maior", explicacao: "Entra só o desconto que tirar mais do valor." },
+  ];
+
+  function regraDeDesconto(id) {
+    return REGRAS_DE_DESCONTO.some(r => r.id === id) ? id : "cumulativo";
+  }
+
+  function calcularDescontos({ itens, percentualCupom = 0, pix = false, regra }) {
+    const aplicar = (cupom, comPix) => {
+      const soma = { subtotal: 0, cupom: 0, pix: 0, unitarios: [] };
+      for (const { preco, qty } of itens) {
+        const depoisDoCupom = round2(preco * (1 - cupom / 100));
+        const final = comPix ? pixPriceFor(depoisDoCupom) : depoisDoCupom;
+        soma.subtotal += preco * qty;
+        soma.cupom += (preco - depoisDoCupom) * qty;
+        soma.pix += (depoisDoCupom - final) * qty;
+        soma.unitarios.push(final);
+      }
+      const [subtotal, descontoCupom, descontoPix] = [soma.subtotal, soma.cupom, soma.pix].map(round2);
+      return { subtotal, descontoCupom, descontoPix, unitarios: soma.unitarios, total: round2(subtotal - descontoCupom - descontoPix) };
+    };
+    const escolhida = regraDeDesconto(regra);
+    const disputa = percentualCupom > 0 && pix && escolhida !== "cumulativo";
+    if (!disputa) return { ...aplicar(percentualCupom, pix), regra: escolhida, ficouDeFora: null };
+    const soCupom = aplicar(percentualCupom, false);
+    const soPix = aplicar(0, true);
+    const pixGanha = escolhida === "maior" && soPix.total < soCupom.total;
+    return { ...(pixGanha ? soPix : soCupom), regra: escolhida, ficouDeFora: pixGanha ? "cupom" : "pix" };
+  }
+
   function installmentValueFor(amount, count) {
     const total = Number(amount) || 0;
     const rate = PAYMENT_RULES.monthlyInterestRate;
@@ -70,6 +103,9 @@
     formatMoney,
     pixDiscountFor,
     pixPriceFor,
+    REGRAS_DE_DESCONTO,
+    regraDeDesconto,
+    calcularDescontos,
     installmentValueFor,
     installmentCountFor,
     installmentPlanFor,

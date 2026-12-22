@@ -124,7 +124,8 @@ function dadosDaLoja(visiveis){
     cidade: "Asa Norte · Brasília — DF",
     prazoProducao: db.prazoDeProducao(),
     freteGratisAcima: db.freteGratisAcima(),
-    regrasPagamento: pricing.PAYMENT_RULES,
+    regrasPagamento: { ...pricing.PAYMENT_RULES, regraDesconto: db.regraDeDesconto() },
+    gabaritoEm: db.categoriasComGabarito(),
     categorias: categoriasComContagem(visiveis),
     retirada: String(process.env.RETIRADA_ATIVA || "true").toLowerCase() !== "false",
   };

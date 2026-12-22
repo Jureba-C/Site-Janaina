@@ -10,7 +10,25 @@
     { id: "cursiva", nome: "Cursiva" },
     { id: "classica", nome: "Clássica" },
     { id: "delicada", nome: "Delicada" },
+    { id: "moderna", nome: "Moderna" },
+    { id: "limpa", nome: "Limpa" },
   ];
+
+  const CORES_DO_TEXTO = [
+    { id: "grafite", nome: "Grafite", noClaro: "#2E2A28" },
+    { id: "clara", nome: "Branco-creme", noEscuro: "#F6F1EA" },
+    { id: "dourado", nome: "Dourado", noClaro: "#96691C", noEscuro: "#DDB862" },
+    { id: "terracota", nome: "Terracota", noClaro: "#9E4A18", noEscuro: "#EDAE86" },
+    { id: "rosa", nome: "Rosa", noClaro: "#B8486B", noEscuro: "#F0B8C6" },
+    { id: "vinho", nome: "Vinho", noClaro: "#6E1F2E" },
+    { id: "azul", nome: "Azul", noClaro: "#2F4E7A", noEscuro: "#A9CFE6" },
+    { id: "verde", nome: "Verde", noClaro: "#3F6B4F", noEscuro: "#A8D0B0" },
+  ];
+  const CONTRASTE_MINIMO = 3;
+  const TINTA_ESCURA = "#2E2A28";
+  const TINTA_CLARA = "#F6F1EA";
+
+  const VERSAO_DOS_TERMOS = "2026-12-22";
 
   const ARTES = [
     { id: "nome", nome: "Só o nome" },
@@ -24,7 +42,7 @@
     { id: "nome", rotulo: "Nome", limitePadrao: 20, limiteMaximo: 40 },
     { id: "frase", rotulo: "Frase", limitePadrao: 60, limiteMaximo: 120 },
     { id: "data", rotulo: "Data", limitePadrao: 20, limiteMaximo: 30 },
-    { id: "observacoes", rotulo: "Observações", limitePadrao: 300, limiteMaximo: 500 },
+    { id: "observacoes", rotulo: "Observações", limitePadrao: 240, limiteMaximo: 240 },
   ];
 
   const MAX_FOTOS = 8;
@@ -109,6 +127,171 @@
     return base;
   }
 
+  const AREA_DA_ARTE = {
+    caneca: { largura: 189, altura: 194 },
+    xicara: { largura: 184, altura: 98 },
+    garrafa: { largura: 121, altura: 168 },
+    copo: { largura: 134, altura: 146 },
+    azulejo: { largura: 186, altura: 214 },
+    plano: { largura: 240, altura: 170 },
+    botton: { largura: 190, altura: 190 },
+    caixa: { largura: 150, altura: 120 },
+  };
+
+  function areaDaArte(config) {
+    const area = config.molde === "foto" && config.moldeFoto ? config.moldeFoto.area : null;
+    if (area) return { largura: area.w * 360, altura: area.h * 380 };
+    return AREA_DA_ARTE[config.molde] || AREA_DA_ARTE.caneca;
+  }
+
+  function milimetrosPorUnidade(config, escolhas) {
+    const medida = medidaDaPeca(config, escolhas);
+    if (medida.cilindro) return medida.largura / (voltaDaPeca(config.molde).cobertura * 2 * Math.PI * medida.cilindro);
+    const area = areaDaArte(config);
+    return Math.min(medida.largura / area.largura, medida.altura / area.altura) * 0.92;
+  }
+
+  function gradeDeFotos(quantidade) {
+    if (quantidade <= 1) return { colunas: 1, linhas: 1 };
+    if (quantidade <= 2) return { colunas: 2, linhas: 1 };
+    if (quantidade <= 4) return { colunas: 2, linhas: 2 };
+    if (quantidade <= 6) return { colunas: 3, linhas: 2 };
+    return { colunas: 4, linhas: 2 };
+  }
+
+  function ladoDaFoto(config, pers, quantidade, largura, altura) {
+    const { colunas, linhas } = gradeDeFotos(quantidade);
+    const vao = largura * 0.03;
+    const soFoto = (pers.arte || config.personalizacao.artes[0]) === "foto";
+    const alturaMax = soFoto ? altura * 0.98 : pers.nome || config.personalizacao.campos.nome ? altura * 0.62 : altura * 0.9;
+    return Math.min((largura * (soFoto ? 0.98 : 0.92) - vao * (colunas - 1)) / colunas, (alturaMax - vao * (linhas - 1)) / linhas);
+  }
+
+  const RESOLUCAO = { boa: 200, minima: 120 };
+
+  function nivelDaResolucao(ppp) {
+    return ppp >= RESOLUCAO.boa ? "ok" : ppp >= RESOLUCAO.minima ? "atencao" : "risco";
+  }
+
+  function qualidadeDasFotos(config, escolhas) {
+    const pers = (escolhas && escolhas.personalizacao) || {};
+    const medir = (foto, onde, mm, pixels) => {
+      const ppp = Math.floor((pixels / mm) * 25.4);
+      return { id: foto.id, onde, largura: foto.largura, altura: foto.altura, ppp, nivel: nivelDaResolucao(ppp) };
+    };
+    const comMedida = (foto) => foto && foto.largura > 0 && foto.altura > 0;
+    const fotos = Array.isArray(pers.fotos) ? pers.fotos : [];
+    const area = areaDaArte(config);
+    const lado = fotos.length ? ladoDaFoto(config, pers, fotos.length, area.largura, area.altura) * milimetrosPorUnidade(config, escolhas) : 0;
+    const lista = fotos.filter(comMedida).map(f => medir(f, "foto", lado, Math.min(f.largura, f.altura) / (f.zoom || 1)));
+    const propria = pers.estampaPropria;
+    if (propria && comMedida(propria.foto)) {
+      const { largura, altura } = propria.foto;
+      const medida = medidaDaPeca(config, escolhas);
+      lista.push(propria.tipo === "imagem"
+        ? medir(propria.foto, "estampa", 1, Math.min(largura / medida.largura, altura / medida.altura))
+        : medir(propria.foto, "estampa", propria.tamanho, Math.min(largura, altura)));
+    }
+    return lista;
+  }
+
+  function guiasDaPeca(config, escolhas) {
+    const medida = medidaDaPeca(config, escolhas);
+    const pequena = Math.min(medida.largura, medida.altura) <= 80;
+    return {
+      largura: medida.largura,
+      altura: medida.altura,
+      corte: pequena ? 1.5 : 3,
+      seguranca: pequena ? 4 : 8,
+      redonda: config.molde === "botton" && config.formato !== "quadrado",
+      volta: Boolean(medida.cilindro),
+      alca: Boolean(medida.alca),
+    };
+  }
+
+  function luminancia(hex) {
+    const n = parseInt(String(hex).slice(1), 16);
+    const canais = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map(c => {
+      const v = c / 255;
+      return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+    });
+    return 0.2126 * canais[0] + 0.7152 * canais[1] + 0.0722 * canais[2];
+  }
+
+  function contraste(a, b) {
+    const [maior, menor] = [luminancia(a), luminancia(b)].sort((x, y) => y - x);
+    return (maior + 0.05) / (menor + 0.05);
+  }
+
+  function corImpressa(config, escolhas) {
+    if (config.magica || config.molde === "copo") return "#FFFFFF";
+    let cor = config.corPeca || "#FFFFFF";
+    for (const grupo of config.variacoes || []) {
+      if (grupo.previa !== "peca") continue;
+      const opcao = opcaoEscolhida(grupo, escolhas);
+      if (opcao && opcao.hex) cor = opcao.hex;
+    }
+    return cor;
+  }
+
+  function coresDoTexto(config, escolhas) {
+    const pers = config.personalizacao || {};
+    if (!pers.ativa || config.molde === "flor" || !(pers.letras || []).length) return [];
+    const fundo = corImpressa(config, escolhas);
+    const permitidas = pers.coresTexto || CORES_DO_TEXTO.map(c => c.id);
+    return CORES_DO_TEXTO.filter(c => permitidas.includes(c.id)).map(c => {
+      const hex = [c.noClaro, c.noEscuro].filter(Boolean).sort((a, b) => contraste(b, fundo) - contraste(a, fundo))[0];
+      return { id: c.id, nome: c.nome, hex };
+    }).filter(c => contraste(c.hex, fundo) >= CONTRASTE_MINIMO);
+  }
+
+  function tintaDoTexto(config, escolhas) {
+    const pedida = escolhas && escolhas.personalizacao ? escolhas.personalizacao.corTexto : null;
+    const cor = pedida ? coresDoTexto(config, escolhas).find(c => c.id === pedida) : null;
+    return cor ? cor.hex : tintaPadrao(corImpressa(config, escolhas));
+  }
+
+  function tintaPadrao(fundo) {
+    return luminancia(fundo) < 0.25 ? TINTA_CLARA : TINTA_ESCURA;
+  }
+
+  function tintaClara(hex) {
+    return luminancia(hex) > 0.4;
+  }
+
+  const CUIDADOS_DA_TAMPA = "Tampa de bambu: lave à mão e seque na hora. Não deixe de molho nem leve ao micro-ondas ou à lava-louças.";
+
+  function cuidadosDaPeca(nome, config, escolhas) {
+    const lista = [];
+    const juntar = (icone, rotulo) => { if (!lista.some(c => c.icone === icone)) lista.push({ icone, rotulo }); };
+    for (const frase of String(config.cuidados || "").split(/[.;](?:\s|$)/)) {
+      const nega = /(^|[^\p{L}])(não|nunca|evite|sem)(?=[^\p{L}])/iu.test(frase);
+      if (/micro-ondas/i.test(frase)) juntar("microondas", nega ? "Não vai ao micro-ondas" : /confirme/i.test(frase) ? "Micro-ondas: confirme antes" : "Pode ir ao micro-ondas");
+      if (/lava-louças/i.test(frase)) juntar("lavaLoucas", nega ? "Não vai à lava-louças" : "Pode ir à lava-louças");
+      if (/lave à mão/i.test(frase)) juntar("lavarAMao", "Lave à mão");
+      if (/esponja/i.test(frase)) juntar("esponja", "Só esponja macia");
+      if (/umidade|pano úmido/i.test(frase)) juntar("umidade", /umidade/i.test(frase) ? "Longe da umidade" : "Limpe com pano úmido");
+    }
+    const marcados = new Set((escolhas && escolhas.adicionais) || []);
+    const comTampa = /tampa de bambu/i.test(nome) || (config.adicionais || []).some(a => marcados.has(a.id) && /bambu/i.test(a.nome));
+    if (comTampa) juntar("tampa", "Tampa de bambu: seque na hora");
+    return { avisos: lista, texto: [config.cuidados, comTampa ? CUIDADOS_DA_TAMPA : ""].filter(Boolean).join(" ") };
+  }
+
+  function precisaDeAceite(config) {
+    return Boolean((config.personalizacao && config.personalizacao.ativa) || (config.estampas && config.estampas.ativa));
+  }
+
+  function faltaAceite(config, escolhas) {
+    const pers = (escolhas && escolhas.personalizacao) || {};
+    return precisaDeAceite(config) && pers.aceite !== VERSAO_DOS_TERMOS;
+  }
+
+  function faltaAceitarResolucao(config, escolhas) {
+    const pers = (escolhas && escolhas.personalizacao) || {};
+    return pers.aceiteResolucao !== true && qualidadeDasFotos(config, escolhas).some(f => f.nivel === "risco");
+  }
+
   function round2(n) {
     return Math.round((Number(n) || 0) * 100) / 100;
   }
@@ -174,6 +357,44 @@
     return lista.slice(0, 8).map(o => normalizarOpcao(o, usados)).filter(Boolean).map(o => ({ ...o, preco: Math.max(0, o.preco) }));
   }
 
+  function normalizarCombinacoes(lista, variacoes, adicionais) {
+    if (!Array.isArray(lista)) return [];
+    const vistas = new Set();
+    const saida = [];
+    for (const bruta of lista.slice(0, 200)) {
+      const c = { variacoes: {}, adicionais: [], situacao: bruta && bruta.situacao === "pausado" ? "pausado" : "esgotado" };
+      for (const grupo of variacoes) {
+        const id = bruta && bruta.variacoes ? bruta.variacoes[grupo.id] : null;
+        if (grupo.opcoes.some(o => o.id === id)) c.variacoes[grupo.id] = id;
+        else if (id) c.invalida = true;
+      }
+      const pedidos = bruta && Array.isArray(bruta.adicionais) ? bruta.adicionais : [];
+      c.adicionais = adicionais.filter(a => pedidos.includes(a.id)).map(a => a.id);
+      if (c.invalida || c.adicionais.length !== new Set(pedidos).size) continue;
+      const chave = JSON.stringify([c.variacoes, c.adicionais]);
+      if ((!Object.keys(c.variacoes).length && !c.adicionais.length) || vistas.has(chave)) continue;
+      vistas.add(chave);
+      saida.push(c);
+    }
+    return saida;
+  }
+
+  function combinacaoParada(config, escolhas) {
+    const variacoes = (escolhas && escolhas.variacoes) || {};
+    const adicionais = (escolhas && escolhas.adicionais) || [];
+    return (config.combinacoes || []).find(c =>
+      Object.entries(c.variacoes).every(([grupo, opcao]) => variacoes[grupo] === opcao) && c.adicionais.every(id => adicionais.includes(id))) || null;
+  }
+
+  function descreverCombinacao(config, combinacao) {
+    const nomes = (config.variacoes || []).map(g => g.opcoes.find(o => o.id === combinacao.variacoes[g.id])).filter(Boolean).map(o => o.nome);
+    return [...nomes, ...(config.adicionais || []).filter(a => combinacao.adicionais.includes(a.id)).map(a => a.nome)].join(" + ");
+  }
+
+  function avisoDaCombinacao(config, combinacao) {
+    return `${descreverCombinacao(config, combinacao)}: ${combinacao.situacao === "pausado" ? "em pausa no momento" : "esgotado no momento"}.`;
+  }
+
   function normalizarFaixas(lista) {
     if (!Array.isArray(lista)) return [];
     return lista
@@ -206,6 +427,7 @@
       ativa,
       campos,
       letras: [...new Set(letras)],
+      coresTexto: Array.isArray(p.coresTexto) ? CORES_DO_TEXTO.map(c => c.id).filter(id => p.coresTexto.includes(id)) : null,
       artes: [...new Set(artes)],
       fotos: { min: minFotos, max: maxFotos, formato: p.fotos && p.fotos.formato === "quadrado" ? "quadrado" : "circulo" },
       verso: Boolean(p.verso),
@@ -239,7 +461,12 @@
   }
 
   function fotoDaEstampa(f) {
-    return f && ID_FOTO.test(String(f.id)) && CHAVE_FOTO.test(String(f.chave)) ? { id: String(f.id), chave: String(f.chave) } : null;
+    return f && ID_FOTO.test(String(f.id)) && CHAVE_FOTO.test(String(f.chave)) ? { id: String(f.id), chave: String(f.chave), ...pixelsDaFoto(f) } : null;
+  }
+
+  function pixelsDaFoto(f) {
+    const lados = [f.largura, f.altura].map(Number);
+    return lados.every(n => Number.isInteger(n) && n > 0 && n <= 20000) ? { largura: lados[0], altura: lados[1] } : {};
   }
 
   function validarEstampaPropria(bruta, permitida) {
@@ -287,6 +514,8 @@
   function normalizarConfig(bruta) {
     const c = bruta && typeof bruta === "object" ? bruta : {};
     const molde = MOLDES.includes(c.molde) ? c.molde : "nenhum";
+    const variacoes = normalizarVariacoes(c.variacoes);
+    const adicionais = normalizarAdicionais(c.adicionais);
     const config = {
       categorias: [...new Set((Array.isArray(c.categorias) ? c.categorias : []).map(s => String(s)).filter(s => ID_VALIDO.test(s)))].slice(0, 20),
       medida: texto(c.medida, 40),
@@ -300,8 +529,9 @@
       magica: Boolean(c.magica),
       tamanho: normalizarTamanho(c.tamanho),
       moldeFoto: molde === "foto" ? { foto: texto(c.moldeFoto && c.moldeFoto.foto, 300) || null, area: normalizarArea(c.moldeFoto && c.moldeFoto.area) } : null,
-      variacoes: normalizarVariacoes(c.variacoes),
-      adicionais: normalizarAdicionais(c.adicionais),
+      variacoes,
+      adicionais,
+      combinacoes: normalizarCombinacoes(c.combinacoes, variacoes, adicionais),
       faixas: normalizarFaixas(c.faixas),
       qtdMinima: Math.round(numero(c.qtdMinima, 1, 100, 1)),
       personalizacao: normalizarPersonalizacao(c.personalizacao),
@@ -350,6 +580,21 @@
     return Array.from(semEmoji.replace(/\s+/g, " ").trim()).slice(0, LIMITE_DO_NOME).join("").trim();
   }
 
+  function primeiraCombinacaoLivre(config) {
+    const grupos = config.variacoes || [];
+    const procurar = (i, variacoes) => {
+      if (combinacaoParada(config, { variacoes })) return null;
+      if (i === grupos.length) return variacoes;
+      for (const opcao of grupos[i].opcoes) {
+        if (opcao.esgotado) continue;
+        const achada = procurar(i + 1, { ...variacoes, [grupos[i].id]: opcao.id });
+        if (achada) return achada;
+      }
+      return null;
+    };
+    return procurar(0, {});
+  }
+
   function escolhasPadrao(produto) {
     const config = produto.config || {};
     const variacoes = {};
@@ -357,6 +602,7 @@
       const opcao = grupo.opcoes.find(o => !o.esgotado) || grupo.opcoes[0];
       if (opcao) variacoes[grupo.id] = opcao.id;
     }
+    if (combinacaoParada(config, { variacoes })) Object.assign(variacoes, primeiraCombinacaoLivre(config) || {});
     const pers = config.personalizacao || {};
     const personalizacao = {};
     if (pers.ativa) {
@@ -393,6 +639,9 @@
       if (!escolhas.adicionais.includes(id)) escolhas.adicionais.push(id);
     }
 
+    const parada = combinacaoParada(config, escolhas);
+    if (parada) erros.push(avisoDaCombinacao(config, parada));
+
     const pers = config.personalizacao || {};
     const bruta = entrada.personalizacao && typeof entrada.personalizacao === "object" ? entrada.personalizacao : {};
     if (pers.ativa) {
@@ -408,6 +657,10 @@
       if (pers.letras && pers.letras.length) {
         escolhas.personalizacao.letra = pers.letras.includes(bruta.letra) ? bruta.letra : pers.letras[0];
       }
+      if (bruta.corTexto) {
+        if (coresDoTexto(config, escolhas).some(c => c.id === bruta.corTexto)) escolhas.personalizacao.corTexto = bruta.corTexto;
+        else erros.push("Essa cor de texto não aparece bem nesta peça. Escolha outra.");
+      }
       if (pers.artes && pers.artes.length) {
         escolhas.personalizacao.arte = pers.artes.includes(bruta.arte) ? bruta.arte : pers.artes[0];
       }
@@ -422,7 +675,7 @@
         for (const f of fotos.slice(0, pers.fotos.max)) {
           if (!f || !ID_FOTO.test(String(f.id)) || !CHAVE_FOTO.test(String(f.chave)) || vistas.has(f.id)) { erros.push("Foto inválida. Envie de novo."); break; }
           vistas.add(f.id);
-          limpas.push({ id: f.id, chave: f.chave, x: round2(numero(f.x, -1, 1, 0)), y: round2(numero(f.y, -1, 1, 0)), zoom: round2(numero(f.zoom, 1, 3, 1)), giro: GIROS.includes(Number(f.giro)) ? Number(f.giro) : 0, espelho: f.espelho === true });
+          limpas.push({ id: f.id, chave: f.chave, x: round2(numero(f.x, -1, 1, 0)), y: round2(numero(f.y, -1, 1, 0)), zoom: round2(numero(f.zoom, 1, 3, 1)), giro: GIROS.includes(Number(f.giro)) ? Number(f.giro) : 0, espelho: f.espelho === true, ...pixelsDaFoto(f) });
         }
         escolhas.personalizacao.fotos = limpas;
       }
@@ -444,6 +697,11 @@
       else if (config.estampas.obrigatoria && !bruta.estampaPropria) erros.push("Escolha a estampa.");
     }
 
+    if (precisaDeAceite(config)) {
+      if (bruta.aceite === VERSAO_DOS_TERMOS) escolhas.personalizacao.aceite = VERSAO_DOS_TERMOS;
+      if (bruta.aceiteResolucao === true) escolhas.personalizacao.aceiteResolucao = true;
+    }
+
     const quantidade = Number(qtd);
     const minima = config.qtdMinima || 1;
     if (!Number.isInteger(quantidade) || quantidade < minima || quantidade > QTD_MAXIMA) {
@@ -461,6 +719,11 @@
   function nomeDaArte(id) {
     const a = ARTES.find(x => x.id === id);
     return a ? a.nome : "";
+  }
+
+  function nomeDaCorDoTexto(id) {
+    const c = CORES_DO_TEXTO.find(x => x.id === id);
+    return c ? c.nome : "";
   }
 
   function resumoDasEscolhas(produto, escolhas) {
@@ -482,6 +745,7 @@
     else if (pers.estampaPropria) linhas.push({ rotulo: "Estampa", valor: descreverEstampaPropria(pers.estampaPropria) });
     if (pers.arte) linhas.push({ rotulo: "Arte", valor: nomeDaArte(pers.arte) });
     if (pers.letra) linhas.push({ rotulo: "Letra", valor: nomeDaLetra(pers.letra) });
+    if (pers.corTexto) linhas.push({ rotulo: "Cor do texto", valor: nomeDaCorDoTexto(pers.corTexto) });
     if (pers.fotos && pers.fotos.length) linhas.push({ rotulo: "Fotos", valor: String(pers.fotos.length) });
     if (config.personalizacao && config.personalizacao.ativa) {
       linhas.push({ rotulo: "Aprovar a arte pelo WhatsApp", valor: pers.aprovarWhatsApp === false ? "não" : "sim" });
@@ -495,8 +759,8 @@
     const adicionais = [...(e.adicionais || [])].sort().join(",");
     const pers = e.personalizacao || {};
     const fotos = (pers.fotos || []).map(f => `${f.id}:${f.x}:${f.y}:${f.zoom}:${f.giro || 0}:${f.espelho ? 1 : 0}`).join(",");
-    const campos = ["nome", "frase", "data", "observacoes", "letra", "arte", "estampa"].map(k => `${k}=${pers[k] || ""}`).join("|");
-    const propria = pers.estampaPropria ? JSON.stringify(pers.estampaPropria) : "";
+    const campos = ["nome", "frase", "data", "observacoes", "letra", "corTexto", "arte", "estampa"].map(k => `${k}=${pers[k] || ""}`).join("|");
+    const propria = pers.estampaPropria ? JSON.stringify({ ...pers.estampaPropria, foto: pers.estampaPropria.foto ? pers.estampaPropria.foto.id : undefined }) : "";
     return `${id}#${variacoes}#${adicionais}#${campos}#${fotos}#${pers.aprovarWhatsApp === false ? 0 : 1}#${propria}`;
   }
 
@@ -508,6 +772,10 @@
     MEDIDAS_DO_MOLDE, TAMANHO_MINIMO, TAMANHO_MAXIMO, medidaDoNome, normalizarTamanho, medidaDaPeca,
     round2, apelidoDe, normalizarConfig, normalizarVariacoes, normalizarPersonalizacao,
     precoBase, precoUnitario, escolhasPadrao, validarEscolhas, resumoDasEscolhas, chaveDaLinha,
-    nomeDaLetra, nomeDaArte, limparNome, LIMITE_DO_NOME,
+    nomeDaLetra, nomeDaArte, nomeDaCorDoTexto, limparNome, LIMITE_DO_NOME,
+    CORES_DO_TEXTO, coresDoTexto, corImpressa, tintaDoTexto, tintaPadrao, tintaClara, contraste,
+    areaDaArte, milimetrosPorUnidade, gradeDeFotos, ladoDaFoto, RESOLUCAO, qualidadeDasFotos, guiasDaPeca,
+    combinacaoParada, avisoDaCombinacao, descreverCombinacao, cuidadosDaPeca,
+    VERSAO_DOS_TERMOS, precisaDeAceite, faltaAceite, faltaAceitarResolucao,
   };
 });

@@ -49,6 +49,7 @@ const lojaDados = require("./lib/loja-dados.js");
 const lojaSsr = require("./lib/loja-ssr.js");
 const producao = require("./lib/producao.js");
 const etapas = require("./lib/etapas-pedido.js");
+const pacoteDeProducao = require("./lib/pacote-de-producao.js");
 const ambiente = require("./lib/ambiente.js");
 const estadoDoPedido = require("./lib/estado-do-pedido.js");
 const mercadoPagoApi = require("./lib/mercado-pago-api.js");
@@ -326,6 +327,7 @@ function verifyOrigin(req, res, next){
   if(req.path === "/webhook") return next();
   if(req.path === "/newsletter/unsubscribe") return next();
   if(req.path === "/csp-relatorio") return next();
+  if(req.path === "/interno/tarefas-periodicas") return next();
   const origin = req.headers.origin;
   if(!origin || !ORIGENS_CONFIAVEIS.has(origin)){
     return res.status(403).json({ error: "Requisição recusada (origem não confiável)." });
@@ -824,10 +826,29 @@ function conferirFotosDaPersonalizacao(escolhas, nomeDoProduto, pedidoAtual){
     const linha = db.lerFotoPersonalizacao(foto.id);
     const confere = linha && linha.chave_hash === hashDaChave(foto.chave)
       && (!linha.pedido || linha.pedido === pedidoAtual);
-    if(!confere){
+    if(confere){
+      foto.largura = linha.largura;
+      foto.altura = linha.altura;
+    } else {
       throw { status:409, message:`Uma das fotos de "${nomeDoProduto}" expirou. Envie a foto de novo no produto.` };
     }
   }
+}
+
+function exigirAceite(validatedItems){
+  for(const { product, escolhas } of validatedItems){
+    if(regras.faltaAceite(product.config, escolhas)){
+      throw { status: 409, message: `${product.name}: marque que você conferiu o texto, as cores, o enquadramento e a regra de troca.` };
+    }
+    if(regras.faltaAceitarResolucao(product.config, escolhas)){
+      throw { status: 409, message: `${product.name}: uma das fotos tem resolução baixa. Troque a foto ou confirme que quer imprimir assim.` };
+    }
+  }
+}
+
+function comPrevisao(opcoes){
+  const producaoEmDias = db.prazoDeProducao();
+  return opcoes.map(o => ({ ...o, ...etapas.previsaoDeEntrega(producaoEmDias, o.delivery_days) }));
 }
 
 function buildValidatedItems(items, opcoes = {}){
@@ -948,7 +969,7 @@ async function opcoesDeEntrega(cep, validatedItems){
   let aviso = null;
   if(!process.env.ORIGIN_CEP || !process.env.MELHOR_ENVIO_TOKEN){
     console.warn("Frete: ORIGIN_CEP ou MELHOR_ENVIO_TOKEN faltando no .env; só a retirada aparece.");
-    return { opcoes: [OPCAO_RETIRADA], aviso: "O envio pelos Correios ainda não está ligado nesta loja. Por enquanto, só a retirada." };
+    return { opcoes: comPrevisao([OPCAO_RETIRADA]), aviso: "O envio pelos Correios ainda não está ligado nesta loja. Por enquanto, só a retirada." };
   }
   try {
     doMelhorEnvio = await quoteShipping(cep, validatedItems);
@@ -960,7 +981,7 @@ async function opcoesDeEntrega(cep, validatedItems){
     console.error("Melhor Envio fora do ar ou sem token; oferecendo só a retirada:", registro.resumoDeErro(err));
     aviso = "O cálculo dos Correios não respondeu agora. Tente de novo em instantes ou escolha a retirada.";
   }
-  return { opcoes: RETIRADA_ATIVA ? [...doMelhorEnvio, OPCAO_RETIRADA] : doMelhorEnvio, aviso };
+  return { opcoes: comPrevisao(RETIRADA_ATIVA ? [...doMelhorEnvio, OPCAO_RETIRADA] : doMelhorEnvio), aviso };
 }
 
 app.post("/api/calculate-shipping", freteLimiter, async (req, res) => {
@@ -999,7 +1020,11 @@ app.post("/api/carrinho/conferir", freteLimiter, (req, res) => {
   const itens = brutos.map(item => {
     try {
       const [validado] = buildValidatedItems([item]);
-      return { preco: validado.unitPrice, resumo: validado.resumo };
+      return {
+        preco: validado.unitPrice, resumo: validado.resumo,
+        faltaAceite: regras.faltaAceite(validado.product.config, validado.escolhas),
+        faltaAceitarResolucao: regras.faltaAceitarResolucao(validado.product.config, validado.escolhas),
+      };
     } catch (erro) {
       return { erro: erro?.message || "Este item precisa de ajuste." };
     }
@@ -1071,6 +1096,7 @@ async function buildCheckoutDraft(req){
   }
 
   const validatedItems = buildValidatedItems(req.body?.items, { pedidoAtual: req.pedidoAtual });
+  if(!req.pedidoAtual) exigirAceite(validatedItems);
 
   const coupon = req.body?.coupon ? findCoupon(req.body.coupon) : null;
   if(req.body?.coupon && !coupon){
@@ -1092,37 +1118,32 @@ async function buildCheckoutDraft(req){
   const recusaAniversario = regraDoCupomDeAniversario(coupon, req.user?.id);
   if(recusaAniversario) throw { status: 409, message: recusaAniversario };
 
-  const couponFactor = coupon ? (1 - coupon.percentOff / 100) : 1;
-
-  let subtotal = 0, couponDiscount = 0;
-  const itensComCupom = validatedItems.map(({ id, qty, product, unitPrice, resumo }) => {
-    const afterCoupon = pricing.round2(unitPrice * couponFactor);
-    subtotal += unitPrice * qty;
-    couponDiscount += (unitPrice - afterCoupon) * qty;
-    return { id, qty, product, afterCoupon, resumo };
+  const descontos = pricing.calcularDescontos({
+    itens: validatedItems.map(({ unitPrice, qty }) => ({ preco: unitPrice, qty })),
+    percentualCupom: coupon ? coupon.percentOff : 0,
+    pix: paymentMethod === "pix",
+    regra: db.regraDeDesconto(),
   });
-  subtotal = pricing.round2(subtotal);
-  const discount = pricing.round2(couponDiscount);
+  const { subtotal, descontoCupom: discount, descontoPix: pixDiscount } = descontos;
 
-  let pixDiscount = 0;
-  const preferenceItems = itensComCupom.map(({ id, qty, product, afterCoupon, resumo }) => {
-    const unitPrice = paymentMethod === "pix" ? pricing.pixPriceFor(afterCoupon) : afterCoupon;
-    pixDiscount += (afterCoupon - unitPrice) * qty;
+  const preferenceItems = validatedItems.map(({ id, qty, product, resumo }, i) => {
     const descricao = textoDoResumo(resumo);
     return {
       id: String(id),
       title: product.name.slice(0, 120),
       ...(descricao ? { description: descricao.slice(0, 250) } : {}),
       quantity: qty,
-      unit_price: unitPrice,
+      unit_price: descontos.unitarios[i],
       currency_id: "BRL",
     };
   });
-  pixDiscount = pricing.round2(pixDiscount);
 
-  const shippingOptions = String(shipping_service_id) === OPCAO_RETIRADA.service_id && RETIRADA_ATIVA
-    ? [OPCAO_RETIRADA]
-    : freteGratis.aplicarFreteGratis(await quoteShipping(cep, validatedItems), subtotal, db.freteGratisAcima());
+  const retirando = String(shipping_service_id) === OPCAO_RETIRADA.service_id && RETIRADA_ATIVA;
+  const cotadas = retirando ? [OPCAO_RETIRADA] : await quoteShipping(cep, validatedItems).catch(err => {
+    console.error("Melhor Envio não respondeu na hora do pagamento:", registro.resumoDeErro(err));
+    throw { status: 503, message: `O cálculo do frete não respondeu agora. Tente de novo em instantes${RETIRADA_ATIVA ? ` ou escolha retirar na ${LOCAL_DE_RETIRADA.split(",")[0]}, sem frete` : ""}.` };
+  });
+  const shippingOptions = comPrevisao(retirando ? cotadas : freteGratis.aplicarFreteGratis(cotadas, subtotal, db.freteGratisAcima()));
   const chosenShipping = shippingOptions.find(o => String(o.service_id) === String(shipping_service_id));
   if(!chosenShipping){
     throw { status: 409, message: "Essa opção de frete expirou ou não está mais disponível. Recalcule o frete e tente de novo." };
@@ -1139,7 +1160,8 @@ async function buildCheckoutDraft(req){
 
   return {
     cep, address, paymentMethod, validatedItems, preferenceItems,
-    coupon, customerPhone, chosenShipping, subtotal, discount, pixDiscount,
+    coupon: descontos.ficouDeFora === "cupom" ? null : coupon, regraDesconto: descontos.regra,
+    customerPhone, chosenShipping, subtotal, discount, pixDiscount,
     total: pricing.round2(subtotal - discount - pixDiscount + chosenShipping.price),
   };
 }
@@ -1150,15 +1172,24 @@ function reservarCupomDoRascunho(draft, user, orderRef){
   if(!ok) throw { status: 409, message: COUPON_ALREADY_USED_MESSAGE };
 }
 
-function orderRowFrom(draft, orderRef, user){
+function retratoDoItem({ id, qty, product, unitPrice, escolhas, resumo }, aceite){
+  const { config } = product;
+  return {
+    id, qty, price: unitPrice, nome: product.name, sku: config.codigo || String(id), escolhas, resumo, config,
+    aceite, qualidade: regras.qualidadeDasFotos(config, escolhas), cuidados: regras.cuidadosDaPeca(product.name, config, escolhas).texto,
+  };
+}
+
+function orderRowFrom(draft, orderRef, user, itensAnteriores = null){
+  const aceitoEm = new Date().toISOString();
   return {
     externalReference: orderRef,
     userId: user?.id ?? null,
     customerEmail: user?.email ?? null,
     status: "pendente",
-    items: draft.validatedItems.map(({ id, qty, product, unitPrice, escolhas, resumo }) => ({
-      id, qty, price: unitPrice, nome: product.name, escolhas, resumo, config: product.config,
-    })),
+    items: draft.validatedItems.map((item, i) => retratoDoItem(item, itensAnteriores
+      ? itensAnteriores[i]?.aceite || null
+      : item.escolhas.personalizacao.aceite ? { accepted_terms_at: aceitoEm, terms_version: item.escolhas.personalizacao.aceite } : null)),
     address: { ...draft.address, cep: draft.cep },
     shipping: draft.chosenShipping,
     couponCode: draft.coupon ? draft.coupon.code : null,
@@ -1166,6 +1197,7 @@ function orderRowFrom(draft, orderRef, user){
     subtotal: draft.subtotal,
     discount: draft.discount,
     pixDiscount: draft.pixDiscount,
+    regraDesconto: draft.regraDesconto,
     paymentMethod: draft.paymentMethod,
     shippingPrice: draft.chosenShipping.price,
     total: draft.total,
@@ -1354,7 +1386,7 @@ app.post("/api/orders/:reference/resume-payment", strictLimiter, auth.requireAut
         await mercadoPagoApi.cancelarPagamento(result.id).catch(() => {});
         return res.status(409).json({ error: "Este pedido acabou de receber um pagamento. Atualize a página." });
       }
-      db.updateOrderDraft(orderRef, orderRowFrom(draft, orderRef, req.user));
+      db.updateOrderDraft(orderRef, orderRowFrom(draft, orderRef, req.user, items));
       if(!db.trocarStatusDoPedido(orderRef, { de: pedidoAgora.status, para: "pendente", paymentId: String(result.id) })){
         await mercadoPagoApi.cancelarPagamento(result.id).catch(() => {});
         return res.status(409).json({ error: "O pedido mudou enquanto o Pix era gerado. Atualize a página e tente de novo." });
@@ -1398,7 +1430,7 @@ app.post("/api/orders/:reference/resume-payment", strictLimiter, auth.requireAut
     if(db.pedidoJaFoiPago(db.getOrderByExternalReference(orderRef))){
       return res.status(409).json({ error: "Este pedido acabou de receber um pagamento. Atualize a página." });
     }
-    db.updateOrderDraft(orderRef, orderRowFrom(draft, orderRef, req.user));
+    db.updateOrderDraft(orderRef, orderRowFrom(draft, orderRef, req.user, items));
 
     res.json({ id: result.id, init_point: result.init_point });
   } catch (err) {
@@ -1447,7 +1479,7 @@ app.get("/api/orders/:reference", statusPollLimiter, auth.requireAuth, async (re
     const overridesMap = getProductOverridesMap();
     const items = JSON.parse(order.items_json).map(item => {
       const { id, qty, name, resumo, fotos } = itemParaExibir(item, overridesMap);
-      return { id, qty, name, resumo, fotos };
+      return { id, qty, name, resumo, fotos, cuidados: item.cuidados || "" };
     });
     const shipping = JSON.parse(order.shipping_json);
     const trackingCode = order.tracking_code || "";
@@ -1464,7 +1496,10 @@ app.get("/api/orders/:reference", statusPollLimiter, auth.requireAuth, async (re
       shippedAt: order.shipped_at || null,
       deliveredAt: entregou ? rastreio.dataDoEvento(entregou) || Date.now() : (order.delivered_at || null),
       items,
-      shipping: { name: shipping.name, deliveryTime: shipping.delivery_time, retirada: shipping.service_id === "retirada" },
+      shipping: {
+        name: shipping.name, deliveryTime: shipping.delivery_time, retirada: shipping.service_id === "retirada",
+        ...previsaoDoPedido(order, shipping),
+      },
       total: order.total,
       createdAt: order.created_at,
       trackingCode,
@@ -1479,6 +1514,12 @@ app.get("/api/orders/:reference", statusPollLimiter, auth.requireAuth, async (re
     res.status(500).json({ error: "Não foi possível carregar o pedido agora." });
   }
 });
+
+function previsaoDoPedido(order, shipping){
+  if(!shipping.prazo_producao_dias_uteis) return {};
+  const daCompra = order.pago_em || order.created_at;
+  return etapas.previsaoDeEntrega(shipping.prazo_producao_dias_uteis, shipping.prazo_frete_dias_uteis, daCompra);
+}
 
 const MAX_COMENTARIO_AVALIACAO = 1000;
 
@@ -1800,13 +1841,11 @@ async function purchaseShippingLabel(order, externalReference){
 
   if(externalReference) db.setMelhorEnvioShipmentId(externalReference, String(cartItem.id));
 
-  const generated = await meFetch("/api/v2/me/shipment/generate", {
-    method: "POST",
-    timeoutMs: 30000,
-    body: { orders: [cartItem.id] },
-  });
+  return gerarEtiquetaComprada(cartItem.id);
+}
 
-  return generated;
+function gerarEtiquetaComprada(id){
+  return meFetch("/api/v2/me/shipment/generate", { method: "POST", timeoutMs: 30000, body: { orders: [id] } });
 }
 
 
@@ -1964,8 +2003,9 @@ async function runApprovedOrderSideEffects(orderRow, info){
       externalReference: info.external_reference,
       items: order.items.map(item => {
         const { qty, unitPrice, name, photoUrl, resumo } = itemParaExibir(item, notifyOverridesMap);
-        return { qty, price: unitPrice, name, photoUrl, resumo };
+        return { qty, price: unitPrice, name, photoUrl, resumo, cuidados: item.cuidados || "" };
       }),
+      previsao: { ...previsaoDoPedido(orderRow, order.shipping), retirada: order.shipping?.service_id === "retirada" },
       subtotal: orderRow.subtotal,
       discount: orderRow.discount,
       pixDiscount: orderRow.pix_discount,
@@ -2055,6 +2095,28 @@ async function processarPagamentoDoMercadoPago(paymentId, req){
       console.error(`Falha inesperada processando efeitos do pedido ${ref.slice(0, 8)}:`, registro.resumoDeErro(err));
     });
   }
+}
+
+const PEDIDOS_POR_RODADA = 25;
+
+async function conciliarPagamentos(){
+  if(!process.env.MP_ACCESS_TOKEN) return { conferidos: 0, mudaram: 0 };
+  let conferidos = 0, mudaram = 0;
+  for(const ref of db.pedidosParaConciliar(PEDIDOS_POR_RODADA)){
+    const antes = db.getOrderByExternalReference(ref).status;
+    try {
+      for(const { id } of await mercadoPagoApi.buscarPagamentosDoPedido(ref)) await processarPagamentoDoMercadoPago(String(id));
+    } catch (err) {
+      console.error(`Conciliação: o Mercado Pago não respondeu para o pedido ${ref.slice(0, 8)}:`, registro.resumoDeErro(err));
+      if(err.status === 401 || err.status === 403 || err.status === 429) break;
+      continue;
+    }
+    db.marcarConciliado(ref);
+    conferidos++;
+    if(db.getOrderByExternalReference(ref).status !== antes) mudaram++;
+  }
+  console.log(`Conciliação: ${conferidos} pedido(s) em aberto conferido(s) no Mercado Pago, ${mudaram} atualizado(s).`);
+  return { conferidos, mudaram };
 }
 
 app.post("/api/webhook", async (req, res) => {
@@ -3189,7 +3251,8 @@ app.get("/api/admin/orders", auth.requireAdmin, auth.requireAdminTwoFactor, (req
         etapa,
         aprovarArte: etapas.precisaAprovarArte(JSON.parse(row.items_json)),
         pagoEm,
-        prazo: pagoEm ? etapas.prazoDoPedido(pagoEm, diasDeProducao) : null,
+        prazo: pagoEm ? etapas.prazoDoPedido(pagoEm, etapas.diasDeProducaoDoPedido(row, diasDeProducao)) : null,
+        regraDesconto: row.regra_desconto || null,
         arteAprovadaEm: row.arte_aprovada_em || null,
         prontoEm: row.pronto_em || null,
         shippedAt: row.shipped_at || null,
@@ -3608,7 +3671,27 @@ app.get("/api/admin/products", auth.requireAdmin, auth.requireAdminTwoFactor, (r
     moldes: regras.MOLDES, letras: regras.LETRAS, artes: regras.ARTES, camposTexto: regras.CAMPOS_TEXTO,
     prazoProducao: db.prazoDeProducao(),
     freteGratisAcima: db.freteGratisAcima(),
+    regraDesconto: db.regraDeDesconto(), regrasDeDesconto: pricing.REGRAS_DE_DESCONTO,
+    gabaritoEm: db.categoriasComGabarito(), coresTexto: regras.CORES_DO_TEXTO,
   });
+});
+
+app.put("/api/admin/regra-desconto", auth.requireAdmin, auth.requireAdminTwoFactor, (req, res) => {
+  const regra = String(req.body?.regra || "");
+  if(pricing.regraDeDesconto(regra) !== regra) return res.status(400).json({ error: "Escolha uma das regras de desconto." });
+  db.definirRegraDeDesconto(regra);
+  invalidarPaginasDaLoja();
+  res.json({ regraDesconto: db.regraDeDesconto() });
+});
+
+app.put("/api/admin/gabarito-categorias", auth.requireAdmin, auth.requireAdminTwoFactor, (req, res) => {
+  const pedidas = req.body?.categorias;
+  if(pedidas !== null && (!Array.isArray(pedidas) || pedidas.some(slug => !isValidCategorySlug(String(slug))))){
+    return res.status(400).json({ error: "Escolha categorias que existem na loja." });
+  }
+  db.definirCategoriasComGabarito(pedidas && [...new Set(pedidas.map(String))]);
+  invalidarPaginasDaLoja();
+  res.json({ gabaritoEm: db.categoriasComGabarito() });
 });
 
 app.put("/api/admin/prazo-producao", auth.requireAdmin, auth.requireAdminTwoFactor, (req, res) => {
@@ -4069,26 +4152,63 @@ app.get("/api/admin/pedidos/:reference/itens/:indice/:tipo.svg", auth.requireAdm
   }
 });
 
-app.get("/api/admin/pedidos/:reference/itens/:indice/producao.svg", auth.requireAdmin, auth.requireAdminTwoFactor, async (req, res) => {
+function itemPersonalizado(req, res){
   const pedido = db.getOrderByExternalReference(String(req.params.reference || ""));
-  if(!pedido) return res.status(404).json({ error: "Pedido não encontrado." });
+  if(!pedido){ res.status(404).json({ error: "Pedido não encontrado." }); return null; }
   const indice = Number(req.params.indice);
   const bruto = JSON.parse(pedido.items_json)[indice];
-  if(!bruto) return res.status(404).json({ error: "Item não encontrado." });
+  if(!bruto){ res.status(404).json({ error: "Item não encontrado." }); return null; }
   const item = itemParaExibir(bruto, getProductOverridesMap());
-  if(!item.config || !item.escolhas || !item.config.personalizacao?.ativa) return res.status(404).json({ error: "Este item não tem personalização." });
+  if(!item.config || !item.escolhas || !item.config.personalizacao?.ativa){ res.status(404).json({ error: "Este item não tem personalização." }); return null; }
+  return { pedido, indice, bruto, item };
+}
+
+function lerFotoDoPedido(pedido){
+  return id => {
+    const linha = db.lerFotoPersonalizacao(id);
+    return linha && linha.pedido === pedido.external_reference ? Buffer.from(linha.data) : null;
+  };
+}
+
+function svgDeProducaoDoItem(pedido, item){
+  return producao.arquivoDeProducao({
+    config: item.config,
+    escolhas: item.escolhas,
+    lerFoto: lerFotoDoPedido(pedido),
+    svgDaArte: lojaSsr.svgDaArteSemFontes,
+    estampa: estampaDoItem(item.escolhas, "original", true) || estampaPropriaDoItem(item.config, item.escolhas, pedido.external_reference, true),
+    titulo: `${item.name} — pedido ${pedido.external_reference.slice(0, 8)}`,
+  });
+}
+
+app.get("/api/admin/pedidos/:reference/itens/:indice/pacote.zip", auth.requireAdmin, auth.requireAdminTwoFactor, async (req, res) => {
+  const achado = itemPersonalizado(req, res);
+  if(!achado) return;
+  const { pedido, indice, bruto, item } = achado;
   try {
-    const svg = await producao.arquivoDeProducao({
-      config: item.config,
-      escolhas: item.escolhas,
-      lerFoto: id => {
-        const linha = db.lerFotoPersonalizacao(id);
-        return linha && linha.pedido === pedido.external_reference ? Buffer.from(linha.data) : null;
-      },
-      svgDaArte: lojaSsr.svgDaArteSemFontes,
-      estampa: estampaDoItem(item.escolhas, "original", true) || estampaPropriaDoItem(item.config, item.escolhas, pedido.external_reference, true),
-      titulo: `${item.name} — pedido ${pedido.external_reference.slice(0, 8)}`,
+    const zip = await pacoteDeProducao.montarPacote({
+      pedido, indice, item, bruto,
+      lerFoto: lerFotoDoPedido(pedido),
+      svgDeProducao: await svgDeProducaoDoItem(pedido, item),
+      estampaDaLoja: estampaDoItem(item.escolhas, "original", true),
+      estampaDaPrevia: estampaDoItem(item.escolhas, "textura") || estampaPropriaDoItem(item.config, item.escolhas, pedido.external_reference, false),
     });
+    res.setHeader("Content-Type", "application/zip");
+    res.setHeader("Content-Disposition", `attachment; filename="pacote-${pedido.external_reference.slice(0, 8)}-item${indice + 1}-${produtoUrl.apelido(item.name)}.zip"`);
+    res.setHeader("Cache-Control", "private, no-store");
+    res.send(zip);
+  } catch (err) {
+    console.error("Erro ao montar o pacote de produção:", registro.resumoDeErro(err));
+    res.status(500).json({ error: "Não foi possível montar o pacote agora." });
+  }
+});
+
+app.get("/api/admin/pedidos/:reference/itens/:indice/producao.svg", auth.requireAdmin, auth.requireAdminTwoFactor, async (req, res) => {
+  const achado = itemPersonalizado(req, res);
+  if(!achado) return;
+  const { pedido, indice, item } = achado;
+  try {
+    const svg = await svgDeProducaoDoItem(pedido, item);
     const apelido = produtoUrl.apelido(item.name);
     res.setHeader("Content-Type", "image/svg+xml; charset=utf-8");
     res.setHeader("Content-Disposition", `attachment; filename="arte-${pedido.external_reference.slice(0, 8)}-item${indice + 1}-${apelido}.svg"`);
@@ -4891,6 +5011,7 @@ app.delete("/api/admin/coupons/:code", auth.requireAdmin, auth.requireAdminTwoFa
 
 app.post("/api/admin/orders/:reference/generate-label", auth.requireAdmin, auth.requireAdminTwoFactor, async (req, res) => {
   const reference = String(req.params.reference || "");
+  let reservada = false;
   try {
     const orderRow = db.getOrderByExternalReference(reference);
     if(!orderRow){
@@ -4912,6 +5033,11 @@ app.post("/api/admin/orders/:reference/generate-label", auth.requireAdmin, auth.
       }
     }
 
+    if(!orderRow.melhor_envio_shipment_id){
+      reservada = db.reservarEtiqueta(reference);
+      if(!reservada) return res.status(409).json({ error: "A etiqueta deste pedido já está sendo comprada. Espere um minuto e atualize a página." });
+    }
+
     const order = {
       items: JSON.parse(orderRow.items_json),
       address: JSON.parse(orderRow.address_json),
@@ -4924,6 +5050,7 @@ app.post("/api/admin/orders/:reference/generate-label", auth.requireAdmin, auth.
     }
     res.json({ ok: true, trackingCode });
   } catch (err) {
+    if(reservada) db.soltarEtiqueta(reference);
     console.error(`Erro ao gerar etiqueta para o pedido ${reference}:`, registro.resumoDeErro(err));
     const detail = err?.data?.errors
       ? Object.values(err.data.errors).flat().join(" ")
@@ -4965,7 +5092,9 @@ async function rodarTarefasPeriodicas(req, res){
 
   res.json({ ok: true, iniciada: new Date().toISOString() });
 
-  tarefasPeriodicas.main()
+  conciliarPagamentos()
+    .catch(err => console.error("Erro na conciliação de pagamentos:", registro.resumoDeErro(err)))
+    .then(() => tarefasPeriodicas.main())
     .catch(err => console.error("Erro numa rodada de tarefas periódicas via HTTP:", registro.resumoDeErro(err)))
     .finally(() => db.destravarRodada(TRAVA_TAREFAS));
 }
@@ -5002,6 +5131,7 @@ process.on("unhandledRejection", (motivo) => {
 
 app.listen(PORT, () => {
   console.log(`Servidor rodando em http://localhost:${PORT}`);
+  if(db.liberarLetrasNovas()) invalidarPaginasDaLoja();
   estampasExemplo.semearEstampasDeExemplo()
     .then(n => { if(n) { invalidarPaginasDaLoja(); console.log(`Estampas de exemplo cadastradas: ${n}.`); } })
     .catch(err => console.error("Não foi possível criar as estampas de exemplo:", err.message));

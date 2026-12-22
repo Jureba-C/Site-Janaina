@@ -16,8 +16,7 @@
   ];
   const FORMATOS_DO_COPO = [["", "Copo reto"], ["chopp", "Caneca de chopp"], ["cerveja", "Copo de cerveja"], ["whisky", "Copo baixo (whisky)"], ["mason", "Mason jar"], ["jateado", "Jateado"]];
   const PREVIAS = [["", "Não muda a prévia"], ["alca", "Muda a cor da alça e do interior"], ["peca", "Muda a cor da peça"], ["tamanho", "Tamanho"]];
-  const CAMPOS = [["nome", "Nome", 20, 40], ["frase", "Frase", 60, 120], ["data", "Data", 20, 30], ["observacoes", "Observações", 300, 500]];
-  const LETRAS = [["cursiva", "Cursiva"], ["classica", "Clássica"], ["delicada", "Delicada"]];
+  const CAMPOS = [["nome", "Nome", 20, 40], ["frase", "Frase", 60, 120], ["data", "Data", 20, 30], ["observacoes", "Observações", 240, 240]];
   const ARTES = [["nome", "Só o nome"], ["flor", "Florzinha"], ["brasilia", "Brasília"], ["fotos", "Com fotos"], ["foto", "Só foto"]];
 
   let raiz = null;
@@ -25,6 +24,7 @@
   let fotosDoProduto = [];
   let categorias = [];
   const regras = window.ArteRegrasProduto;
+  const LETRAS = regras.LETRAS.map(l => [l.id, l.nome]);
   const MOLDES_COM_ESTAMPA = regras.MOLDES_COM_ESTAMPA;
 
   function blocoDeTamanho(molde){
@@ -122,6 +122,25 @@
       </fieldset>`;
   }
 
+  function linhaDeCombinacao(c){
+    const adicionais = config.adicionais.filter(a => a.id);
+    return `
+      <div class="al-linha" data-combinacao>
+        ${config.variacoes.filter(g => g.id).map(g => `<label class="al-campo">${esc(g.nome)} <select class="form-select form-select-sm" data-comb-grupo="${esc(g.id)}">${opcoesDe([["", "Qualquer"], ...g.opcoes.filter(o => o.id).map(o => [o.id, o.nome])], c.variacoes[g.id] || "")}</select></label>`).join("")}
+        ${adicionais.map(a => `<label class="al-check"><input type="checkbox" data-comb-adicional="${esc(a.id)}"${c.adicionais.includes(a.id) ? " checked" : ""}> com ${esc(a.nome)}</label>`).join("")}
+        <label class="al-campo">Situação <select class="form-select form-select-sm" data-comb-situacao>${opcoesDe([["esgotado", "Esgotado"], ["pausado", "Pausado"]], c.situacao)}</select></label>
+        <button type="button" class="btn btn-link btn-sm text-danger" data-acao="tirar-combinacao">tirar</button>
+      </div>`;
+  }
+
+  function lerCombinacoes(){
+    return [...raiz.querySelectorAll("[data-combinacao]")].map(linha => ({
+      variacoes: Object.fromEntries([...linha.querySelectorAll("[data-comb-grupo]")].filter(s => s.value).map(s => [s.dataset.combGrupo, s.value])),
+      adicionais: [...linha.querySelectorAll("[data-comb-adicional]")].filter(c => c.checked).map(c => c.dataset.combAdicional),
+      situacao: linha.querySelector("[data-comb-situacao]").value,
+    }));
+  }
+
   function render(){
     const p = config.personalizacao || {};
     const campos = p.campos || {};
@@ -178,6 +197,10 @@
         <p class="al-subtitulo mt-3">Adicionais (caixinhas de marcar)</p>
         <div data-adicionais>${config.adicionais.map(a => linhaDeOpcao(a, false)).join("")}</div>
         <button type="button" class="btn-outline-blush btn-sm-blush" data-acao="mais-adicional">+ adicional</button>
+        <p class="al-subtitulo mt-3">Combinações sem estoque</p>
+        <p class="form-text mt-0">Para parar só um encontro de opções, como a caneca rosa com tampa de bambu, e continuar vendendo o resto. Opção criada agora aparece aqui depois de salvar o produto.</p>
+        <div data-combinacoes>${(config.combinacoes || []).map(linhaDeCombinacao).join("")}</div>
+        <button type="button" class="btn-outline-blush btn-sm-blush" data-acao="mais-combinacao"${config.variacoes.length || config.adicionais.length ? "" : " disabled"}>+ combinação parada</button>
         <p class="al-subtitulo mt-3">Preço por quantidade</p>
         <div class="al-linha">
           <label class="al-campo al-numero">Pedido mínimo <input type="number" class="form-control form-control-sm" data-campo="qtdMinima" min="1" max="100" value="${esc(config.qtdMinima || 1)}"></label>
@@ -202,6 +225,9 @@
         </div>
         <p class="al-subtitulo">Estilos de letra</p>
         <div class="al-linha">${LETRAS.map(([v, r]) => `<label class="al-check"><input type="checkbox" data-letra="${v}"${(p.letras || []).includes(v) ? " checked" : ""}> ${r}</label>`).join("")}</div>
+        <p class="al-subtitulo">Cores do texto</p>
+        <p class="form-text mt-0">A loja só mostra as que dão boa leitura na cor da peça escolhida.</p>
+        <div class="al-linha">${regras.CORES_DO_TEXTO.map(c => `<label class="al-check"><input type="checkbox" data-cor-texto="${esc(c.id)}"${!p.coresTexto || p.coresTexto.includes(c.id) ? " checked" : ""}> ${esc(c.nome)}</label>`).join("")}</div>
         <p class="al-subtitulo">Artes prontas</p>
         <div class="al-linha">${ARTES.map(([v, r]) => `<label class="al-check"><input type="checkbox" data-arte="${v}"${(p.artes || []).includes(v) ? " checked" : ""}> ${r}</label>`).join("")}</div>
         <div class="al-linha">
@@ -290,12 +316,14 @@
       } : null,
       variacoes: [...raiz.querySelectorAll("[data-grupo]")].map(grupoDe),
       adicionais: [...raiz.querySelectorAll("[data-adicionais] [data-opcao]")].map(opcaoDe),
+      combinacoes: lerCombinacoes(),
       qtdMinima: num(valor("[data-campo=qtdMinima]"), 1),
       faixas: [...raiz.querySelectorAll("[data-faixa]")].map(f => ({ min: num(f.querySelector("[data-faixa-min]"), 0), preco: num(f.querySelector("[data-faixa-preco]"), 0) })),
       personalizacao: {
         ativa: valor("[data-campo=pers-ativa]").checked,
         campos,
         letras: [...raiz.querySelectorAll("[data-letra]")].filter(c => c.checked).map(c => c.dataset.letra),
+        coresTexto: [...raiz.querySelectorAll("[data-cor-texto]")].every(c => c.checked) ? null : [...raiz.querySelectorAll("[data-cor-texto]")].filter(c => c.checked).map(c => c.dataset.corTexto),
         artes: [...raiz.querySelectorAll("[data-arte]")].filter(c => c.checked).map(c => c.dataset.arte),
         fotos: { min: num(valor("[data-campo=fotos-min]"), 0), max: num(valor("[data-campo=fotos-max]"), 0), formato: valor("[data-campo=fotos-formato]").value },
         verso: valor("[data-campo=verso]").checked,
@@ -327,6 +355,8 @@
       if(acao === "tirar-opcao") e.target.closest("[data-opcao]").remove();
       if(acao === "tirar-grupo") e.target.closest("[data-grupo]").remove();
       if(acao === "tirar-faixa") e.target.closest("[data-faixa]").remove();
+      if(acao === "tirar-combinacao") e.target.closest("[data-combinacao]").remove();
+      if(acao === "mais-combinacao") raiz.querySelector("[data-combinacoes]").insertAdjacentHTML("beforeend", linhaDeCombinacao({ variacoes: {}, adicionais: [], situacao: "esgotado" }));
       if(acao === "mais-opcao"){
         const grupo = e.target.closest("[data-grupo]");
         const comCor = ["alca", "peca"].includes(grupo.querySelector("[data-campo=previa]").value);
@@ -390,6 +420,7 @@
       if(opcoes.length && opcoes.every(o => o.querySelector("[data-campo=esgotado]").checked)) lista.push(`${nome}: todas as opções estão esgotadas. Marque o produto inteiro como esgotado.`);
     });
     conferir([...raiz.querySelectorAll("[data-adicionais] [data-opcao]")], "Adicionais");
+    if(lerCombinacoes().some(c => !Object.keys(c.variacoes).length && !c.adicionais.length)) lista.push("Combinações sem estoque: escolha pelo menos uma opção em cada linha.");
     raiz.querySelectorAll("[data-tamanho]").forEach(c => {
       const n = Number(c.value);
       if(c.value && (!Number.isFinite(n) || n < regras.TAMANHO_MINIMO || n > regras.TAMANHO_MAXIMO)) lista.push(`Área de impressão: use entre ${regras.TAMANHO_MINIMO} e ${regras.TAMANHO_MAXIMO} mm.`);

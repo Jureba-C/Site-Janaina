@@ -34,6 +34,11 @@ const CAMINHOS = {
   girar: "M4 12a8 8 0 0 1 13.7-5.7L20 8.5M20 4v4.5h-4.5M20 12a8 8 0 0 1-13.7 5.7L4 15.5M4 20v-4.5h4.5",
   girarFoto: "M20 12a8 8 0 1 1-2.6-5.9M20 4v5h-5",
   espelhar: "M12 3v18M9 7l-5 5 5 5zM15 7l5 5-5 5z",
+  microondas: "M3 6h18v12H3zM16 6v12M18.5 9.5h.01M18.5 12.5h.01M6 10c1.3-1 2.3 1 3.6 0s2.2.6 3.4 0M6 14c1.3-1 2.3 1 3.6 0s2.2.6 3.4 0",
+  lavaLoucas: "M5 3h14v18H5zM5 7h14M8 5h.01M12 18a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM9 14c1.5-1 3 1 6 0",
+  lavarAMao: "M3 9h18l-2 11H5zM3 13c1.8-1.2 3.2 1.2 5 0M12 3c1.6 2 2 2.8 2 3.6a2 2 0 0 1-4 0c0-.8.4-1.6 2-3.6",
+  esponja: "M4 10h13v8H4zM17 10l3-3v8l-3 3M4 10l3-3h13M8 13h.01M12 15h.01M14 12.5h.01",
+  umidade: "M12 3.5c4 4.8 6 7.7 6 10.5a6 6 0 0 1-12 0c0-2.8 2-5.7 6-10.5zM9.5 15a2.7 2.7 0 0 0 2.5 2.5",
 } as const;
 
 export type NomeIcone = keyof typeof CAMINHOS;

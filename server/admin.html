@@ -311,6 +311,21 @@
               <button type="submit" class="btn-outline-blush btn-sm-blush">Salvar</button>
               <span class="small" id="freteGratisMsg" role="status" aria-live="polite">Em branco = sem frete grátis. Vale para a opção de envio mais barata.</span>
             </form>
+            <form class="prazo-producao" id="regraDescontoForm">
+              <label for="regraDesconto" class="small fw-semibold">Cupom e desconto do Pix juntos</label>
+              <select class="form-select form-select-sm" id="regraDesconto" style="width:auto"></select>
+              <button type="submit" class="btn-outline-blush btn-sm-blush">Salvar</button>
+              <span class="small" id="regraDescontoMsg" role="status" aria-live="polite"></span>
+            </form>
+            <details class="prazo-producao" id="gabaritoBloco" style="display:block">
+              <summary class="small fw-semibold">Guias de impressão (corte, margem e alça)</summary>
+              <form id="gabaritoForm">
+                <p class="small mb-2 mt-2">A cliente pode ligar as guias nos produtos das categorias marcadas.</p>
+                <div class="al-linha" id="gabaritoLista"></div>
+                <button type="submit" class="btn-outline-blush btn-sm-blush">Salvar guias</button>
+                <span class="small" id="gabaritoMsg" role="status" aria-live="polite"></span>
+              </form>
+            </details>
             <div class="small mb-2 account-msg" id="productsOrderMsg" role="status" aria-live="polite"></div>
             <div class="admin-table-wrap">
               <div class="table-responsive">

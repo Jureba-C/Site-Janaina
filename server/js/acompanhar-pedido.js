@@ -136,6 +136,30 @@
     `).join("");
   }
 
+  function diasUteis(n){
+    return `${n} ${n === 1 ? "dia útil" : "dias úteis"}`;
+  }
+
+  function renderPrazos(order){
+    const { prazo_producao_dias_uteis: producao, prazo_frete_dias_uteis: frete, data_estimada: data, retirada } = order.shipping || {};
+    const visivel = Boolean(producao && data) && order.status === "pago" && !["postado", "entregue"].includes(order.fulfillmentStatus);
+    document.getElementById("trackPrazos").classList.toggle("d-none", !visivel);
+    if(!visivel) return;
+    const [ano, mes, dia] = data.split("-");
+    document.getElementById("trackPrazosTexto").textContent =
+      `Produção: ${diasUteis(producao)}${retirada ? "" : frete ? `. Frete, depois de pronto: ${diasUteis(frete)}` : ""}. ${retirada ? "Pronto para retirar até" : "Previsão de chegada até"} ${dia}/${mes}/${ano}.`;
+  }
+
+  function renderCuidados(order){
+    const porTexto = new Map();
+    for(const item of order.items || []){
+      if(item.cuidados) porTexto.set(item.cuidados, [...(porTexto.get(item.cuidados) || []), item.name]);
+    }
+    document.getElementById("trackCuidados").classList.toggle("d-none", !porTexto.size);
+    document.getElementById("trackCuidadosLista").innerHTML = [...porTexto].map(([texto, nomes]) =>
+      `<p class="mb-2"><strong>${escapeHTML([...new Set(nomes)].join(", "))}</strong><br>${escapeHTML(texto)}</p>`).join("");
+  }
+
   function renderOrder(order){
     document.getElementById("trackReference").textContent = `Pedido #${order.reference.slice(0, 8)}`;
     document.getElementById("trackDate").textContent = formatDate(order.createdAt);
@@ -144,6 +168,8 @@
     badge.textContent = status.label;
     badge.className = `order-status ${status.cls}`;
 
+    renderPrazos(order);
+    renderCuidados(order);
     const timelineWrap = document.getElementById("trackTimelineWrap");
     const paymentIssue = document.getElementById("trackPaymentIssue");
     const shippingWrap = document.getElementById("trackShippingWrap");

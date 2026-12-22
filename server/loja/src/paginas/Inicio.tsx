@@ -11,7 +11,7 @@ import type { CanecaDoBanner, Loja, PaginaInicio } from "../tipos";
 
 function Vantagens({ loja }: { loja: Loja }) {
   const itens = [
-    { t: "Valor especial", s: "acima de 10 unidades", tc: "Valor especial", sc: "acima de 10 unidades", icone: "caixas" as const, href: linkWhatsApp(loja.whatsapp, "Olá! Quero saber o valor para mais de 10 unidades.") },
+    { t: "Valor especial", s: "a partir de 10 unidades", tc: "Valor especial", sc: "a partir de 10 unidades", icone: "caixas" as const, href: linkWhatsApp(loja.whatsapp, "Olá! Quero saber o valor para 10 unidades ou mais.") },
     { t: "Enviamos para todo o Brasil", s: loja.retirada ? "ou retire na Asa Norte" : "pelo Melhor Envio", tc: "Todo o Brasil", sc: loja.retirada ? "ou retire na Asa Norte" : "pelo Melhor Envio", icone: "caminhao" as const },
     { t: "Parcelamos em até 3x", s: `ou ${loja.regrasPagamento.pixDiscountPercent}% de desconto no Pix`, tc: "Até 3x sem juros", sc: `ou ${loja.regrasPagamento.pixDiscountPercent}% a menos no Pix`, icone: "cartao" as const },
     { t: "Dúvida com o pedido?", s: "chame no WhatsApp", tc: "Dúvidas?", sc: "chame no WhatsApp", icone: "whatsapp" as const, href: linkWhatsApp(loja.whatsapp, "Olá! Tenho uma dúvida sobre o meu pedido.") },
@@ -88,7 +88,7 @@ function VejaComoFica({ caneca }: { caneca: CanecaDoBanner }) {
 
 const PEDIDOS: { titulo: string; texto: string; exemplo: string; mensagem: string; parede: string; pecas: { peca: string; larga: Posicao; estreita: Posicao }[] }[] = [
   {
-    titulo: "Casamentos e padrinhos", texto: "Xícaras, torres e lembrancinhas com os nomes e a data. Acima de 10 unidades, condição especial.", exemplo: "Os noivos", mensagem: "Olá! Quero um orçamento para casamento.", parede: "creme",
+    titulo: "Casamentos e padrinhos", texto: "Xícaras, torres e lembrancinhas com os nomes e a data. A partir de 10 unidades, condição especial.", exemplo: "Os noivos", mensagem: "Olá! Quero um orçamento para casamento.", parede: "creme",
     pecas: [{ peca: "torre", larga: [0.2, 0.86], estreita: [0.2, 0.72] }, { peca: "xicara", larga: [0.46, 0.84], estreita: [0.5, 0.72] }, { peca: "torre", larga: [0.73, 0.86], estreita: [0.79, 0.72] }],
   },
   {
