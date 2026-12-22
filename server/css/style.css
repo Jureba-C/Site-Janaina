@@ -1329,3 +1329,5 @@ a.pedido-avaliar:focus-visible{ outline:2px solid var(--blush-600); outline-offs
 
 .auth-turnstile:empty { display: none; }
 .auth-turnstile { display: flex; justify-content: center; margin: 4px 0 12px; min-height: 0; }
+
+h1[tabindex="-1"]:focus{ outline:none; }

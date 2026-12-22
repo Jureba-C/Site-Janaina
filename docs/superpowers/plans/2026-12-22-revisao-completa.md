@@ -3,6 +3,10 @@
 Escrito em 22/12/2026, com o site novo já no ar. Cobre a loja, a compra, a
 conta, as páginas de pagamento, os e-mails, o painel e o servidor.
 
+## Andamento
+
+Partes 2 e 3: feitas na cópia local em 22/12/2026. Resultado em `server/docs/SECURITY-AUDIT.md`. Faltam a compra com as chaves de teste do Mercado Pago, que depende das chaves, e o limite de tentativas atrás da hospedagem.
+
 ## O que já encontrei
 
 Medi o site no ar uma vez, num celular simulado de 390 px, com internet de

@@ -353,3 +353,27 @@ LGPD) acharam furos reais. Tudo abaixo tem teste em `test/seguranca-*.test.js`
   validação compartilhada com a loja; quem lê o banco já veria a foto.
 - **Frete grátis antes do cupom e cupom da newsletter na hora:** regras de
   negócio, ⚠️ Janaina decide.
+
+## Revisão de 22/12/2026
+
+Feita numa cópia local, sem saída para a internet e com dados fictícios.
+
+| Teste | Resultado |
+|---|---|
+| 147 rotas da API com 1.734 chamadas de dado estranho | só `/api/contact` dava erro interno; agora responde 400 |
+| Rotas do painel sem login e com conta de cliente | todas recusam |
+| Pedido e foto de outra cliente | respondem 404 |
+| Código malicioso em cada campo da cliente | vira texto no painel, na conta, na loja, nos e-mails e nos arquivos |
+| Segredos no histórico do Git | nenhum; só a chave de exemplo da documentação da AWS |
+| `npm audit` | 0 falhas, depois de atualizar o Vite (ferramenta de desenvolvimento) |
+
+Mudanças no pagamento:
+
+- `resume-payment` atende um clique por vez em cada pedido (`retomando` no
+  `server.js`). Antes, dois cliques juntos deixavam dois Pix ativos. A trava
+  fica na memória e vale para um processo só, como o SQLite da loja.
+- O carrinho manda o total que está na tela. Se o servidor chegar a outro
+  valor, recusa com 409 e nada é cobrado.
+- `pagamento-sucesso.html` consulta o pedido e só diz "confirmado" quando ele
+  está pago. O carrinho só é esvaziado quando o pedido existe na conta.
+- `pagamento-pix.html` acompanha por 65 minutos, porque o código vale 60.

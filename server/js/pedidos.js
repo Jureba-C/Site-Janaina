@@ -193,6 +193,10 @@
     }
   });
 
+  window.addEventListener("pageshow", (e) => {
+    if(e.persisted) window.location.reload();
+  });
+
   const accountDanger = document.getElementById("accountDanger");
   const deleteBtn = document.getElementById("deleteAccountBtn");
   const deleteModalEl = document.getElementById("deleteAccountModal");

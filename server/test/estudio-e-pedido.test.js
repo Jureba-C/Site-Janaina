@@ -280,6 +280,30 @@ test("conciliação: pagamento aprovado cujo aviso se perdeu é achado, sem repe
   assert.ok(avisos <= 1);
 });
 
+test("preço que mudou com o carrinho aberto: avisa e não cobra", async () => {
+  const antes = db.listOrdersByUser(db.getUserByEmail("cliente-estudio@test.com").id).length;
+  const escolhas = escolhasDaCaneca({ aceite: regras.VERSAO_DOS_TERMOS });
+  const r = await chamar("POST", "/api/create-pix-payment", compra(escolhas, { total: 1 }), cliente);
+  assert.equal(r.status, 409);
+  assert.match(r.dados.error, /mudou de R\$\s1,00 para R\$/);
+  assert.equal(db.listOrdersByUser(db.getUserByEmail("cliente-estudio@test.com").id).length, antes);
+});
+
+test("continuar o pagamento: dois cliques geram um Pix só", async () => {
+  const escolhas = escolhasDaCaneca({ aceite: regras.VERSAO_DOS_TERMOS });
+  const feito = await chamar("POST", "/api/create-pix-payment", compra(escolhas), cliente);
+  assert.equal(feito.status, 200);
+  const caminho = `/api/orders/${feito.dados.reference}/resume-payment`;
+  const juntos = await Promise.all([chamar("POST", caminho, {}, cliente), chamar("POST", caminho, {}, cliente)]);
+  assert.deepEqual(juntos.map(r => r.status).sort(), [200, 409]);
+  assert.equal((await chamar("POST", caminho, {}, cliente)).status, 200);
+});
+
+test("contato com dado estranho responde 400, sem erro interno", async () => {
+  const r = await chamar("POST", "/api/contact", { nome: 1, telefone: {}, mensagem: [1] });
+  assert.equal(r.status, 400);
+});
+
 test("etiqueta: dois cliques ao mesmo tempo não compram duas", async () => {
   const ref = crypto.randomUUID();
   db.createOrder({

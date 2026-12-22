@@ -1159,11 +1159,17 @@ async function buildCheckoutDraft(req){
     });
   }
 
+  const total = pricing.round2(subtotal - discount - pixDiscount + chosenShipping.price);
+  const mostrado = Number(req.body?.total);
+  if(mostrado > 0 && Math.abs(mostrado - total) >= 0.01){
+    throw { status: 409, message: `O valor deste pedido mudou de ${pricing.formatMoney(mostrado)} para ${pricing.formatMoney(total)}. Nada foi cobrado. Atualize a página, confira e continue.` };
+  }
+
   return {
     cep, address, paymentMethod, validatedItems, preferenceItems,
     coupon: descontos.ficouDeFora === "cupom" ? null : coupon, regraDesconto: descontos.regra,
     customerPhone, chosenShipping, subtotal, discount, pixDiscount,
-    total: pricing.round2(subtotal - discount - pixDiscount + chosenShipping.price),
+    total,
   };
 }
 
@@ -1323,7 +1329,14 @@ app.post("/api/create-pix-payment", strictLimiter, auth.requireAuth, async (req,
   }
 });
 
+const retomando = new Set();
+
 app.post("/api/orders/:reference/resume-payment", strictLimiter, auth.requireAuth, async (req, res) => {
+  const { reference } = req.params;
+  if(retomando.has(reference)){
+    return res.status(409).json({ error: "O pagamento deste pedido já está sendo preparado. Espere alguns segundos e atualize a página." });
+  }
+  retomando.add(reference);
   try {
     const order = db.getOrderByExternalReference(req.params.reference);
     if(!order || order.user_id !== req.user.id){
@@ -1440,6 +1453,8 @@ app.post("/api/orders/:reference/resume-payment", strictLimiter, auth.requireAut
     }
     console.error("Erro ao retomar pagamento:", registro.resumoDeErro(err));
     res.status(500).json({ error: "Não foi possível retomar o pagamento agora. Tente novamente em instantes." });
+  } finally {
+    retomando.delete(reference);
   }
 });
 
@@ -2249,10 +2264,11 @@ app.get("/api/newsletter/unsubscribe", handleNewsletterUnsubscribe);
 app.post("/api/newsletter/unsubscribe", handleNewsletterUnsubscribe);
 
 app.post("/api/contact", strictLimiter, async (req, res) => {
-  const nome = (req.body?.nome || "").trim().slice(0, 120);
-  const telefone = (req.body?.telefone || "").trim().slice(0, 30);
-  const ocasiao = (req.body?.ocasiao || "").trim().slice(0, 40);
-  const mensagem = (req.body?.mensagem || "").trim().slice(0, 2000);
+  const texto = (campo, limite) => (typeof req.body?.[campo] === "string" ? req.body[campo].trim().slice(0, limite) : "");
+  const nome = texto("nome", 120);
+  const telefone = texto("telefone", 30);
+  const ocasiao = texto("ocasiao", 40);
+  const mensagem = texto("mensagem", 2000);
 
   if(!nome || !telefone || !mensagem){
     return res.status(400).json({ error: "Preencha nome, telefone e mensagem." });
@@ -2302,7 +2318,7 @@ app.post("/api/auth/register", cadastroLimiter, turnstile.exigir(), async (req, 
 
     const passwordHash = await auth.hashPassword(password);
     const user = db.createUser({ name, email, passwordHash, cpf });
-    auth.issueSession(res, user.id);
+    auth.issueSession(res, user.id, { req });
     res.status(201).json({ id: user.id, name: user.name, email: user.email, cpf: user.cpf, isAdmin: auth.isAdminEmail(user.email) });
   } catch (err) {
     console.error("Erro ao criar conta:", registro.resumoDeErro(err));

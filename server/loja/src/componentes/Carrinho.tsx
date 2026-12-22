@@ -152,6 +152,11 @@ export function Carrinho({ loja }: { loja: Loja }) {
   const assinaturaConferida = useRef("");
   const titulo = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
+    const voltou = (e: PageTransitionEvent) => { if (e.persisted) setEnviando(false); };
+    window.addEventListener("pageshow", voltou);
+    return () => window.removeEventListener("pageshow", voltou);
+  }, []);
+  useEffect(() => {
     if (dialogo.current?.open) titulo.current?.focus();
   }, [passo]);
 
@@ -338,6 +343,7 @@ export function Carrinho({ loja }: { loja: Loja }) {
           address: { ...endereco, cpf: endereco.cpf.replace(/\D/g, "") },
           saveAddress: guardar,
           coupon: cupom?.code,
+          total,
           paymentMethod: pagamento,
         }),
       });

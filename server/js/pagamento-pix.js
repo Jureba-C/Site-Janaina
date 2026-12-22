@@ -3,7 +3,7 @@
 
   const STORAGE_KEY = "plc_pix_pendente";
   const INTERVALO_MS = 4000;
-  const LIMITE_MS = 20 * 60 * 1000;
+  const LIMITE_MS = 65 * 60 * 1000;
 
   const statePagar = document.getElementById("statePagar");
   const statePago = document.getElementById("statePago");
@@ -87,11 +87,6 @@
   }
 
   async function checarStatus(){
-    if(Date.now() - comecou > LIMITE_MS){
-      pararDePerguntar();
-      statusEl.innerHTML = `<i class="bi bi-info-circle"></i> Ainda não recebemos a confirmação. Se você já pagou, o pedido aparece em <a href="pedidos.html">Meus pedidos</a> assim que o banco confirmar.`;
-      return;
-    }
     try{
       const res = await fetch(`/api/orders/${encodeURIComponent(dados.reference)}/status`);
       if(!res.ok) return;
@@ -99,7 +94,10 @@
       if(status === "pago") return confirmar();
       if(status === "recusado" || status === "cancelado"){
         pararDePerguntar();
-        statusEl.innerHTML = `<i class="bi bi-exclamation-triangle"></i> Este pagamento foi ${status}. <a href="index.html">Voltar à loja</a>.`;
+        statusEl.innerHTML = `<i class="bi bi-exclamation-triangle"></i> ${status === "cancelado" ? "Este código Pix venceu ou foi cancelado." : "Este pagamento foi recusado."} Nada foi cobrado. <a href="/?carrinho=1">Voltar ao carrinho</a>`;
+      } else if(Date.now() - comecou > LIMITE_MS){
+        pararDePerguntar();
+        statusEl.innerHTML = `<i class="bi bi-info-circle"></i> Ainda não recebemos a confirmação. Se você já pagou, o pedido aparece em <a href="pedidos.html">Meus pedidos</a> assim que o banco confirmar.`;
       }
     }catch(err){
 

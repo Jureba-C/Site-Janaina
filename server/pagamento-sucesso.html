@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Pagamento aprovado — Arte Canecas</title>
-<meta name="description" content="Seu pagamento foi aprovado. Obrigada pela compra na Arte Canecas.">
+<title>Seu pagamento — Arte Canecas</title>
+<meta name="description" content="Acompanhe a confirmação do seu pagamento na Arte Canecas.">
 <meta name="robots" content="noindex, nofollow">
 
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' https: data:; connect-src 'self' https://viacep.com.br; object-src 'none'; form-action 'self'">
@@ -41,13 +41,23 @@
 <main class="account-main">
   <div class="container">
     <div class="mx-auto" style="max-width:440px">
-      <div class="account-card text-center">
+      <div class="account-card text-center" id="estadoEspera">
+        <i class="bi bi-hourglass-split" style="font-size:2.6rem; color:var(--blush-600)" aria-hidden="true"></i>
+        <h1 class="section-title mt-3 mb-2" style="font-size:1.5rem" id="esperaTitulo" tabindex="-1">Conferindo seu pagamento</h1>
+        <p class="section-sub mb-4" id="esperaTexto" role="status">Leva só alguns segundos. Você também pode ver tudo em "Meus pedidos".</p>
+        <div class="d-flex flex-column gap-2">
+          <a href="pedidos.html" class="btn-blush">Ver meus pedidos</a>
+          <a href="index.html" class="btn-outline-blush">Voltar para a loja</a>
+        </div>
+      </div>
+
+      <div class="account-card text-center d-none" id="estadoPago">
         <span class="thanks-mark" aria-hidden="true">
           <svg class="thanks-bow"><use href="#bow-shape"/></svg>
           <span class="thanks-mark-badge"><i class="bi bi-check-lg"></i></span>
         </span>
         <p class="section-eyebrow justify-content-center mt-3 mb-1">pedido confirmado</p>
-        <h1 class="section-title mb-2" style="font-size:1.9rem">Obrigada pela sua compra!</h1>
+        <h1 class="section-title mb-2" style="font-size:1.9rem" tabindex="-1">Obrigada pela sua compra!</h1>
         <p class="section-sub mb-4">A partir de agora seu pedido entra na fila de produção. A Janaina personaliza cada peça com carinho, uma de cada vez.</p>
 
                 <ol class="thanks-steps">
@@ -70,7 +80,7 @@
           <a href="index.html" class="btn-outline-blush">Continuar comprando</a>
         </div>
 
-        <div class="share-block" data-share-url="https://nomedaloja.com.br/">
+        <div class="share-block">
           <p class="share-title">Conhece alguém que ia amar?</p>
           <div class="share-buttons">
             <button type="button" class="share-btn share-btn-native" hidden aria-label="Compartilhar">
