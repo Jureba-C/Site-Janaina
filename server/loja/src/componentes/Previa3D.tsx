@@ -1,93 +1,67 @@
 import { useEffect, useId, useRef, useState } from "react";
 import * as THREE from "three";
-import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { svgComoImagem } from "../estado/arteEmImagem";
 import { urlDaFotoEnviada } from "../estado/fotos";
 import { regras } from "../compartilhado";
+import { corposDaPeca, corposNaTela, eixoDaPeca, escalaDaArte, raioNaAltura, ENCOLHE, INCLINA, type Corpo } from "../modelo/formas";
+import { iluminar, luzDoEstudio, montarPeca, usarDetalhe } from "../modelo/pecas";
 import type { ConfigProduto, Escolhas, EstampaPublica } from "../tipos";
-import { Arte, coresDaPeca, useMedirTexto, type Lado } from "./Previa";
-import { ParedeDoEstudio } from "./Estudio";
-import { montarBandeja3D } from "./estudio3d";
+import { Arte, coresDaPeca, geometria, useMedirTexto, type Lado } from "./Previa";
+import { CENAS, misturaDaArte } from "./Peca3d";
 
-interface Forma {
-  raio: number;
-  base: number;
-  altura: number;
-  arte: { cy: number; largura: number; altura: number };
-  alca?: boolean;
-  alcaDeVidro?: boolean;
-  pires?: boolean;
-  vidro?: "claro" | "fosco";
-  fundoGrosso?: number;
-  topo?: "garrafa" | "termico" | "mason" | "bambu";
-}
+THREE.ShaderChunk.tonemapping_pars_fragment = THREE.ShaderChunk.tonemapping_pars_fragment.replace(
+  "vec3 CustomToneMapping( vec3 color ) { return color; }",
+  "vec3 CustomToneMapping( vec3 color ) { vec3 x = color * 1.02; vec3 f = clamp((x * (2.51 * x + .03)) / (x * (2.43 * x + .59) + .14), 0., 1.); return mix(min(color, 1.), f, .45); }",
+);
+usarDetalhe(256);
 
-const FORMAS: Record<string, Forma> = {
-  caneca: { raio: 110, base: 1, altura: 262, arte: { cy: 0.52, largura: 189, altura: 194 }, alca: true },
-  xicara: { raio: 118, base: 0.72, altura: 158, arte: { cy: 0.42, largura: 184, altura: 98 }, alca: true, pires: true },
-  garrafa: { raio: 66, base: 1, altura: 240, arte: { cy: 0.5, largura: 121, altura: 168 }, topo: "garrafa" },
-  copo: { raio: 80, base: 0.88, altura: 260, arte: { cy: 0.48, largura: 134, altura: 146 }, vidro: "claro", fundoGrosso: 22, topo: "bambu" },
-};
-
-const COPOS: Record<string, Forma> = {
-  cerveja: { raio: 82, base: 0.7, altura: 290, arte: { cy: 0.48, largura: 134, altura: 162 }, vidro: "fosco", fundoGrosso: 26 },
-  chopp: { raio: 90, base: 0.94, altura: 230, arte: { cy: 0.5, largura: 151, altura: 140 }, vidro: "claro", fundoGrosso: 30, alca: true, alcaDeVidro: true },
-  whisky: { raio: 105, base: 0.98, altura: 170, arte: { cy: 0.45, largura: 172, altura: 102 }, vidro: "claro", fundoGrosso: 34 },
-  mason: { raio: 85, base: 1, altura: 220, arte: { cy: 0.5, largura: 143, altura: 150 }, vidro: "claro", fundoGrosso: 16, topo: "mason" },
-  jateado: { raio: 80, base: 0.88, altura: 260, arte: { cy: 0.48, largura: 134, altura: 146 }, vidro: "fosco", fundoGrosso: 22, topo: "bambu" },
-};
-
-function formaDaPeca(config: ConfigProduto): Forma {
-  if (config.molde === "copo") return COPOS[config.formato] || FORMAS.copo;
-  if (config.molde === "garrafa" && config.formato === "copo-termico") {
-    return { raio: 80, base: 1, altura: 200, arte: { cy: 0.5, largura: 121, altura: 150 }, topo: "termico" };
-  }
-  return FORMAS[config.molde] || FORMAS.caneca;
-}
-
-function alturaAcima(forma: Forma): number {
-  if (forma.topo === "garrafa") return forma.altura * 0.36;
-  if (forma.topo === "termico") return forma.altura * 0.12;
-  if (forma.topo === "mason") return forma.altura * 0.16;
-  if (forma.topo === "bambu") return forma.altura * 0.1;
-  return 0;
-}
-
-
-const ESCALA = 100;
+const [LARGURA, ALTURA, BASE] = CENAS.palco;
+const ESCALA = 2.63 * 1.02;
+const FUNDO = 1.05;
 const FOLGA = 0.16;
-const LARGURA_TEXTURA = 2048;
+const VOLTA = Math.PI * 2;
 
-function ArteEscondida({ config, escolhas, lado, forma, tinta, medir, aoMontar }: {
-  config: ConfigProduto;
-  escolhas: Escolhas;
-  lado: Lado;
-  forma: Forma;
-  tinta: string;
-  medir: boolean;
-  aoMontar: (svg: SVGSVGElement | null) => void;
-}) {
-  const id = useId().replace(/[^a-zA-Z0-9]/g, "");
-  const { largura, altura } = forma.arte;
-  const fx = largura * FOLGA;
-  const fy = altura * FOLGA;
-  return (
-    <svg ref={aoMontar} viewBox={`${-largura / 2 - fx} ${-altura / 2 - fy} ${largura + 2 * fx} ${altura + 2 * fy}`} width={largura + 2 * fx} height={altura + 2 * fy} aria-hidden="true" className="arte-escondida">
-      <Arte config={config} escolhas={escolhas} lado={lado} largura={largura} altura={altura} tinta={tinta} urlDaFoto={urlDaFotoEnviada} medir={medir} idBase={`${id}-${lado}`} exemplos={false} />
-    </svg>
-  );
+function descartar(raiz: THREE.Object3D) {
+  raiz.traverse(objeto => {
+    const malha = objeto as THREE.Mesh;
+    malha.geometry?.dispose();
+    for (const material of [malha.material].flat()) material?.dispose();
+  });
+}
+
+function criarFaixa({ x, perfil, faixa: [de, ate] }: Corpo, textura: THREE.Texture): THREE.Mesh {
+  const pontos = Array.from({ length: 40 }, (_, i) => de + ((ate - de) * i) / 39).map(y => new THREE.Vector2(raioNaAltura(perfil, y) + 0.0015, y));
+  const faixa = new THREE.Mesh(new THREE.LatheGeometry(pontos, 128, -Math.PI), new THREE.ShaderMaterial({
+    uniforms: { arte: { value: textura } },
+    vertexShader: "varying vec2 lugar; void main() { lugar = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }",
+    fragmentShader: "varying vec2 lugar; uniform sampler2D arte; void main() { gl_FragColor = texture2D(arte, lugar); }",
+    transparent: true, premultipliedAlpha: true, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetUnits: -6000,
+  }));
+  faixa.position.x = x;
+  faixa.renderOrder = 5;
+  return faixa;
+}
+
+interface Palco {
+  renderizador: THREE.WebGLRenderer;
+  grupo: THREE.Group;
+  luz: THREE.Texture;
+  textura: THREE.CanvasTexture;
+  canvas: HTMLCanvasElement;
+  redesenhar: () => void;
+  girarPara: (lado: Lado) => void;
 }
 
 const imagensCarregadas = new Map<string, Promise<HTMLImageElement>>();
 
-export function carregarImagem(url: string): Promise<HTMLImageElement> {
+function carregarImagem(url: string): Promise<HTMLImageElement> {
   let pedido = imagensCarregadas.get(url);
   if (!pedido) {
     pedido = new Promise((resolver, rejeitar) => {
       const imagem = new Image();
       imagem.decoding = "async";
       imagem.onload = () => resolver(imagem);
-      imagem.onerror = () => rejeitar(new Error("a estampa não carregou"));
+      imagem.onerror = () => { imagensCarregadas.delete(url); rejeitar(new Error("a imagem não carregou")); };
       imagem.src = url;
     });
     imagensCarregadas.set(url, pedido);
@@ -95,339 +69,297 @@ export function carregarImagem(url: string): Promise<HTMLImageElement> {
   return pedido;
 }
 
-export function desenharEstampa(contexto: CanvasRenderingContext2D, imagem: HTMLImageElement, largura: number, altura: number, estampa: EstampaPublica, molde: string) {
+function desenharEstampa(contexto: CanvasRenderingContext2D, imagem: HTMLImageElement, largura: number, altura: number, estampa: EstampaPublica, molde: string) {
   const volta = regras.voltaDaPeca(molde as Parameters<typeof regras.voltaDaPeca>[0]);
   const w = volta.cobertura * largura;
-  const hDesejada = w / (estampa.proporcao || 2.105);
-  const h = Math.min(hDesejada, altura * 0.96);
-  const alvo = w / h;
+  const h = Math.min(w / (estampa.proporcao || 2.105) / ENCOLHE, altura);
+  const alvo = w / (h * ENCOLHE);
   const iw = imagem.naturalWidth, ih = imagem.naturalHeight;
   const sw = iw / ih > alvo ? ih * alvo : iw;
   const sh = iw / ih > alvo ? ih : iw / alvo;
   const x = volta.inicioNaTextura * largura;
-  const y = (altura - h) / 2;
-  for (const deslocamento of [0, -largura]) {
-    contexto.drawImage(imagem, (iw - sw) / 2, (ih - sh) / 2, sw, sh, x + deslocamento, y, w, h);
+  for (const deslocamento of [0, -largura]) contexto.drawImage(imagem, (iw - sw) / 2, (ih - sh) / 2, sw, sh, x + deslocamento, (altura - h) / 2, w, h);
+}
+
+function escreverAviso(contexto: CanvasRenderingContext2D, porUnidade: number, largura: number, altura: number) {
+  contexto.fillStyle = "rgba(246, 241, 234, .85)";
+  contexto.textAlign = "center";
+  contexto.font = `${3.5 * porUnidade}px "Josefin Sans", sans-serif`;
+  contexto.letterSpacing = `${0.49 * porUnidade}px`;
+  for (const x of [0, largura / 2, largura]) {
+    contexto.fillText("A ARTE APARECE", x, altura / 2 - 2 * porUnidade);
+    contexto.fillText("COM O CALOR", x, altura / 2 + 3.4 * porUnidade);
   }
 }
 
-export default function Previa3D({ config, escolhas, estampa = null, aquecida, rotulo, fechar }: {
+export default function Previa3D({ peca, config, escolhas, lado, estampa = null, aquecida, rotulo, aoAbrir }: {
+  peca: string;
   config: ConfigProduto;
   escolhas: Escolhas;
+  lado: Lado;
   estampa?: EstampaPublica | null;
   aquecida: boolean;
   rotulo: string;
-  fechar: () => void;
+  aoAbrir: () => void;
 }) {
-  const palco = useRef<HTMLDivElement>(null);
-  const svgFrente = useRef<SVGSVGElement | null>(null);
-  const svgVerso = useRef<SVGSVGElement | null>(null);
-  const cena = useRef<{ textura: THREE.CanvasTexture; canvas: HTMLCanvasElement; materialCorpo: THREE.MeshStandardMaterial; materialAlca: THREE.MeshStandardMaterial | null; materialInterior: THREE.MeshStandardMaterial; arte: THREE.Mesh; redesenhar: () => void } | null>(null);
-  const [carregando, setCarregando] = useState(true);
+  const alvo = useRef<HTMLDivElement>(null);
+  const svgs = useRef<Partial<Record<Lado, SVGSVGElement | null>>>({});
+  const palco = useRef<Palco | null>(null);
+  const [pronto, setPronto] = useState(false);
   const [erro, setErro] = useState("");
+  const id = useId().replace(/[^a-zA-Z0-9]/g, "");
   const medir = useMedirTexto();
-  const forma = formaDaPeca(config);
   const cores = coresDaPeca(config, escolhas, aquecida);
-  const tinta = forma.vidro ? "#2E2A28" : cores.tinta;
-  const arteVisivel = !(config.magica && !aquecida);
+  const tinta = config.molde === "copo" ? "#2E2A28" : cores.tinta;
+  const fria = config.magica && !aquecida;
+  const { frenteDaArte: area } = geometria(config.molde, config, cores, "frente", id, null);
+  const lados: Lado[] = config.personalizacao.verso ? ["frente", "verso"] : ["frente"];
+  const larguraDaArte = area.largura * (1 + 2 * FOLGA);
+  const alturaDaArte = area.altura * (1 + 2 * FOLGA);
 
   useEffect(() => {
-    const alvo = palco.current;
-    if (!alvo) return;
-    const reduzido = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const caixa = alvo.current;
+    if (!caixa) return;
     let renderizador: THREE.WebGLRenderer;
     try {
-      renderizador = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderizador = new THREE.WebGLRenderer({ antialias: true });
     } catch {
-      setErro("Seu aparelho não conseguiu abrir o 3D. A prévia 2D mostra a mesma arte.");
-      setCarregando(false);
+      setErro("Seu aparelho não conseguiu abrir o 3D. A prévia mostra a mesma arte.");
       return;
     }
+    const reduzido = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const tela = renderizador.domElement;
     renderizador.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    renderizador.outputColorSpace = THREE.SRGBColorSpace;
-    renderizador.toneMapping = THREE.NeutralToneMapping;
-    renderizador.toneMappingExposure = 1.15;
-    alvo.appendChild(renderizador.domElement);
-    renderizador.domElement.setAttribute("role", "img");
-    renderizador.domElement.setAttribute("aria-label", rotulo);
+    renderizador.toneMapping = THREE.CustomToneMapping;
+    renderizador.shadowMap.enabled = true;
+    renderizador.shadowMap.type = THREE.PCFShadowMap;
+    tela.setAttribute("role", "img");
+    tela.setAttribute("aria-label", rotulo);
+    tela.tabIndex = 0;
+    caixa.appendChild(tela);
 
     const mundo = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(28, 1, 0.1, 100);
-    const raio = forma.raio / ESCALA;
-    const altura = forma.altura / ESCALA;
-    const tamanho = Math.max(altura + alturaAcima(forma) / ESCALA, raio * 2.4);
-    camera.position.set(0, tamanho * 1.05, tamanho * 3.2);
-    mundo.add(new THREE.HemisphereLight(0xffffff, 0xe8dccf, 2.4));
-    const sol = new THREE.DirectionalLight(0xffffff, 1.9);
-    sol.position.set(3, 5, 6);
-    mundo.add(sol);
-    const contraluz = new THREE.DirectionalLight(0xfff1e6, 0.6);
-    contraluz.position.set(-4, 2, -3);
-    mundo.add(contraluz);
-
+    const camera = new THREE.OrthographicCamera(-LARGURA / 2, LARGURA / 2, BASE, BASE - ALTURA, 0.1, 40);
+    camera.position.set(0, Math.sin(INCLINA) * 15, Math.cos(INCLINA) * 15);
+    camera.lookAt(0, 0, 0);
+    const sol = new THREE.DirectionalLight("#FFE9D0", 2.55);
+    sol.position.set(-0.66, 0.56, 0.95).multiplyScalar(8);
+    sol.castShadow = true;
+    sol.shadow.mapSize.set(1024, 1024);
+    Object.assign(sol.shadow.camera, { left: -3.2, right: 3.2, top: 3.2, bottom: -3.2, near: 0.5, far: 20 });
+    sol.shadow.bias = -0.0006;
+    sol.shadow.normalBias = 0.012;
+    sol.shadow.radius = 5;
+    const ceu = new THREE.HemisphereLight("#FFF3F0", "#000000", 1.41);
+    ceu.position.set(0, 0.35, 1);
+    mundo.add(sol, ceu, new THREE.HemisphereLight("#FFF6F2", "#DDB0A4", 0.7));
+    const sombra = new THREE.ShadowMaterial({ color: "#7A4238", opacity: 0.34 });
+    const chao = new THREE.Mesh(new THREE.PlaneGeometry(8, FUNDO * 2), sombra);
+    chao.rotation.x = -Math.PI / 2;
+    const parede = new THREE.Mesh(new THREE.PlaneGeometry(8, 6), sombra);
+    parede.position.set(0, 3, -FUNDO);
+    chao.receiveShadow = parede.receiveShadow = true;
     const grupo = new THREE.Group();
-    mundo.add(grupo);
-
-    const vidroFosco = forma.vidro === "fosco";
-    const materialCorpo = forma.vidro
-      ? new THREE.MeshStandardMaterial({ color: vidroFosco ? 0xf6f8f8 : 0xeef4f5, transparent: true, opacity: vidroFosco ? 0.74 : 0.32, roughness: vidroFosco ? 0.55 : 0.06, metalness: 0, side: THREE.DoubleSide, depthWrite: false })
-      : new THREE.MeshStandardMaterial({ color: new THREE.Color(cores.peca), roughness: forma.topo ? 0.28 : 0.32, metalness: forma.topo === "garrafa" || forma.topo === "termico" ? 0.4 : 0 });
-    const raioBase = raio * forma.base;
-    const corpo = new THREE.Mesh(new THREE.CylinderGeometry(raio, raioBase, altura, 96, 1, true), materialCorpo);
-    grupo.add(corpo);
-    const fundo = new THREE.Mesh(new THREE.CircleGeometry(raioBase, 64), materialCorpo);
-    fundo.rotation.x = Math.PI / 2;
-    fundo.position.y = -altura / 2;
-    grupo.add(fundo);
-    if (forma.fundoGrosso) {
-      const espessura = forma.fundoGrosso / ESCALA;
-      const raioNoFundo = raioBase + (raio - raioBase) * (espessura / altura);
-      const vidroDoFundo = new THREE.MeshStandardMaterial({ color: 0xe4eef0, transparent: true, opacity: vidroFosco ? 0.85 : 0.55, roughness: vidroFosco ? 0.5 : 0.1 });
-      const base = new THREE.Mesh(new THREE.CylinderGeometry(raioNoFundo * 0.97, raioBase * 0.97, espessura, 64), vidroDoFundo);
-      base.position.y = -altura / 2 + espessura / 2;
-      grupo.add(base);
-    }
-
-    const materialInterior = new THREE.MeshStandardMaterial({ color: new THREE.Color(cores.interior), roughness: 0.4, side: THREE.BackSide });
-    const interior = new THREE.Mesh(new THREE.CylinderGeometry(raio * 0.96, raioBase * 0.96, altura * 0.98, 96, 1, true), materialInterior);
-    interior.position.y = altura * 0.01;
-    if (!forma.topo && !forma.vidro) grupo.add(interior);
-    const borda = new THREE.Mesh(new THREE.TorusGeometry(raio * 0.98, raio * (forma.vidro ? 0.035 : 0.025), 12, 96), materialCorpo);
-    borda.rotation.x = Math.PI / 2;
-    borda.position.y = altura / 2;
-    if (!forma.topo) grupo.add(borda);
-
-    let materialAlca: THREE.MeshStandardMaterial | null = null;
-    if (forma.alca) {
-      materialAlca = forma.alcaDeVidro
-        ? new THREE.MeshStandardMaterial({ color: 0xeef4f5, transparent: true, opacity: 0.5, roughness: 0.06 })
-        : new THREE.MeshStandardMaterial({ color: new THREE.Color(cores.alca), roughness: 0.32 });
-      const raioDaAlca = forma.pires ? altura * 0.2 : forma.alcaDeVidro ? altura * 0.28 : altura * 0.24;
-      const grossura = forma.alcaDeVidro ? altura * 0.06 : forma.pires ? altura * 0.045 : altura * 0.04;
-      const alca = new THREE.Mesh(new THREE.TorusGeometry(raioDaAlca, grossura, 20, 48, Math.PI), materialAlca);
-      alca.rotation.z = -Math.PI / 2;
-      alca.position.set(raio * 0.97, forma.pires ? altura * 0.12 : altura * 0.04, 0);
-      grupo.add(alca);
-    }
-    let fundoDaCena = -altura / 2;
-    if (forma.pires) {
-      const materialPires = new THREE.MeshStandardMaterial({ color: new THREE.Color(cores.peca), roughness: 0.35, side: THREE.DoubleSide });
-      const pe = new THREE.Mesh(new THREE.TorusGeometry(raioBase * 0.92, raio * 0.03, 10, 64), materialPires);
-      pe.rotation.x = Math.PI / 2;
-      pe.position.y = -altura / 2;
-      grupo.add(pe);
-      const r = raio;
-      const u = 1 / ESCALA;
-      const perfilDoPires = [
-        [0, -6], [0.5 * r * ESCALA, -6], [0.56 * r * ESCALA, -9], [1.2 * r * ESCALA, -3], [1.46 * r * ESCALA, 5], [1.5 * r * ESCALA, 8],
-        [1.46 * r * ESCALA, 9], [1.2 * r * ESCALA, 1], [0.6 * r * ESCALA, -2], [0.56 * r * ESCALA, 1], [0, 1],
-      ].map(([x, y]) => new THREE.Vector2(x * u, y * u));
-      const pires = new THREE.Mesh(new THREE.LatheGeometry(perfilDoPires, 96), materialPires);
-      pires.position.y = -altura / 2 - 2 * u;
-      grupo.add(pires);
-      fundoDaCena = -altura / 2 - 11 * u;
-    }
-    if (forma.topo === "garrafa") {
-      const pontos = [[1, 0], [0.98, 0.04], [0.9, 0.09], [0.7, 0.14], [0.5, 0.17], [0.44, 0.19], [0.44, 0.22]]
-        .map(([x, y]) => new THREE.Vector2(raio * x, altura / 2 + altura * y));
-      grupo.add(new THREE.Mesh(new THREE.LatheGeometry(pontos, 96), materialCorpo));
-      const materialTampa = new THREE.MeshStandardMaterial({ color: new THREE.Color(cores.peca).multiplyScalar(0.45), roughness: 0.45, metalness: 0.3 });
-      const tampa = new THREE.Mesh(new THREE.CylinderGeometry(raio * 0.5, raio * 0.52, altura * 0.14, 48), materialTampa);
-      tampa.position.y = altura / 2 + altura * 0.29;
-      grupo.add(tampa);
-      for (const k of [0.25, 0.29, 0.33]) {
-        const friso = new THREE.Mesh(new THREE.TorusGeometry(raio * 0.515, raio * 0.018, 8, 48), materialTampa);
-        friso.rotation.x = Math.PI / 2;
-        friso.position.y = altura / 2 + altura * k;
-        grupo.add(friso);
-      }
-      const argola = new THREE.Mesh(new THREE.TorusGeometry(raio * 0.22, raio * 0.05, 10, 32), materialTampa);
-      argola.position.y = altura / 2 + altura * 0.37;
-      grupo.add(argola);
-    }
-    if (forma.topo === "termico") {
-      const materialTampa = new THREE.MeshStandardMaterial({ color: new THREE.Color(cores.peca).multiplyScalar(0.35), roughness: 0.5 });
-      const tampa = new THREE.Mesh(new THREE.CylinderGeometry(raio * 1.02, raio * 1.03, altura * 0.09, 64), materialTampa);
-      tampa.position.y = altura / 2 + altura * 0.045;
-      grupo.add(tampa);
-      const bico = new THREE.Mesh(new THREE.BoxGeometry(raio * 0.5, altura * 0.03, raio * 0.3), materialTampa);
-      bico.position.set(0, altura / 2 + altura * 0.1, raio * 0.6);
-      grupo.add(bico);
-    }
-    if (forma.topo === "bambu") {
-      const bambu = new THREE.MeshStandardMaterial({ color: 0xc9a26b, roughness: 0.7 });
-      const tampa = new THREE.Mesh(new THREE.CylinderGeometry(raio * 1.03, raio * 1.03, altura * 0.07, 64), bambu);
-      tampa.position.y = altura / 2 + altura * 0.03;
-      grupo.add(tampa);
-      const canudo = new THREE.Mesh(new THREE.CylinderGeometry(raio * 0.07, raio * 0.07, altura * 0.8, 16), new THREE.MeshStandardMaterial({ color: 0xb9c7c9, roughness: 0.4 }));
-      canudo.position.set(raio * 0.25, altura / 2 - altura * 0.05, raio * 0.1);
-      canudo.rotation.z = -0.14;
-      grupo.add(canudo);
-    }
-    if (forma.topo === "mason") {
-      const ombro = [[1, 0], [0.97, 0.05], [0.88, 0.09], [0.86, 0.12]].map(([x, y]) => new THREE.Vector2(raio * x, altura / 2 + altura * y));
-      grupo.add(new THREE.Mesh(new THREE.LatheGeometry(ombro, 96), materialCorpo));
-      const metal = new THREE.MeshStandardMaterial({ color: 0xc9a26b, roughness: 0.35, metalness: 0.6 });
-      const tampa = new THREE.Mesh(new THREE.CylinderGeometry(raio * 0.9, raio * 0.9, altura * 0.07, 64), metal);
-      tampa.position.y = altura / 2 + altura * 0.13;
-      grupo.add(tampa);
-      const canudo = new THREE.Mesh(new THREE.CylinderGeometry(raio * 0.06, raio * 0.06, altura * 0.75, 16), new THREE.MeshStandardMaterial({ color: 0xb9c7c9, roughness: 0.4 }));
-      canudo.position.set(raio * 0.2, altura / 2 + altura * 0.05, raio * 0.1);
-      canudo.rotation.z = -0.12;
-      grupo.add(canudo);
-    }
+    grupo.scale.setScalar(ESCALA);
+    mundo.add(chao, parede, grupo);
 
     const canvas = document.createElement("canvas");
-    const escalaTextura = LARGURA_TEXTURA / (2 * Math.PI * forma.raio);
-    canvas.width = LARGURA_TEXTURA;
-    canvas.height = Math.round(forma.altura * escalaTextura);
     const textura = new THREE.CanvasTexture(canvas);
-    textura.colorSpace = THREE.SRGBColorSpace;
+    textura.premultiplyAlpha = true;
     textura.anisotropy = renderizador.capabilities.getMaxAnisotropy();
-    const materialArte = new THREE.MeshStandardMaterial({ map: textura, transparent: true, roughness: 0.4, depthWrite: false });
-    const arte = new THREE.Mesh(new THREE.CylinderGeometry(raio * 1.004, raioBase * 1.004, altura, 128, 1, true, -Math.PI, Math.PI * 2), materialArte);
-    grupo.add(arte);
 
-    const sombraCanvas = document.createElement("canvas");
-    sombraCanvas.width = sombraCanvas.height = 128;
-    const sc = sombraCanvas.getContext("2d");
-    if (sc) {
-      const g = sc.createRadialGradient(64, 64, 0, 64, 64, 64);
-      g.addColorStop(0, "rgba(80,40,20,0.35)");
-      g.addColorStop(1, "rgba(80,40,20,0)");
-      sc.fillStyle = g;
-      sc.fillRect(0, 0, 128, 128);
-    }
-    const sombra = new THREE.Mesh(new THREE.PlaneGeometry(raio * 4, raio * 4), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(sombraCanvas), transparent: true, depthWrite: false }));
-    sombra.rotation.x = -Math.PI / 2;
-    const baseDaPeca = fundoDaCena;
-    sombra.position.y = baseDaPeca + 0.006;
-    mundo.add(sombra);
-    const limparBandeja = montarBandeja3D(mundo, { y: baseDaPeca, raio: raio * 2.7, espessura: altura * 0.06, celular: window.matchMedia("(max-width: 760px)").matches, sombras: false });
-
-    let quadro = 0;
-    let visivel = true;
-    const desenhar = () => {
+    let quadro = 0, visivel = true, ultimo = 0, impulso = 0, destino: number | null = null, sozinho = !reduzido, dedo: number | null = null;
+    let giro = lado === "verso" ? Math.PI : 0;
+    const desenhar = (agora: number) => {
+      const passo = Math.min(0.05, (agora - ultimo) / 1000 || 0.016);
+      ultimo = agora;
       quadro = 0;
-      const mexeu = controles.update();
+      if (destino !== null) {
+        giro += (destino - giro) * (reduzido ? 1 : Math.min(1, passo * 6));
+        if (Math.abs(destino - giro) < 0.002) { giro = destino; destino = null; }
+      } else if (dedo === null) {
+        giro += (sozinho ? 0.32 : impulso) * passo;
+        impulso *= Math.exp(-passo * 4);
+      }
+      grupo.rotation.y = giro;
       renderizador.render(mundo, camera);
-      if (visivel && !document.hidden && (controles.autoRotate || mexeu)) redesenhar();
+      if (visivel && !document.hidden && (sozinho || destino !== null || Math.abs(impulso) > 0.02)) redesenhar();
     };
     const redesenhar = () => { if (!quadro) quadro = requestAnimationFrame(desenhar); };
-    cena.current = { textura, canvas, materialCorpo, materialAlca, materialInterior, arte, redesenhar };
-
-    const controles = new OrbitControls(camera, renderizador.domElement);
-    controles.enablePan = false;
-    controles.target.set(0, alturaAcima(forma) / ESCALA / 2, 0);
-    controles.enableDamping = true;
-    controles.minDistance = tamanho * 2.2;
-    controles.maxDistance = tamanho * 5;
-    controles.minPolarAngle = Math.PI * 0.25;
-    controles.maxPolarAngle = Math.PI * 0.62;
-    controles.autoRotate = !reduzido;
-    controles.autoRotateSpeed = 1.2;
-    controles.listenToKeyEvents(renderizador.domElement);
-    renderizador.domElement.tabIndex = 0;
-    controles.addEventListener("start", () => { controles.autoRotate = false; });
-
-    const ajustar = () => {
-      const { width, height } = alvo.getBoundingClientRect();
-      renderizador.setSize(width, height, false);
-      camera.aspect = width / Math.max(1, height);
-      camera.updateProjectionMatrix();
+    const girarPara = (novo: Lado) => {
+      const base = novo === "verso" ? Math.PI : 0;
+      destino = base + Math.round((giro - base) / VOLTA) * VOLTA;
+      sozinho = false;
+      impulso = 0;
       redesenhar();
     };
-    ajustar();
-    const observador = new ResizeObserver(ajustar);
-    observador.observe(alvo);
 
-    controles.addEventListener("change", redesenhar);
+    let xAnterior = 0, horaAnterior = 0;
+    const pegar = (e: PointerEvent) => {
+      dedo = e.pointerId;
+      sozinho = false;
+      destino = null;
+      impulso = 0;
+      xAnterior = e.clientX;
+      horaAnterior = e.timeStamp;
+      tela.setPointerCapture(e.pointerId);
+    };
+    const mover = (e: PointerEvent) => {
+      if (e.pointerId !== dedo) return;
+      const anda = ((e.clientX - xAnterior) / Math.max(1, tela.clientWidth)) * VOLTA;
+      giro += anda;
+      impulso = reduzido ? 0 : anda / Math.max(0.008, (e.timeStamp - horaAnterior) / 1000);
+      xAnterior = e.clientX;
+      horaAnterior = e.timeStamp;
+      redesenhar();
+    };
+    const soltar = (e: PointerEvent) => {
+      if (e.pointerId !== dedo) return;
+      if (e.timeStamp - horaAnterior > 80) impulso = 0;
+      dedo = null;
+      redesenhar();
+    };
+    const teclar = (e: KeyboardEvent) => {
+      if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+      e.preventDefault();
+      sozinho = false;
+      destino = (destino ?? giro) + (e.key === "ArrowLeft" ? -0.35 : 0.35);
+      redesenhar();
+    };
+    const perder = (e: Event) => { e.preventDefault(); cancelAnimationFrame(quadro); quadro = 0; };
+    const trocarAba = () => { if (!document.hidden) redesenhar(); };
+    tela.addEventListener("pointerdown", pegar);
+    tela.addEventListener("pointermove", mover);
+    tela.addEventListener("pointerup", soltar);
+    tela.addEventListener("pointercancel", soltar);
+    tela.addEventListener("keydown", teclar);
+    tela.addEventListener("webglcontextlost", perder);
+    tela.addEventListener("webglcontextrestored", redesenhar);
+    document.addEventListener("visibilitychange", trocarAba);
+    const tamanho = new ResizeObserver(() => {
+      renderizador.setSize(caixa.clientWidth, caixa.clientHeight, false);
+      redesenhar();
+    });
+    tamanho.observe(caixa);
     const naTela = new IntersectionObserver(([e]) => { visivel = e.isIntersecting; if (visivel) redesenhar(); });
-    naTela.observe(alvo);
-    const aoTrocarAba = () => { if (!document.hidden) redesenhar(); };
-    document.addEventListener("visibilitychange", aoTrocarAba);
-    const aoPerderContexto = (e: Event) => { e.preventDefault(); cancelAnimationFrame(quadro); quadro = 0; };
-    renderizador.domElement.addEventListener("webglcontextlost", aoPerderContexto);
-    redesenhar();
+    naTela.observe(caixa);
+
+    const luz = luzDoEstudio(renderizador);
+    palco.current = { renderizador, grupo, luz, textura, canvas, redesenhar, girarPara };
+    let fundo: THREE.Texture | null = null, desmontado = false;
+    carregarImagem("/img/prateleira/palco_rosa.webp").then(imagem => {
+      if (desmontado) return;
+      fundo = new THREE.Texture(imagem);
+      fundo.colorSpace = THREE.SRGBColorSpace;
+      fundo.needsUpdate = true;
+      mundo.background = fundo;
+      redesenhar();
+    }).catch(() => { mundo.background = new THREE.Color("#EFC4BA"); });
 
     return () => {
+      desmontado = true;
       cancelAnimationFrame(quadro);
-      observador.disconnect();
+      tamanho.disconnect();
       naTela.disconnect();
-      document.removeEventListener("visibilitychange", aoTrocarAba);
-      renderizador.domElement.removeEventListener("webglcontextlost", aoPerderContexto);
-      controles.dispose();
-      mundo.traverse(objeto => {
-        const malha = objeto as THREE.Mesh;
-        if (malha.geometry) malha.geometry.dispose();
-        const material = malha.material as THREE.Material | THREE.Material[] | undefined;
-        if (Array.isArray(material)) material.forEach(m => m.dispose());
-        else if (material) material.dispose();
-      });
+      document.removeEventListener("visibilitychange", trocarAba);
+      tela.removeEventListener("webglcontextlost", perder);
+      tela.removeEventListener("webglcontextrestored", redesenhar);
+      descartar(mundo);
+      fundo?.dispose();
       textura.dispose();
-      limparBandeja();
+      luz.dispose();
+      sol.dispose();
       renderizador.dispose();
       renderizador.forceContextLoss();
-      renderizador.domElement.remove();
-      cena.current = null;
+      tela.remove();
+      palco.current = null;
     };
-  }, [config.molde, config.formato]);
+  }, []);
 
   useEffect(() => {
-    const atual = cena.current;
-    if (!atual) return;
-    if (!forma.vidro) atual.materialCorpo.color = new THREE.Color(cores.peca);
-    atual.materialInterior.color = new THREE.Color(cores.interior);
-    if (atual.materialAlca && !forma.alcaDeVidro) atual.materialAlca.color = new THREE.Color(cores.alca);
+    const atual = palco.current;
+    const corpos = corposDaPeca(peca);
+    if (!atual || !corpos) return;
+    const objeto = montarPeca(peca);
+    objeto.position.x = -eixoDaPeca(peca);
+    iluminar(objeto, atual.luz);
+    const [{ perfil, faixa }] = corpos;
+    const volta = VOLTA * raioNaAltura(perfil, (faixa[0] + faixa[1]) / 2);
+    const nitidez = (atual.renderizador.domElement.parentElement!.clientWidth * atual.renderizador.getPixelRatio() * ESCALA) / LARGURA;
+    atual.canvas.width = Math.min(4096, Math.max(900, Math.round(volta * nitidez * 1.1)));
+    atual.canvas.height = Math.round(((faixa[1] - faixa[0]) * atual.canvas.width) / volta);
+    atual.textura.dispose();
+    for (const corpo of corpos) objeto.add(criarFaixa(corpo, atual.textura));
+    atual.grupo.add(objeto);
     atual.redesenhar();
-  }, [cores.peca, cores.alca, cores.interior]);
+    return () => {
+      atual.grupo.remove(objeto);
+      descartar(objeto);
+    };
+  }, [peca]);
+
+  useEffect(() => { palco.current?.renderizador.domElement.setAttribute("aria-label", rotulo); }, [rotulo]);
+
+  const primeiroLado = useRef(true);
+  useEffect(() => {
+    if (primeiroLado.current) primeiroLado.current = false;
+    else palco.current?.girarPara(lado);
+  }, [lado]);
 
   useEffect(() => {
     let cancelado = false;
     const espera = setTimeout(async () => {
-      const atual = cena.current;
-      if (!atual) return;
-      const contexto = atual.canvas.getContext("2d");
-      if (!contexto) return;
+      const atual = palco.current;
+      const contexto = atual?.canvas.getContext("2d");
+      const corpo = corposNaTela(peca)?.[0];
+      if (!atual || !contexto || !corpo) return;
       try {
-        const escala = LARGURA_TEXTURA / (2 * Math.PI * forma.raio);
-        const w = forma.arte.largura * (1 + 2 * FOLGA) * escala;
-        const h = forma.arte.altura * (1 + 2 * FOLGA) * escala;
-        const cy = forma.altura * forma.arte.cy * escala;
+        const { width, height } = atual.canvas;
+        const porUnidade = width / (VOLTA * corpo.raio);
+        const escala = escalaDaArte(corpo.raio, corpo.altura, area) * porUnidade;
+        const w = larguraDaArte * escala, h = (alturaDaArte * escala) / ENCOLHE;
+        const imagemDoLado = (qual: Lado) => {
+          const svg = svgs.current[qual];
+          return svg && !fria ? svgComoImagem(svg, Math.round(w), Math.round(h)) : null;
+        };
         const [imagemDaEstampa, frente, verso] = await Promise.all([
-          estampa && arteVisivel ? carregarImagem(estampa.textura).catch(() => null) : null,
-          svgFrente.current && arteVisivel ? svgComoImagem(svgFrente.current, Math.round(w), Math.round(h)) : null,
-          svgVerso.current && arteVisivel && config.personalizacao.verso ? svgComoImagem(svgVerso.current, Math.round(w), Math.round(h)) : null,
+          estampa && !fria ? carregarImagem(estampa.textura).catch(() => null) : null,
+          imagemDoLado("frente"),
+          imagemDoLado("verso"),
         ]);
         if (cancelado) return;
-        contexto.clearRect(0, 0, atual.canvas.width, atual.canvas.height);
-        if (imagemDaEstampa && estampa) desenharEstampa(contexto, imagemDaEstampa, atual.canvas.width, atual.canvas.height, estampa, config.molde);
-        if (frente) contexto.drawImage(frente, LARGURA_TEXTURA / 2 - w / 2, cy - h / 2, w, h);
-        if (verso) {
-          contexto.drawImage(verso, -w / 2, cy - h / 2, w, h);
-          contexto.drawImage(verso, LARGURA_TEXTURA - w / 2, cy - h / 2, w, h);
-        }
+        contexto.clearRect(0, 0, width, height);
+        if (imagemDaEstampa && estampa) desenharEstampa(contexto, imagemDaEstampa, width, height, estampa, config.molde);
+        if (frente) contexto.drawImage(frente, (width - w) / 2, (height - h) / 2, w, h);
+        if (verso) for (const x of [0, width]) contexto.drawImage(verso, x - w / 2, (height - h) / 2, w, h);
+        if (fria) escreverAviso(contexto, porUnidade, width, height);
+        const mistura = !fria && misturaDaArte(peca, tinta) === "multiply" ? THREE.MultiplyBlending : THREE.NormalBlending;
+        atual.grupo.traverse(objeto => {
+          const material = (objeto as THREE.Mesh).material;
+          if (material instanceof THREE.ShaderMaterial) material.blending = mistura;
+        });
         atual.textura.needsUpdate = true;
         atual.redesenhar();
-        setCarregando(false);
+        setPronto(true);
+        aoAbrir();
       } catch {
-        if (!cancelado) { setErro("Não deu para desenhar a arte no 3D agora. A prévia 2D continua valendo."); setCarregando(false); }
+        if (!cancelado) setErro("Não deu para desenhar a arte no 3D agora. A prévia continua valendo.");
       }
-    }, 120);
+    }, pronto ? 120 : 0);
     return () => { cancelado = true; clearTimeout(espera); };
-  }, [escolhas, aquecida, medir, arteVisivel, estampa]);
+  }, [escolhas, aquecida, medir, estampa, peca]);
 
   return (
-    <div className="previa-3d">
-      <ParedeDoEstudio />
-      <div ref={palco} className="previa-3d-palco" />
+    <div className={`previa-3d${pronto ? " pronta" : ""}`}>
+      <div ref={alvo} className="previa-3d-palco" />
       <div className="arte-escondida-caixa" aria-hidden="true">
-        <ArteEscondida config={config} escolhas={escolhas} lado="frente" forma={forma} tinta={tinta} medir={medir} aoMontar={svg => { svgFrente.current = svg; }} />
-        {config.personalizacao.verso ? <ArteEscondida config={config} escolhas={escolhas} lado="verso" forma={forma} tinta={tinta} medir={medir} aoMontar={svg => { svgVerso.current = svg; }} /> : null}
+        {config.personalizacao.ativa && area.largura > 0 && !fria ? lados.map(qual => (
+          <svg key={qual} ref={svg => { svgs.current[qual] = svg; }} viewBox={`${-larguraDaArte / 2} ${-alturaDaArte / 2} ${larguraDaArte} ${alturaDaArte}`} width={larguraDaArte} height={alturaDaArte} preserveAspectRatio="none" className="arte-escondida">
+            <Arte config={config} escolhas={escolhas} lado={qual} largura={area.largura} altura={area.altura} tinta={tinta} urlDaFoto={urlDaFotoEnviada} medir={medir} idBase={`${id}-${qual}`} exemplos comContorno={Boolean(estampa)} />
+          </svg>
+        )) : null}
       </div>
-      {carregando ? <p className="previa-3d-aviso">Preparando o 3D…</p> : null}
-      {erro ? <p className="previa-3d-aviso" role="alert">{erro}</p> : <p className="previa-3d-dica">Arraste para girar · use as setas do teclado</p>}
-      <button type="button" className="botao botao-escuro previa-3d-fechar" onClick={fechar}><span className="so-largo">Voltar para a prévia 2D</span><span className="so-curto">Voltar ao 2D</span></button>
+      {erro ? <p className="previa-3d-aviso" role="alert">{erro}</p> : pronto ? null : <p className="previa-3d-aviso" role="status">Preparando o 3D…</p>}
     </div>
   );
 }

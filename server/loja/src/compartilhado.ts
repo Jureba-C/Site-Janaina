@@ -68,7 +68,7 @@ interface GeradorDeEstampa {
 
 interface Pecas3d {
   PECAS_COM_VERSO: string[];
-  pecaEm3d(p: { nome: string; molde: Molde; formato: string; corPeca: string; corAlca: string | null }): string | null;
+  pecaEm3d(p: { nome: string; molde: Molde; formato: string; corPeca: string; corAlca: string | null; magica?: boolean; modelo?: string }): string | null;
 }
 
 export const { PECAS_COM_VERSO: pecasComVerso, pecaEm3d } = pecas3dJs as unknown as Pecas3d;

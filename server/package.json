@@ -15,6 +15,7 @@
     "sem-comentarios": "node scripts/sem-comentarios.js",
     "verificar": "node scripts/sem-comentarios.js && npm run construir --silent && node --disable-warning=ExperimentalWarning --test test/*.test.js",
     "conferir": "node --disable-warning=ExperimentalWarning scripts/conferir-site.js",
+    "comparar-3d": "node --disable-warning=ExperimentalWarning scripts/comparar-3d.js",
     "aplicar-marca": "node scripts/aplicar-marca.js",
     "construir": "tsc -p loja/tsconfig.json && vite build --config loja/vite.config.mts && vite build --config loja/vite.config.mts --ssr src/entrada-servidor.tsx",
     "seguranca": "node --disable-warning=ExperimentalWarning --test test/seguranca*.test.js",

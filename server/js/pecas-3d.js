@@ -10,17 +10,28 @@
       vinho: "#6E1F2E", preta: "#1E1E1E", amarela: "#F6CF2E", verde: "#1E7A3E", limao: "#9ACD32", dourada: "#C9A24B", roxa: "#6B3F8F",
     },
     cheia: { verde: "#7FB59A", amarela: "#EFD27A", rosa: "#ECBCC0", azul: "#A9CFE6", agua: "#A8DCCB", prata: "#C9CDD2" },
+    imperial: { verde: "#1E7A3E", vermelha: "#D7262E", azul: "#1E78C8", amarela: "#F6CF2E" },
+    esmaltada: { verde: "#A9CB66", amarela: "#EFD27A", rosa: "#C07C6B" },
     xicara: { creme: "#F3EEE4", branca: "#FFFFFF", marrom: "#8A6A55", preta: "#2A2827", verde: "#B9D3B4", rosa: "#F0CFCF" },
-    garrafa: { inox: "#C9CDD2", branca: "#F4F4F2", rosa: "#E7B9C1", dourada: "#D8B868", azul: "#7FA9D6", verde: "#8FBF9A" },
+    petit: { marrom: "#8A6A55", verde: "#B9D3B4", rosa: "#F0CFCF" },
+    garrafa: { inox: "#C9CDD2", rosa: "#E7B9C1" },
+    termica: { prata: "#C9CDD2", branca: "#F4F4F2" },
+    glitter: { dourada: "#D8B868", rosa: "#EDB3C3", prata: "#C9CDD2" },
+    grande: { rosa: "#F0CFCF", branca: "#F4F4F2" },
+    difusor: { azul: "#7FA9D6", dourado: "#D8B868", verde: "#8FBF9A" },
   };
-  const COPOS = ["mason", "chopp", "cerveja", "whisky"];
-  const nomeDoTom = (familia, tom) => (familia === "xicara" && tom === "creme" ? "xicara" : `${familia}-${tom}`);
+  const nomeDoTom = (familia, tom) => (familia === "xicara" && tom === "creme" ? "xicara" : `${familia === "petit" ? "xicara" : familia}-${tom}`);
 
-  const PECAS_3D = [
+  const PECAS_3D = [...new Set([
     ...Object.entries(TONS).flatMap(([familia, tons]) => Object.keys(tons).map(tom => nomeDoTom(familia, tom))),
-    "caneca-coracao", "torre", "vidro", "copo", ...COPOS, "termico", "azulejo", "botton", "chaveiro", "placa", "mdf", "presente", "buque", "ipe-amarelo", "ipe-rosa",
-  ];
-  const PECAS_COM_VERSO = PECAS_3D.filter(p => /^(caneca|cheia|xicara|torre|vidro|mason|chopp)/.test(p));
+    "caneca-coracao", "mini", "perla", "colher-conica", "colher-reta", "colher-magica", "silicone-comum", "silicone-coracao",
+    "magica", "glow", "faixa", "perolada", "neon", "espelhada", "tigela", "vidro", "vidro-coracao", "vidro-jateado",
+    "xicara-ipe", "xicara-mini", "xicara-expresso", "xicara-completa", "torre", "torre-4",
+    "mason", "copo", "copo-transparente", "chopp", "cerveja", "cerveja-transparente", "whisky",
+    "bicos", "basica", "esportiva", "mosquetao", "compacta", "infantil", "bambu", "celular", "termico", "inox",
+    "azulejo", "botton", "abridor", "chaveiro", "mdf", "presente", "buque", "ipe-amarelo", "ipe-rosa",
+  ])];
+  const PECAS_COM_VERSO = PECAS_3D.filter(p => /^(caneca|cheia|imperial|esmaltada|mini|perla|colher|silicone|magica|glow|faixa|perolada|neon|espelhada|tigela|xicara|torre|vidro|mason|chopp|termico|inox)/.test(p));
 
   const rgb = (hex) => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
 
@@ -39,22 +50,66 @@
     return Math.max(...rgb(hex)) < 70;
   }
 
-  function pecaEm3d({ nome, molde, formato, corPeca, corAlca }) {
+  const FORMATOS = {
+    caneca: {
+      mini: () => "mini",
+      imperial: ({ alca }) => tomMaisProximo("imperial", alca),
+      "perla-quadrada": () => "perla",
+      esmaltada: ({ peca }) => tomMaisProximo("esmaltada", peca),
+      colher: ({ modelo, fria }) => (fria ? "colher-magica" : modelo === "reta" ? "colher-reta" : "colher-conica"),
+      silicone: ({ modelo }) => (modelo === "coracao" ? "silicone-coracao" : "silicone-comum"),
+      coracao: () => "caneca-coracao",
+      polimero: ({ modelo }) => (modelo === "colorida" ? "caneca-azul" : "caneca-branca"),
+      glow: () => "glow",
+      faixa: () => "faixa",
+      perolada: () => "perolada",
+      neon: () => "neon",
+      espelhada: () => "espelhada",
+      tigela: () => "tigela",
+      vidro: ({ modelo }) => (/coracao/.test(modelo) ? "vidro-coracao" : /jateada/.test(modelo) ? "vidro-jateado" : "vidro"),
+      inox: () => "inox",
+    },
+    xicara: {
+      ipe: () => "xicara-ipe",
+      torre: ({ modelo }) => (/4/.test(modelo) ? "torre-4" : "torre"),
+      kit: ({ modelo }) => (/^expresso/.test(modelo) ? "xicara-expresso" : /^duplo/.test(modelo) ? "xicara-branca" : /^completo/.test(modelo) ? "xicara-completa" : "xicara-mini"),
+      magica: ({ fria }) => (fria ? "xicara-preta" : "xicara-expresso"),
+      petit: ({ alca }) => tomMaisProximo("petit", alca),
+    },
+    copo: {
+      mason: () => "mason",
+      chopp: () => "chopp",
+      whisky: () => "whisky",
+      jateado: () => "copo",
+      cerveja: ({ modelo }) => (modelo === "transparente" ? "cerveja-transparente" : "cerveja"),
+    },
+    garrafa: {
+      bicos: () => "bicos", basica: () => "basica", esportiva: () => "esportiva", mosquetao: () => "mosquetao", compacta: () => "compacta",
+      infantil: () => "infantil", bambu: () => "bambu", celular: () => "celular", "copo-termico": () => "termico",
+      termica: ({ peca }) => tomMaisProximo("termica", peca),
+      glitter: ({ peca }) => tomMaisProximo("glitter", peca),
+      grande: ({ peca }) => tomMaisProximo("grande", peca),
+      difusor: ({ alca }) => tomMaisProximo("difusor", alca),
+    },
+    botton: { quadrado: () => "chaveiro", abridor: () => "abridor" },
+    caixa: { pote: () => null },
+  };
+
+  function pecaEm3d({ nome, molde, formato, corPeca, corAlca, magica = false, modelo = "" }) {
     const peca = corPeca || "#FFFFFF";
     const alca = corAlca || peca;
+    const doFormato = FORMATOS[molde]?.[formato];
+    if (doFormato) return doFormato({ peca, alca, modelo, fria: magica && escura(peca) });
     if (molde === "caneca") {
-      if (/^caneca de vidro/i.test(nome)) return "vidro";
-      if (escura(peca)) return "caneca-preta";
+      if (escura(peca)) return magica ? "magica" : "caneca-preta";
       if (!clara(peca)) return tomMaisProximo("cheia", peca);
-      if (formato === "coracao") return "caneca-coracao";
       return clara(alca) ? "caneca-branca" : tomMaisProximo("caneca", alca);
     }
-    if (molde === "xicara") return /^torre/i.test(nome) ? "torre" : tomMaisProximo("xicara", peca);
-    if (molde === "garrafa") return formato === "copo-termico" ? "termico" : tomMaisProximo("garrafa", peca);
-    if (molde === "copo") return COPOS.includes(formato) ? formato : "copo";
+    if (molde === "xicara") return tomMaisProximo("xicara", peca);
+    if (molde === "garrafa") return tomMaisProximo("garrafa", peca);
+    if (molde === "copo") return "copo-transparente";
     if (molde === "azulejo") return "azulejo";
-    if (molde === "botton") return formato === "quadrado" ? "chaveiro" : "botton";
-    if (molde === "plano") return "placa";
+    if (molde === "botton") return "botton";
     if (molde === "caixa") return /presente/i.test(nome) ? "presente" : "mdf";
     if (molde === "flor") return /ip[êe]/i.test(nome) ? "ipe-amarelo" : "buque";
     return null;

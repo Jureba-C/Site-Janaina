@@ -51,6 +51,7 @@ npm run conferir       # navegador de verdade em 5 telas; capturas em .conferenc
 npm test               # testes (node:test)
 npm run sem-comentarios
 npm run verificar      # sem comentários + testes — rodar depois de toda mudança
+npm run comparar-3d    # prévia × 3D de todos os produtos, frente e verso
 npm run aplicar-marca -- marca-nova.json [--simular]
 npm run construir      # recompila a loja React (js/loja/ e loja-ssr/) — o ao-vivo faz sozinho
 node scripts/gerar-logo.js   # img/logo.svg (texto em curvas)
@@ -88,9 +89,9 @@ e que nenhum dado da Adriana voltou.
 |---|---|
 | Produtos, categorias (tipo e ocasião), selos | `lib/catalogo.js` e painel (Produtos) |
 | Variações, adicionais, faixas de quantidade, personalização por produto | painel → editar produto (`js/admin-loja.js`); regras em `js/regras-produto.js` (servidor e loja) |
-| Moldes da prévia e arte | `loja/src/componentes/Previa.tsx` (SVG) e `Previa3D.tsx` |
-| Lugar de cada peça no estúdio (arco, bandeja, suporte do boton, cavalete do azulejo) | `CAIXAS_PLANAS` e `encaixeNoEstudio` em `Previa.tsx` (caneca, xícara, garrafa e copo usam a bandeja de sempre) |
-| Formato 3D de garrafa, térmico, copos (reto, cerveja, chopp, whisky, mason, jateado) e xícara com pires | `formaDaPeca`, `FORMAS` e `COPOS` em `Previa3D.tsx`; a faixa de impressão continua um cilindro, o resto (ombro, tampa, fundo grosso, alça de vidro, pires) é montado em volta |
+| Moldes da prévia e arte | `loja/src/componentes/Previa.tsx` (SVG, também usado no arquivo de produção); na loja a arte vai na peça 3D por `Peca3d.tsx` |
+| Produtos ainda sem peça 3D por falta de foto (potinho, quebra-cabeça, mousepad, toalhinha, máscara, polaroid) | desenho do estúdio: `CAIXAS_PLANAS` e `encaixeNoEstudio` em `Previa.tsx` |
+| Formato 3D de cada peça | **um modelo só** para a imagem da prévia e para o "Ver em 3D": contorno e faixa de impressão em `loja/src/modelo/formas.ts`, peça montada e materiais em `loja/src/modelo/pecas.ts`. Mudou um dos dois: `node scripts/prateleira/gerar.js larga-<peça> verso-<peça>` e `npm run comparar-3d -- <id>` (fotografa a prévia e o 3D, acusa diferença; capturas em `.conferencia/comparar-3d/`). Que peça cada produto usa: `formato` em `lib/catalogo.js` e `FORMATOS` em `js/pecas-3d.js` |
 | Arquivo para Corel/Illustrator | `lib/producao.js` (gabaritos em mm) e `lib/texto-em-curvas.js` (fontes em `lib/fontes/`) |
 | Peso e caixa para o frete | painel → produto; cálculo em `lib/empacotamento.js` |
 | Retirada grátis | `OPCAO_RETIRADA` e `LOCAL_DE_RETIRADA` no `server.js` |
@@ -99,12 +100,12 @@ e que nenhum dado da Adriana voltou.
 | Cupom de boas-vindas | `WELCOME_COUPON_CODE = "BEMVINDA10"` no `server.js` |
 | Cores e fontes | `loja/src/estilos/loja.css` (loja), `css/style.css` (demais páginas), `CORES` em `lib/email.js` |
 | Textos da home | `loja/src/paginas/Inicio.tsx` |
-| Peça 3D em qualquer lugar (banner, cartão, produto, carrinho, busca) | `loja/src/componentes/Peca3d.tsx`: `Peca`, `PecaDoProduto`, `CenaPequena`, `CENAS` (medidas de cada parede), `CORPOS` (onde a arte encosta em cada peça); qual imagem usar em cada produto e cor: `js/pecas-3d.js` |
+| Peça 3D em qualquer lugar (banner, cartão, produto, carrinho, busca) | `loja/src/componentes/Peca3d.tsx`: `Peca`, `PecaDoProduto`, `CenaPequena`, `CENAS` (medidas de cada parede), `FACES` (onde a arte encosta nas peças planas; nas redondas a conta sai de `modelo/formas.ts`); qual imagem usar em cada produto e cor: `js/pecas-3d.js` |
 | Abas da vitrine da home (Mais pedidas mistura os tipos) | `ABAS_POR_TIPO` e `vitrines()` em `lib/loja-dados.js` |
 | Bolinhas de cor no cartão | `coresDoProduto()` em `lib/loja-dados.js` (grupo de variação `cor` com `hex`) |
 | Nome da cliente em toda a loja (cartões, banner, prateleira, produto) | `loja/src/estado/nome.ts` (fica só no aparelho) e `CampoNome.tsx`; limite em `LIMITE_DO_NOME` (`js/regras-produto.js`) |
 | Presente guiado: o que aparece em cada ocasião | `lib/presentes.js` (ocasião → peças e produtos); visual em `PresenteGuiado.tsx`, lugar do nome em `LUGARES`, animação em `estado/prateleira.ts` |
-| Imagens 3D das peças e das paredes | `scripts/prateleira/cena.html` (modelos e luz) e `node scripts/prateleira/gerar.js [larga-chopp ...]`, que grava em `img/prateleira/`: `larga-*` e `mini-*` (peça grande e pequena), `verso-*` (alça do outro lado), `estreita-*` (presente guiado até 899 px) e as paredes (`bannerD_*`, `bannerM_*`, `palco_*`, `cartao_*`, `presente_*`, `trio_*`, `pedidoD_*`, `pedidoM_*`) |
+| Imagens 3D das peças e das paredes | `scripts/prateleira/cena.html` (parede, luz e acabamento; as peças vêm de `loja/src/modelo/pecas.ts`) e `node scripts/prateleira/gerar.js [larga-chopp ...]`, que grava em `img/prateleira/`: `larga-*` e `mini-*` (peça grande e pequena), `verso-*` (alça do outro lado), `estreita-*` (presente guiado até 899 px) e as paredes (`bannerD_*`, `bannerM_*`, `palco_*`, `cartao_*`, `presente_*`, `trio_*`, `pedidoD_*`, `pedidoM_*`) |
 | Botão "Mandar a prévia" (imagem 1080 × 1920 feita no aparelho) | `loja/src/componentes/MandarPrevia.tsx` |
 | Fotos que faltam tirar | `server/docs/FOTOS-PARA-FAZER.md`; print provisório não aparece em produto (`fotosDaLoja` em `lib/loja-dados.js`), só no banner |
 | Política de trocas/privacidade | `politica.html` (itens `[a confirmar]`) |

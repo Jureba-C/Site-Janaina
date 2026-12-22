@@ -1,5 +1,6 @@
 const fs = require("node:fs");
 const path = require("node:path");
+const { stripTypeScriptTypes } = require("node:module");
 const playwright = require("playwright");
 const sharp = require("sharp");
 const { PECAS } = require("../../lib/presentes.js");
@@ -7,6 +8,7 @@ const { CENAS_DO_BANNER } = require("../../lib/cenas-do-banner.js");
 const { PECAS_3D, PECAS_COM_VERSO } = require("../../js/pecas-3d.js");
 
 const RAIZ = path.join(__dirname, "..", "..");
+const MODELO = path.join(RAIZ, "loja", "src", "modelo");
 const DESTINO = path.join(RAIZ, "img", "prateleira");
 const CENAS = [
   "estreita", "presente_rosa", "trio_azul", "palco_rosa", "cartao_rosa", "cartao_creme",
@@ -21,6 +23,7 @@ async function gerar(navegador, nome){
   pagina.on("pageerror", erro => erros.push(erro.message));
   await pagina.route("http://cena.local/**", rota => {
     const caminho = new URL(rota.request().url()).pathname;
+    if(caminho.startsWith("/modelo/")) return rota.fulfill({ body: stripTypeScriptTypes(fs.readFileSync(path.join(MODELO, `${path.basename(caminho)}.ts`), "utf8")), contentType: "text/javascript" });
     const arquivo = caminho.startsWith("/three/") ? path.join(RAIZ, "node_modules", caminho) : path.join(__dirname, "cena.html");
     rota.fulfill({ body: fs.readFileSync(arquivo), contentType: arquivo.endsWith(".js") ? "text/javascript" : "text/html" });
   });

@@ -1,29 +1,14 @@
-<!doctype html><meta charset="utf-8"><body style="margin:0"><script type="importmap">{"imports":{"three":"http://cena.local/three/build/three.module.js"}}</script>
+<!doctype html><meta charset="utf-8"><body style="margin:0"><script type="importmap">{"imports":{"three":"http://cena.local/three/build/three.module.js","three/":"http://cena.local/three/"}}</script>
 <script type="module">
 import * as T from "three";
-import { RoundedBoxGeometry } from "http://cena.local/three/examples/jsm/geometries/RoundedBoxGeometry.js";
+import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
+import { rnd, fbm, textura, mix, madeira, montarPeca, luzDoEstudio, iluminar } from "./modelo/pecas";
 const [modo, qual, lista = ""] = location.hash.slice(1).split(":"), mobile = modo === "estreita", PIT = 12 * Math.PI / 180;
 const [vista, tomParede] = modo.split("_");
 const VISTA = { pedidoD: { L: 6.6, A: 7.6, base: 2.72, PX: 180, dec: 'canto' }, pedidoM: { L: 4.1, A: 8, base: 2.72, PX: 240, dec: 'canto' }, trio: { L: 6.4, A: 3.8, base: 3.3, PX: 200, dec: '' }, bannerD: { L: 11.2, A: 3.75, base: 3.25, PX: 210, dec: "dir" }, bannerM: { L: 3.8, A: 4.6, base: 2.95, PX: 260, dec: "alto" }, presente: { L: 9.2, A: 8.8, base: 3.05, PX: 200, dec: "dois" }, cartao: { L: 2.9, A: 2.75, base: 2.38, PX: 220, dec: "" }, palco: { L: 4.1, A: 3.56, base: 3.05, PX: 300, dec: "canto" } }[vista];
 const PAREDES = { rosa: [[230, 184, 177], [244, 210, 203], "#EFCAC2"], creme: [[232, 214, 190], [246, 233, 214], "#F1E1CB"], caramelo: [[214, 160, 116], [231, 184, 142], "#E0AE80"], azul: [[158, 188, 204], [194, 216, 226], "#B7D0DC"], salvia: [[176, 186, 156], [202, 210, 184], "#C0C9AC"] };
 const PAR = PAREDES[tomParede] || PAREDES.rosa;
 const L = VISTA ? VISTA.L : mobile ? 3.6 : 12.32, A = VISTA ? VISTA.A : mobile ? 5.4 : 8.4, PX = VISTA ? VISTA.PX : mobile ? 300 : 200;
-let semente = 7; const rnd = () => (semente = (semente * 16807) % 2147483647) / 2147483647;
-const tab = Array.from({ length: 65536 }, rnd);
-const h = (x, y) => tab[((x & 255) + (y & 255) * 256)];
-const ruido = (x, y) => { const X = Math.floor(x), Y = Math.floor(y), a = x - X, b = y - Y, u = a * a * (3 - 2 * a), v = b * b * (3 - 2 * b); return (h(X, Y) * (1 - u) + h(X + 1, Y) * u) * (1 - v) + (h(X, Y + 1) * (1 - u) + h(X + 1, Y + 1) * u) * v; };
-const fbm = (x, y, n = 5) => { let s = 0, a = .5, t = 0; for (let i = 0; i < n; i++) { s += ruido(x, y) * a; t += a; x = x * 2.03 + 17; y = y * 2.03 + 31; a *= .5; } return s / t; };
-function textura(w, hh, f, srgb = true) { const c = document.createElement("canvas"); c.width = w; c.height = hh; const g = c.getContext("2d"), im = g.createImageData(w, hh); for (let y = 0; y < hh; y++) for (let x = 0; x < w; x++) { const p = f(x / w, y / hh), i = (y * w + x) * 4; im.data[i] = p[0]; im.data[i + 1] = p[1]; im.data[i + 2] = p[2]; im.data[i + 3] = 255; } g.putImageData(im, 0, 0); const t = new T.CanvasTexture(c); if (srgb) t.colorSpace = T.SRGBColorSpace; t.anisotropy = 16; t.wrapS = t.wrapT = T.MirroredRepeatWrapping; return t; }
-const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
-const madeira = (comp, alt, desl, cinza) => textura(2048, Math.max(64, Math.round(2048 * alt / comp)), (u, v) => {
-  const x = u * comp + desl, y = v * alt + desl * 3;
-  const onda = fbm(x * .35, y * 1.6, 4) * 5.5 + fbm(x * .9, y * 5, 3) * .7;
-  const anel = (y * 5.2 + onda) % 1, veio = Math.pow(Math.abs(anel - .5) * 2, 2.6);
-  const fino = fbm(x * 3, y * 95, 3), poro = Math.pow(ruido(x * 7, y * 170), 9);
-  const largo = fbm(x * .5, y * .9, 3);
-  if (cinza) { const k = 170 - veio * 38 - poro * 120 + (fino - .5) * 60; return [k, k, k]; }
-  let c = mix([158, 104, 64], [190, 134, 88], largo); c = mix(c, [118, 70, 40], veio * .5); c = mix(c, [120, 70, 36], Math.max(0, fino - .5) * 1.1); c = mix(c, [84, 46, 22], Math.min(1, poro * .8)); return c;
-}, !cinza);
 const cena = new T.Scene();
 const parT = textura(1400, Math.round(1400 * 9 / 15), (u, v) => { const a = fbm(u * 5, v * 3.4, 5), b = fbm(u * 26 + 9, v * 15, 4), c = fbm(u * 2 + 50, v * 9, 4); return mix(PAR[0], PAR[1], Math.min(1, Math.max(0, a * .75 + b * .3 + c * .25 - .15))); });
 const parB = textura(1400, Math.round(1400 * 9 / 15), (u, v) => { const k = fbm(u * 30, v * 13, 5) * 170 + fbm(u * 150, v * 90, 3) * 60; return [k, k, k]; }, false);
@@ -61,162 +46,9 @@ if (VISTA && !qual) {
   if (VISTA.dec === "dir") dir(1); if (VISTA.dec === "dois") { dir(1.05); esq(1.05); } if (VISTA.dec === "canto") dir(.72, .8); if (VISTA.dec === "alto") { dir(.62, .8); }
   for (const [x, z, e] of { bannerD: [[-2.75, 1.8, 1.1], [-1.75, 1.95, .8]], bannerM: [[1.42, 1.75, .95]], presente: [[-1.17, 1.95, .8], [1.37, 1.9, .95], [4, 1.7, .8]] }[vista] || []) flor(V(x, topo + .05, z), V((rnd() - .5) * .5, 1, .55), e);
 }
-let obj;
 const Z0 = prof * .5, ESC = slot;
-const ceramica = (cor, o = {}) => new T.MeshPhysicalMaterial({ color: cor, roughness: .3, clearcoat: 1, clearcoatRoughness: .24, envMapIntensity: .2, side: T.DoubleSide, ...o });
-const torno = pts => new T.LatheGeometry(new T.CatmullRomCurve3(pts.map(p => new T.Vector3(p[0], p[1], 0)), false, "centripetal").getPoints(420).map(p => new T.Vector2(Math.max(0, p.x), p.y)), 160);
-const alca = (pts, larg, esp, m, x, y) => { const c = new T.CatmullRomCurve3(pts.map(p => new T.Vector3(p[0], p[1], 0)), false, "centripetal"), g = new T.TubeGeometry(c, 140, 1, 28), n = g.attributes.position, F = c.computeFrenetFrames(140, false), v = new T.Vector3(); for (let i = 0; i <= 140; i++) { const p = c.getPointAt(i / 140), tg = c.getTangentAt(i / 140), no = new T.Vector3(-tg.y, tg.x, 0), ex = 1 + .35 * Math.pow(Math.abs(i / 70 - 1), 6); for (let j = 0; j <= 28; j++) { const a = j / 28 * Math.PI * 2; v.copy(p).addScaledVector(no, Math.cos(a) * esp * ex).add(new T.Vector3(0, 0, Math.sin(a) * larg * ex)); n.setXYZ(i * 29 + j, v.x, v.y, v.z); } } g.computeVertexNormals(); return add(g, m, x, y, 0, obj); };
-const caneca = (corpo, dentro, corAlca, coracao, o = {}) => {
-  const w = ceramica(corpo, o), cor = ceramica(dentro, o), asa = ceramica(corAlca, o), x = coracao ? -.12 : -.1;
-  add(torno([[0, .012], [.245, .012], [.25, 0], [.272, 0], [.287, .014], [.304, .05], [.31, .1], [.31, .4], [.31, .7], [.309, .728], [.303, .74], [.296, .737]]), w, x, 0, 0, obj);
-  add(torno([[.297, .737], [.29, .728], [.288, .7], [.288, .3], [.284, .08], [.25, .035], [0, .03]]), cor, x, 0, 0, obj);
-  if (coracao) alca(Array.from({ length: 49 }, (_, i) => { const t = -Math.PI / 2 + i / 48 * Math.PI * 2; return [.482 + 16 * Math.sin(t) ** 3 / 16 * .182, .385 + (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) / 16 * .182]; }), .04, .025, asa, x, 0);
-  else alca([[.292, .6], [.37, .612], [.47, .585], [.515, .48], [.51, .33], [.45, .2], [.36, .15], [.29, .165]], .046, .027, asa, x, 0);
-};
-const xicara = (cor, y = 0, e = 1, o = {}) => {
-  const w = ceramica(cor, o), x = -.05, antes = obj.children.length;
-  add(torno([[0, .012], [.16, .012], [.17, 0], [.2, .004], [.29, .034], [.352, .058], [.358, .066], [.35, .071], [.28, .052], [.2, .026], [.17, .022], [0, .022]]), w, x, 0, 0, obj);
-  add(torno([[0, .03], [.12, .03], [.128, .02], [.15, .024], [.2, .055], [.245, .125], [.272, .22], [.288, .33], [.298, .43], [.297, .442], [.288, .445], [.281, .436], [.27, .33], [.25, .22], [.21, .12], [.14, .062], [0, .055]]), w, x, .008, 0, obj);
-  alca([[.274, .36], [.34, .382], [.415, .365], [.44, .29], [.41, .21], [.34, .165], [.25, .165]], .036, .02, w, x, .008);
-  for (const m of obj.children.slice(antes)) { m.position.multiplyScalar(e); m.position.y += y; m.scale.setScalar(e); }
-};
-const bambu = () => new T.MeshStandardMaterial({ map: madeira(1, .4, 55), color: new T.Color(1.75, 1.95, 1.95), bumpMap: madeira(1, .4, 55, true), bumpScale: .25, roughness: .6 });
-const aco = (cor, o = {}) => ceramica(cor, { metalness: .82, roughness: .34, clearcoat: .35, clearcoatRoughness: .3, envMapIntensity: .62, ...o });
-function montar(qual) {
-obj = new T.Group(); cena.add(obj);
-const [familia, tom] = (qual || "").split("-");
-if (familia === "caneca") {
-  const branco = "#EDEAE6", preto = "#24211F", cor = { rosa: "#DE7F9E", azul: "#2272BC", amarela: "#EDBB25", coracao: "#DE7F9E", verde: "#2B7A4B", vermelha: "#B8322F", clara: "#5DB4DA", marinho: "#25336E", laranja: "#E0701F", dourada: "#B98F3C", roxa: "#66408A", vinho: "#7A2438", limao: "#93BE34" }[tom] || branco;
-  if (tom === "preta") caneca(preto, preto, preto, false, { roughness: .5, clearcoat: .45, clearcoatRoughness: .42, envMapIntensity: .3 }); else if (tom === "coracao") caneca(branco, branco, cor, true); else caneca(branco, cor, cor);
-}
-if (familia === "xicara") xicara({ branca: "#EDEAE6", marrom: "#83604A", preta: "#24211F", verde: "#A9C6A4", rosa: "#E3BDBD" }[tom] || "#E6DDCD", 0, 1, ["marrom", "preta", "verde", "rosa"].includes(tom) ? { roughness: .55, clearcoat: .25, clearcoatRoughness: .5 } : {});
-if (familia === "torre") { xicara("#EDEAE6", 0, .92); xicara("#EDEAE6", .405, .92); }
-if (familia === "garrafa") {
-  const corpo = { rosa: "#DFA3B0", branca: "#EFEDE9", dourada: "#CFAC5C", azul: "#7FA3CB", verde: "#8AB893" }[tom] ? ceramica({ rosa: "#DFA3B0", branca: "#EFEDE9", dourada: "#CFAC5C", azul: "#7FA3CB", verde: "#8AB893" }[tom], { roughness: .58, clearcoat: .2, clearcoatRoughness: .6 }) : aco("#D5D8DB"), tampa = aco(tom === "rosa" ? "#D9DBDD" : "#C2C5C9");
-  add(torno([[0, 0], [.165, 0], [.18, .008], [.186, .03], [.186, .1], [.186, .35], [.186, .56], [.183, .6], [.166, .645], [.135, .675], [.118, .69], [.116, .72], [0, .72]]), corpo, 0, 0, 0, obj);
-  add(torno([[0, .712], [.124, .712], [.131, .72], [.132, .75], [.132, .83], [.129, .845], [.118, .853], [0, .853]]), tampa, 0, 0, 0, obj);
-  add(torno([[.1865, .034], [.189, .037], [.189, .043], [.1865, .046]]), tampa, 0, 0, 0, obj);
-}
-if (familia === "copo") {
-  const vidro = ceramica("#E9ECEA", { roughness: .72, clearcoat: .3, clearcoatRoughness: .55 });
-  add(torno([[0, 0], [.17, 0], [.186, .01], [.194, .04], [.203, .15], [.214, .32], [.226, .52], [.232, .61], [.234, .622], [.228, .626], [0, .62]]), vidro, 0, 0, 0, obj);
-  add(torno([[0, .626], [.236, .626], [.244, .632], [.246, .65], [.244, .668], [.236, .674], [0, .674]]), bambu(), 0, 0, 0, obj);
-  const canudo = add(new T.CylinderGeometry(.0165, .0165, .28, 28), ceramica("#F3F1EC"), .075, .77, .02, obj); canudo.rotation.z = -.13;
-}
-if (familia === "chopp" || familia === "vidro") {
-  const x = -.08, vidro = o => ceramica("#F4F6F4", { transparent: true, opacity: o, roughness: .4, clearcoatRoughness: .4, envMapIntensity: .45, depthWrite: false });
-  if (familia === "chopp") {
-  add(torno([[0, .075], [.2, .075], [.226, .09], [.232, .13], [.236, .3], [.24, .52], [.24, .555], [0, .555]]), new T.MeshPhysicalMaterial({ color: "#D97F0C", emissive: "#C76A00", emissiveIntensity: .22, roughness: .25, clearcoat: .6, clearcoatRoughness: .4, envMapIntensity: .25 }), x, 0, 0, obj);
-  add(torno([[0, .553], [.24, .553], [.246, .6], [.251, .66], [.25, .69], [.236, .715], [.2, .733], [.12, .742], [0, .745]]), new T.MeshStandardMaterial({ color: "#FBF3E2", roughness: .95, bumpMap: parB, bumpScale: .8 }), x, 0, 0, obj);
-  }
-  add(torno([[0, 0], [.235, 0], [.252, .012], [.257, .04], [.257, .12], [.26, .4], [.264, .66], [.264, .674], [.257, .678], [.252, .668]]), vidro(.1), x, 0, 0, obj).castShadow = false;
-  add(torno([[0, .004], [.23, .004], [.246, .016], [.25, .04], [.236, .07], [0, .07]]), vidro(.55), x, 0, 0, obj);
-  alca([[.25, .57], [.33, .585], [.43, .56], [.475, .46], [.47, .31], [.41, .19], [.33, .145], [.25, .155]], .044, .032, vidro(.62), x, 0);
-}
-if (familia === "botton") {
-  const g = new T.Group(); g.position.set(0, .012, .06); g.rotation.x = -.2; obj.add(g);
-  const disco = add(torno([[0, .052], [.12, .051], [.22, .046], [.275, .036], [.297, .02], [.302, .004], [.298, -.01], [.285, -.016], [0, -.016]]), ceramica("#EDEAE6", { roughness: .16, envMapIntensity: .4 }), 0, .302, 0, g); disco.rotation.x = Math.PI / 2;
-  const aro = add(torno([[.297, -.02], [.305, -.014], [.3065, 0], [.303, .01], [.299, .014]]), aco("#C9CCD0"), 0, .302, 0, g); aro.rotation.x = Math.PI / 2;
-}
-if (familia === "ipe") {
-  const cores = { amarelo: ["#F6B70A", "#FFCB1F", "#F2A900"], rosa: ["#D9709A", "#E88FB2", "#C95C88"] }[tom] || ["#F6B70A", "#FFCB1F", "#F2A900"];
-  const bolas = [[-.2, .5, .02, .118], [-.1, .665, -.03, .122], [.085, .71, 0, .118], [.225, .565, .03, .125], [.055, .515, .1, .12], [.17, .425, .09, .092], [-.055, .43, -.06, .1]];
-  const fio = new T.CapsuleGeometry(.0075, .03, 3, 7), aux = new T.Object3D(), eixo = new T.Vector3(0, 1, 0);
-  for (const [bx, by, bz, br] of bolas) {
-    const n = 1150, im = new T.InstancedMesh(fio, new T.MeshStandardMaterial({ roughness: .95 }), n), c = new T.Color();
-    for (let i = 0; i < n; i++) { const y = 1 - 2 * (i + .5) / n, rr = Math.sqrt(1 - y * y), a = i * 2.39996, d = new T.Vector3(Math.cos(a) * rr, y, Math.sin(a) * rr), rb = br * (.84 + rnd() * .2); aux.position.set(bx, by, bz).addScaledVector(d, rb); d.x += (rnd() - .5) * .7; d.y += (rnd() - .5) * .7; d.z += (rnd() - .5) * .7; aux.quaternion.setFromUnitVectors(eixo, d.normalize()); aux.updateMatrix(); im.setMatrixAt(i, aux.matrix); im.setColorAt(i, c.set(cores[Math.floor(rnd() * 3)])); }
-    im.castShadow = im.receiveShadow = true; im.frustumCulled = false; obj.add(im);
-    add(new T.SphereGeometry(br * .87, 28, 20), new T.MeshStandardMaterial({ color: cores[2], roughness: 1 }), bx, by, bz, obj);
-    const p0 = new T.Vector3(.0, .27, 0), curva = new T.CatmullRomCurve3([p0, new T.Vector3(bx * .35, .27 + (by - .27) * .45, bz * .4), new T.Vector3(bx, by, bz)]);
-    add(new T.TubeGeometry(curva, 20, .0085, 8), new T.MeshStandardMaterial({ color: "#5B4030", roughness: .9 }), 0, 0, 0, obj);
-  }
-  for (const [f, cor] of [[0, "#5B4030"], [Math.PI, "#CDB38E"]]) { const pts = Array.from({ length: 60 }, (_, i) => { const u = i / 59, a = u * 15 + f; return new T.Vector3(Math.cos(a) * .0125 + Math.sin(u * 3) * .015, .07 + u * .23, Math.sin(a) * .0125); }); add(new T.TubeGeometry(new T.CatmullRomCurve3(pts), 160, .0135, 9), new T.MeshStandardMaterial({ color: cor, roughness: .9, bumpMap: parB, bumpScale: .4 }), 0, 0, 0, obj); }
-  const casca = new T.MeshStandardMaterial({ map: madeira(.7, .1, 61), color: "#9C7355", bumpMap: madeira(.7, .1, 61, true), bumpScale: 2, roughness: .95 }), face = new T.MeshStandardMaterial({ color: "#D9A871", roughness: .8, bumpMap: parB, bumpScale: .3 });
-  add(new T.CylinderGeometry(.15, .158, .085, 60), [casca, face, face], 0, .0425, 0, obj);
-  for (const q of [.13, .1, .068, .035]) { const a = add(new T.TorusGeometry(q, .0016, 6, 60), casca, 0, .0855, 0, obj); a.rotation.x = Math.PI / 2; }
-}
-if (familia === "presente") {
-  const papel = new T.MeshStandardMaterial({ color: "#F2ECE4", roughness: .75, bumpMap: parB, bumpScale: .15 }), ouro = new T.MeshPhysicalMaterial({ color: tom === "rosa" ? "#D98BA0" : "#D8A851", roughness: .38, clearcoat: .3, clearcoatRoughness: .5, envMapIntensity: .3, side: T.DoubleSide });
-  const g = new T.Group(); g.rotation.y = -.3; obj.add(g);
-  add(new RoundedBoxGeometry(.5, .4, .42, 4, .008), papel, 0, .2, 0, g); add(new RoundedBoxGeometry(.525, .115, .445, 4, .008), papel, 0, .4, 0, g);
-  add(new T.BoxGeometry(.066, .402, .426), ouro, 0, .2, 0, g); add(new T.BoxGeometry(.066, .118, .451), ouro, 0, .4005, 0, g); add(new T.BoxGeometry(.506, .402, .066), ouro, 0, .2, 0, g); add(new T.BoxGeometry(.531, .118, .066), ouro, 0, .4005, 0, g);
-  const laco = (pts, larg) => { const c = new T.CatmullRomCurve3(pts.map(p => new T.Vector3(...p))), n = 70, v = [], ix = []; for (let i = 0; i <= n; i++) { const p = c.getPoint(i / n), w = larg * (.4 + .6 * Math.sin(Math.PI * Math.min(1, i / n * 1.05))); v.push(p.x, p.y, p.z - w, p.x, p.y, p.z + w); if (i < n) ix.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2); } const b = new T.BufferGeometry(); b.setAttribute("position", new T.Float32BufferAttribute(v, 3)); b.setIndex(ix); b.computeVertexNormals(); return b; };
-  for (const s of [-1, 1]) { add(laco([[0, .463, 0], [s * .07, .55, .01], [s * .17, .6, .02], [s * .215, .55, .03], [s * .16, .487, .03], [s * .06, .468, .02], [0, .463, 0]], .05), ouro, 0, 0, 0, g); add(laco([[0, .47, .03], [s * .07, .475, .1], [s * .12, .465, .19], [s * .145, .4, .245], [s * .165, .31, .25]], .034), ouro, 0, 0, 0, g); }
-  add(new RoundedBoxGeometry(.066, .05, .075, 4, .018), ouro, 0, .478, .012, g);
-}
-if (familia === "mdf") {
-  const g = new T.Group(); g.rotation.y = -.28; obj.add(g); const m = (d) => new T.MeshStandardMaterial({ map: madeira(1.2, .8, d), color: new T.Color(1.55, 1.62, 1.6), bumpMap: madeira(1.2, .8, d, true), bumpScale: .2, roughness: .75 });
-  add(new RoundedBoxGeometry(.66, .36, .46, 4, .01), m(71), 0, .18, 0, g); add(new RoundedBoxGeometry(.69, .1, .49, 4, .01), m(83), 0, .4, 0, g);
-}
-if (familia === "cheia") {
-  const c = { verde: "#79AE93", amarela: "#E6C76C", rosa: "#E0AFAF", azul: "#9DC3DB", agua: "#9CCFBE", prata: "#C9CDD1" }[tom];
-  caneca(c, c, c, false, tom === "prata" ? { metalness: .82, roughness: .34, clearcoat: .35, clearcoatRoughness: .3, envMapIntensity: .62 } : { roughness: .5, clearcoat: .4, clearcoatRoughness: .42 });
-}
-const transparente = (cor, o) => ceramica(cor, { transparent: true, opacity: o, roughness: .4, clearcoatRoughness: .4, envMapIntensity: .45, depthWrite: false });
-const canudo = (cor, y) => { const c = add(new T.CylinderGeometry(.0165, .0165, .28, 28), ceramica(cor), .075, y, .02, obj); c.rotation.z = -.13; };
-if (familia === "mason") {
-  const x = -.08, v = o => transparente("#EEF4F2", o);
-  add(torno([[0, 0], [.2, 0], [.228, .015], [.236, .05], [.236, .3], [.236, .47], [.226, .53], [.192, .575], [.186, .6], [0, .6]]), v(.5), x, 0, 0, obj);
-  add(torno([[0, .012], [.2, .012], [.222, .035], [.222, .06], [0, .06]]), v(.5), x, 0, 0, obj);
-  alca([[.225, .49], [.3, .505], [.39, .48], [.43, .39], [.425, .27], [.37, .165], [.3, .13], [.22, .135]], .04, .03, v(.62), x, 0);
-  const metal = aco("#D9C39A");
-  add(torno([[0, .59], [.196, .59], [.203, .596], [.203, .63], [.207, .634], [.203, .64], [.203, .664], [.194, .672], [0, .672]]), metal, x, 0, 0, obj);
-  canudo("#F3F1EC", .77); obj.children.at(-1).position.x = -.04;
-}
-if (familia === "cerveja") {
-  const v = ceramica("#E9ECEA", { roughness: .72, clearcoat: .3, clearcoatRoughness: .55 });
-  add(torno([[0, 0], [.15, 0], [.164, .008], [.168, .03], [.17, .12], [.182, .28], [.202, .46], [.214, .62], [.217, .76], [.215, .772], [.208, .775], [.203, .768]]), v, 0, 0, 0, obj);
-  add(torno([[.204, .768], [.2, .62], [.186, .46], [.168, .28], [.155, .12], [0, .1]]), v, 0, 0, 0, obj);
-}
-if (familia === "whisky") {
-  add(torno([[0, .085], [.225, .085], [.238, .098], [.243, .14], [.2475, .29], [.248, .298], [.24, .3], [.2, .3], [0, .3]]), new T.MeshPhysicalMaterial({ color: "#B5661A", emissive: "#8A4308", emissiveIntensity: .12, roughness: .25, clearcoat: .6, clearcoatRoughness: .4, envMapIntensity: .25 }), 0, 0, 0, obj);
-  add(torno([[0, 0], [.235, 0], [.252, .012], [.258, .04], [.262, .2], [.27, .46], [.27, .474], [.263, .478], [.258, .468]]), transparente("#F4F6F4", .12), 0, 0, 0, obj).castShadow = false;
-  add(torno([[0, .004], [.23, .004], [.246, .016], [.25, .045], [.24, .08], [0, .08]]), transparente("#F4F6F4", .6), 0, 0, 0, obj);
-}
-if (familia === "termico") {
-  add(torno([[0, 0], [.142, 0], [.155, .008], [.16, .03], [.164, .15], [.174, .3], [.187, .46], [.198, .6], [.2, .622], [0, .622]]), aco("#D5D8DB"), 0, 0, 0, obj);
-  add(torno([[0, .618], [.205, .618], [.212, .625], [.213, .655], [.21, .672], [.198, .68], [0, .68]]), ceramica("#4B4745"), 0, 0, 0, obj);
-  canudo("#4B4745", .77);
-}
-if (familia === "chaveiro") {
-  const g = new T.Group(); g.position.set(0, .01, .06); g.rotation.x = -.2; obj.add(g);
-  add(new RoundedBoxGeometry(.5, .5, .035, 6, .017), transparente("#EEF4F5", .75), 0, .25, 0, g);
-  add(new RoundedBoxGeometry(.45, .45, .02, 6, .01), ceramica("#EDEAE6", { roughness: .16, envMapIntensity: .4 }), 0, .25, .012, g);
-  const aro = aco("#C9CCD0"), elo = (rr, x, y, z, gx) => { const e = add(new T.TorusGeometry(rr, rr * .13, 14, 60), aro, x, y, z, g); e.rotation.y = gx; };
-  elo(.026, 0, .515, .01, .9); elo(.03, .004, .56, .01, .2); elo(.095, .01, .675, .01, .12);
-}
-if (familia === "buque") {
-  const papel = new T.MeshStandardMaterial({ color: "#C99B6B", roughness: .9, bumpMap: parB, bumpScale: .5, side: T.DoubleSide });
-  add(torno([[.05, 0], [.075, .004], [.09, .08], [.125, .22], [.18, .36], [.2, .4], [.196, .402], [.172, .36], [.1, .2]]), papel, 0, 0, 0, obj);
-  add(torno([[.094, .1], [.108, .115], [.112, .135], [.108, .155], [.112, .165]]), new T.MeshStandardMaterial({ color: "#F7ECDD", roughness: .6, side: T.DoubleSide }), 0, 0, 0, obj);
-  const tons = ["#DFA1AC", "#F0D9B8", "#F7EDE0", "#E9B824", "#C9788A", "#E8C6A0"].map(c => new T.MeshStandardMaterial({ color: c, roughness: .95 })), haste = new T.MeshStandardMaterial({ color: "#9A8A5B", roughness: .9 });
-  for (let i = 0; i < 46; i++) {
-    const q = Math.sqrt((i + .5) / 46), a = i * 2.39996, fim = new T.Vector3(Math.cos(a) * q * .27, .72 - q * q * .2 + rnd() * .07, Math.sin(a) * q * .2);
-    add(new T.TubeGeometry(new T.CatmullRomCurve3([new T.Vector3(fim.x * .3, .22, fim.z * .3), new T.Vector3(fim.x * .72, .45, fim.z * .72), fim]), 14, .0035, 6), haste, 0, 0, 0, obj);
-    const m = tons[i % 6], n = 26 + Math.floor(rnd() * 14), rr = .028 + rnd() * .018, im = new T.InstancedMesh(new T.SphereGeometry(.0095, 10, 8), m, n), aux = new T.Object3D();
-    for (let k = 0; k < n; k++) { const y = 1 - 2 * (k + .5) / n, s = Math.sqrt(1 - y * y), b = k * 2.39996; aux.position.set(fim.x + Math.cos(b) * s * rr, fim.y + y * rr, fim.z + Math.sin(b) * s * rr); aux.updateMatrix(); im.setMatrixAt(k, aux.matrix); }
-    im.castShadow = im.receiveShadow = true; im.frustumCulled = false; obj.add(im);
-  }
-}
-if (familia === "placa") {
-  const g = new T.Group(); g.position.set(0, .085, .04); g.rotation.x = -.14; obj.add(g);
-  add(new RoundedBoxGeometry(.78, .56, .03, 8, .014), ceramica("#EDEAE6", { roughness: .45, clearcoat: .4 }), 0, .29, 0, g);
-  const md = new T.MeshStandardMaterial({ map: madeira(1, .1, 40), color: "#F1CFA3", bumpMap: madeira(1, .1, 40, true), bumpScale: .3, roughness: .6 });
-  add(new RoundedBoxGeometry(.52, .05, .13, 4, .012), md, 0, .075, .045, obj); add(new RoundedBoxGeometry(.52, .035, .022, 4, .008), md, 0, .113, .1, obj);
-  for (const l of [-1, 1]) add(new RoundedBoxGeometry(.05, .035, .3, 4, .012), md, l * .17, .018, -.01, obj);
-}
-if (qual === "azulejo") {
-  const g = new T.Group(); g.position.set(0, .085, .04); g.rotation.x = -.14; obj.add(g);
-  add(new RoundedBoxGeometry(.64, .64, .062, 8, .014), ceramica("#E8E5E0", { roughness: .2, envMapIntensity: .5 }), 0, .33, 0, g);
-  const md = new T.MeshStandardMaterial({ map: madeira(1, .1, 40), color: "#F1CFA3", bumpMap: madeira(1, .1, 40, true), bumpScale: .3, roughness: .6 });
-  add(new RoundedBoxGeometry(.52, .05, .13, 4, .012), md, 0, .075, .045, obj); add(new RoundedBoxGeometry(.52, .035, .022, 4, .008), md, 0, .113, .1, obj);
-  for (const l of [-1, 1]) { const p = add(new RoundedBoxGeometry(.045, .5, .035, 4, .01), md, l * .17, .24, -.07, obj); p.rotation.x = -.16; const q = add(new RoundedBoxGeometry(.05, .035, .3, 4, .012), md, l * .17, .018, -.01, obj); }
-}
-if (qual === "azulejo") obj.rotation.y = -.32;
-return obj;
-}
-if (lista) for (const item of lista.split(";")) { const [nome, x, e, z = 0] = item.split(","), g = montar(nome); g.scale.setScalar(ESC * e); g.position.set((x - .5) * L, topo, Z0 + +z); }
-montar(qual); obj.visible = false; obj.scale.set(modo === "verso" ? -ESC : ESC, ESC, ESC); obj.position.set(0, topo, Z0);
+if (lista) for (const item of lista.split(";")) { const [nome, x, e, z = 0] = item.split(","), g = montarPeca(nome); cena.add(g); g.scale.setScalar(ESC * e); g.position.set((x - .5) * L, topo, Z0 + +z); }
+const obj = qual ? montarPeca(qual) : new T.Group(); cena.add(obj); obj.visible = false; obj.scale.set(modo === "verso" ? -ESC : ESC, ESC, ESC); obj.position.set(0, topo, Z0);
 const bloco = new T.MeshBasicMaterial({ colorWrite: false, depthWrite: false, side: T.DoubleSide });
 const alvo = new T.Vector3(0, 0, 0), dirSol = new T.Vector3(-.66, .56, .95).normalize();
 const jan = new T.Group(); jan.position.copy(dirSol.clone().multiplyScalar(9)); jan.lookAt(0, 0, 0); cena.add(jan);
@@ -236,9 +68,8 @@ const cam = new T.OrthographicCamera(-L / 2, L / 2, A / 2, -A / 2, .1, 60); cons
 const op = { type: T.HalfFloatType, samples: 4 }, um = new T.WebGLRenderTarget(L * PX, A * PX, op), soma = new T.WebGLRenderTarget(L * PX, A * PX, { type: T.FloatType });
 const tela = new T.Scene(), q = new T.Mesh(new T.PlaneGeometry(2, 2)), oc = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1); tela.add(q);
 const somar = new T.ShaderMaterial({ uniforms: { t: { value: um.texture } }, vertexShader: "varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}", fragmentShader: "varying vec2 u;uniform sampler2D t;void main(){gl_FragColor=vec4(texture2D(t,u).rgb,1.);}", blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneFactor, depthTest: false });
-const estudio = () => { const e = new T.Scene(); e.add(new T.Mesh(new T.SphereGeometry(20, 96, 64), new T.ShaderMaterial({ side: T.BackSide, vertexShader: "varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}", fragmentShader: "varying vec3 d;float g(vec3 n,vec3 a,float k){return exp(k*(dot(n,normalize(a))-1.));}void main(){vec3 n=normalize(d);float h=smoothstep(-1.,1.,n.y);vec3 c=mix(vec3(.42,.3,.24),vec3(.86,.76,.71),h);c+=vec3(5.2,4.8,4.4)*g(n,vec3(-.95,.35,.62),7.);c+=vec3(1.3,1.2,1.15)*g(n,vec3(1.,.2,.3),6.);c+=vec3(1.2,1.1,1.05)*g(n,vec3(0.,1.,.3),4.);gl_FragColor=vec4(c,1.);}" }))); return e; };
 const N = 160; r.autoClear = false;
-if (qual || lista) { const pm = new T.PMREMGenerator(r); const amb = pm.fromScene(estudio(), .035).texture; cena.traverse(o => { if (o.isMesh && o.material.clearcoat) o.material.envMap = amb; }); }
+if (qual || lista) iluminar(cena, luzDoEstudio(r));
 function revelar() {
 r.setRenderTarget(soma); r.setClearColor(0, 0); r.clear();
 const u1 = new T.Vector3(0, 1, 0).cross(dirSol).normalize(), u2 = dirSol.clone().cross(u1);
@@ -256,10 +87,14 @@ revelar();
 if (qual) {
   const W = L * PX, H = A * PX, ler = () => { const c = document.createElement("canvas"); c.width = W; c.height = H; const g = c.getContext("2d", { willReadFrequently: true }); g.drawImage(r.domElement, 0, 0); return g.getImageData(0, 0, W, H).data; };
   const B = ler(); obj.visible = true; revelar(); const C = ler();
+  let vazado = false; obj.traverse(o => { if (o.isMesh && [].concat(o.material).some(m => m.transparent)) vazado = true; });
+  const escurecer = k => { for (const o of [parede, prat]) for (const m of [].concat(o.material)) m.color.multiplyScalar(k); };
+  let B2, C2; if (vazado) { escurecer(.35); revelar(); C2 = ler(); obj.visible = false; revelar(); B2 = ler(); obj.visible = true; escurecer(1 / .35); }
   const br = new T.MeshBasicMaterial({ color: "#fff", side: T.DoubleSide }); cena.traverse(o => { if (o.isMesh) o.visible = false; }); obj.traverse(o => { if (o.isMesh) { o.visible = true; o.material = br; } });
   r.setRenderTarget(null); r.setClearColor(0, 1); r.clear(); r.render(cena, cam); const M = ler();
   const sai = document.createElement("canvas"); sai.width = W; sai.height = H; const g = sai.getContext("2d"), im = g.createImageData(W, H), esc = [74, 30, 22];
-  for (let i = 0; i < M.length; i += 4) { const m = M[i] / 255; let a = 0; for (let k = 0; k < 3; k++) a += (B[i + k] - C[i + k]) / Math.max(20, B[i + k] - esc[k]) / 3; a = Math.max(0, (a - .02) / .98); const o = Math.min(1, Math.max(m, a)); if (o > 0) for (let k = 0; k < 3; k++) im.data[i + k] = m > .02 ? (C[i + k] - (1 - o) * B[i + k]) / o : esc[k]; im.data[i + 3] = o * 255; }
+  for (let i = 0; i < M.length; i += 4) { const m = M[i] / 255; let a = 0; for (let k = 0; k < 3; k++) a += (B[i + k] - C[i + k]) / Math.max(20, B[i + k] - esc[k]) / 3; a = Math.max(0, (a - .02) / .98); let o = Math.min(1, Math.max(m, a));
+    if (vazado && m > .02) { let passa = 0, luz = 0; for (let k = 0; k < 3; k++) { passa += C[i + k] - C2[i + k]; luz += B[i + k] - B2[i + k]; } o = Math.min(1, Math.max(.02, 1 - passa / Math.max(1, luz))); } if (o > 0) for (let k = 0; k < 3; k++) im.data[i + k] = m > .02 ? (C[i + k] - (1 - o) * B[i + k]) / o : esc[k]; im.data[i + 3] = o * 255; }
   g.putImageData(im, 0, 0);
   const v0 = topo * Math.cos(PIT) - Z0 * Math.sin(PIT), cw = Math.round(1.5 * slot * PX), ch = Math.round(1.3 * slot * PX), fim = document.createElement("canvas"); fim.width = cw; fim.height = ch;
   fim.getContext("2d").drawImage(sai, W / 2 - .55 * slot * PX, H / 2 - (v0 + .95 * slot) * PX, cw, ch, 0, 0, cw, ch); const fg2 = fim.getContext("2d"), fi = fg2.getImageData(0, 0, cw, ch), liso = x => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); }; for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) { const i = (y * cw + x) * 4, eh = fi.data[i] === 74 && fi.data[i + 1] === 30; if (eh || fi.data[i + 3] < 200) fi.data[i + 3] *= liso(x / cw / .05) * liso((1 - x / cw) / (qual === "azulejo" ? .34 : .16)) * liso(y / ch / .1) * liso((1 - y / ch) / .06); } fg2.putImageData(fi, 0, 0); window.saida = fim;

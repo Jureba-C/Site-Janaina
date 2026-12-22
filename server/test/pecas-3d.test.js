@@ -7,6 +7,8 @@ const fs = require("node:fs");
 const TMP_DB = path.join(os.tmpdir(), `plc-pecas3d-${process.pid}-${Date.now()}.db`);
 process.env.DB_PATH = TMP_DB;
 const catalogo = require("../lib/catalogo.js");
+const lojaDados = require("../lib/loja-dados.js");
+const { montarDocumento } = require("../lib/loja-ssr.js");
 const { PECAS_3D, PECAS_COM_VERSO, pecaEm3d } = require("../js/pecas-3d.js");
 
 after(() => {
@@ -22,28 +24,48 @@ test("toda peça 3D tem a imagem grande e a pequena, e o verso quando tem alça"
   assert.deepEqual(nomes.filter(n => !fs.existsSync(path.join(pasta, `${n}.webp`))), []);
 });
 
-test("todo produto com molde vira uma peça 3D, em qualquer cor que ele tenha", () => {
+const SEM_FOTO_REAL = ["Potinho do amor", "Quebra-cabeça personalizado", "Mousepad personalizado", "Toalhinha de lavabo", "Máscara de neoprene", "Mini polaroid de mesa"];
+
+test("todo produto vira a peça dele em qualquer cor, modelo ou temperatura", () => {
   for(const id of catalogo.getAllProductIds()){
     const { name, config } = produto(id);
     const cores = [null, ...config.variacoes.flatMap(g => g.opcoes.filter(o => o.hex).map(o => ({ onde: g.previa, hex: o.hex })))];
-    for(const cor of cores){
+    const modelos = [undefined, ...config.variacoes.filter(g => g.id === "modelo").flatMap(g => g.opcoes.map(o => o.id))];
+    for(const cor of cores) for(const modelo of modelos) for(const quente of config.magica ? [false, true] : [false]){
       const nome = pecaEm3d({
-        nome: name, molde: config.molde, formato: config.formato,
-        corPeca: cor?.onde === "peca" ? cor.hex : config.corPeca,
+        nome: name, molde: config.molde, formato: config.formato, magica: config.magica, modelo,
+        corPeca: quente ? "#FFFFFF" : config.magica ? "#1E1E1E" : cor?.onde === "peca" ? cor.hex : config.corPeca,
         corAlca: cor?.onde === "alca" ? cor.hex : config.corAlca,
       });
-      if(config.molde === "nenhum") assert.equal(nome, null, name);
+      if(config.molde === "nenhum" || SEM_FOTO_REAL.includes(name)) assert.equal(nome, null, name);
       else assert.ok(PECAS_3D.includes(nome), `${name}: ${nome}`);
     }
   }
 });
 
-test("a cor escolhida leva à peça mais parecida", () => {
+test("todo produto monta a página com a arte na peça", () => {
+  for(const id of catalogo.getAllProductIds()){
+    const html = montarDocumento({ dados: lojaDados.paginaProduto(id), meta: { titulo: "", descricao: "", canonico: "/", imagem: "" } });
+    assert.match(html, /class="galeria/, produto(id).name);
+  }
+});
+
+test("produto editado no painel antes dos formatos continua com a peça certa", () => {
+  const { config, ...resto } = produto(4);
+  const mapa = new Map([[4, { config_json: JSON.stringify({ ...config, formato: "" }), name: resto.name }]]);
+  assert.equal(catalogo.effectiveProduct(4, mapa).config.formato, "mini");
+});
+
+test("a cor e o modelo escolhidos levam à peça certa", () => {
   assert.equal(peca("Caneca", "caneca", "#FFFFFF", "#F2A7BE"), "caneca-rosa");
   assert.equal(peca("Caneca", "caneca", "#1E1E1E", null), "caneca-preta");
-  assert.equal(peca("Caneca de vidro", "caneca", "#FFFFFF", null), "vidro");
-  assert.equal(peca("Torre de xícaras", "xicara", "#FFFFFF", null), "torre");
+  assert.equal(peca("Caneca", "caneca", "#FFFFFF", null, "vidro"), "vidro");
+  assert.equal(peca("Torre", "xicara", "#FFFFFF", null, "torre"), "torre");
   assert.equal(peca("Copo", "copo", "#FFFFFF", null, "chopp"), "chopp");
   assert.equal(peca("Caixa de presente", "caixa", "#FFFFFF", null), "presente");
   assert.equal(peca("Ipê Brasília", "flor", "#FFFFFF", null), "ipe-amarelo");
+  const modelos = produto(23).config.variacoes.find(g => g.id === "modelo").opcoes.map(o => pecaEm3d({ nome: "Caneca de vidro", molde: "caneca", formato: "vidro", corPeca: "#EEF1F2", modelo: o.id }));
+  assert.deepEqual(modelos, ["vidro", "vidro-coracao", "vidro-jateado"]);
+  const kits = produto(33).config.variacoes.find(g => g.id === "modelo").opcoes.map(o => pecaEm3d({ nome: "Kit", molde: "xicara", formato: "kit", corPeca: "#FFFFFF", modelo: o.id }));
+  assert.equal(new Set(kits).size, kits.length);
 });

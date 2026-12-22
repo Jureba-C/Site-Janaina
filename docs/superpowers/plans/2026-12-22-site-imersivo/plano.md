@@ -25,7 +25,9 @@ A rolagem não perdeu nenhum quadro. O 3D abriu em 1,4 s. Falta medir num celula
 
 ## Etapa 1. Brilho e 3D certo
 
-1. **Brilho nas peças.** Porcelana com o reflexo da janela, metal com cara de metal e base do ipê envernizada. Peças foscas continuam foscas. O exemplo está em `brilho.png` e a cena pronta em `cena-com-brilho.html`.
+Feita em 22/12/2026. O comparador é `npm run comparar-3d`. A Caneca Perla (id 6) não aparece nos catálogos e segue como caneca branca até a Janaina mandar foto.
+
+1. **Brilho nas peças.** Porcelana com o reflexo da janela, metal com cara de metal e base do ipê envernizada. Peças foscas continuam foscas. O exemplo está em `brilho.png`.
 2. **Um modelo só para a prévia e para o 3D.** Os modelos saem de `server/scripts/prateleira/cena.html` para um arquivo usado pelo gerador de imagens e por `Previa3D.tsx`.
 3. **O 3D abre no mesmo lugar da prévia.** Mesma parede, mesma prateleira, mesmo tamanho. A peça gira e a parede fica parada.
 4. **Modelar as peças do catálogo:**

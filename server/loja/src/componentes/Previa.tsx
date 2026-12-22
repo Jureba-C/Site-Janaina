@@ -365,6 +365,7 @@ export interface PropsPeca {
 
 interface Superficie {
   forma: string;
+  escalaDaForma?: number;
   cx: number;
   cy: number;
   raio: number;
@@ -835,7 +836,7 @@ export function EstampaCurva({ superficie, estampa, medidas, idBase, fatias }: {
   const { raio: r, larguraDaImagem, alturaDaImagem, inicio, queda = 0 } = medidas;
   return (
     <g>
-      <defs><clipPath id={`${idBase}-corpo`}><path d={superficie.forma} /></clipPath></defs>
+      <defs><clipPath id={`${idBase}-corpo`}><path d={superficie.forma} transform={superficie.escalaDaForma ? `scale(${superficie.escalaDaForma})` : undefined} /></clipPath></defs>
       <g clipPath={`url(#${idBase}-corpo)`}>
         {curva ? (
           <image href={curva} x={superficie.cx - r} y={superficie.cy - alturaDaImagem / 2 - queda} width={2 * r} height={alturaDaImagem + queda} preserveAspectRatio="none" />

@@ -342,6 +342,7 @@ async function conferirNome(navegador, tela, rotaProduto, problemas){
     }
     const comNome = (texto) => pagina.locator(".cartao-produto-foto svg defs text").filter({ hasText: texto }).count();
     const cartoes = await pagina.locator(".cartao-produto").count();
+    await pagina.locator(".cartao-produto-foto svg defs text").filter({ hasText: "Lara" }).first().waitFor({ state: "attached", timeout: 5000 }).catch(() => {});
     if((await comNome("Lara")) !== cartoes) anotar(`só ${await comNome("Lara")} de ${cartoes} cartões mostram o nome`);
     await pagina.locator(".faixa-nome").getByRole("button", { name: "Trocar" }).click();
     await pagina.locator("#nome-da-lista").fill("Zoé 🌸");
@@ -423,21 +424,32 @@ async function principal(){
   const magico = lista.find(p => p.config?.magica);
   const rotaMagica = magico ? caminhoDoProduto(magico.id, magico.name) : null;
   const navegador = await playwright.chromium.launch();
+  const navegadorDo3d = await playwright.chromium.launch({ args: process.platform === "darwin" ? ["--use-angle=metal", "--enable-gpu", "--ignore-gpu-blocklist"] : [] });
+  const semAvisos = () => {
+    try{
+      localStorage.setItem("plc_cookie_consent", "seen");
+      localStorage.setItem("plc_cupom_toast_email_enviado", "1");
+    }catch{}
+  };
+  const abrirContexto = async (qual, opcoes) => {
+    const contexto = await qual.newContext({ ...opcoes, reducedMotion: "reduce", locale: "pt-BR" });
+    await contexto.addInitScript(semAvisos);
+    return contexto;
+  };
+  const interagir = async (opcoes, tela) => {
+    const contexto = await abrirContexto(navegadorDo3d, opcoes);
+    await conferirInteracoes(contexto, tela, produto?.[1], rotaMagica, problemas);
+    await contexto.close();
+  };
   const problemas = [];
   try{
     const fila = [...TELAS];
     const conferirTela = async (tela) => {
       const { nome, ...opcoes } = tela;
-      const contexto = await navegador.newContext({ ...opcoes, reducedMotion: "reduce", locale: "pt-BR" });
-      await contexto.addInitScript(() => {
-        try{
-          localStorage.setItem("plc_cookie_consent", "seen");
-          localStorage.setItem("plc_cupom_toast_email_enviado", "1");
-        }catch{}
-      });
+      const contexto = await abrirContexto(navegador, opcoes);
       for(const pagina of paginas) await conferirPagina(contexto, tela, pagina, problemas);
       if(!somente.length || somente.includes("carrinho")) await conferirCarrinho(contexto, tela, problemas);
-      if(!somente.length || somente.includes("interacoes")) await conferirInteracoes(contexto, tela, produto?.[1], rotaMagica, problemas);
+      if(!somente.length || somente.includes("interacoes")) await interagir(opcoes, tela);
       await contexto.close();
       if(!somente.length || somente.includes("nome")) {
         await conferirNome(navegador, tela, produto?.[1], problemas);
@@ -449,16 +461,10 @@ async function principal(){
     if(!somente.length){
       for(const tela of TELAS_SEM_CAPTURA){
         const { nome, ...opcoes } = tela;
-        const contexto = await navegador.newContext({ ...opcoes, reducedMotion: "reduce", locale: "pt-BR" });
-        await contexto.addInitScript(() => {
-          try{
-            localStorage.setItem("plc_cookie_consent", "seen");
-            localStorage.setItem("plc_cupom_toast_email_enviado", "1");
-          }catch{}
-        });
+        const contexto = await abrirContexto(navegador, opcoes);
         const marcada = { ...tela, semCaptura: true };
         for(const pagina of paginas.filter(([n]) => PAGINAS_SEM_CAPTURA.includes(n))) await conferirPagina(contexto, marcada, pagina, problemas);
-        await conferirInteracoes(contexto, marcada, produto?.[1], rotaMagica, problemas);
+        await interagir(opcoes, marcada);
         await contexto.close();
       }
     }
@@ -466,7 +472,7 @@ async function principal(){
     await conferirPagina(animado, { nome: "computador-animado" }, PAGINAS[0], problemas);
     await animado.close();
   }finally{
-    await navegador.close();
+    await Promise.all([navegador.close(), navegadorDo3d.close()]);
     servidor.kill();
     for(const s of ["", "-wal", "-shm"]) fs.rmSync(BANCO + s, { force: true });
   }

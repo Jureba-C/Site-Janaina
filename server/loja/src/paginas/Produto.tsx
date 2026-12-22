@@ -10,6 +10,7 @@ import { MandarPrevia } from "../componentes/MandarPrevia";
 import { FONTES, PecaSvg, coresDaPeca, descricaoDaPrevia, useMedirTexto, type Lado } from "../componentes/Previa";
 import { CalculoDeFrete } from "../componentes/CalculoDeFrete";
 import { ParedeDoEstudio } from "../componentes/Estudio";
+import { corposDaPeca } from "../modelo/formas";
 import { carrinho } from "../estado/carrinho";
 import { nomeGuardado } from "../estado/nome";
 import { enviarFoto, urlDaFotoEnviada, lembrarFotoLocal } from "../estado/fotos";
@@ -22,7 +23,6 @@ type AbaDaEstampa = "loja" | "padrao" | "imagem";
 const LIMITE_DA_FOTO = 15 * 1024 * 1024;
 
 const Previa3D = lazy(() => import("../componentes/Previa3D"));
-const MOLDES_3D = ["caneca", "xicara", "garrafa", "copo"];
 
 const ICONES_DOS_EXTRAS: Record<string, NomeIcone> = {
   "Tampa de bambu para caneca": "tampa",
@@ -309,7 +309,7 @@ function Galeria({ produto, escolhas, lado, setLado, aquecida, setAquecida, foto
   aoTocarFoto?: (indice: number, evento: EventoPonteiro<SVGElement>) => void;
 }) {
   const [vista, setVista] = useState(-1);
-  const [modo3d, setModo3d] = useState(false);
+  const [tresD, setTresD] = useState<"" | "abrindo" | "aberto">("");
   const anterior = useRef({ lado, aquecida });
   const efeito = useRef("");
   const ultimaPeca = useRef<string | null>(null);
@@ -330,15 +330,12 @@ function Galeria({ produto, escolhas, lado, setLado, aquecida, setAquecida, foto
   useEffect(() => {
     if (temVerso && noPalco && pecasComVerso.includes(noPalco)) new Image().src = imagemDaPeca("verso", noPalco);
   }, [temVerso, noPalco]);
-  const pode3d = MOLDES_3D.includes(config.molde) && config.personalizacao.ativa;
+  const pode3d = Boolean(noPalco && corposDaPeca(noPalco)) && config.personalizacao.ativa;
+  const modo3d = tresD !== "" && pode3d;
   return (
     <div className="galeria">
       <div className={`galeria-palco${mostrandoFoto ? " com-foto" : noPalco ? " cena-palco" : ""}`}>
-        {modo3d && !mostrandoFoto ? (
-          <Suspense fallback={<p className="previa-3d-aviso">Preparando o 3D…</p>}>
-            <Previa3D config={config} escolhas={escolhas} estampa={estampaDe(produto, escolhas)} aquecida={aquecida} rotulo={`${descricao}, em 3D`} fechar={() => setModo3d(false)} />
-          </Suspense>
-        ) : mostrandoFoto && !produto.fotos.length ? (
+        {mostrandoFoto && !produto.fotos.length ? (
           <div className="galeria-sem-foto" role="img" aria-label={produto.nome}><span className="cursiva">{produto.nome}</span></div>
         ) : mostrandoFoto && produto.fotos[indiceFoto] ? (
           <div className="galeria-inclina" {...inclinacao}>
@@ -347,39 +344,44 @@ function Galeria({ produto, escolhas, lado, setLado, aquecida, setAquecida, foto
         ) : (
           <>
             {noPalco ? <img className="cena-fundo" src="/img/prateleira/palco_rosa.webp" alt="" fetchPriority="high" /> : <ParedeDoEstudio className="estudio-galeria" />}
-            {temVerso ? (
-              <div role="tablist" aria-label="Lado da peça" className="galeria-lados">
-                {(["frente", "verso"] as Lado[]).map(l => (
-                  <button key={l} type="button" role="tab" aria-selected={lado === l} className={lado === l ? "ativo" : undefined} onClick={() => setLado(l)}>{l === "frente" ? "Frente" : "Verso"}</button>
-                ))}
-              </div>
+            {modo3d && noPalco ? (
+              <Suspense fallback={<p className="previa-3d-aviso" role="status">Preparando o 3D…</p>}>
+                <Previa3D peca={noPalco} config={config} escolhas={escolhas} lado={lado} estampa={estampa} aquecida={aquecida} rotulo={`${descricao}, em 3D`} aoAbrir={() => setTresD(atual => (atual ? "aberto" : ""))} />
+              </Suspense>
             ) : null}
-            {noPalco ? (
-              <PecaDoProduto key={`${lado}-${aquecida}-${noPalco}`} nome={produto.nome} rotulo={descricao} cena="palco" em={[0.47, 1.02]} modo="larga" classe={`galeria-previa${efeito.current}`} prioridade tamanhos="(max-width: 900px) 100vw, 620px"
+            {tresD === "aberto" && modo3d ? null : noPalco ? (
+              <PecaDoProduto key={`${lado}-${aquecida}-${noPalco}`} nome={produto.nome} rotulo={descricao} cena="palco" escala={1.02} modo="larga" classe={`galeria-previa${efeito.current}`} prioridade tamanhos="(max-width: 900px) 100vw, 620px"
                 config={config} escolhas={escolhas} lado={lado} aquecida={aquecida} urlDaFoto={urlDaFotoEnviada} estampa={estampa} medir={medir} fotoSelecionada={aoTocarFoto ? fotoSelecionada : undefined} aoTocarFoto={aoTocarFoto} />
             ) : (
               <svg key={`${lado}-${aquecida}`} className={`galeria-previa${efeito.current}`} viewBox="0 0 360 380" role="img" aria-label={descricao}>
                 <PecaSvg config={config} escolhas={escolhas} lado={lado} aquecida={aquecida} urlDaFoto={urlDaFotoEnviada} estampa={estampa} medir={medir} fotoSelecionada={aoTocarFoto ? fotoSelecionada : undefined} aoTocarFoto={aoTocarFoto} urlDaFotoDoMolde={config.moldeFoto?.foto ? urlDaFotoDoProduto(config.moldeFoto.foto, 900) : null} noEstudio />
               </svg>
             )}
-            {pode3d || config.magica ? (
-              <div className="galeria-acoes">
-                {config.magica ? (
-                  <button type="button" className="botao botao-escuro galeria-calor" aria-pressed={aquecida} onClick={() => setAquecida(!aquecida)}>
-                    <Icone nome="calor" tamanho={18} />{aquecida ? <><span className="so-largo">Ver a caneca fria</span><span className="so-curto">Ver fria</span></> : <><span className="so-largo">Ver com bebida quente</span><span className="so-curto">Bebida quente</span></>}
-                  </button>
-                ) : null}
-                {pode3d ? (
-                  <button type="button" className="botao botao-escuro galeria-3d" onClick={() => setModo3d(true)} aria-label="Ver em 3D">
-                    <Icone nome="girar" tamanho={18} /><span className="so-largo">Ver em 3D</span><span className="so-curto">3D</span>
-                  </button>
-                ) : null}
-              </div>
-            ) : null}
-            {config.personalizacao.ativa ? <p className="galeria-nota"><span className="so-largo">Prévia ilustrativa. A arte final é ajustada à mão pela Janaina.</span><span className="so-curto">Prévia ilustrativa · arte final feita à mão</span></p> : null}
           </>
         )}
       </div>
+      {!mostrandoFoto ? (
+        <div className="galeria-abaixo">
+          {temVerso ? (
+            <div role="tablist" aria-label="Lado da peça" className="galeria-lados">
+              {(["frente", "verso"] as Lado[]).map(l => (
+                <button key={l} type="button" role="tab" aria-selected={lado === l} className={lado === l ? "ativo" : undefined} onClick={() => setLado(l)}>{l === "frente" ? "Frente" : "Verso"}</button>
+              ))}
+            </div>
+          ) : null}
+          {config.magica ? (
+            <button type="button" className="botao botao-escuro galeria-calor" aria-pressed={aquecida} onClick={() => setAquecida(!aquecida)}>
+              <Icone nome="calor" tamanho={18} />{aquecida ? <><span className="so-largo">Ver a caneca fria</span><span className="so-curto">Ver fria</span></> : <><span className="so-largo">Ver com bebida quente</span><span className="so-curto">Bebida quente</span></>}
+            </button>
+          ) : null}
+          {pode3d ? (
+            <button type="button" className="botao botao-escuro galeria-3d" onClick={() => setTresD(modo3d ? "" : "abrindo")}>
+              <Icone nome="girar" tamanho={18} />{modo3d ? "Sair do 3D" : "Ver em 3D"}
+            </button>
+          ) : null}
+          {config.personalizacao.ativa ? <p className="galeria-nota">{modo3d ? "Arraste a peça para girar." : "Prévia ilustrativa. A Janaina ajusta a arte à mão."}</p> : null}
+        </div>
+      ) : null}
       {(temPrevia ? 1 : 0) + produto.fotos.length > 1 ? (
         <div className="galeria-miniaturas" role="group" aria-label="Fotos do produto">
           {temPrevia ? (

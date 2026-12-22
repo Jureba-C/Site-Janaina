@@ -5,7 +5,7 @@ import { BannerDoTopo, canecaDaCor } from "../componentes/BannerDoTopo";
 import { BordaRasgada } from "../componentes/Enfeites";
 import { Icone } from "../componentes/Icone";
 import { PresenteGuiado } from "../componentes/PresenteGuiado";
-import { NomeNaPeca, ParedeAteOFim, Peca, type Posicao } from "../componentes/Peca3d";
+import { NomeNaPeca, ParedeAteOFim, Peca, noCentro, type Posicao } from "../componentes/Peca3d";
 import { useNome } from "../estado/nome";
 import type { CanecaDoBanner, Loja, PaginaInicio } from "../tipos";
 
@@ -74,7 +74,7 @@ function VejaComoFica({ caneca }: { caneca: CanecaDoBanner }) {
   return (
     <div className="cena cena-palco">
       <img className="cena-fundo" src="/img/prateleira/palco_rosa.webp" alt="" loading="lazy" decoding="async" />
-      <Peca key={peca} peca={peca} cena="palco" em={[0.47, 1]} modo="larga" tamanhos="(max-width: 759px) 92vw, 520px" classe="peca-troca" rotulo={`Caneca com o nome ${nome || "Madrinha Lara"}`}>
+      <Peca key={peca} peca={peca} cena="palco" em={noCentro(peca, "palco", 1)} modo="larga" tamanhos="(max-width: 759px) 92vw, 520px" classe="peca-troca" rotulo={`Caneca com o nome ${nome || "Madrinha Lara"}`}>
         <NomeNaPeca peca={peca} nome={nome || "Madrinha Lara"} />
       </Peca>
       {caneca.cores.length > 1 ? (

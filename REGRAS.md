@@ -114,3 +114,9 @@ acumuladas"), com a data.
 - 2026-12-22 — Todas as telas com o mesmo visual, animações que dão imersão e o
   melhor desempenho possível. Plano em
   `docs/superpowers/plans/2026-12-22-site-imersivo/plano.md`.
+- 2026-12-22 — **Nada de texto ou botão em cima da foto do produto**: Frente/Verso,
+  "Ver em 3D" e o aviso da prévia ficam numa faixa logo abaixo dela.
+- 2026-12-22 — A peça fica **centralizada pelo próprio eixo** em todo lugar
+  (prévia, 3D, cartões, carrinho e busca): `noCentro` em `Peca3d.tsx`.
+- 2026-12-22 — Flores e decorações das cenas têm que ter vida: flor com volume e
+  miolo, folhas, pétalas caídas. Nada chapado.
