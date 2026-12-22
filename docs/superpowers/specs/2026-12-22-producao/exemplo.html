@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Exemplo: aba Produção</title>
+<title>Exemplo: painel completo</title>
 <link rel="stylesheet" href="recursos/bootstrap-icons.min.css">
 <link rel="stylesheet" href="recursos/letras.css">
 <style>
@@ -160,6 +160,95 @@ h1{font-size:40px;max-width:28ch}
 }
 @media(prefers-reduced-motion:no-preference){.aviso{animation:sobe .25s ease-out}.palco img{animation:chega .35s ease-out}@keyframes sobe{from{translate:0 14px;opacity:0}}@keyframes chega{from{opacity:.2;scale:1.03}}}
 @media(prefers-reduced-motion:reduce){.parede{transition:none}}
+.topo .leve{display:none}
+.menu button{display:block;width:100%;min-height:44px;color:var(--suave)}
+.menu button:hover{color:var(--barro)}
+.menu button[aria-current]{color:var(--barro);font-weight:700}
+.menu .grupo{margin-top:26px}
+.embaixo{position:fixed;inset:auto 0 0;display:grid;grid-template-columns:repeat(4,1fr);background:#fff;padding:6px 8px calc(6px + env(safe-area-inset-bottom));z-index:4;box-shadow:0 -14px 30px -26px rgba(80,40,20,.8)}
+.embaixo button{min-height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:15px;line-height:1.1;color:var(--suave)}
+.embaixo i{font-size:22px}
+.embaixo button[aria-current]{color:var(--barro);font-weight:700}
+.dentro .embaixo{display:none}
+.casca{padding-bottom:130px}
+.cab{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:60px;margin-bottom:6px}
+.cab .pri{width:auto;min-height:48px;font-size:17px;padding:6px 20px;white-space:nowrap;gap:8px}
+.estreito{max-width:760px}
+.achar select{border:0;background:none;font:inherit;font-weight:600;color:var(--barro);min-height:44px;max-width:46%;text-align:right;cursor:pointer}
+.lista>li{border-bottom:1px solid var(--linha)}
+.linha{display:flex;align-items:center;gap:16px;width:100%;min-height:76px;padding:10px 0}
+.linha>span:not(.parede){flex:1;min-width:0}
+.linha strong{display:block;font-weight:600;font-size:20px;line-height:1.2;overflow-wrap:anywhere}
+.linha small,.sec small{display:block;font-size:16px;line-height:1.3;font-weight:400;color:var(--suave)}
+.linha>b{font-weight:600;white-space:nowrap}
+.linha>i:last-child{color:var(--suave);font-size:16px}
+.linha>i:first-child{color:var(--barro);font-size:24px;width:30px}
+button.linha:hover strong{color:var(--barro)}
+.parede.mini{width:60px;flex:none;border-radius:14px}
+.parede img[src^="recursos"]{left:0;right:0;margin:auto;width:auto;max-width:80%;max-height:80%;bottom:8%;-webkit-mask-image:none;mask-image:none}
+.parede.grande{border-radius:26px;aspect-ratio:1.25}
+.parede.grande img[src^="recursos"]{height:78%;max-width:none}
+.fora .parede{opacity:.5}
+.panos{grid-template-columns:1fr}
+.pano{display:block;width:100%;aspect-ratio:2.4;object-fit:cover;border-radius:20px}
+.estreito .pano{margin:14px 0 22px}
+.pe{margin-top:34px;text-align:center}
+.seta{width:44px;height:44px;display:grid;place-items:center;font-size:20px;color:var(--barro)}
+.seta:disabled{opacity:.25;cursor:default}
+.campo{display:block;margin-top:18px}
+.campo>span{display:block;font-weight:600;margin-bottom:6px}
+.campo input,.campo select,.campo textarea{width:100%;min-height:54px;border:1px solid #8F8172;border-radius:14px;background:#fff;padding:12px 16px;font:inherit;color:inherit}
+.campo small{display:block;margin-top:5px;font-size:16px;color:var(--suave)}
+.dois{display:grid;grid-template-columns:1fr 1fr;gap:0 14px;align-items:end}
+.ligas{margin-top:20px}
+.liga{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:56px;border-bottom:1px solid var(--linha);cursor:pointer}
+.liga input{appearance:none;flex:none;width:54px;height:32px;margin:0;border-radius:99px;background:#8F8172;position:relative;cursor:pointer;transition:background .2s}
+.liga input::after{content:"";position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:#fff;transition:translate .2s}
+.liga input:checked{background:var(--verde)}.liga input:checked::after{translate:22px 0}
+.mini-titulo{font:600 23px/1.2 Fraunces,serif;margin:32px 0 6px}
+.sec{margin:0;border-bottom:1px solid var(--linha)}
+.sec summary{display:flex;align-items:center;gap:16px;min-height:72px;padding:8px 0}
+.sec summary span{flex:1}.sec summary strong{font-weight:600;font-size:20px;line-height:1.2}
+.sec summary>i{transition:rotate .2s;color:var(--suave)}.sec[open] summary>i{rotate:180deg}
+.sec>div{padding:0 0 22px}
+.enviar{width:100%;min-height:200px;margin-top:16px;border-radius:22px;background:var(--rosa);color:var(--barro2);font-weight:600;font-size:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.enviar i{font-size:34px}.enviar small{font-weight:400;font-size:16px}
+.enviar.baixo{min-height:110px}
+.conta{margin-top:14px}
+.conta div{display:flex;justify-content:space-between;padding:6px 0}
+.conta .soma{font-size:23px;font-weight:600}
+.fala{display:flex;gap:18px;padding:20px 0;border-bottom:1px solid var(--linha)}
+.fala>div{flex:1;min-width:0}
+.fala blockquote{margin:6px 0;font-size:21px;line-height:1.35}
+.fala small{font-size:16px;color:var(--suave)}
+.estrelas{color:#B56A12;font-size:18px;letter-spacing:3px}
+.junto.esq{justify-content:flex-start;margin-top:12px}
+.pri.curto{width:auto;min-height:46px;font-size:18px;padding:4px 26px}
+.grana{font:600 clamp(46px,13vw,68px)/1.1 Fraunces,serif;color:var(--barro2)}
+.meses{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;height:220px;margin-top:30px}
+.meses div{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;min-height:0;text-align:center;font-size:16px}
+.meses b{font-weight:400;color:var(--suave);margin-bottom:4px}
+.meses i{width:100%;max-width:64px;border-radius:12px 12px 4px 4px;background:#EBCFC6;flex:0 1 auto}
+.meses span{margin-top:8px;color:var(--suave)}
+.meses .agora i{background:var(--barro)}.meses .agora b,.meses .agora span{color:var(--tinta);font-weight:600}
+.barras li{display:grid;grid-template-columns:1fr auto;gap:6px 14px;padding:12px 0}
+.barras b{font-weight:600}
+.barras i{grid-column:1/-1;height:8px;border-radius:9px;background:var(--barro)}
+.tranquilo{margin:10px 0;color:var(--verde);font-weight:600}
+@media(min-width:640px){.panos{grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}.achar select{max-width:none}}
+@media(min-width:1200px){.embaixo{display:none}.casca{padding-bottom:80px}}
+.fala .parede{align-self:flex-start}
+.cab:has(+.estreito){max-width:760px}
+.cab+.grade{margin-top:18px}
+.linha{gap:13px}
+.meses{height:230px}.meses i{flex:none}
+.pe{display:flex;justify-content:center;flex-wrap:wrap;gap:6px 26px}
+.saidas{margin-top:26px}
+.menu .saidas button{color:var(--suave);font-weight:400;justify-content:flex-start;text-align:left;padding:0}
+@media(max-width:639px){.demo>span:first-child{display:none}.demo{gap:0 14px;justify-content:space-between}.demo button{font-size:15px;padding-inline:0}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
+@media(max-width:639px){.demo div{gap:0 10px;flex-wrap:nowrap;justify-content:space-between;width:100%}.demo button{font-size:14px;white-space:nowrap}}
+.vazio .parede{max-width:440px;margin:0 auto 26px}
 .folhas{width:100%;max-width:none;height:100%;max-height:none;margin:0;background:#CFC5B9;padding:0}
 .folhas nav{position:sticky;top:0;background:#fff;padding:10px 16px;display:flex;gap:8px;justify-content:center;border-bottom:1px solid var(--forte);z-index:2}
 .folhas nav .pri{width:auto;min-height:48px;font-size:17px}
@@ -189,11 +278,12 @@ h1{font-size:40px;max-width:28ch}
 </head>
 <body>
 <div class="demo"><span>Exemplo, pedidos inventados</span><div><button data-c="normal" aria-pressed="true">Dia normal</button><button data-c="vazio" aria-pressed="false">Sem pedidos</button><button data-c="falha" aria-pressed="false">Sem saldo</button><button data-c="offline" aria-pressed="false">Sem internet</button></div></div>
-<header class="topo"><img src="recursos/logo.svg" alt="Arte Canecas"><button class="leve"><i class="bi bi-list" aria-hidden="true"></i>Menu</button></header>
+<header class="topo"><img src="recursos/logo.svg" alt="Arte Canecas"></header>
 <div class="casca">
-<nav class="menu" aria-label="Seções do painel"><a class="on">Produção</a><a>Vendas e pedidos</a><a>Produtos</a><a>Estampas</a><a>Dashboard</a><a>Cupons</a><a>Clientes</a><a>Avaliações</a><a>Configurações</a></nav>
+<nav class="menu" id="menu" aria-label="Seções do painel"></nav>
 <main id="tela"></main>
 </div>
+<nav class="embaixo" id="embaixo" aria-label="Menu"></nav>
 <div class="lote" id="lote" hidden></div>
 <div class="aviso" id="aviso" role="status" hidden></div>
 <dialog class="janela" id="janela"></dialog>
@@ -307,9 +397,9 @@ function telaDoPedido(p) {
     </div></article>`;
 }
 
-function desenhar() {
+let desenhar = function () {
   const p = pedidos.find(x => x.id === aberto);
-  $("tela").innerHTML = !pedidos.length ? `<div class="vazio"><div class="palco"><img src="pecas/diego.webp" alt=""></div><h1>Nenhum pedido por enquanto</h1><p>Quando uma cliente pagar, a peça aparece aqui.</p></div>` : p ? telaDoPedido(p) : telaDaLista();
+  $("tela").innerHTML = !pedidos.length ? `<div class="vazio"><div class="parede grande"><img src="recursos/pecas/mini-caneca-branca.webp" alt=""></div><h1>Nenhum pedido por enquanto</h1><p>Quando uma cliente pagar, a peça aparece aqui.</p></div>` : p ? telaDoPedido(p) : telaDaLista();
   const l = $("lote"); l.hidden = !escolhendo;
   if (escolhendo) { const n = escolhendo.size, d = n ? "" : " disabled"; l.innerHTML = `<span>${n ? plural(n, "pedido escolhido", "pedidos escolhidos") : "Toque nos pedidos que quer juntar"}</span><button class="pri" data-a="baixarvarios"${d}>${ic("download")}Baixar arquivos</button><div class="junto"><button class="leve" data-a="fichas"${d}>Imprimir fichas</button></div>`; }
 }
@@ -382,6 +472,163 @@ document.addEventListener("click", e => {
   })[b.dataset.a]?.();
 });
 document.addEventListener("input", e => { if (e.target.id !== "busca") return; busca = e.target.value; desenhar(); const c = $("busca"); c.focus(); c.setSelectionRange(busca.length, busca.length); });
+desenhar();
+const PRECO = { "Caneca alça e dentro colorida": 45, "Caneca porcelana branca": 40, "Mason Jar": 50, "Xícara Ipês Brasília": 45, "Garrafa de alumínio 2 bicos": 60 };
+const rs = v => "R$\u00a0" + v.toLocaleString("pt-BR", { minimumFractionDigits: 2 });
+const baseProdutos = () => [["Caneca porcelana branca", 40, "caneca-branca", "Canecas"], ["Caneca alça e dentro colorida", 45, "caneca-vermelha", "Canecas"], ["Caneca 100% preta", 50, "caneca-preta", "Canecas"], ["Caneca mini branca", 42, "mini", "Canecas"], ["Caneca Perla", 60, "perla", "Canecas"], ["Caneca alça e borda dourada", 90, "caneca-dourada", "Canecas"], ["Copo de cerveja", 55, "cerveja", "Copos"], ["Mason Jar", 50, "mason", "Copos", "Escondido"], ["Xícara Ipês Brasília", 45, "xicara-ipe", "Xícaras"], ["Garrafa de alumínio", 60, "garrafa-rosa", "Garrafas"], ["Azulejo com suporte", 30, "azulejo", "Lembranças"], ["Caixa de MDF", 35, "mdf", "Lembranças", "Esgotado"]].map(([nome, preco, img, tipo, aviso]) => ({ nome, preco, img: "mini-" + img, tipo, aviso }));
+let produtos = baseProdutos();
+const antigos = [
+  { id: "b7710e2d", cliente: "Ana Souza", situacao: "falta", quando: "20 dez", itens: [[1, "Caneca porcelana branca", "mini-caneca-branca"]], frete: 21.3 },
+  { id: "40c2aa19", cliente: "Júlia Reis", situacao: "entregue", quando: "9 dez", itens: [[2, "Caneca alça e dentro colorida", "mini-caneca-vermelha"]], frete: 24.9 },
+  { id: "9e15d0b4", cliente: "Marcos Dias", situacao: "entregue", quando: "4 dez", itens: [[1, "Xícara Ipês Brasília", "mini-xicara-ipe"]], frete: 0 },
+];
+const NOME_DA_SITUACAO = { falta: "Falta pagar", producao: "Em produção", enviado: "A caminho", entregue: "Entregue" };
+const todos = () => cenario === "vazio" ? [] : [...pedidos.map(p => ({ id: p.id, cliente: p.cliente, situacao: p.etapa === "enviado" ? "enviado" : "producao", quando: p.pago, itens: p.pecas.map(x => [x.q, x.produto, x.img]), frete: p.retirada ? 0 : Number((p.frete || "24,90").replace(",", ".")), retirada: p.retirada })), ...antigos].sort((a, b) => parseInt(b.quando) - parseInt(a.quando));
+const valor = o => o.itens.reduce((s, x) => s + x[0] * PRECO[x[1]], 0) + o.frete;
+let avaliacoes = [
+  { id: 1, quem: "Júlia, Brasília", nota: 5, texto: "Chegou bem embalada e a cor é igual à da foto.", produto: "Caneca alça e dentro colorida", img: "mini-caneca-vermelha" },
+  { id: 2, quem: "Marcos, Goiânia", nota: 4, texto: "Minha mãe amou a xícara.", produto: "Xícara Ipês Brasília", img: "mini-xicara-ipe", publicada: true },
+];
+const CUPONS = [["BEMVINDA10", 10, "Primeira compra"], ["ANIVERSARIO10", 10, "Mês do aniversário"], ["NATAL15", 15, "Vale até 25 de dezembro"]];
+const ESTAMPAS = [["florzinhas", "Florzinhas", "Flores"], ["brasilia", "Brasília em traço", "Brasília"], ["ipes", "Ipês amarelos", "Brasília"]];
+const MENU = [["producao", "Produção", "brush"], ["pedidos", "Pedidos", "bag-check"], ["produtos", "Produtos", "tags"], ["estampas", "Estampas", "palette"], ["clientes", "Clientes", "people"], ["avaliacoes", "Avaliações", "star"], ["cupons", "Cupons", "ticket-perforated"], ["numeros", "Vendas do mês", "graph-up"], ["loja", "Ajustes da loja", "gear"]];
+const EM_BAIXO = ["producao", "pedidos", "produtos"];
+const SAIDAS = `<button class="leve" data-ok="Aqui a loja abre como a cliente vê.">Ver a loja</button><button class="leve" data-ok="Aqui você sai do painel.">Sair</button>`;
+let rota = ["producao"], filtro = "", procura = "";
+
+const peca = img => `<span class="parede mini"><img src="${img.startsWith("mini-") ? "recursos/pecas/" + img : "pecas/" + img + "-so"}.webp" alt="" loading="lazy"></span>`;
+const cab = (t, botao) => `<div class="cab"><h1>${t}</h1>${botao ? `<button class="pri" data-ir="${botao[1]}">${ic(botao[2] || "plus-lg")}${botao[0]}</button>` : ""}</div>`;
+const volta = (para, t) => `<div class="volta"><button class="leve" data-ir="${para}">${ic("arrow-left")}${t}</button></div>`;
+const linha = (ir, foto, t, s, d = "") => `<li><button class="linha" data-ir="${ir}">${foto}<span><strong>${t}</strong><small>${s}</small></span>${d ? `<b>${d}</b>` : ""}${ic("chevron-right")}</button></li>`;
+const campo = (t, v = "", tipo = "text", dica = "") => `<label class="campo"><span>${t}</span><input type="${tipo}" value="${esc(v)}"${tipo === "number" ? ' inputmode="decimal"' : ""}>${dica ? `<small>${dica}</small>` : ""}</label>`;
+const area = (t, v = "", dica = "") => `<label class="campo"><span>${t}</span><textarea rows="4">${esc(v)}</textarea>${dica ? `<small>${dica}</small>` : ""}</label>`;
+const escolha = (t, ops, dica = "") => `<label class="campo"><span>${t}</span><select>${ops.map(o => `<option>${o}</option>`).join("")}</select>${dica ? `<small>${dica}</small>` : ""}</label>`;
+const liga = (t, on, dica = "") => `<label class="liga"><span>${t}${dica ? `<small>${dica}</small>` : ""}</span><input type="checkbox" role="switch"${on ? " checked" : ""}></label>`;
+const dois = (...c) => `<div class="dois">${c.join("")}</div>`;
+const sec = (t, s, corpo) => `<details class="sec"><summary><span><strong>${t}</strong><small>${s}</small></span>${ic("chevron-down")}</summary><div>${corpo}</div></details>`;
+const salvar = (para, t = "Salvar") => `<div class="fazer"><button class="pri" data-ok="Aqui a mudança é salva." data-ir="${para}">${t}</button></div>`;
+const faz = (t, aviso, c = "leve") => `<button class="${c}" data-ok="${aviso}">${t}</button>`;
+const mais = (t, corpo) => `<details><summary class="leve">${t} ${ic("chevron-down")}</summary><div class="mais">${corpo}</div></details>`;
+const achar = (dica, ops) => `<div class="achar"><label>${ic("search")}<input id="procura" type="search" placeholder="${dica}" aria-label="${dica}" value="${esc(procura)}"></label>${ops ? `<select id="filtro" aria-label="Mostrar">${ops.map(([v, t]) => `<option value="${v}"${v === filtro ? " selected" : ""}>${t}</option>`).join("")}</select>` : ""}</div>`;
+const bate = t => t.toLowerCase().includes(procura.toLowerCase());
+const nadaAqui = t => `<p class="nada">${t}</p>`;
+
+const TELAS = {
+  pedidos(id) {
+    const o = todos().find(x => x.id === id);
+    if (o) {
+      const quem = o.cliente.split(" ")[0], pri = { falta: faz(ic("whatsapp") + "Chamar no WhatsApp", "Aqui o WhatsApp abre com a mensagem escrita.", "pri zap"), producao: `<button class="pri" data-producao="${o.id}">Abrir na Produção</button>`, enviado: `<button class="pri" data-producao="${o.id}">Abrir na Produção</button>`, entregue: faz(ic("star") + "Pedir avaliação", `Aqui ${quem} recebe o convite para avaliar.`, "pri") }[o.situacao];
+      const dado = (t, v) => `<li><div><small>${t}</small><strong>${v}</strong></div><button class="leve" data-a="copiar" data-t="${esc(v)}">Copiar</button></li>`;
+      return `${volta("pedidos", "Pedidos")}<div class="estreito"><h1>${esc(o.cliente)}</h1><p class="estado">${NOME_DA_SITUACAO[o.situacao]}, pedido de ${o.quando}</p>
+        <ul class="lista solta">${o.itens.map(x => `<li class="linha">${peca(x[2])}<span><strong>${x[0]} ${x[1]}</strong></span><b>${rs(x[0] * PRECO[x[1]])}</b></li>`).join("")}</ul>
+        <dl class="conta"><div><dt>${o.retirada ? "Retirada" : "Frete"}</dt><dd>${o.frete ? rs(o.frete) : "Grátis"}</dd></div><div class="soma"><dt>Total${o.situacao === "falta" ? "" : ", pago no Pix"}</dt><dd>${rs(valor(o))}</dd></div></dl>
+        <div class="fazer">${pri}</div>
+        ${sec("Dados da cliente", "Telefone, e-mail e endereço", `<ul class="escritos">${dado("WhatsApp", "(61) 90000-0000")}${dado("E-mail", "cliente@exemplo.com")}${dado("Endereço", "Rua do Exemplo, 100, Brasília, DF")}${dado("CPF", "000.000.000-00")}</ul>`)}
+        ${mais("Mais opções", `${o.situacao !== "falta" ? faz("Chamar no WhatsApp", "Aqui o WhatsApp abre.", "") : ""}${["enviado", "entregue"].includes(o.situacao) ? faz("Mandar o rastreio de novo", "Aqui a cliente recebe o e-mail de novo.", "") : ""}${o.situacao === "falta" ? faz("Apagar pedido", "Aqui o painel pergunta antes de apagar.", "") : ""}<button data-a="copiar" data-t="${o.id}">Copiar número do pedido</button>`)}</div>`;
+    }
+    const l = todos().filter(x => (!filtro || x.situacao === filtro) && bate(x.cliente + x.id));
+    return `${cab("Pedidos")}<div class="estreito">${achar("Buscar por nome", [["", "Todos"], ...Object.entries(NOME_DA_SITUACAO)])}<ul class="lista">${l.map(x => linha("pedidos/" + x.id, peca(x.itens[0][2]), esc(x.cliente), `${NOME_DA_SITUACAO[x.situacao]}, ${x.quando}`, rs(valor(x)))).join("") || nadaAqui("Nenhum pedido aqui.")}</ul></div>`;
+  },
+  produtos(id) {
+    if (id === "ordem") return `${volta("produtos", "Produtos")}<div class="estreito"><h1>Ordem na loja</h1><p class="estado">O primeiro da lista aparece primeiro para a cliente.</p><ul class="lista">${produtos.map((p, i) => `<li class="linha">${peca(p.img)}<span><strong>${p.nome}</strong></span><button class="seta" data-mover="${i}" data-para="${i - 1}" aria-label="Subir ${p.nome}"${i ? "" : " disabled"}>${ic("arrow-up")}</button><button class="seta" data-mover="${i}" data-para="${i + 1}" aria-label="Descer ${p.nome}"${i < produtos.length - 1 ? "" : " disabled"}>${ic("arrow-down")}</button></li>`).join("")}</ul></div>`;
+    if (id !== undefined) {
+      const novo = id === "novo", p = novo ? { nome: "", preco: "", img: null, tipo: "Canecas" } : produtos[id];
+      return `${volta("produtos", "Produtos")}<div class="obra"><div class="visto">${p.img ? `<div class="parede grande"><img src="recursos/pecas/${p.img}.webp" alt=""></div>` : `<button class="enviar" data-ok="Aqui abre a galeria para escolher a foto.">${ic("camera")}Colocar fotos</button>`}${p.img ? `<div class="junto">${faz("Trocar ou incluir fotos", "Aqui abre a galeria para escolher a foto.")}</div>` : ""}</div>
+      <div class="ficha"><h1>${novo ? "Novo produto" : esc(p.nome)}</h1>${campo("Nome", p.nome)}${dois(campo("Preço (R$)", p.preco, "number"), escolha("Categoria", [p.tipo, "Canecas", "Copos", "Xícaras", "Garrafas", "Lembranças"].filter((x, i, a) => a.indexOf(x) === i)))}${area("Descrição", novo ? "" : "Porcelana branca com nome, foto ou frase.")}
+      ${novo ? "" : `<div class="ligas">${liga("Aparece na loja", p.aviso !== "Escondido")}${liga("Esgotado", p.aviso === "Esgotado")}</div>
+      <h2 class="mini-titulo">Detalhes</h2>
+      ${sec("Cores, tamanhos e preços", "11 cores de alça", `${dois(campo("Nome da escolha", "Cor da alça"), campo("Valor extra (R$)", 0, "number"))}${faz("Nova variação", "Aqui entra mais uma variação.")} ${faz("Combinação sem estoque", "Aqui você marca o que acabou.")}`)}
+      ${sec("Adicionais e quantidade", "Caixa de presente, desconto a partir de 10", `${dois(campo("Adicional", "Caixa de presente"), campo("Valor (R$)", 10, "number"))}${dois(campo("A partir de (unidades)", 10, "number"), campo("Preço de cada (R$)", 40, "number"))}${campo("Pedido mínimo", 1, "number")}`)}
+      ${sec("O que a cliente escreve", "Nome, frase, data e até 1 foto", `${liga("Nome", true)}${liga("Frase", true)}${liga("Data", true)}${dois(campo("Limite de letras", 20, "number"), campo("Máximo de fotos", 1, "number"))}${liga("Eu aprovo a arte antes de produzir", false)}`)}
+      ${sec("Impressão", "240 × 95 mm", `${dois(campo("Largura (mm)", 240, "number"), campo("Altura (mm)", 95, "number"))}${escolha("Tipo de peça", ["Caneca", "Copo", "Xícara", "Garrafa", "Placa"])}`)}
+      ${sec("Estampas", "3 ligadas", `${ESTAMPAS.map(e => liga(e[1], true)).join("")}${liga("A cliente pode criar a dela", true)}`)}
+      ${sec("Peso e caixa", "400 g, 12 × 12 × 12 cm", `${campo("Peso (kg)", "0.4", "number")}${dois(campo("Largura (cm)", 12, "number"), campo("Altura (cm)", 12, "number"))}${campo("Comprimento (cm)", 12, "number")}`)}
+      ${sec("Outras informações", "Código, medida e cuidados", `${dois(campo("Medida", "325 ml"), campo("Código", "CAN-COR-325"))}${campo("Aviso")}${area("Cuidados com a peça")}${liga("Selo Mais pedida", true)}${liga("Selo Novidade", false)}`)}
+      ${mais("Mais opções", faz("Apagar produto", "Aqui o painel pergunta antes de apagar.", ""))}`}
+      ${salvar("produtos", novo ? "Criar produto" : "Salvar")}</div></div>`;
+    }
+    const tipos = [...new Set(produtos.map(p => p.tipo))], l = produtos.map((p, i) => [p, i]).filter(([p]) => (!filtro || p.tipo === filtro) && bate(p.nome));
+    return `${cab("Produtos", ["Novo produto", "produtos/novo"])}${achar("Buscar produto", [["", "Todos"], ...tipos.map(t => [t, t])])}<div class="grade">${l.map(([p, i]) => `<button class="cartao${p.aviso ? " fora" : ""}" data-ir="produtos/${i}">${`<span class="parede"><img src="recursos/pecas/${p.img}.webp" alt="" loading="lazy"></span>`}<strong>${p.nome}</strong><small>${p.aviso ? ic(p.aviso === "Escondido" ? "eye-slash" : "x-circle") + " " + p.aviso : rs(p.preco)}</small></button>`).join("") || nadaAqui("Nenhum produto com esse nome.")}</div><div class="pe"><button class="leve" data-ir="produtos/ordem">Mudar a ordem na loja</button></div>`;
+  },
+  estampas(id) {
+    if (id !== undefined) {
+      const e = ESTAMPAS.find(x => x[0] === id);
+      return `${volta("estampas", "Estampas")}<div class="estreito"><h1>${e ? e[1] : "Nova estampa"}</h1>${e ? `<img class="pano" src="recursos/pecas/estampa-${e[0]}.webp" alt="">` : `<button class="enviar" data-ok="Aqui abre a pasta para escolher o arquivo.">${ic("image")}Escolher o arquivo<small>O mesmo que você usa para imprimir</small></button>`}${campo("Nome", e?.[1])}${dois(campo("Coleção", e?.[2]), campo("Valor extra (R$)", 0, "number"))}
+      ${sec("Em quais peças serve", "Todas", ["Caneca", "Xícara", "Garrafa", "Copo", "Boton", "Azulejo", "Placa", "Caixa"].map(t => liga(t, true)).join(""))}${e ? `<div class="ligas">${liga("Aparece na loja", true)}</div>${mais("Mais opções", faz("Apagar estampa", "Aqui o painel pergunta antes de apagar.", ""))}` : ""}${salvar("estampas", e ? "Salvar" : "Criar estampa")}</div>`;
+    }
+    return `${cab("Estampas", ["Nova estampa", "estampas/nova"])}<div class="grade panos">${ESTAMPAS.map(e => `<button class="cartao" data-ir="estampas/${e[0]}"><img class="pano" src="recursos/pecas/estampa-${e[0]}.webp" alt="" loading="lazy"><strong>${e[1]}</strong><small>${e[2]}</small></button>`).join("")}</div>`;
+  },
+  clientes(nome) {
+    const porNome = {};
+    for (const o of todos()) (porNome[o.cliente] ||= []).push(o);
+    if (nome) return `${volta("clientes", "Clientes")}<div class="estreito"><h1>${esc(nome)}</h1><p class="estado">(61) 90000-0000, cliente@exemplo.com</p><div class="fazer">${faz(ic("whatsapp") + "Chamar no WhatsApp", "Aqui o WhatsApp abre.", "pri zap")}</div><h2 class="mini-titulo">Pedidos</h2><ul class="lista">${(porNome[nome] || []).map(o => linha("pedidos/" + o.id, peca(o.itens[0][2]), rs(valor(o)), `${NOME_DA_SITUACAO[o.situacao]}, ${o.quando}`)).join("")}</ul></div>`;
+    const l = Object.entries(porNome).map(([n, os]) => [n, os, os.some(o => o.situacao !== "falta")]).filter(([n, , pagou]) => bate(n) && (!filtro || (filtro === "pagou") === pagou)).sort((a, b) => a[0].localeCompare(b[0]));
+    return `${cab("Clientes")}<div class="estreito">${achar("Buscar cliente", [["", "Todas"], ["pagou", "Já compraram"], ["parou", "Não terminaram"]])}<ul class="lista">${l.map(([n, os, pagou]) => linha("clientes/" + n, "", esc(n), pagou ? plural(os.length, "pedido", "pedidos") : "Começou e não pagou", pagou ? rs(os.reduce((s, o) => s + valor(o), 0)) : "")).join("") || nadaAqui("Nenhuma cliente aqui.")}</ul>${mais("Baixar listas", faz("Clientes em planilha", "Aqui a planilha é baixada.", "") + faz("E-mails do cupom de boas-vindas", "Aqui a planilha é baixada.", ""))}</div>`;
+  },
+  avaliacoes() {
+    const v = cenario === "vazio" ? [] : avaliacoes, um = (a) => `<li class="fala">${peca(a.img)}<div><p class="estrelas" role="img" aria-label="${a.nota} de 5 estrelas">${ic("star-fill").repeat(a.nota)}${ic("star").repeat(5 - a.nota)}</p><blockquote>${esc(a.texto)}</blockquote><small>${a.quem}. ${a.produto}</small><div class="junto esq">${a.publicada ? `<button class="leve" data-publicar="${a.id}">Tirar da loja</button>` : `<button class="pri curto" data-publicar="${a.id}">Publicar</button>${faz("Agora não", "Ela continua esperando aqui.")}`}</div></div></li>`;
+    const e = v.filter(a => !a.publicada), n = v.filter(a => a.publicada);
+    return `${cab("Avaliações")}<div class="estreito">${e.length ? `<h2 class="mini-titulo">Esperando você</h2><ul>${e.map(um).join("")}</ul>` : ""}${n.length ? `<h2 class="mini-titulo">Na loja</h2><ul>${n.map(um).join("")}</ul>` : ""}${v.length ? "" : nadaAqui("Nenhuma avaliação ainda. Elas chegam depois da entrega.")}</div>`;
+  },
+  cupons(id) {
+    if (id !== undefined) {
+      const c = CUPONS.find(x => x[0] === id);
+      return `${volta("cupons", "Cupons")}<div class="estreito"><h1>${c ? c[0] : "Novo cupom"}</h1>${c ? "" : campo("Código", "", "text", "O que a cliente digita. Exemplo: NATAL15")}${campo("Desconto (%)", c?.[1], "number")}${campo("Para que serve", c?.[2], "text", "Só você vê")}${c ? mais("Mais opções", faz("Apagar cupom", "Aqui o painel pergunta antes de apagar.", "")) : ""}${salvar("cupons", c ? "Salvar" : "Criar cupom")}</div>`;
+    }
+    return `${cab("Cupons", ["Novo cupom", "cupons/novo"])}<div class="estreito"><ul class="lista">${CUPONS.map(c => linha("cupons/" + c[0], "", c[0], c[2], c[1] + "%")).join("")}</ul></div>`;
+  },
+  numeros() {
+    const z = cenario === "vazio", m = [["Jul", 420], ["Ago", 610], ["Set", 540], ["Out", 880], ["Nov", 1130], ["Dez", 1460]].map(x => [x[0], z ? 0 : x[1]]), t = Math.max(1, ...m.map(x => x[1]));
+    const barra = (n, v, p) => `<li><span>${n}</span><b>${v}</b><i style="width:${p}%"></i></li>`;
+    return `${cab("Vendas do mês")}<div class="estreito"><p class="grana">${rs(m[5][1])}</p><p class="estado">em dezembro, ${z ? "nenhum pedido pago" : "24 pedidos pagos"}</p>
+      <figure class="meses" role="img" aria-label="Vendas por mês: ${m.map(x => x[0] + " " + rs(x[1])).join(", ")}">${m.map((x, i) => `<div class="${i === 5 ? "agora" : ""}"><b>${x[1] ? x[1].toLocaleString("pt-BR") : ""}</b><i style="height:${Math.max(3, Math.round(x[1] / t * 160))}px"></i><span>${x[0]}</span></div>`).join("")}</figure>
+      ${z ? "" : `<h2 class="mini-titulo">Mais vendidos</h2><ul class="barras">${barra("Caneca alça e dentro colorida", 14, 100)}${barra("Caneca porcelana branca", 9, 64)}${barra("Xícara Ipês Brasília", 4, 29)}</ul>
+      ${sec("Ver mais números", "Pagamento, categorias e média", `<ul class="barras">${barra("Pix", "71%", 71)}${barra("Cartão ou boleto", "29%", 29)}</ul><ul class="barras">${barra("Canecas", "R$ 1.050", 100)}${barra("Xícaras", "R$ 260", 25)}${barra("Garrafas", "R$ 150", 14)}</ul><dl class="conta"><div><dt>Média por pedido</dt><dd>R$ 60,83</dd></div></dl>`)}`}</div>`;
+  },
+  loja(id) {
+    const L = {
+      venda: ["Prazo, frete e descontos", "5 dias úteis para produzir", () => `${campo("Prazo de produção (dias úteis)", 5, "number")}${campo("Frete grátis a partir de (R$)", "", "number", "Deixe vazio para não oferecer")}${escolha("Cupom junto com o desconto do Pix", ["Somar os dois", "Usar só o maior", "O cupom tira o do Pix"])}${salvar("loja")}`],
+      guias: ["Categorias e guias de impressão", "Organizar produtos, corte e margem", () => `<h2 class="mini-titulo">Mostrar guias de impressão em</h2>${["Canecas", "Copos", "Xícaras", "Garrafas"].map((t, i) => liga(t, !i)).join("")}<div class="junto esq">${faz("Organizar as categorias pelos nomes", "Aqui cada produto vai para a categoria certa.")}</div>${salvar("loja")}`],
+      depoimentos: ["Depoimentos", "Elogios do WhatsApp e do Instagram", () => `${area("O que a cliente escreveu", "", "Copie do jeito que ela mandou")}${dois(campo("Primeiro nome"), campo("Cidade"))}${escolha("Veio por", ["WhatsApp", "Instagram"])}<button class="enviar baixo" data-ok="Aqui abre a galeria.">${ic("camera")}Foto que ela mandou</button>${salvar("loja", "Guardar depoimento")}`],
+      novidades: ["Novidades por e-mail", "Para quem deixou o e-mail na loja", () => `${campo("Assunto", "", "text", "Exemplo: Chegaram as canecas de Natal")}${area("Mensagem")}${salvar("loja", "Guardar rascunho")}`],
+      mensagens: ["Mensagens", "Do formulário de contato", () => nadaAqui("Nenhuma mensagem por enquanto.")],
+      avisos: ["Avisos e Instagram", "Aviso de venda e fotos do Instagram", () => `<ul class="lista"><li class="linha"><span><strong>Aviso de venda</strong><small>Você recebe um e-mail a cada venda</small></span>${faz("Testar", "Aqui chega um aviso de teste.")}</li><li class="linha"><span><strong>Instagram</strong><small>As fotos aparecem na página inicial</small></span>${faz("Reconectar", "Aqui o Instagram é conectado de novo.")}</li></ul>`],
+      copia: ["Cópia de segurança", "Guardar tudo num arquivo", () => `<ul class="lista"><li class="linha"><span><strong>Planilha com tudo</strong><small>Abre no Excel</small></span>${faz("Baixar", "Aqui a planilha é baixada.")}</li><li class="linha"><span><strong>Cópia protegida</strong><small>Só abre com a chave do Caio</small></span>${faz("Baixar", "Aqui a cópia é baixada.")}</li></ul>`],
+      seguranca: ["Segurança", "Tudo tranquilo", () => `<p class="tranquilo">${ic("shield-check")} Nenhum alerta nos últimos 30 dias</p><ul class="lista"><li class="linha"><span><strong>Você entrou no painel</strong><small>Hoje, 8h12</small></span></li></ul>${mais("Achou algo estranho?", faz("Sair de todos os aparelhos", "Aqui o painel pergunta antes de desconectar.", ""))}`],
+    };
+    if (L[id]) return `${volta("loja", "Ajustes da loja")}<div class="estreito"><h1>${L[id][0]}</h1>${L[id][2]()}</div>`;
+    return `${cab("Ajustes da loja")}<div class="estreito"><ul class="lista">${Object.entries(L).map(([k, v]) => linha("loja/" + k, "", v[0], v[1])).join("")}</ul></div>`;
+  },
+  mais: () => `${cab("Mais")}<ul class="lista">${MENU.filter(m => !EM_BAIXO.includes(m[0])).map(m => `<li><button class="linha" data-ir="${m[0]}">${ic(m[2])}<span><strong>${m[1]}</strong></span>${ic("chevron-right")}</button></li>`).join("")}</ul><div class="pe">${SAIDAS}</div>`,
+};
+
+const desenharProducao = desenhar;
+desenhar = function () {
+  const [t, id] = rota;
+  if (t === "producao") desenharProducao();
+  else { $("lote").hidden = true; $("tela").innerHTML = TELAS[t](id); }
+  const dentro = t === "producao" ? aberto || escolhendo : id !== undefined;
+  document.body.classList.toggle("dentro", !!dentro);
+  $("menu").innerHTML = MENU.map((m, i) => `<button data-ir="${m[0]}"${t === m[0] ? ' aria-current="page"' : ""}${i === 4 ? ' class="grupo"' : ""}>${m[1]}</button>`).join("") + `<div class="saidas">${SAIDAS}</div>`;
+  $("embaixo").innerHTML = [...MENU.filter(m => EM_BAIXO.includes(m[0])), ["mais", "Mais", "three-dots"]].map(m => `<button data-ir="${m[0]}"${(EM_BAIXO.includes(t) ? t : "mais") === m[0] ? ' aria-current="page"' : ""}>${ic(m[2])}${m[1]}</button>`).join("");
+};
+document.addEventListener("click", e => {
+  const c = e.target.closest("[data-c]");
+  if (c) { rota = ["producao"]; produtos = baseProdutos(); desenhar(); return; }
+  const g = e.target.closest("[data-producao]");
+  if (g) { rota = ["producao"]; ir(g.dataset.producao); return; }
+  const m = e.target.closest("[data-mover]");
+  if (m) { const [p] = produtos.splice(Number(m.dataset.mover), 1); produtos.splice(Number(m.dataset.para), 0, p); desenhar(); return; }
+  const u = e.target.closest("[data-publicar]");
+  if (u) { const a = avaliacoes.find(x => x.id === Number(u.dataset.publicar)); a.publicada = !a.publicada; desenhar(); avisar(a.publicada ? "Está na loja." : "Saiu da loja."); return; }
+  const b = e.target.closest("[data-ir],[data-ok]"); if (!b) return;
+  if (b.dataset.ir) { const n = b.dataset.ir.split("/"); if (n[0] !== rota[0]) filtro = ""; procura = ""; rota = n; aberto = null; escolhendo = null; soAtrasados = false; busca = ""; $("aviso").hidden = true; desenhar(); scrollTo(0, 0); }
+  if (b.dataset.ok) avisar(b.dataset.ok);
+});
+document.addEventListener("input", e => {
+  if (e.target.id === "filtro") { filtro = e.target.value; desenhar(); $("filtro").focus(); }
+  if (e.target.id === "procura") { procura = e.target.value; desenhar(); const c = $("procura"); c.focus(); c.setSelectionRange(procura.length, procura.length); }
+});
 desenhar();
 </script>
 </body>
