@@ -76,10 +76,18 @@ Prévia feita sobre o site real: `2026-12-22-previa-computador.png` e
      as que não cabem.
 2. **Vantagens** (fica igual), mais perto do banner: 28 px em vez de 56 px no
    computador.
-3. **Para quem é o presente?** É a seção "Para cada momento" melhorada: os
-   adesivos redondos continuam e agora, ao tocar, aparecem três ideias ali mesmo
-   e "Ver tudo para…". Oito opções: Mãe, Pai, Professora, Padrinhos, Namorados,
-   Noivos, Aniversário e Empresa.
+3. **Para quem é o presente?** É a seção "Para cada momento" melhorada, num bloco
+   rosa só: a escolha de um lado e o resultado do outro.
+   - Oito opções com os adesivos redondos em tamanho menor, primeiro pessoas e
+     depois ocasiões: Mãe, Pai, Namorados, Professora, Noivos, Padrinhos,
+     Aniversário, Empresa. Mãe já vem escolhida. A escolhida fica clara, com o
+     adesivo em terracota.
+   - Computador: opções à esquerda em duas colunas, três cartões à direita.
+     Tablet: opções em cima, em quatro colunas. Celular: opções em quatro
+     colunas e as ideias em lista, com desenho à esquerda, nome e preço.
+   - Nos cartões, as peças apoiam na mesma linha e os preços ficam na mesma
+     altura, tenha o nome uma ou três linhas.
+   - "Ver tudo" leva à categoria da opção escolhida.
    - Ideias vêm das categorias que já existem, só com produto disponível.
      Cada opção começa por um tipo diferente e nenhum produto é a primeira ideia
      de duas opções, quando houver alternativa. É automático, sem painel.
