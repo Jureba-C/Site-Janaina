@@ -81,7 +81,7 @@ e que nenhum dado da Adriana voltou.
 |---|---|
 | `img/logo.svg` | logo provisório montado por `scripts/gerar-logo.js`; com o arquivo real, salvar como `img/logo.svg` e rodar `node scripts/gerar-marca.js` (gera favicon, ícone do celular, `logo-loja.png`, `og-loja.jpg` e o logo dos e-mails) |
 | `img/provisorias/*` | fotos tiradas do Instagram/catálogos; trocar pelas originais. Fotos de produto entram pelo **painel** (aba Produtos) |
-| banner que troca sozinho no topo da home (5 slides: foto, título, frase e botão) | textos em `TIPOS_DO_TOPO` (`server/lib/loja-dados.js`); peças e lugar de cada uma em `server/lib/cenas-do-banner.js` (`[centro, tamanho, mais à frente ou atrás]`). Parede e peças são **uma imagem só** por banner e por cor de alça: mudou uma posição ou peça, rodar `node scripts/prateleira/gerar.js bannerD_rosa bannerM_rosa ...`. Só o nome é texto por cima. Visual em `loja/src/componentes/BannerDoTopo.tsx`. A aba "Fotos do topo" do painel não muda mais o site |
+| banner que troca sozinho no topo da home (5 slides: foto, título, frase e botão) | textos em `TIPOS_DO_TOPO` (`server/lib/loja-dados.js`); peças e lugar de cada uma em `server/lib/cenas-do-banner.js` (`[centro, tamanho, mais à frente ou atrás]`). Parede e peças são **uma imagem só** por banner e por cor de alça: mudou uma posição ou peça, rodar `node scripts/prateleira/gerar.js bannerD_rosa bannerM_rosa ...`. Só o nome é texto por cima. Visual em `loja/src/componentes/BannerDoTopo.tsx`. A aba "Fotos do topo" saiu do painel |
 
 ## Onde mexer em cada assunto
 
@@ -159,8 +159,12 @@ Tudo fica em `server/` (é a pasta que a hospedagem usa como raiz). O
   `js/admin-produtos.js` (lista, fotos e corte, ordem, categorias, prazo, frete,
   descontos e guias; ver `server/docs/PAINEL-PRODUTOS.md`), e os Detalhes do
   produto em `js/admin-loja.js`. **Avaliações** em `js/admin-avaliacoes.js`.
-  Ainda no visual antigo, em `js/admin.js`: Vendas do mês e Ajustes da loja
-  (Depoimentos, Novidades, Mensagens, backup, Instagram, aviso de venda).
+  **Vendas do mês** em `js/admin-vendas.js` e **Ajustes da loja** (Depoimentos,
+  Novidades, Mensagens, Avisos e Instagram, Cópia de segurança, Segurança) em
+  `js/admin-ajustes.js`, que usa o histórico, o aviso de sair sem salvar e as
+  janelas de `js/admin-produtos.js` (`window.ArteAdminProdutos.usar`). Ver
+  `server/docs/PAINEL-AJUSTES.md`. `js/admin.js` só cuida da entrada
+  (login, autenticador), das abas e de carregar os dados.
 - **Estampas** (padrão que dá a volta na peça: flores, Brasília…): biblioteca
   no banco (`estampas` em `lib/db.js`, imagens em `lib/estampas.js`, 3
   exemplos em `lib/estampas-exemplo.js`, painel em `js/admin-produtos.js`),
@@ -208,7 +212,7 @@ Tudo fica em `server/` (é a pasta que a hospedagem usa como raiz). O
     `lib/mercado-pago-api.js`, assinatura em `lib/pagamento.js`;
   - painel: só app autenticador, `exigirConfirmacaoRecente` nas
     `ROTAS_SENSIVEIS` do `server.js`, modal em `js/admin-seguranca.js`, aba
-    Segurança em `js/admin-eventos.js`;
+    Segurança em Ajustes da loja (`js/admin-eventos.js`);
   - eventos e alertas: `lib/eventos-seguranca.js` (tabela
     `eventos_seguranca`); toda ação sensível nova deve chamar
     `eventos.registrar`;
@@ -231,6 +235,7 @@ Tudo fica em `server/` (é a pasta que a hospedagem usa como raiz). O
 - `server/docs/instagram-setup.md` — token do Instagram.
 - `server/docs/PEDIDO-DA-CLIENTE.md` — lista do que pedir para a Janaina.
 - `server/docs/PAINEL-PRODUCAO.md` — etapas do pedido, prazo e planilhas da aba Produção.
+- `server/docs/PAINEL-AJUSTES.md` — como usar Vendas do mês e Ajustes da loja.
 - `server/docs/PAINEL-PRODUTOS.md` — como usar Produtos e Estampas no painel.
 - `server/docs/ESTUDIO-E-PEDIDO.md` — cor do texto, resolução, guias, conferência, combinações sem estoque, regra Pix × cupom, pacote de produção e conciliação.
 - `server/docs/CHECKLIST-DEPLOY.md` — o que conferir antes e depois de publicar.

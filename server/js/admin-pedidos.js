@@ -329,6 +329,7 @@
   }
 
   window.ArteAdminPedidos = {
+    nomeDaSituacao,
     abrir,
     render(lista, ajudantes){
       aj = ajudantes;

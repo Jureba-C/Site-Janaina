@@ -36,6 +36,7 @@
   let ocupado = false;
   let navegando = false;
   let recado = "";
+  let deFora = false;
   let fotos = [];
   let fotoAberta = 0;
   let original = null;
@@ -59,7 +60,7 @@
     return `/api/admin/products/${p.id}/cena.html?cena=${cena}&v=${marcaDaVersao}`;
   };
   const imagem = (p, cena = "cartao") => fotoReal(p) ? `<img class="foto" src="${esc(fotoReal(p))}" alt="" loading="lazy">` : `<peca-do-pedido data-endereco="${esc(enderecoDaCena(p, cena))}" aria-hidden="true"></peca-do-pedido>`;
-  const volta = t => `<div class="volta"><button type="button" class="leve" data-a="voltar">${ic("bi-arrow-left")}${t}</button></div>`;
+  const volta = t => `<div class="volta"><button type="button" class="leve" data-a="voltar">${ic("bi-arrow-left")}${deFora ? "Ajustes da loja" : t}</button></div>`;
   const cabeca = (t, novo) => `<div class="cab"><h1>${t}</h1><button type="button" class="pri" data-abre="novo">${ic("bi-plus-lg")}${novo}</button></div>`;
   const achar = (nome, dica, opcoes) => `<div class="achar"><label>${ic("bi-search")}<input type="search" data-busca placeholder="${dica}" aria-label="${dica}" value="${esc(vista[nome].busca)}" autocomplete="off"></label>
     <select data-filtro aria-label="Mostrar">${opcoes.map(([v, t]) => `<option value="${esc(v)}"${v === vista[nome].filtro ? " selected" : ""}>${esc(t)}</option>`).join("")}</select></div>`;
@@ -192,9 +193,10 @@
       ${botaoSalvar("salvarcupom", c ? "Salvar" : "Criar cupom")}</div>`;
   }
 
+  const usos = {};
   const FICHAS = { produtos: [produtoDe, telaDoProduto, telaDosProdutos], estampas: [estampaDe, telaDaEstampa, telaDasEstampas], cupons: [cupomDe, telaDoCupom, telaDosCupons] };
   const retrato = nome => JSON.stringify([
-    [...tela(nome).querySelectorAll("input, select, textarea")].map(c => c.type === "checkbox" ? c.checked : c.value),
+    [...tela(nome).querySelectorAll("input, select:not([data-grupo-de-eventos]), textarea")].map(c => c.type === "checkbox" ? c.checked : c.value),
     nome === "produtos" ? fotos.map(f => f.url || f.ver) : 0,
   ]);
   const sujo = () => original !== null && retrato(original.nome) !== original.retrato;
@@ -213,7 +215,7 @@
     const eProdutos = nome === "produtos";
     const [achado, ficha, lista] = FICHAS[nome];
     const item = achado(aberto);
-    const fixas = eProdutos ? { ordem: () => telaDaOrdem(nome), categorias: telaDasCategorias, regras: telaDasRegras } : nome === "cupons" ? {} : { ordem: () => telaDaOrdem(nome) };
+    const fixas = eProdutos ? { ordem: () => telaDaOrdem(nome), categorias: telaDasCategorias, regras: telaDasRegras } : nome !== "estampas" ? {} : { ordem: () => telaDaOrdem(nome) };
     const formulario = aberto === "novo" || aberto === "regras" || Boolean(item);
     soltarFotos();
     if(original?.nome === nome) original = null;
@@ -229,7 +231,15 @@
     if(visivel(nome)) document.body.classList.toggle("dentro", vista[nome].aberto !== null);
   }
 
-  function abrir(nome, id, { historico = true } = {}){
+  function abrir(nome, id, { historico = true, vemDosAjustes = false } = {}){
+    if(id === null && deFora && nome === "produtos"){
+      deFora = false;
+      aj.trocarDeAba("loja");
+      if(recado) avisar(recado);
+      recado = "";
+      return;
+    }
+    if(historico) deFora = vemDosAjustes;
     if(vista[nome].aberto === null) vista[nome].rolagem = scrollY;
     vista[nome].aberto = id;
     if(!visivel(nome)){
@@ -244,6 +254,7 @@
     tela(nome).querySelector("h1[tabindex]")?.focus({ preventScroll: true });
     if(recado) avisar(recado);
     recado = "";
+    usos[nome]?.aoAbrir(id);
   }
 
   const perguntarSaida = () => janela({ titulo: "Sair sem salvar?", texto: "O que você mudou aqui vai se perder.", sim: "Sair sem salvar", nao: "Continuar aqui" });
@@ -270,10 +281,10 @@
     }
   }
 
-  async function salvando(botao, trabalho){
+  async function salvando(botao, trabalho, enquanto = "Salvando"){
     const { textContent } = botao;
     botao.disabled = true;
-    botao.textContent = "Salvando";
+    botao.textContent = enquanto;
     const deu = await executar(trabalho);
     botao.disabled = false;
     botao.textContent = textContent;
@@ -699,7 +710,7 @@
 
   function aoDigitar(nome, e){
     const chave = "busca" in e.target.dataset ? "busca" : "filtro" in e.target.dataset ? "filtro" : null;
-    if(!chave) return completarNovo(e);
+    if(!chave) return nome === "produtos" ? completarNovo(e) : undefined;
     vista[nome][chave] = e.target.value;
     if(nome === "produtos") tela(nome).querySelector("[data-lista]").innerHTML = gradeDeProdutos();
     else {
@@ -717,7 +728,8 @@
       tela(nome).addEventListener("click", e => {
         const alvo = e.target.closest("[data-abre],[data-a]");
         if(!alvo || ocupado) return;
-        if(alvo.dataset.abre) abrir(nome, alvo.dataset.abre);
+        if(usos[nome]?.emProdutos.includes(alvo.dataset.abre)) abrir("produtos", alvo.dataset.abre, { vemDosAjustes: true });
+        else if(alvo.dataset.abre) abrir(nome, alvo.dataset.abre);
         else ACOES[alvo.dataset.a]?.(nome, alvo);
       });
       tela(nome).addEventListener("change", e => aoMudar(nome, e));
@@ -753,6 +765,15 @@
   window.ArteAdminProdutos = {
     lista: () => produtos,
     estampas: () => estampas,
+    categorias: () => categorias,
+    usar(nome, container, { achar: acharItem, ficha, lista, acoes, ...uso }){
+      TELAS[nome] = container;
+      vista[nome] = { aberto: null, rolagem: 0 };
+      FICHAS[nome] = [acharItem, ficha, lista];
+      usos[nome] = uso;
+      Object.assign(ACOES, acoes);
+      return { vista: vista[nome], volta, maisOpcoes, botaoSalvar, desenhar, voltar, executar, salvando, apagar, falta, sujo, limpar: () => { original = null; } };
+    },
     imagem: id => produtoDe(id) ? imagem(produtoDe(id)) : "",
     async render(dados, ajudantes){
       aj = ajudantes;
@@ -768,6 +789,7 @@
     },
     aoTrocarDeAba(){
       if(!aj || navegando) return;
+      deFora = false;
       if(TELAS[history.state?.tela]) history.replaceState(null, "");
       for(const nome of Object.keys(TELAS)){
         if(!(sujo() && original.nome === nome)){

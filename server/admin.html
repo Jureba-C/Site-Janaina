@@ -21,118 +21,78 @@
 </head>
 <body class="painel">
 
-<svg width="0" height="0" style="position:absolute">
-  <symbol id="bow-shape" viewBox="0 0 100 70">
-    <ellipse cx="50" cy="18" rx="8.5" ry="15"/>
-    <ellipse cx="50" cy="18" rx="8.5" ry="15" transform="rotate(72 50 35)"/>
-    <ellipse cx="50" cy="18" rx="8.5" ry="15" transform="rotate(144 50 35)"/>
-    <ellipse cx="50" cy="18" rx="8.5" ry="15" transform="rotate(216 50 35)"/>
-    <ellipse cx="50" cy="18" rx="8.5" ry="15" transform="rotate(288 50 35)"/>
-  </symbol>
-</svg>
-
 <header class="topo"><img src="img/logo.svg" alt="Arte Canecas" width="85" height="50"></header>
 
 <main class="casca">
     <div class="orders-wrap admin-wrap mx-auto">
       <div class="admin-state-area">
 
-      <div id="adminLoading" class="text-center py-5">
-        <div class="spinner-border" role="status" style="color:var(--blush-600)">
-          <span class="visually-hidden">Carregando painel...</span>
-        </div>
-        <p class="section-sub mt-3">Carregando painel...</p>
+      <div id="adminLoading" class="novo entrada" role="status">
+        <p class="nada">Abrindo o painel</p>
       </div>
 
-      <div id="adminLoggedOut" class="account-card text-center d-none">
-        <i class="bi bi-lock" style="font-size:2rem; color:var(--blush-600)"></i>
-        <p class="mt-3 mb-3">Faça login para acessar o painel administrativo.</p>
-        <a href="conta.html" class="btn-blush">Entrar</a>
+      <div id="adminLoggedOut" class="novo entrada d-none">
+        <h1>Entre para abrir o painel</h1>
+        <p class="estado">Use o e-mail e a senha da loja.</p>
+        <a href="conta.html" class="pri">Entrar</a>
       </div>
 
-      <div id="adminForbidden" class="account-card text-center d-none">
-        <i class="bi bi-shield-exclamation" style="font-size:2rem; color:var(--blush-600)"></i>
-        <p class="mt-3 mb-3">Esta área é restrita à administradora da loja.</p>
-        <a href="index.html" class="btn-outline-blush">Voltar para a loja</a>
+      <div id="adminForbidden" class="novo entrada d-none">
+        <h1>Esta conta não abre o painel</h1>
+        <p class="estado">Só a dona da loja entra aqui. Se é você, saia e entre com o e-mail da loja.</p>
+        <a href="/" class="pri">Voltar para a loja</a>
       </div>
 
-            <div id="adminTwoFactorSetup" class="account-card tfa-card d-none">
-        <div class="text-center">
-          <div class="tfa-icon-badge"><i class="bi bi-shield-lock"></i></div>
-          <h2 class="tfa-title">Proteja o painel</h2>
-          <p class="tfa-subtitle">
-            O painel mostra os dados das suas clientes, então ele pede uma segunda
-            confirmação além da senha. Leva um minuto e só precisa ser feito uma vez.
-          </p>
-        </div>
+      <div id="adminTwoFactorSetup" class="novo entrada d-none">
+        <h1>Proteja o painel</h1>
+        <p class="estado">Aqui ficam os dados das suas clientes, então a loja pede um código além da senha. Leva um minuto e só é preciso configurar uma vez.</p>
 
-        <div id="tfaEmailEtapa" class="tfa-email-etapa d-none">
-          <p class="tfa-subtitle" id="tfaEmailTexto">Primeiro, confirme que este é mesmo o e-mail do painel: enviamos um código de 6 números para ele.</p>
-          <form id="tfaEmailForm" class="tfa-activate" novalidate>
-            <input type="text" class="form-control auth-code-input tfa-code-input" id="tfaEmailCodigo" required
-                   inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000"
-                   aria-label="Código de 6 números enviado por e-mail">
-            <button class="btn-blush" type="submit" id="tfaEmailBtn">Continuar</button>
+        <div id="tfaEmailEtapa" class="d-none">
+          <p id="tfaEmailTexto">Enviamos um código de 6 números para o e-mail do painel. Digite aqui para confirmar que é você.</p>
+          <form id="tfaEmailForm" novalidate>
+            <input type="text" class="codigo" id="tfaEmailCodigo" required inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000" aria-label="Código que chegou no e-mail">
+            <p class="erro" id="tfaEmailMsg" role="alert"></p>
+            <button class="pri" type="submit" id="tfaEmailBtn">Continuar</button>
           </form>
-          <div class="small mt-2 account-msg" id="tfaEmailMsg" role="alert"></div>
         </div>
 
-        <ol class="tfa-steps" id="tfaPassos">
+        <ol class="passos" id="tfaPassos">
           <li>
-            <strong>Instale um app de autenticação</strong> no celular, se ainda não tiver.
-            Google Authenticator, Authy ou o próprio gerenciador de senhas servem.
+            <h2>Instale um app autenticador no celular</h2>
+            <p>Google Authenticator ou Authy, por exemplo. Se já tem um, pule este passo.</p>
           </li>
           <li>
-            <strong>Aponte a câmera do app</strong> para este código:
-            <div class="tfa-qr-wrap">
-              <img id="tfaQr" alt="QR code para o app de autenticação" width="200" height="200">
-            </div>
-            <details class="tfa-manual">
-              <summary>Não consigo ler o código</summary>
-              <p class="mb-1 mt-2">Digite esta chave no app, escolhendo a opção de inserir manualmente:</p>
-              <code id="tfaSecret" class="tfa-secret"></code>
+            <h2>Aponte a câmera do app para este código</h2>
+            <img id="tfaQr" alt="Código para ler com o app autenticador" width="200" height="200">
+            <details><summary class="leve">Não consigo ler</summary>
+              <p>No app, escolha digitar a chave e copie esta:</p>
+              <code id="tfaSecret"></code>
             </details>
           </li>
           <li>
-            <strong>Digite o código de 6 dígitos</strong> que o app mostrar:
-            <form id="tfaActivateForm" class="tfa-activate" novalidate>
-              <input type="text" class="form-control auth-code-input tfa-code-input" id="tfaCode" required
-                     inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000"
-                     aria-label="Código de 6 dígitos do app de autenticação">
-              <button class="btn-blush" type="submit" id="tfaActivateBtn">Ativar</button>
+            <h2>Digite os 6 números que o app mostra</h2>
+            <form id="tfaActivateForm" novalidate>
+              <input type="text" class="codigo" id="tfaCode" required inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000" aria-label="Código do app">
+              <p class="erro" id="tfaMsg" role="alert"></p>
+              <button class="pri" type="submit" id="tfaActivateBtn">Ativar</button>
             </form>
-            <div class="small mt-2 account-msg" id="tfaMsg" role="alert"></div>
           </li>
         </ol>
       </div>
 
-            <div id="adminRecoveryCodes" class="account-card tfa-card d-none">
-        <div class="text-center">
-          <div class="tfa-icon-badge"><i class="bi bi-key"></i></div>
-          <h2 class="tfa-title">Guarde estes códigos</h2>
-          <p class="tfa-subtitle">
-            Se você perder o celular, cada um destes códigos entra no lugar do app —
-            uma vez cada. <strong>Esta é a única vez que eles aparecem.</strong>
-            Imprima, anote no papel ou salve no gerenciador de senhas.
-          </p>
-        </div>
-        <ul class="tfa-recovery-list" id="tfaRecoveryList"></ul>
-        <div class="tfa-recovery-actions">
-          <button type="button" class="btn-outline-blush" id="tfaCopyCodesBtn">
-            <i class="bi bi-clipboard"></i> Copiar códigos
-          </button>
-          <label class="tfa-confirm">
-            <input type="checkbox" class="form-check-input" id="tfaSavedCheck">
-            <span>Guardei os códigos num lugar seguro</span>
-          </label>
-          <button type="button" class="btn-blush" id="tfaDoneBtn" disabled>Ir para o painel</button>
-        </div>
+      <div id="adminRecoveryCodes" class="novo entrada d-none">
+        <h1>Guarde estes códigos</h1>
+        <p class="estado">Se você perder o celular, cada um deles abre o painel uma vez no lugar do app. Eles só aparecem agora: anote no papel ou guarde no gerenciador de senhas.</p>
+        <ul class="reserva" id="tfaRecoveryList"></ul>
+        <button type="button" class="leve" id="tfaCopyCodesBtn">Copiar os códigos</button>
+        <label class="caixinha"><input type="checkbox" id="tfaSavedCheck"><span>Guardei os códigos em um lugar seguro</span></label>
+        <button type="button" class="pri" id="tfaDoneBtn" disabled>Ir para o painel</button>
       </div>
 
-      <div id="adminError" class="account-card text-center d-none">
-        <i class="bi bi-exclamation-triangle" style="font-size:2rem; color:var(--blush-700)"></i>
-        <p class="section-sub mt-3 mb-3">Não foi possível carregar o painel agora.</p>
-        <button type="button" class="btn-outline-blush" id="adminRetryBtn">Tentar de novo</button>
+      <div id="adminError" class="novo entrada d-none">
+        <h1>O painel não abriu</h1>
+        <p class="estado">Nada se perdeu. Confira a internet e tente de novo.</p>
+        <button type="button" class="pri" id="adminRetryBtn">Tentar de novo</button>
       </div>
 
       <div id="adminContent" class="d-none">
@@ -173,93 +133,11 @@
           </section>
 
           <section class="admin-tab-panel d-none" data-tab-panel="loja">
-            <h2 class="admin-section-title">Loja e configurações</h2>
-            <p class="admin-hint">O que você mexe de vez em quando: o que aparece no site, e-mails para as clientes e as configurações do painel.</p>
-            <div class="loja-atalhos">
-              <button type="button" class="loja-atalho" data-tab-ir="depoimentos"><i class="bi bi-chat-heart" aria-hidden="true"></i><span><strong>Depoimentos</strong><small>Elogios recebidos por WhatsApp ou Instagram</small></span></button>
-              <button type="button" class="loja-atalho" data-tab-ir="novidades"><i class="bi bi-send" aria-hidden="true"></i><span><strong>Novidades por e-mail</strong><small>Mandar novidades para quem deixou o e-mail</small></span></button>
-              <button type="button" class="loja-atalho" data-tab-ir="mensagens"><i class="bi bi-chat-dots" aria-hidden="true"></i><span><strong>Mensagens</strong><small>Recebidas pelo formulário de contato</small></span></button>
-              <button type="button" class="loja-atalho" data-tab-ir="seguranca"><i class="bi bi-shield-lock" aria-hidden="true"></i><span><strong>Segurança</strong><small>Acessos ao painel, alertas e backups</small></span></button>
-            </div>
-
-            <h3 class="admin-subtitulo">Configurações</h3>
-            <div class="admin-export-row">
-              <p class="admin-hint">Backup completo: baixa toda a base — clientes, compras, pagamentos, endereços e mensagens — num arquivo Excel (abre no Excel e no Google Sheets).</p>
-              <button type="button" class="btn-outline-blush btn-sm-blush" id="exportAllBtn">
-                <i class="bi bi-file-earmark-spreadsheet me-1"></i>Backup completo (Excel)
-              </button>
-            </div>
-
-            <div class="admin-export-row">
-              <p class="admin-hint">Cópia de segurança do banco inteiro, criptografada (só abre com a chave guardada pelo Caio). Use para guardar num pendrive ou na nuvem.</p>
-              <button type="button" class="btn-outline-blush btn-sm-blush" id="backupCifradoBtn">
-                <i class="bi bi-shield-lock me-1"></i>Baixar backup criptografado
-              </button>
-            </div>
-
-            <div class="admin-export-row">
-              <p class="admin-hint">Se o feed do Instagram parou de aparecer na home depois de trocar o token: clique aqui para o site esquecer o token antigo e testar o novo agora.</p>
-              <button type="button" class="btn-outline-blush btn-sm-blush" id="instagramReconnectBtn">
-                <i class="bi bi-instagram me-1"></i>Reconectar Instagram
-              </button>
-              <span id="instagramReconnectResult" class="admin-hint tracking-feedback" role="status"></span>
-            </div>
-
-            <div class="admin-export-row">
-              <p class="admin-hint" id="avisoVendaResumo">Conferindo como você é avisada das vendas...</p>
-              <button type="button" class="btn-outline-blush btn-sm-blush" id="testarAvisoBtn">
-                <i class="bi bi-send me-1"></i>Enviar teste agora
-              </button>
-              <span id="testarAvisoResult" class="admin-hint tracking-feedback" role="status"></span>
-            </div>
+            <div class="novo" id="lojaTela"></div>
           </section>
 
           <section class="admin-tab-panel d-none" data-tab-panel="dashboard">
-            <h2 class="admin-section-title">Visão geral</h2>
-            <div class="stats-row" id="statsRow"></div>
-
-            <div class="dashboard-chart-card">
-              <div class="dashboard-chart-header">
-                <h3 class="dashboard-chart-title">Vendas por mês</h3>
-                <span class="dashboard-chart-sub">Últimos 6 meses · pedidos pagos</span>
-              </div>
-              <div class="sales-chart" id="salesChart" role="img" aria-label="Gráfico de barras com o total vendido em cada um dos últimos 6 meses"></div>
-            </div>
-
-                        <div class="dashboard-grid">
-              <div class="dashboard-chart-card">
-                <div class="dashboard-chart-header">
-                  <h3 class="dashboard-chart-title">Vendas por categoria</h3>
-                  <span class="dashboard-chart-sub">valor dos produtos, sem frete</span>
-                </div>
-                <div id="categoryChart"></div>
-              </div>
-
-              <div class="dashboard-chart-card">
-                <div class="dashboard-chart-header">
-                  <h3 class="dashboard-chart-title">Mais vendidos</h3>
-                  <span class="dashboard-chart-sub">top 5 · unidades</span>
-                </div>
-                <div id="topProductsChart"></div>
-              </div>
-
-              <div class="dashboard-chart-card">
-                <div class="dashboard-chart-header">
-                  <h3 class="dashboard-chart-title">Situação dos pedidos</h3>
-                  <span class="dashboard-chart-sub">todos os pedidos</span>
-                </div>
-                <div id="statusChart"></div>
-              </div>
-
-              <div class="dashboard-chart-card">
-                <div class="dashboard-chart-header">
-                  <h3 class="dashboard-chart-title">Forma de pagamento</h3>
-                  <span class="dashboard-chart-sub">pedidos pagos</span>
-                </div>
-                <div id="paymentChart"></div>
-              </div>
-            </div>
-
+            <div class="novo" id="vendasTela"></div>
           </section>
 
           <section class="admin-tab-panel d-none" data-tab-panel="produtos">
@@ -278,114 +156,12 @@
             <div class="novo" id="clientesTela"></div>
           </section>
 
-          <section class="admin-tab-panel d-none" data-tab-panel="mensagens" data-grupo="loja" data-grupo="loja">
-            <button type="button" class="admin-voltar" data-tab-ir="loja"><i class="bi bi-arrow-left" aria-hidden="true"></i> Loja e configurações</button>
-            <h2 class="admin-section-title">Mensagens recebidas</h2>
-            <p class="admin-hint">Enviadas pelo formulário de contato do site.</p>
-            <div id="messagesEmpty" class="admin-empty d-none">
-              <i class="bi bi-chat-dots" style="font-size:2rem; color:var(--blush-300)"></i>
-              <p class="section-sub mt-3 mb-0">Nenhuma mensagem recebida ainda.</p>
-            </div>
-            <div id="messagesList" class="orders-list d-none"></div>
-          </section>
-
-          <section class="admin-tab-panel d-none" data-tab-panel="seguranca" data-grupo="loja" data-grupo="loja">
-            <button type="button" class="admin-voltar" data-tab-ir="loja"><i class="bi bi-arrow-left" aria-hidden="true"></i> Loja e configurações</button>
-            <h2 class="admin-section-title">Segurança</h2>
-            <p class="admin-hint">O que aconteceu de importante nos últimos 30 dias. Os alertas graves também chegam por e-mail.</p>
-            <div class="seg-resumo" id="segResumo"></div>
-            <div class="seg-filtros" role="group" aria-label="Filtrar eventos">
-              <button type="button" class="seg-filtro is-ativo" data-seg-filtro="tudo">Tudo</button>
-              <button type="button" class="seg-filtro" data-seg-filtro="critico">Só os graves</button>
-              <button type="button" class="seg-filtro" data-seg-filtro="acessos">Acessos</button>
-              <button type="button" class="seg-filtro" data-seg-filtro="pagamentos">Pagamentos</button>
-            </div>
-            <ul class="seg-lista" id="segLista" aria-live="polite"></ul>
-            <div class="admin-export-row">
-              <p class="admin-hint">Achou algo estranho? Derrube todos os acessos à loja (clientes e painel). Só este aparelho continua conectado.</p>
-              <button type="button" class="btn-outline-blush btn-sm-blush" id="segDerrubarBtn"><i class="bi bi-door-closed me-1"></i>Desconectar todo mundo</button>
-            </div>
-            <p class="small account-msg" id="segMsg" role="status"></p>
-          </section>
-
           <section class="admin-tab-panel d-none" data-tab-panel="avaliacoes">
             <div class="novo" id="avaliacoesTela"></div>
           </section>
 
           <section class="admin-tab-panel d-none" data-tab-panel="estampas">
             <div class="novo" id="estampasTela"></div>
-          </section>
-
-          <section class="admin-tab-panel d-none" data-tab-panel="topo" data-grupo="loja" data-grupo="loja">
-            <button type="button" class="admin-voltar" data-tab-ir="loja"><i class="bi bi-arrow-left" aria-hidden="true"></i> Loja e configurações</button>
-            <div class="admin-section-head">
-              <h2 class="admin-section-title">Fotos do topo</h2>
-              <button type="button" class="btn-blush btn-sm-blush" id="heroAddBtn">
-                <i class="bi bi-plus-lg me-1"></i>Adicionar foto
-              </button>
-            </div>
-            <p class="admin-hint">
-              São as fotos que passam sozinhas no quadro da primeira tela do site, a cada 5 segundos.
-              Use as setas <i class="bi bi-chevron-left" aria-hidden="true"></i>
-              <i class="bi bi-chevron-right" aria-hidden="true"></i> para escolher a ordem — a primeira é
-              a que a cliente vê ao abrir a página. Toda foto é recortada em pé (4 por 5); se cortar a
-              parte errada, mude o <i class="bi bi-crop" aria-hidden="true"></i> enquadramento sem precisar
-              enviar de novo.
-            </p>
-            <div class="admin-aviso d-none" id="heroPadraoAviso">
-              <i class="bi bi-info-circle" aria-hidden="true"></i>
-              <span>Nenhuma foto sua no topo ainda — o site está mostrando as cinco fotos que já vieram
-              prontas. Assim que você adicionar a primeira, elas saem e entram as suas.</span>
-            </div>
-            <div class="small mb-2 account-msg" id="heroMsg" role="status" aria-live="polite"></div>
-            <div class="hero-admin-grade" id="heroGrade"></div>
-          </section>
-
-          <section class="admin-tab-panel d-none" data-tab-panel="depoimentos" data-grupo="loja" data-grupo="loja">
-            <button type="button" class="admin-voltar" data-tab-ir="loja"><i class="bi bi-arrow-left" aria-hidden="true"></i> Loja e configurações</button>
-            <div class="admin-section-head">
-              <h2 class="admin-section-title">Depoimentos</h2>
-              <button type="button" class="btn-blush btn-sm-blush" id="depAddBtn">
-                <i class="bi bi-plus-lg me-1"></i>Adicionar depoimento
-              </button>
-            </div>
-            <p class="admin-hint">
-              Elogios que a cliente te mandou por WhatsApp ou Instagram e deixou você publicar.
-              Eles aparecem na mesma seção das avaliações, mas <strong>sem estrelas e sem o selo
-              &ldquo;Compra verificada&rdquo;</strong> — quem escreveu não passou por um pedido aqui no
-              site, e dizer que passou seria mentira. Conforme chegam avaliações de clientes que
-              compraram pelo site, elas entram na frente e os depoimentos saem sozinhos.
-            </p>
-            <div class="admin-aviso">
-              <i class="bi bi-shield-check" aria-hidden="true"></i>
-              <span>Cole a mensagem <strong>como a cliente escreveu</strong>. Não invente elogio:
-              além de enganar quem está comprando, afirmação falsa sobre produto é crime pelo
-              Código de Defesa do Consumidor (art. 66).</span>
-            </div>
-            <div class="small mb-2 account-msg" id="depMsg" role="status" aria-live="polite"></div>
-            <div class="hero-admin-grade" id="depGrade"></div>
-          </section>
-
-          <section class="admin-tab-panel d-none" data-tab-panel="novidades" data-grupo="loja" data-grupo="loja">
-            <button type="button" class="admin-voltar" data-tab-ir="loja"><i class="bi bi-arrow-left" aria-hidden="true"></i> Loja e configurações</button>
-            <div class="admin-section-head">
-              <h2 class="admin-section-title">Novidades por e-mail</h2>
-              <button type="button" class="btn-blush btn-sm-blush" id="campanhaAddBtn">
-                <i class="bi bi-plus-lg me-1"></i>Escrever novidade
-              </button>
-            </div>
-            <p class="admin-hint">
-              Escreve para quem deixou o e-mail no bloco &ldquo;Ganhe 10% na primeira compra&rdquo; da
-              home. Todo e-mail sai com link de descadastro, e quem já pediu para sair nunca
-              recebe. <strong id="campanhaInscritas">—</strong>
-            </p>
-            <div class="admin-aviso d-none" id="campanhaAvisoCron">
-              <i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
-              <span>As tarefas automáticas do servidor não rodam há mais de uma hora. Enquanto isso,
-              a campanha só anda pelo botão <strong>&ldquo;Enviar um lote agora&rdquo;</strong>.</span>
-            </div>
-            <div class="small mb-2 account-msg" id="campanhaMsg" role="status" aria-live="polite"></div>
-            <div class="hero-admin-grade" id="campanhaGrade"></div>
           </section>
 
         </div>
@@ -401,169 +177,11 @@
     </div>
 </main>
 
-<div class="modal fade" id="campanhaModal" tabindex="-1" aria-labelledby="campanhaModalTitulo" aria-hidden="true">
-  <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title" id="campanhaModalTitulo">Escrever novidade</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
-      </div>
-      <form id="campanhaForm" novalidate>
-        <div class="modal-body">
-          <input type="hidden" id="campanhaId">
-          <div class="mb-3">
-            <label class="form-label" for="campanhaAssunto">Assunto do e-mail</label>
-            <input class="form-control" id="campanhaAssunto" maxlength="120" required placeholder="Chegaram as canecas de Natal">
-          </div>
-          <div class="mb-3">
-            <label class="form-label" for="campanhaChamada">Primeira linha (aparece na prévia da caixa de entrada)</label>
-            <input class="form-control" id="campanhaChamada" maxlength="120" placeholder="Feitos à mão, em cetim vermelho e verde">
-          </div>
-          <div class="mb-3">
-            <label class="form-label" for="campanhaCorpo">Mensagem</label>
-            <textarea class="form-control" id="campanhaCorpo" rows="7" maxlength="2000" required placeholder="Oi!&#10;&#10;Chegaram peças novas na loja..."></textarea>
-            <div class="form-text">Escreva como você falaria no WhatsApp. Uma linha em branco separa parágrafos.</div>
-          </div>
-          <div class="mb-3">
-            <label class="form-label" for="campanhaProdutos">Mostrar até 3 produtos no e-mail</label>
-            <select class="form-select" id="campanhaProdutos" multiple size="6"></select>
-            <div class="form-text">Segure Ctrl (ou Command) para escolher mais de um.</div>
-          </div>
-          <div class="small account-msg" id="campanhaFormMsg" role="status" aria-live="polite"></div>
-        </div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-outline-blush btn-sm" data-bs-dismiss="modal">Cancelar</button>
-          <button type="submit" class="btn-blush btn-sm-blush">Salvar rascunho</button>
-        </div>
-      </form>
-    </div>
-  </div>
-</div>
-
-<div class="modal fade" id="depModal" tabindex="-1" aria-labelledby="depModalLabel" aria-hidden="true">
-  <div class="modal-dialog modal-dialog-centered">
-    <div class="modal-content">
-      <form id="depForm" novalidate>
-        <div class="modal-header border-0">
-          <h5 class="modal-title font-display" id="depModalLabel">Adicionar depoimento</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
-        </div>
-        <div class="modal-body">
-          <input type="hidden" id="depId">
-
-          <div class="mb-3">
-            <label class="form-label" for="depTexto">Mensagem da cliente</label>
-            <textarea class="form-control" id="depTexto" rows="4" maxlength="600"
-                      placeholder="Cole aqui exatamente o que ela escreveu"></textarea>
-            <div class="form-text">Do jeito que ela mandou. Não reescreva nem melhore o texto.</div>
-          </div>
-
-          <div class="row g-2 mb-3">
-            <div class="col-sm-6">
-              <label class="form-label" for="depNome">Primeiro nome</label>
-              <input type="text" class="form-control" id="depNome" maxlength="40" placeholder="Maria">
-            </div>
-            <div class="col-sm-6">
-              <label class="form-label" for="depCidade">Cidade <span class="text-muted">(opcional)</span></label>
-              <input type="text" class="form-control" id="depCidade" maxlength="60" placeholder="Brasília/DF">
-            </div>
-          </div>
-
-          <div class="mb-3">
-            <label class="form-label" for="depOrigem">Veio por</label>
-            <select class="form-select" id="depOrigem">
-              <option value="whatsapp">WhatsApp</option>
-              <option value="instagram">Instagram</option>
-            </select>
-          </div>
-
-          <div class="mb-3" id="depFotoBloco">
-            <label class="form-label" for="depFoto">Foto que ela mandou <span class="text-muted">(opcional)</span></label>
-            <input type="file" class="form-control" id="depFoto" accept="image/jpeg,image/png,image/webp">
-            <div class="form-text">Só se ela também autorizou a foto. Até 4MB.</div>
-          </div>
-
-          <div class="form-check depoimento-consentimento" id="depConsentimentoBloco">
-            <input class="form-check-input" type="checkbox" id="depConsentimento">
-            <label class="form-check-label" for="depConsentimento">
-              Confirmo que esta mensagem é real e que a cliente autorizou publicá-la no site.
-            </label>
-          </div>
-
-          <div class="small text-danger mt-2" id="depErro" role="alert"></div>
-        </div>
-        <div class="modal-footer border-0">
-          <button type="button" class="btn-outline-blush" data-bs-dismiss="modal">Cancelar</button>
-          <button type="submit" class="btn-blush" id="depSalvar">Salvar</button>
-        </div>
-      </form>
-    </div>
-  </div>
-</div>
-
-<div class="modal fade" id="heroFotoModal" tabindex="-1" aria-labelledby="heroFotoModalLabel" aria-hidden="true">
-  <div class="modal-dialog modal-dialog-centered">
-    <div class="modal-content">
-      <form id="heroFotoForm" novalidate>
-        <div class="modal-header border-0">
-          <h5 class="modal-title font-display" id="heroFotoModalLabel">Adicionar foto do topo</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
-        </div>
-        <div class="modal-body">
-          <input type="hidden" id="heroFotoId">
-
-          <div class="hero-modal-previa">
-            <div class="hero-modal-quadro">
-              <img id="heroFotoPreview" src="" alt="" class="d-none">
-              <span class="hero-modal-vazio" id="heroFotoVazio" aria-hidden="true"><i class="bi bi-image"></i></span>
-            </div>
-            <p class="hero-modal-nota">É assim, em pé, que ela aparece no site.</p>
-          </div>
-
-          <div class="mb-3" id="heroFotoArquivoBloco">
-            <label class="form-label" for="heroFotoFile">Foto</label>
-            <input type="file" class="form-control" id="heroFotoFile" accept="image/jpeg,image/png,image/webp,image/gif">
-            <div class="form-text">JPEG, PNG ou WEBP, até 8MB. Foto em pé fica melhor.</div>
-          </div>
-
-          <div class="mb-3">
-            <label class="form-label" for="heroFotoFocus"><i class="bi bi-crop me-1" aria-hidden="true"></i>Que parte manter no recorte</label>
-            <select class="form-select" id="heroFotoFocus">
-              <option value="center">O meio da foto</option>
-              <option value="top">A parte de cima</option>
-              <option value="bottom">A parte de baixo</option>
-            </select>
-          </div>
-
-          <div class="mb-3">
-            <label class="form-label" for="heroFotoLegenda">Legenda curta</label>
-            <input type="text" class="form-control" id="heroFotoLegenda" maxlength="90" placeholder="11 cores de alça">
-            <div class="form-text">Anunciada para quem navega com leitor de tela quando a foto entra.</div>
-          </div>
-
-          <div class="mb-1">
-            <label class="form-label" for="heroFotoAlt">Descrição da foto</label>
-            <textarea class="form-control" id="heroFotoAlt" rows="2" maxlength="180" placeholder="Canecas brancas com alça e interior coloridos, empilhadas"></textarea>
-            <div class="form-text">Descreva o que aparece. É o que o Google lê e o que aparece se a imagem não carregar.</div>
-          </div>
-
-          <div class="small text-danger mt-2" id="heroFotoErro" role="alert"></div>
-        </div>
-        <div class="modal-footer border-0">
-          <button type="button" class="btn-outline-blush" data-bs-dismiss="modal">Cancelar</button>
-          <button type="submit" class="btn-blush" id="heroFotoSalvar">Salvar</button>
-        </div>
-      </form>
-    </div>
-  </div>
-</div>
-
 <div class="novo lote" id="producaoLote" hidden></div>
 <div id="papel"></div>
 
 <script src="js/error-boundary.js" defer></script>
 <script src="js/loading.js" defer></script>
-<script src="js/vendor/bootstrap.min.js" defer></script>
 <script src="js/admin-seguranca.js" defer></script>
 <script src="js/auth.js" defer></script>
 <script src="js/pricing.js" defer></script>
@@ -574,7 +192,9 @@
 <script src="js/admin-pedidos.js" defer></script>
 <script src="js/admin-produtos.js" defer></script>
 <script src="js/admin-avaliacoes.js" defer></script>
-<script src="js/admin.js" defer></script>
+<script src="js/admin-vendas.js" defer></script>
 <script src="js/admin-eventos.js" defer></script>
+<script src="js/admin-ajustes.js" defer></script>
+<script src="js/admin.js" defer></script>
 </body>
 </html>

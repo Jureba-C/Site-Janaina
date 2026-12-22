@@ -3163,7 +3163,7 @@ app.get("/api/admin/aviso-de-venda", auth.requireAdmin, auth.requireAdminTwoFact
 app.post("/api/admin/aviso-de-venda/testar", auth.requireAdmin, auth.requireAdminTwoFactor, strictLimiter, async (req, res) => {
   const destino = process.env.OWNER_EMAIL;
   if(!destino){
-    return res.status(409).json({ error: "O servidor não tem nenhum e-mail cadastrado para receber os avisos de venda (falta preencher OWNER_EMAIL no .env)." });
+    return res.status(409).json({ error: "Falta cadastrar o seu e-mail na hospedagem. Peça ao Caio." });
   }
   try {
     const quando = new Date().toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" });
@@ -3176,7 +3176,7 @@ app.post("/api/admin/aviso-de-venda/testar", auth.requireAdmin, auth.requireAdmi
     res.json({ ok: true, para: destino });
   } catch (err) {
     console.error("Falha no teste de aviso de venda:", registro.resumoDeErro(err));
-    res.status(502).json({ error: err.message || "O servidor de e-mail recusou o envio." });
+    res.status(502).json({ error: `O e-mail não saiu. Avise o Caio. Detalhe para ele: ${err.message || "sem resposta"}` });
   }
 });
 
@@ -4621,9 +4621,9 @@ app.post("/api/admin/campanhas", auth.requireAdmin, auth.requireAdminTwoFactor, 
 
 app.patch("/api/admin/campanhas/:id", auth.requireAdmin, auth.requireAdminTwoFactor, (req, res) => {
   const campanha = db.getCampanha(Number(req.params.id));
-  if(!campanha) return res.status(404).json({ error: "Campanha não encontrada." });
+  if(!campanha) return res.status(404).json({ error: "Novidade não encontrada." });
   if(campanha.status !== "rascunho"){
-    return res.status(409).json({ error: "Esta campanha já foi disparada e não pode mais ser editada." });
+    return res.status(409).json({ error: "Esta novidade já foi enviada e não dá mais para mudar." });
   }
   const campos = camposDaCampanha(req.body || {});
   if(campos.erro) return res.status(400).json({ error: campos.erro });
@@ -4632,13 +4632,13 @@ app.patch("/api/admin/campanhas/:id", auth.requireAdmin, auth.requireAdminTwoFac
 
 app.delete("/api/admin/campanhas/:id", auth.requireAdmin, auth.requireAdminTwoFactor, (req, res) => {
   const apagou = db.removerCampanha(Number(req.params.id));
-  if(!apagou) return res.status(409).json({ error: "Só dá para apagar rascunho ou campanha cancelada." });
+  if(!apagou) return res.status(409).json({ error: "Só dá para apagar rascunho ou novidade com o envio parado." });
   res.json({ ok: true });
 });
 
 app.get("/api/admin/campanhas/:id/previa", auth.requireAdmin, auth.requireAdminTwoFactor, (req, res) => {
   const campanha = db.getCampanha(Number(req.params.id));
-  if(!campanha) return res.status(404).json({ error: "Campanha não encontrada." });
+  if(!campanha) return res.status(404).json({ error: "Novidade não encontrada." });
   const conteudo = email.formatCampanhaEmail({
     assunto: campanha.assunto, chamada: campanha.chamada, corpo: campanha.corpo,
     produtos: produtosDaCampanha(campanha),
@@ -4650,9 +4650,9 @@ app.get("/api/admin/campanhas/:id/previa", auth.requireAdmin, auth.requireAdminT
 
 app.post("/api/admin/campanhas/:id/teste", auth.requireAdmin, auth.requireAdminTwoFactor, strictLimiter, async (req, res) => {
   const campanha = db.getCampanha(Number(req.params.id));
-  if(!campanha) return res.status(404).json({ error: "Campanha não encontrada." });
+  if(!campanha) return res.status(404).json({ error: "Novidade não encontrada." });
   const destino = process.env.OWNER_EMAIL;
-  if(!destino) return res.status(409).json({ error: "OWNER_EMAIL não está configurado no servidor." });
+  if(!destino) return res.status(409).json({ error: "Falta cadastrar o seu e-mail na hospedagem. Peça ao Caio." });
   try{
     const conteudo = email.formatCampanhaEmail({
       assunto: `[teste] ${campanha.assunto}`, chamada: campanha.chamada, corpo: campanha.corpo,
@@ -4667,15 +4667,15 @@ app.post("/api/admin/campanhas/:id/teste", auth.requireAdmin, auth.requireAdminT
     res.json({ ok: true, destino });
   }catch(err){
     console.error("Falha ao enviar teste de campanha:", registro.resumoDeErro(err));
-    res.status(502).json({ error: `Não consegui enviar: ${err.message || err}` });
+    res.status(502).json({ error: `O e-mail não saiu. Avise o Caio. Detalhe para ele: ${err.message || err}` });
   }
 });
 
 app.post("/api/admin/campanhas/:id/enviar", auth.requireAdmin, auth.requireAdminTwoFactor, confirmado, strictLimiter, (req, res) => {
   const campanha = db.getCampanha(Number(req.params.id));
-  if(!campanha) return res.status(404).json({ error: "Campanha não encontrada." });
+  if(!campanha) return res.status(404).json({ error: "Novidade não encontrada." });
   if(campanha.status !== "rascunho"){
-    return res.status(409).json({ error: "Esta campanha já foi disparada." });
+    return res.status(409).json({ error: "Esta novidade já foi enviada." });
   }
   const total = db.prepararEnvioDaCampanha(campanha.id);
   if(!total){
@@ -4687,9 +4687,9 @@ app.post("/api/admin/campanhas/:id/enviar", auth.requireAdmin, auth.requireAdmin
 
 app.post("/api/admin/campanhas/:id/rodar", auth.requireAdmin, auth.requireAdminTwoFactor, confirmado, strictLimiter, (req, res) => {
   const campanha = db.getCampanha(Number(req.params.id));
-  if(!campanha) return res.status(404).json({ error: "Campanha não encontrada." });
+  if(!campanha) return res.status(404).json({ error: "Novidade não encontrada." });
   if(campanha.status !== "enviando"){
-    return res.status(409).json({ error: "Esta campanha não está em envio." });
+    return res.status(409).json({ error: "Esta novidade não está sendo enviada." });
   }
   const { novos } = campanhas.enfileirarLote({
     campanha, produtos: produtosDaCampanha(campanha), origem: SITE_URL, limite: 15,
@@ -4699,9 +4699,9 @@ app.post("/api/admin/campanhas/:id/rodar", auth.requireAdmin, auth.requireAdminT
 
 app.post("/api/admin/campanhas/:id/cancelar", auth.requireAdmin, auth.requireAdminTwoFactor, (req, res) => {
   const campanha = db.getCampanha(Number(req.params.id));
-  if(!campanha) return res.status(404).json({ error: "Campanha não encontrada." });
+  if(!campanha) return res.status(404).json({ error: "Novidade não encontrada." });
   if(campanha.status !== "enviando"){
-    return res.status(409).json({ error: "Só dá para cancelar campanha em envio." });
+    return res.status(409).json({ error: "Só dá para parar uma novidade que está sendo enviada." });
   }
   const removidos = db.apagarFilaDaCampanha(campanha.id);
   db.mudarStatusCampanha(campanha.id, "cancelada");

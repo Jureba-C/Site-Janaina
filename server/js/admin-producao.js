@@ -746,6 +746,7 @@
   }
 
   window.ArteAdminProducao = {
+    baixarArquivo,
     render(lista, opcoes){
       aj = opcoes.ajudantes;
       pedidos = lista.filter(p => NOME_DA_ABA[p.etapa]);

@@ -1,11 +1,8 @@
 (function(){
   "use strict";
 
-  const lista = document.getElementById("segLista");
-  if(!lista) return;
-  const resumo = document.getElementById("segResumo");
-  const msg = document.getElementById("segMsg");
-  const derrubarBtn = document.getElementById("segDerrubarBtn");
+  const { escapar: esc, ic } = window.ArteJanela;
+  const SEMANA_MS = 7 * 86400000;
 
   const ROTULOS = {
     login_ok: "Entrou na conta",
@@ -51,10 +48,6 @@
     pagamentos: /pagamento|pago_|reembolso|estorno|disputa|webhook|cupom|etiqueta/,
   };
 
-  let eventos = [];
-  let filtro = "tudo";
-  let carregou = false;
-
   function quando(ms){
     return new Date(ms).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
   }
@@ -80,102 +73,24 @@
     return "bi-info-circle";
   }
 
-  function desenharResumo(){
-    const semana = Date.now() - 7 * 86400000;
-    const recentes = eventos.filter(e => e.quando >= semana);
-    const conta = (tipos) => recentes.filter(e => tipos.includes(e.tipo)).length;
-    const cards = [
-      { n: conta(["admin_novo_acesso"]), t: "acessos ao painel (7 dias)" },
-      { n: conta(["login_falhou", "admin_2fa_falhou"]), t: "senhas ou códigos errados (7 dias)" },
-      { n: recentes.filter(e => e.gravidade === "critico" && e.tipo !== "admin_novo_acesso").length, t: "alertas graves (7 dias)", alerta: true },
-      { n: conta(["backup_ok"]), t: "backups enviados (7 dias)" },
-    ];
-    resumo.replaceChildren(...cards.map(c => {
-      const div = document.createElement("div");
-      div.className = `seg-card${c.alerta && c.n ? " is-alerta" : ""}`;
-      const forte = document.createElement("strong");
-      forte.textContent = String(c.n);
-      const texto = document.createElement("span");
-      texto.textContent = c.t;
-      div.append(forte, texto);
-      return div;
-    }));
-  }
-
-  function desenharLista(){
-    const visiveis = eventos.filter(e => {
-      if(filtro === "critico") return nivel(e) === "critico";
-      if(GRUPOS[filtro]) return GRUPOS[filtro].test(e.tipo);
-      return e.tipo !== "login_ok";
-    }).slice(0, 150);
-    if(!visiveis.length){
-      const vazio = document.createElement("li");
-      vazio.className = "seg-vazio";
-      vazio.textContent = "Nada por aqui. Tudo tranquilo.";
-      lista.replaceChildren(vazio);
-      return;
-    }
-    lista.replaceChildren(...visiveis.map(e => {
-      const li = document.createElement("li");
-      li.className = `seg-item is-${nivel(e)}`;
-      const i = document.createElement("i");
-      i.className = `bi ${icone(e)}`;
-      i.setAttribute("aria-hidden", "true");
-      const corpo = document.createElement("div");
-      const titulo = document.createElement("strong");
-      titulo.textContent = ROTULOS[e.tipo] || e.titulo || e.tipo;
-      const detalhe = document.createElement("small");
-      const partes = [quando(e.quando)];
-      if(e.pedido) partes.push(`pedido ${e.pedido}`);
-      if(e.ip) partes.push(`IP ${e.ip}`);
-      const ap = aparelho(e.agente);
-      if(ap) partes.push(ap);
-      if(e.detalhes?.pagamento) partes.push(`pagamento ${e.detalhes.pagamento}`);
-      detalhe.textContent = partes.join(" · ");
-      corpo.append(titulo, detalhe);
-      li.append(i, corpo);
-      return li;
-    }));
-  }
-
-  async function carregar(){
-    try{
-      const res = await fetch("/api/admin/eventos?dias=30");
-      if(!res.ok) throw new Error();
-      eventos = (await res.json()).eventos || [];
-      carregou = true;
-      desenharResumo();
-      desenharLista();
-    }catch{
-      msg.textContent = "Não deu para carregar os eventos agora.";
-    }
-  }
-
-  document.addEventListener("click", (e) => {
-    const atalho = e.target.closest("[data-tab-ir='seguranca']");
-    if(atalho) carregar();
-    const botao = e.target.closest("[data-seg-filtro]");
-    if(botao){
-      filtro = botao.dataset.segFiltro;
-      document.querySelectorAll("[data-seg-filtro]").forEach(b => b.classList.toggle("is-ativo", b === botao));
-      if(carregou) desenharLista();
-    }
+  const visiveis = (eventos, grupo) => eventos.filter(e => {
+    if(grupo === "critico") return nivel(e) === "critico";
+    return GRUPOS[grupo] ? GRUPOS[grupo].test(e.tipo) : e.tipo !== "login_ok";
   });
 
-  derrubarBtn?.addEventListener("click", async () => {
-    if(!confirm("Desconectar todas as clientes e todos os aparelhos do painel? Só este aparelho continua conectado.")) return;
-    derrubarBtn.disabled = true;
-    msg.textContent = "";
-    try{
-      const res = await fetch("/api/admin/derrubar-sessoes", { method: "POST" });
-      const dados = await res.json().catch(() => ({}));
-      if(!res.ok) throw new Error(dados.error || "Não deu para desconectar agora.");
-      msg.textContent = `Pronto: ${dados.derrubadas} acesso(s) encerrado(s).`;
-      carregar();
-    }catch(err){
-      msg.textContent = err.message;
-    }finally{
-      derrubarBtn.disabled = false;
-    }
-  });
+  function linha(e){
+    const onde = [quando(e.quando), e.pedido && `pedido ${e.pedido}`, aparelho(e.agente), e.ip && `IP ${e.ip}`, e.detalhes?.pagamento && `pagamento ${e.detalhes.pagamento}`].filter(Boolean).join(", ");
+    return `<li class="linha acontecido is-${nivel(e)}">${ic(icone(e))}<span><strong>${esc(ROTULOS[e.tipo] || e.titulo || e.tipo)}</strong><small>${nivel(e) === "critico" ? "Grave. " : ""}${esc(onde)}</small></span></li>`;
+  }
+
+  function resumo(eventos){
+    const recentes = eventos.filter(e => e.quando >= Date.now() - SEMANA_MS);
+    const conta = (...tipos) => recentes.filter(e => tipos.includes(e.tipo)).length;
+    const graves = recentes.filter(e => nivel(e) === "critico").length;
+    const partes = [[conta("admin_novo_acesso"), "acesso ao painel", "acessos ao painel"], [conta("login_falhou", "admin_2fa_falhou"), "senha ou código errado", "senhas ou códigos errados"], [conta("backup_ok"), "cópia de segurança enviada", "cópias de segurança enviadas"]].map(([n, um, varios]) => `${n || "nenhum" + (um.startsWith("acesso") ? "" : "a")} ${n > 1 ? varios : um}`);
+    const texto = partes.join(", ");
+    return `${graves ? `<p class="tranquilo alerta">${ic("bi-exclamation-octagon")}${graves === 1 ? "1 alerta grave" : `${graves} alertas graves`} nos últimos 7 dias</p>` : `<p class="tranquilo">${ic("bi-shield-check")}Nenhum alerta grave nos últimos 7 dias</p>`}<p class="estado">Na semana: ${texto}.</p>`;
+  }
+
+  window.ArteAdminSeguranca = { visiveis, linha, resumo };
 })();
