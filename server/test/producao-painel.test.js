@@ -238,3 +238,13 @@ test("o backup completo continua com as mesmas abas", async () => {
   assert.equal(res.status, 200);
   assert.deepEqual(planilhas.buildSheets().map(s => s.name), ["Usuários", "Compras", "Pagamentos", "Endereços", "Mensagens"]);
 });
+
+test("imagem 3D do produto no painel: só para o admin, e produto que não existe dá 404", async () => {
+  const pedir = (id, cookie) => fetch(`${ORIGIN}/api/admin/products/${id}/cena.html?cena=cartao`, { headers: cookie ? { cookie } : {} });
+  const certa = await pedir(2, adminCookie);
+  assert.equal(certa.status, 200);
+  assert.match(certa.headers.get("content-security-policy"), /default-src 'none'/);
+  assert.match(await certa.text(), /peca3d/);
+  assert.equal((await pedir(999999, adminCookie)).status, 404);
+  for(const cookie of [null, clienteCookie, adminSem2faCookie]) assert.ok([401, 403].includes((await pedir(2, cookie)).status));
+});

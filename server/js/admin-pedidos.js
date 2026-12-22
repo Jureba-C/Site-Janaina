@@ -322,6 +322,7 @@
     }
     window.addEventListener("popstate", e => {
       const { tela: nome, id } = e.state || {};
+      if(nome && !TELAS[nome]) return;
       if(TELAS[nome]) abrir(nome, id, { historico: false });
       else if(telaVisivel()) abrir(telaVisivel(), null, { historico: false });
     });
@@ -343,7 +344,7 @@
     },
     aoTrocarDeAba(){
       if(!aj || navegando) return;
-      if(history.state?.tela) history.replaceState(null, "");
+      if(TELAS[history.state?.tela]) history.replaceState(null, "");
       for(const nome of Object.keys(TELAS)){
         vista[nome].aberto = null;
         desenhar(nome);

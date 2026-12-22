@@ -1,0 +1,37 @@
+# Painel: Produtos e Estampas
+
+## Passo a passo para a Janaina
+
+**Produto novo**: Produtos → Novo produto → fotos, nome, preço → Criar produto.
+Ele já aparece na loja. Depois abra cada linha de "Detalhes" para escolher
+cores, medidas e o que a cliente escreve, e toque em Salvar.
+
+**Fotos**: até 8. A primeira é a capa. "Ajustar" escolhe o que aparece no
+recorte (2 × 3). Sem foto, a loja mostra a peça em 3D.
+
+**Tirar da loja por um tempo**: abra o produto e desligue "Aparece na loja".
+Para continuar aparecendo sem poder comprar, ligue "Esgotado". Só produto
+criado no painel pode ser apagado.
+
+**Ordem**: no fim da lista, "Mudar a ordem na loja". As setas andam um lugar;
+tocar no número leva direto. Salva sozinho.
+
+**Prazo, frete e descontos** e **Categorias**: também no fim da lista. Categoria
+em uso não apaga; o painel diz quais produtos usam.
+
+**Estampa nova**: Estampas → Nova estampa → arquivo de impressão, nome e
+coleção. Depois, abra o produto → Estampas e ligue "Esta peça aceita estampa".
+
+Se sair sem salvar, o painel pergunta antes.
+
+## Como funciona
+
+- `js/admin-produtos.js` desenha as duas abas; `js/admin-loja.js` desenha e lê os
+  Detalhes; os campos prontos (`campos`) ficam em `js/admin-janela.js`.
+- Salvar manda só o que mudou. Se os Detalhes mudaram, a categoria vai dentro de
+  `config`.
+- Fotos sobem ao salvar. As que já subiram não sobem de novo se a rede cair.
+- Foto de `/img/provisorias/` não aparece no editor, mas continua guardada no
+  produto (a loja também não mostra).
+- Imagem 3D: `GET /api/admin/products/:id/cena.html`, com a configuração já salva.
+- Apagar produto, estampa ou categoria pede o código do autenticador.

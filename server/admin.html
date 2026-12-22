@@ -263,71 +263,7 @@
           </section>
 
           <section class="admin-tab-panel d-none" data-tab-panel="produtos">
-            <div class="admin-section-head">
-              <h2 class="admin-section-title">Produtos</h2>
-              <div class="d-flex align-items-center gap-2 flex-wrap">
-                <button type="button" class="btn-outline-blush btn-sm-blush" id="organizarCategoriasBtn"
-                        title="Lê o título de cada produto já cadastrado e corrige a categoria de todos de uma vez">
-                  <i class="bi bi-arrow-repeat me-1"></i>Organizar categorias
-                </button>
-                <button type="button" class="btn-blush btn-sm-blush" id="addProductBtn">
-                  <i class="bi bi-plus-lg me-1"></i>Adicionar produto
-                </button>
-              </div>
-            </div>
-            <p class="admin-hint">
-              Edite nome, preço, foto, categoria e selos de destaque — a vitrine da loja
-              atualiza sozinha em poucos segundos. Arraste pelo <i class="bi bi-grip-vertical" aria-hidden="true"></i>
-              para escolher a ordem em que os produtos aparecem para as clientes: a ordem desta lista é a mesma da
-              loja. Use o <i class="bi bi-eye-slash" aria-hidden="true"></i> para tirar um produto da vitrine sem
-              apagar nada — dá pra trazer de volta quando quiser.
-            </p>
-            <form class="prazo-producao" id="prazoProducaoForm">
-              <label for="prazoProducao" class="small fw-semibold">Prazo de produção (dias úteis)</label>
-              <input type="number" class="form-control form-control-sm" id="prazoProducao" min="1" max="90" placeholder="a confirmar">
-              <button type="submit" class="btn-outline-blush btn-sm-blush">Salvar prazo</button>
-              <span class="small" id="prazoProducaoMsg" role="status" aria-live="polite"></span>
-            </form>
-            <form class="prazo-producao" id="freteGratisForm">
-              <label for="freteGratis" class="small fw-semibold">Frete grátis acima de (R$)</label>
-              <input type="number" class="form-control form-control-sm" id="freteGratis" min="1" step="1" placeholder="desligado">
-              <button type="submit" class="btn-outline-blush btn-sm-blush">Salvar</button>
-              <span class="small" id="freteGratisMsg" role="status" aria-live="polite">Em branco = sem frete grátis. Vale para a opção de envio mais barata.</span>
-            </form>
-            <form class="prazo-producao" id="regraDescontoForm">
-              <label for="regraDesconto" class="small fw-semibold">Cupom e desconto do Pix juntos</label>
-              <select class="form-select form-select-sm" id="regraDesconto" style="width:auto"></select>
-              <button type="submit" class="btn-outline-blush btn-sm-blush">Salvar</button>
-              <span class="small" id="regraDescontoMsg" role="status" aria-live="polite"></span>
-            </form>
-            <details class="prazo-producao" id="gabaritoBloco" style="display:block">
-              <summary class="small fw-semibold">Guias de impressão (corte, margem e alça)</summary>
-              <form id="gabaritoForm">
-                <p class="small mb-2 mt-2">A cliente pode ligar as guias nos produtos das categorias marcadas.</p>
-                <div class="al-linha" id="gabaritoLista"></div>
-                <button type="submit" class="btn-outline-blush btn-sm-blush">Salvar guias</button>
-                <span class="small" id="gabaritoMsg" role="status" aria-live="polite"></span>
-              </form>
-            </details>
-            <div class="small mb-2 account-msg" id="productsOrderMsg" role="status" aria-live="polite"></div>
-            <div class="admin-table-wrap">
-              <div class="table-responsive">
-                <table class="table align-middle admin-products-table mb-0">
-                  <thead>
-                    <tr>
-                      <th scope="col"><span class="visually-hidden">Ordem na vitrine</span></th>
-                      <th scope="col">Foto</th>
-                      <th scope="col">Nome</th>
-                      <th scope="col">Preço</th>
-                      <th scope="col">Categoria</th>
-                      <th scope="col">Selos</th>
-                      <th scope="col"></th>
-                    </tr>
-                  </thead>
-                  <tbody id="productsTableBody"></tbody>
-                </table>
-              </div>
-            </div>
+            <div class="novo" id="produtosTela"></div>
           </section>
 
           <section class="admin-tab-panel d-none" data-tab-panel="cupons">
@@ -419,28 +355,7 @@
           </section>
 
           <section class="admin-tab-panel d-none" data-tab-panel="estampas">
-            <h2 class="admin-section-title">Estampas</h2>
-            <p class="admin-hint">Estampa é a arte que cobre a peça toda: dá a volta na caneca, na xícara, na garrafa e no copo, e cobre a face do boton, do azulejo, da placa e da caixa. Suba o mesmo arquivo que você usa para imprimir: o site mostra na peça para a cliente e o painel devolve o arquivo original no pedido. Para ligar as estampas num produto, abra o produto em <strong>Produtos</strong> → "Estampas". Lá também dá para deixar a cliente montar a própria estampa.</p>
-            <form class="estampa-form" id="estampaForm">
-              <div class="estampa-form-linha">
-                <label class="small fw-semibold" for="estampaArquivo">Arquivo da estampa</label>
-                <input type="file" class="form-control form-control-sm" id="estampaArquivo" name="arquivo" accept="image/png,image/jpeg,image/webp,image/tiff" required>
-                <span class="small text-muted" id="estampaTamanhoIdeal">Tamanho ideal a 300 dpi: escolha os tipos de peça abaixo.</span>
-              </div>
-              <fieldset class="estampa-form-linha estampa-moldes">
-                <legend class="small fw-semibold">Serve para <span class="text-muted fw-normal">(nenhum marcado = todas as peças)</span></legend>
-                <div id="estampaMoldes" class="estampa-moldes-lista"></div>
-              </fieldset>
-              <div class="estampa-form-linha estampa-form-campos">
-                <label class="small fw-semibold">Nome <input type="text" class="form-control form-control-sm" name="nome" maxlength="60" placeholder="Ex.: Flores do cerrado" required></label>
-                <label class="small fw-semibold">Coleção <input type="text" class="form-control form-control-sm" name="colecao" maxlength="40" placeholder="Ex.: Flores" list="estampaColecoes" required></label>
-                <label class="small fw-semibold">Valor extra (R$) <input type="number" class="form-control form-control-sm" name="preco" min="0" max="500" step="0.01" value="0"></label>
-                <datalist id="estampaColecoes"></datalist>
-              </div>
-              <button type="submit" class="btn-blush btn-sm-blush"><i class="bi bi-upload me-1" aria-hidden="true"></i>Adicionar estampa</button>
-              <span class="small" id="estampaMsg" role="status" aria-live="polite"></span>
-            </form>
-            <div class="estampa-lista" id="estampaLista" aria-live="polite"></div>
+            <div class="novo" id="estampasTela"></div>
           </section>
 
           <section class="admin-tab-panel d-none" data-tab-panel="topo" data-grupo="loja" data-grupo="loja">
@@ -685,117 +600,6 @@
   </div>
 </div>
 
-<div class="modal fade" id="editProductModal" tabindex="-1" aria-labelledby="editProductModalLabel" aria-hidden="true">
-  <div class="modal-dialog modal-dialog-centered">
-    <div class="modal-content">
-      <form id="editProductForm" novalidate>
-        <div class="modal-header border-0">
-          <h5 class="modal-title font-display" id="editProductModalLabel">Editar produto</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
-        </div>
-        <div class="modal-body">
-          <input type="hidden" id="epId">
-
-                    <div class="ep-preview-wrap mb-3">
-            <span class="ep-preview-caption">Como a cliente vê na loja</span>
-            <div class="ep-mini-card">
-              <div class="ep-mini-thumb">
-                <img id="epPreview" src="" alt="Pré-visualização da foto do produto" class="d-none">
-                <span class="epPreview-placeholder" id="epPreviewPlaceholder" aria-hidden="true"><svg class="bow-icon"><use href="#bow-shape"/></svg></span>
-              </div>
-              <div class="ep-mini-body">
-                <div class="ep-mini-name" id="epPreviewName"></div>
-                <div class="ep-mini-price" id="epPreviewPrice"></div>
-              </div>
-            </div>
-          </div>
-
-                    <div class="ep-cropper d-none" id="epCropper">
-            <div class="ep-crop-head">
-              <strong class="ep-crop-title">Ajuste o recorte</strong>
-              <span class="ep-crop-hint">Arraste a foto e use o zoom até enquadrar do jeito que quiser.</span>
-            </div>
-            <div class="ep-crop-stage" id="epCropStage" tabindex="0" role="application"
-                 aria-label="Área de recorte. Arraste com o mouse ou use as setas do teclado para mover a foto.">
-              <img id="epCropImg" alt="" draggable="false">
-              <div class="ep-crop-guides" aria-hidden="true"></div>
-            </div>
-            <div class="ep-crop-zoom">
-              <i class="bi bi-zoom-out" aria-hidden="true"></i>
-              <input type="range" class="form-range" id="epCropZoom" min="1" max="3" step="0.01" value="1"
-                     aria-label="Aproximar a foto">
-              <i class="bi bi-zoom-in" aria-hidden="true"></i>
-            </div>
-            <div class="ep-crop-actions">
-              <button type="button" class="btn-outline-blush" id="epCropCancel">Cancelar</button>
-              <button type="button" class="btn-blush" id="epCropConfirm">Usar esta foto</button>
-            </div>
-          </div>
-
-          <div class="mb-3">
-            <label class="form-label small fw-semibold" for="epName">Nome</label>
-            <input type="text" class="form-control" id="epName" required minlength="2" maxlength="120">
-          </div>
-
-          <div class="mb-3">
-            <label class="form-label small fw-semibold" for="epDescription">Descrição</label>
-            <textarea class="form-control" id="epDescription" rows="3" maxlength="500"></textarea>
-            <div class="form-text">Deixe em branco para usar a descrição padrão do produto.</div>
-          </div>
-
-          <div class="mb-3">
-            <label class="form-label small fw-semibold" for="epPrice">Preço (R$)</label>
-            <input type="number" class="form-control" id="epPrice" required min="0.01" max="99999" step="0.01" inputmode="decimal">
-          </div>
-
-          <div class="mb-3">
-            <label class="form-label small fw-semibold d-block">Fotos</label>
-            <div class="photo-dropzone" id="epPhotoDropzone">
-              <div class="ep-photo-list" id="epPhotosList"></div>
-              <input type="file" class="form-control d-none" id="epPhotoFile" accept="image/jpeg,image/png,image/webp,image/gif">
-              <div class="photo-drop-row">
-                <button type="button" class="btn-outline-blush btn-sm-blush" id="epAddPhotoBtn">
-                  <i class="bi bi-plus-lg me-1"></i>Adicionar foto
-                </button>
-                <span class="photo-drop-hint"><i class="bi bi-cloud-arrow-up"></i>Arraste a foto aqui</span>
-              </div>
-              <div class="form-text">JPEG, PNG, WEBP ou GIF, até 4MB cada, até 8 fotos. A primeira da lista é a capa mostrada na loja — use as setinhas para reordenar.</div>
-              <div id="epPhotoStatus" class="small mt-1"></div>
-            </div>
-          </div>
-
-          <div class="mb-3">
-            <label class="form-label small fw-semibold" for="epCategory">Categoria</label>
-                        <div class="d-flex flex-wrap gap-2">
-              <select class="form-select" id="epCategory"></select>
-              <button type="button" class="btn-outline-blush btn-sm-blush flex-shrink-0" id="epNewCategoryBtn" title="Criar uma categoria nova">+ Nova</button>
-              <button type="button" class="btn-outline-blush btn-sm-blush flex-shrink-0" id="epManageCategoriesBtn" title="Renomear ou excluir categorias"><i class="bi bi-tags me-1"></i>Gerenciar</button>
-            </div>
-          </div>
-
-          <div class="mb-1">
-            <p class="form-label small fw-semibold d-block mb-1" id="epSelosRotulo">Selos de destaque</p>
-            <div class="d-flex flex-wrap gap-2" id="epSelos" role="group" aria-labelledby="epSelosRotulo"></div>
-          </div>
-
-          <div class="mb-1 form-check">
-            <input class="form-check-input ep-check-blush" type="checkbox" id="epSoldOut">
-            <label class="form-check-label small" for="epSoldOut">Esgotado</label>
-            <div class="form-text">O produto continua aparecendo na loja, com o selo "Esgotado", mas ninguém consegue comprar. Para tirar da vitrine de vez, use o botão de ocultar.</div>
-          </div>
-
-          <div id="epLoja" class="admin-loja"></div>
-
-          <div id="epMsg" class="small account-msg" role="alert"></div>
-        </div>
-        <div class="modal-footer border-0">
-          <button type="submit" class="btn-blush w-100" id="epSaveBtn">Salvar alterações</button>
-        </div>
-      </form>
-    </div>
-  </div>
-</div>
-
 <div class="modal fade" id="editCouponModal" tabindex="-1" aria-labelledby="editCouponModalLabel" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content">
@@ -828,99 +632,6 @@
   </div>
 </div>
 
-<div class="modal fade" id="addProductModal" tabindex="-1" aria-labelledby="addProductModalLabel" aria-hidden="true">
-  <div class="modal-dialog modal-dialog-centered">
-    <div class="modal-content">
-      <form id="addProductForm" novalidate>
-        <div class="modal-header border-0">
-          <h5 class="modal-title font-display" id="addProductModalLabel">Adicionar produto</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
-        </div>
-        <div class="modal-body">
-          <div class="mb-3">
-            <label class="form-label small fw-semibold" for="apName">Nome</label>
-            <input type="text" class="form-control" id="apName" required minlength="2" maxlength="120">
-          </div>
-
-          <div class="mb-3">
-            <label class="form-label small fw-semibold" for="apDescription">Descrição</label>
-            <textarea class="form-control" id="apDescription" rows="3" maxlength="500"></textarea>
-            <div class="form-text">Opcional — deixe em branco para usar a descrição padrão.</div>
-          </div>
-
-          <div class="mb-3">
-            <span class="form-label small fw-semibold d-block">Fotos</span>
-            <div class="photo-dropzone" id="apPhotoDropzone">
-              <div class="ep-photo-list" id="apPhotosList"></div>
-              <input type="file" id="apPhotoFile" accept="image/jpeg,image/png,image/webp" multiple hidden>
-              <div class="photo-drop-row">
-                <button type="button" class="btn-outline-blush btn-sm-blush" id="apAddPhotoBtn">
-                  <i class="bi bi-image me-1"></i>Adicionar foto
-                </button>
-                <span class="photo-drop-hint"><i class="bi bi-cloud-arrow-up"></i>Arraste a foto aqui</span>
-              </div>
-              <div class="form-text">
-                A primeira foto é a capa. As fotos são enviadas quando você criar o produto —
-                depois dá pra ajustar o recorte de cada uma.
-              </div>
-              <div class="small mt-1" id="apPhotoStatus"></div>
-            </div>
-          </div>
-
-          <div class="mb-3">
-            <label class="form-label small fw-semibold" for="apPrice">Preço (R$)</label>
-            <input type="number" class="form-control" id="apPrice" required min="0.01" max="99999" step="0.01" inputmode="decimal">
-          </div>
-
-          <p class="form-text">Peso, caixa do frete, variações e campos de personalização já vêm prontos pela categoria. Depois de criar, ajuste tudo em <strong>Editar</strong>.</p>
-
-          <div class="mb-3">
-            <label class="form-label small fw-semibold" for="apCategory">Categoria</label>
-            <div class="d-flex flex-wrap gap-2">
-              <select class="form-select" id="apCategory"></select>
-              <button type="button" class="btn-outline-blush btn-sm-blush flex-shrink-0" id="apNewCategoryBtn" title="Criar uma categoria nova">+ Nova</button>
-              <button type="button" class="btn-outline-blush btn-sm-blush flex-shrink-0" id="apManageCategoriesBtn" title="Renomear ou excluir categorias"><i class="bi bi-tags me-1"></i>Gerenciar</button>
-            </div>
-          </div>
-
-          <div class="mb-1">
-            <label class="form-label small fw-semibold d-block">Selos de destaque</label>
-            <div class="form-check form-check-inline">
-              <input class="form-check-input" type="checkbox" id="apBadgeBestseller" value="Mais pedida">
-              <label class="form-check-label" for="apBadgeBestseller">Mais pedida</label>
-            </div>
-            <div class="form-check form-check-inline">
-              <input class="form-check-input" type="checkbox" id="apBadgeNew" value="Novidade">
-              <label class="form-check-label" for="apBadgeNew">Novidade</label>
-            </div>
-          </div>
-
-          <div id="apMsg" class="small account-msg" role="alert"></div>
-        </div>
-        <div class="modal-footer border-0">
-          <button type="submit" class="btn-blush w-100" id="apSaveBtn">Criar produto</button>
-        </div>
-      </form>
-    </div>
-  </div>
-</div>
-
-<div class="modal fade" id="manageCategoriesModal" tabindex="-1" aria-labelledby="manageCategoriesModalLabel" aria-hidden="true">
-  <div class="modal-dialog modal-dialog-centered">
-    <div class="modal-content">
-      <div class="modal-header border-0">
-        <h5 class="modal-title font-display" id="manageCategoriesModalLabel">Gerenciar categorias</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
-      </div>
-      <div class="modal-body">
-        <p class="small text-ink-soft">As 5 categorias fixas do catálogo não podem ser renomeadas nem excluídas por aqui.</p>
-        <div id="manageCategoriesList" class="manage-categories-list"></div>
-        <div id="manageCategoriesMsg" class="small account-msg mt-2" role="alert"></div>
-      </div>
-    </div>
-  </div>
-</div>
-
 <div class="novo lote" id="producaoLote" hidden></div>
 <div id="papel"></div>
 
@@ -931,11 +642,11 @@
 <script src="js/auth.js" defer></script>
 <script src="js/pricing.js" defer></script>
 <script src="js/regras-produto.js" defer></script>
-<script src="js/admin-loja.js" defer></script>
 <script src="js/admin-janela.js" defer></script>
+<script src="js/admin-loja.js" defer></script>
 <script src="js/admin-producao.js" defer></script>
 <script src="js/admin-pedidos.js" defer></script>
-<script src="js/admin-estampas.js" defer></script>
+<script src="js/admin-produtos.js" defer></script>
 <script src="js/admin.js" defer></script>
 <script src="js/admin-eventos.js" defer></script>
 </body>

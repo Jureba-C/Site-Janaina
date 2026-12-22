@@ -24,6 +24,8 @@
   let fotosDoProduto = [];
   let categorias = [];
   const regras = window.ArteRegrasProduto;
+  const { escapar: esc, ic } = window.ArteJanela;
+  const { texto, numero, area: campoDeTexto, escolha, cor, liga, marca, dois, secao } = window.ArteJanela.campos;
   const LETRAS = regras.LETRAS.map(l => [l.id, l.nome]);
   const MOLDES_COM_ESTAMPA = regras.MOLDES_COM_ESTAMPA;
 
@@ -32,16 +34,11 @@
     if(!padrao) return "";
     const t = config.tamanho || {};
     const redondo = molde === "botton";
-    const dica = padrao.cilindro
-      ? "Largura é a volta impressa (de uma ponta à outra da arte) e altura é a faixa de impressão."
-      : redondo ? "Diâmetro da face do boton." : "Largura e altura da área que recebe a arte.";
-    return `
-        <p class="al-subtitulo mt-2">Área de impressão</p>
-        <div class="al-linha">
-          <label class="al-campo al-numero">${redondo ? "Diâmetro" : "Largura"} (mm) <input type="number" class="form-control form-control-sm" data-tamanho="largura" min="${regras.TAMANHO_MINIMO}" max="${regras.TAMANHO_MAXIMO}" step="0.5" value="${esc(t.largura || "")}" placeholder="${padrao.largura}"></label>
-          ${redondo ? "" : `<label class="al-campo al-numero">Altura (mm) <input type="number" class="form-control form-control-sm" data-tamanho="altura" min="${regras.TAMANHO_MINIMO}" max="${regras.TAMANHO_MAXIMO}" step="0.5" value="${esc(t.altura || "")}" placeholder="${padrao.altura}"></label>`}
-        </div>
-        <p class="form-text">${dica} É a medida que vai para o arquivo de produção e para o tamanho real das estampas. Em branco = ${redondo ? `${padrao.largura} mm` : `${padrao.largura} × ${padrao.altura} mm`}. Variação com medida no nome (ex.: "20×20 cm") vale mais que este campo.</p>`;
+    const limites = `min="${regras.TAMANHO_MINIMO}" max="${regras.TAMANHO_MAXIMO}" step="0.5"`;
+    const ajuda = padrao.cilindro ? "Largura é a volta da peça que recebe a arte." : redondo ? "Diâmetro da face do boton." : "Só a parte que recebe a arte.";
+    const largura = numero(redondo ? "Diâmetro (mm)" : "Largura (mm)", `data-tamanho="largura" ${limites} placeholder="${padrao.largura}"`, t.largura || "");
+    return `${redondo ? largura : dois(largura, numero("Altura (mm)", `data-tamanho="altura" ${limites} placeholder="${padrao.altura}"`, t.altura || ""))}
+      <p class="ajuda">${ajuda} É a medida do arquivo que você imprime. Vazio vale ${redondo ? padrao.largura : `${padrao.largura} × ${padrao.altura}`} mm. Se a variação tiver medida no nome, como "20×20 cm", vale a dela.</p>`;
   }
 
   function lerTamanho(molde){
@@ -56,82 +53,57 @@
   function blocoDeEstampas(){
     const e = config.estampas || { ativa: false, ids: [], obrigatoria: false };
     const propria = e.propria || { padrao: false, imagem: false, preco: 0 };
-    const todas = window.ArteAdminEstampas ? window.ArteAdminEstampas.lista() : [];
+    const todas = window.ArteAdminProdutos.estampas();
     const marcadas = new Set(e.ids || []);
     const lista = todas.length
-      ? `<div class="al-estampas">${todas.map(x => `
-          <label class="al-estampa${x.ativa ? "" : " is-oculta"}">
-            <input type="checkbox" data-estampa="${esc(x.id)}"${marcadas.has(x.id) ? " checked" : ""}>
-            <img src="${esc(x.miniatura)}" alt="" width="90" height="60" loading="lazy">
-            <span>${esc(x.nome)}<small>${esc(x.colecao)}${x.ativa ? "" : " · oculta"}</small></span>
-          </label>`).join("")}</div>`
-      : `<p class="form-text">Nenhuma estampa cadastrada. Suba na aba Estampas do painel.</p>`;
-    return `
-        <label class="al-check"><input type="checkbox" data-campo="estampas-ativa"${e.ativa ? " checked" : ""}> esta peça aceita estampa (da loja ou criada pela cliente)</label>
-        <label class="al-check"><input type="checkbox" data-campo="estampas-obrigatoria"${e.obrigatoria ? " checked" : ""}> toda peça sai com estampa (sem a opção "sem estampa")</label>
-        <p class="form-text">Marque quais estampas este produto oferece. Nenhuma marcada = todas as estampas da loja, inclusive as que você subir depois.</p>
-        ${lista}
-        <p class="al-subtitulo mt-2">Estampa criada pela cliente</p>
-        <div class="al-linha">
-          <label class="al-check"><input type="checkbox" data-campo="propria-padrao"${propria.padrao ? " checked" : ""}> pode montar um padrão (desenho ou foto dela repetidos, cores e tamanho)</label>
-          <label class="al-check"><input type="checkbox" data-campo="propria-imagem"${propria.imagem ? " checked" : ""}> pode enviar uma imagem inteira</label>
-          <label class="al-campo al-numero">Valor extra (R$) <input type="number" class="form-control form-control-sm" data-campo="propria-preco" min="0" max="500" step="0.01" value="${esc(propria.preco || 0)}"></label>
-        </div>`;
+      ? `<p class="ajuda">Marque as que este produto oferece. Nenhuma marcada vale todas, até as que você colocar depois.</p>
+        <div class="tecidos">${todas.map(x => `<label class="tecido${x.ativa ? "" : " fora"}"><img src="${esc(x.miniatura)}" alt="" loading="lazy"><span><input type="checkbox" data-estampa="${esc(x.id)}"${marcadas.has(x.id) ? " checked" : ""}>${esc(x.nome)}${x.ativa ? "" : " (escondida)"}</span></label>`).join("")}</div>`
+      : `<p class="ajuda">Você ainda não tem estampas. Coloque a primeira na aba Estampas.</p>`;
+    return `${liga("Esta peça aceita estampa", 'data-campo="estampas-ativa"', e.ativa)}
+      ${liga("Sempre sai com estampa", 'data-campo="estampas-obrigatoria"', e.obrigatoria, "A cliente não pode escolher sem estampa")}
+      ${lista}
+      <h3 class="mini-titulo">Estampa criada pela cliente</h3>
+      ${liga("Montar um padrão", 'data-campo="propria-padrao"', propria.padrao, "Desenho ou foto dela repetidos na peça")}
+      ${liga("Mandar uma imagem inteira", 'data-campo="propria-imagem"', propria.imagem)}
+      ${numero("Valor extra (R$)", 'data-campo="propria-preco" min="0" max="500" step="0.01"', propria.preco || 0)}`;
   }
 
-  function renderEstampas(){
-    const alvo = raiz && raiz.querySelector("[data-bloco-estampas]");
-    if(alvo) alvo.innerHTML = blocoDeEstampas();
-  }
-
-  function esc(valor){
-    return String(valor == null ? "" : valor).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
-  }
-
-  function opcoesDe(lista, atual){
-    return lista.map(([valor, rotulo]) => `<option value="${esc(valor)}"${valor === atual ? " selected" : ""}>${esc(rotulo)}</option>`).join("");
-  }
-
-  function idUnico(prefixo){
-    return `${prefixo}-${Math.random().toString(36).slice(2, 8)}`;
-  }
+  const tirar = (acao, nome) => `<button type="button" class="seta" data-acao="${acao}" aria-label="Tirar ${nome}">${ic("bi-x-lg")}</button>`;
+  const incluir = (acao, texto, extra = "") => `<button type="button" class="leve" data-acao="${acao}"${extra}>${ic("bi-plus-lg")}${texto}</button>`;
 
   function linhaDeOpcao(opcao, comCor){
     return `
-      <div class="al-opcao" data-opcao data-id="${esc(opcao.id || "")}">
-        <input class="form-control form-control-sm" data-campo="nome" value="${esc(opcao.nome)}" placeholder="Nome (ex.: Rosa)" aria-label="Nome da opção" maxlength="60">
-        ${comCor ? `<input type="color" class="form-control form-control-color" data-campo="hex" value="${esc(opcao.hex || "#FFFFFF")}" aria-label="Cor da opção">` : ""}
-        <input type="number" class="form-control form-control-sm al-preco" data-campo="preco" value="${esc(opcao.preco || 0)}" step="0.01" aria-label="Diferença de preço em reais">
-        <label class="al-esgotado"><input type="checkbox" data-campo="esgotado"${opcao.esgotado ? " checked" : ""}> esgotado</label>
-        <button type="button" class="btn btn-link btn-sm text-danger" data-acao="tirar-opcao" aria-label="Tirar esta opção">tirar</button>
+      <div class="opcao" data-opcao data-id="${esc(opcao.id || "")}">
+        ${comCor ? `<input type="color" data-campo="hex" value="${esc(opcao.hex || "#FFFFFF")}" aria-label="Cor">` : ""}
+        <input type="text" data-campo="nome" value="${esc(opcao.nome)}" placeholder="Nome, como Rosa" aria-label="Nome da opção" maxlength="60">
+        ${tirar("tirar-opcao", opcao.nome || "opção")}
+        <div class="opcao-pe"><label>Soma R$ <input type="number" inputmode="decimal" data-campo="preco" value="${esc(opcao.preco || 0)}" step="0.01"></label>${marca("Esgotado", 'data-campo="esgotado"', opcao.esgotado)}</div>
       </div>`;
   }
 
   function blocoDeGrupo(grupo){
     const comCor = grupo.previa === "alca" || grupo.previa === "peca" || grupo.opcoes.some(o => o.hex);
     return `
-      <fieldset class="al-grupo" data-grupo data-id="${esc(grupo.id)}">
-        <legend class="visually-hidden">Variação</legend>
-        <div class="al-linha">
-          <input class="form-control form-control-sm" data-campo="nome-grupo" value="${esc(grupo.nome)}" placeholder="Nome da escolha (ex.: Cor da alça)" aria-label="Nome da variação" maxlength="60">
-          <select class="form-select form-select-sm" data-campo="previa" aria-label="O que muda na prévia">${opcoesDe(PREVIAS, grupo.previa || "")}</select>
-          <button type="button" class="btn btn-link btn-sm text-danger" data-acao="tirar-grupo">tirar variação</button>
-        </div>
-        <div class="al-opcoes">${grupo.opcoes.map(o => linhaDeOpcao(o, comCor)).join("")}</div>
-        <button type="button" class="btn-outline-blush btn-sm-blush" data-acao="mais-opcao">+ opção</button>
+      <fieldset class="grupo-de-opcoes" data-grupo data-id="${esc(grupo.id)}">
+        ${texto("O que a cliente escolhe", 'data-campo="nome-grupo" placeholder="Cor da alça" maxlength="60"', grupo.nome)}
+        ${escolha("Na imagem da peça", 'data-campo="previa"', PREVIAS, grupo.previa || "")}
+        <div class="opcoes" data-opcoes>${grupo.opcoes.map(o => linhaDeOpcao(o, comCor)).join("")}</div>
+        <div class="junto esq">${incluir("mais-opcao", "Nova opção")}<button type="button" class="leve" data-acao="tirar-grupo">Tirar esta escolha</button></div>
       </fieldset>`;
   }
 
   function linhaDeCombinacao(c){
     const adicionais = config.adicionais.filter(a => a.id);
     return `
-      <div class="al-linha" data-combinacao>
-        ${config.variacoes.filter(g => g.id).map(g => `<label class="al-campo">${esc(g.nome)} <select class="form-select form-select-sm" data-comb-grupo="${esc(g.id)}">${opcoesDe([["", "Qualquer"], ...g.opcoes.filter(o => o.id).map(o => [o.id, o.nome])], c.variacoes[g.id] || "")}</select></label>`).join("")}
-        ${adicionais.map(a => `<label class="al-check"><input type="checkbox" data-comb-adicional="${esc(a.id)}"${c.adicionais.includes(a.id) ? " checked" : ""}> com ${esc(a.nome)}</label>`).join("")}
-        <label class="al-campo">Situação <select class="form-select form-select-sm" data-comb-situacao>${opcoesDe([["esgotado", "Esgotado"], ["pausado", "Pausado"]], c.situacao)}</select></label>
-        <button type="button" class="btn btn-link btn-sm text-danger" data-acao="tirar-combinacao">tirar</button>
+      <div class="grupo-de-opcoes" data-combinacao>
+        ${config.variacoes.filter(g => g.id).map(g => escolha(esc(g.nome), `data-comb-grupo="${esc(g.id)}"`, [["", "Qualquer"], ...g.opcoes.filter(o => o.id).map(o => [o.id, o.nome])], c.variacoes[g.id] || "")).join("")}
+        ${adicionais.map(a => marca(`Com ${esc(a.nome)}`, `data-comb-adicional="${esc(a.id)}"`, c.adicionais.includes(a.id))).join("")}
+        ${escolha("Situação", "data-comb-situacao", [["esgotado", "Esgotado"], ["pausado", "Pausado"]], c.situacao)}
+        <button type="button" class="leve" data-acao="tirar-combinacao">Tirar esta combinação</button>
       </div>`;
   }
+
+  const linhaDeFaixa = (min, preco) => `<div class="faixa" data-faixa>${numero("A partir de", 'data-faixa-min min="2" step="1"', min)}${numero("R$ cada", 'data-faixa-preco min="0" step="0.01"', preco)}${tirar("tirar-faixa", "faixa")}</div>`;
 
   function lerCombinacoes(){
     return [...raiz.querySelectorAll("[data-combinacao]")].map(linha => ({
@@ -141,118 +113,92 @@
     }));
   }
 
-  function render(){
+  const listar = (itens, vazio) => {
+    const lista = itens.filter(Boolean).join(", ");
+    return lista ? esc(lista[0].toUpperCase() + lista.slice(1)) : vazio;
+  };
+
+  function resumos(){
+    const p = config.personalizacao || {};
+    const padrao = regras.MEDIDAS_DO_MOLDE[config.molde];
+    const t = config.tamanho || padrao;
+    const { largura, altura, comprimento } = config.caixa;
+    const decimal = n => String(n).replace(".", ",");
+    return {
+      cores: listar(config.variacoes.map(g => `${g.opcoes.length} em ${g.nome}`), "Sem escolhas"),
+      adicionais: listar([...config.adicionais.map(a => a.nome), config.faixas.length && `desconto a partir de ${config.faixas[0].min}`], "Nenhum"),
+      escreve: p.ativa ? listar([...CAMPOS.filter(c => p.campos?.[c[0]]?.ativo).map(c => c[1]), p.fotos?.max && `até ${p.fotos.max} ${p.fotos.max === 1 ? "foto" : "fotos"}`], "Personalização ligada") : "Sem personalização",
+      impressao: t ? `${decimal(t.largura)} × ${decimal(t.altura)} mm` : "Tipo da peça e medidas",
+      estampas: config.estampas?.ativa ? (config.estampas.ids?.length ? `${config.estampas.ids.length} ligadas` : "Todas ligadas") : "Desligadas",
+      caixa: `${decimal(config.peso)} kg, ${decimal(largura)} × ${decimal(altura)} × ${decimal(comprimento)} cm`,
+      onde: listar(categorias.filter(c => config.categorias.includes(c.slug)).map(c => c.label), "Nenhuma categoria"),
+    };
+  }
+
+  const caixaDeCategoria = c => marca(esc(c.label), `data-categoria="${esc(c.slug)}"`, config.categorias.includes(c.slug));
+
+  function render(selos){
     const p = config.personalizacao || {};
     const campos = p.campos || {};
-    const id = idUnico("al");
-    const tipos = categorias.filter(c => c.grupo !== "ocasiao");
-    const ocasioes = categorias.filter(c => c.grupo === "ocasiao");
-    const marcada = (slug) => config.categorias.includes(slug) ? " checked" : "";
+    const area = config.moldeFoto?.area || { x: 0.25, y: 0.25, w: 0.5, h: 0.4 };
+    const r = resumos();
     raiz.innerHTML = `
-      <details class="al-secao" open>
-        <summary>Onde aparece na loja</summary>
-        <p class="form-text mt-0">A categoria principal fica acima. Marque também os tipos e ocasiões em que este produto deve aparecer.</p>
-        <div class="al-colunas">
-          <div><p class="al-subtitulo">Tipo</p>${tipos.map(c => `<label class="al-check"><input type="checkbox" data-categoria="${esc(c.slug)}"${marcada(c.slug)}> ${esc(c.label)}</label>`).join("")}</div>
-          <div><p class="al-subtitulo">Ocasião</p>${ocasioes.map(c => `<label class="al-check"><input type="checkbox" data-categoria="${esc(c.slug)}"${marcada(c.slug)}> ${esc(c.label)}</label>`).join("")}</div>
-        </div>
-        <div class="al-linha">
-          <label class="al-campo">Medida <input class="form-control form-control-sm" data-campo="medida" value="${esc(config.medida)}" placeholder="325 ml" maxlength="40"></label>
-          <label class="al-campo">Código <input class="form-control form-control-sm" data-campo="codigo" value="${esc(config.codigo)}" placeholder="CAN-BRA-325" maxlength="30"></label>
-          <label class="al-campo">Aviso
-            <select class="form-select form-select-sm" data-campo="aviso">${opcoesDe([["", "Nenhum"], ["ultimas", "Últimas unidades"], ["consultar", "Consultar disponibilidade"]], config.aviso || "")}</select>
-          </label>
-        </div>
-        <label class="al-campo al-largo">Cuidados com a peça <textarea class="form-control form-control-sm" data-campo="cuidados" rows="2" maxlength="600">${esc(config.cuidados)}</textarea></label>
-      </details>
-
-      <details class="al-secao">
-        <summary>Prévia da arte</summary>
-        <div class="al-linha">
-          <label class="al-campo">Tipo de peça <select class="form-select form-select-sm" data-campo="molde">${opcoesDe(MOLDES, config.molde)}</select></label>
-          <label class="al-campo">Cor da peça <input type="color" class="form-control form-control-color" data-campo="corPeca" value="${esc(config.corPeca || "#FFFFFF")}"></label>
-          <label class="al-campo">Cor da alça <input type="color" class="form-control form-control-color" data-campo="corAlca" value="${esc(config.corAlca || config.corPeca || "#FFFFFF")}"></label>
-          <label class="al-check"><input type="checkbox" data-campo="magica"${config.magica ? " checked" : ""}> caneca mágica (arte aparece com o calor)</label>
-        </div>
-        <div data-bloco-tamanho>${blocoDeTamanho(config.molde)}</div>
-        <div class="al-linha" ${config.molde === "copo" ? "" : "hidden"} data-so-copo>
-          <label class="al-campo">Formato <select class="form-select form-select-sm" data-campo="formato">${opcoesDe(FORMATOS_DO_COPO, config.formato || "")}</select></label>
-        </div>
-        <div data-so-foto ${config.molde === "foto" ? "" : "hidden"}>
-          <p class="form-text">Escolha uma das fotos do produto e marque, em porcentagem, o retângulo onde a arte entra.</p>
-          <div class="al-linha">
-            <label class="al-campo">Foto base <select class="form-select form-select-sm" data-campo="moldeFoto">${fotosDoProduto.length ? fotosDoProduto.map((f, i) => `<option value="${esc(f)}"${config.moldeFoto && config.moldeFoto.foto === f ? " selected" : ""}>Foto ${i + 1}</option>`).join("") : `<option value="">Envie uma foto do produto primeiro</option>`}</select></label>
-            ${["x", "y", "w", "h"].map(k => `<label class="al-campo al-numero">${({ x: "Esquerda %", y: "Topo %", w: "Largura %", h: "Altura %" })[k]} <input type="number" class="form-control form-control-sm" data-area="${k}" min="0" max="100" step="1" value="${Math.round(((config.moldeFoto && config.moldeFoto.area) || { x: 0.25, y: 0.25, w: 0.5, h: 0.4 })[k] * 100)}"></label>`).join("")}
-            <label class="al-check"><input type="checkbox" data-area="curva"${config.moldeFoto && config.moldeFoto.area && config.moldeFoto.area.curva ? " checked" : ""}> peça curva</label>
-          </div>
-          <div class="al-molde-previa" data-molde-previa></div>
-        </div>
-      </details>
-
-      <details class="al-secao">
-        <summary>Variações (cor, tamanho, modelo) e preço</summary>
-        <p class="form-text mt-0">O preço de cada opção é somado ao preço do produto (use negativo para descontar). Quem escolhe uma opção esgotada não consegue comprar.</p>
+      ${secao("cores", "Cores, tamanhos e preços", r.cores, `
+        <p class="ajuda">O valor de cada opção soma no preço do produto. Use menos, como -5, para descontar.</p>
         <div data-grupos>${config.variacoes.map(blocoDeGrupo).join("")}</div>
-        <button type="button" class="btn-outline-blush btn-sm-blush" data-acao="mais-grupo">+ variação</button>
-        <p class="al-subtitulo mt-3">Adicionais (caixinhas de marcar)</p>
-        <div data-adicionais>${config.adicionais.map(a => linhaDeOpcao(a, false)).join("")}</div>
-        <button type="button" class="btn-outline-blush btn-sm-blush" data-acao="mais-adicional">+ adicional</button>
-        <p class="al-subtitulo mt-3">Combinações sem estoque</p>
-        <p class="form-text mt-0">Para parar só um encontro de opções, como a caneca rosa com tampa de bambu, e continuar vendendo o resto. Opção criada agora aparece aqui depois de salvar o produto.</p>
+        ${incluir("mais-grupo", "Nova escolha")}
+        <h3 class="mini-titulo">Combinação sem estoque</h3>
+        <p class="ajuda">Para parar só um encontro, como caneca rosa com tampa de bambu, e vender o resto. Opção nova aparece aqui depois de salvar.</p>
         <div data-combinacoes>${(config.combinacoes || []).map(linhaDeCombinacao).join("")}</div>
-        <button type="button" class="btn-outline-blush btn-sm-blush" data-acao="mais-combinacao"${config.variacoes.length || config.adicionais.length ? "" : " disabled"}>+ combinação parada</button>
-        <p class="al-subtitulo mt-3">Preço por quantidade</p>
-        <div class="al-linha">
-          <label class="al-campo al-numero">Pedido mínimo <input type="number" class="form-control form-control-sm" data-campo="qtdMinima" min="1" max="100" value="${esc(config.qtdMinima || 1)}"></label>
-        </div>
-        <div data-faixas>${config.faixas.map(f => `<div class="al-linha" data-faixa><label class="al-campo al-numero">A partir de <input type="number" class="form-control form-control-sm" data-faixa-min min="2" value="${esc(f.min)}"></label><label class="al-campo al-numero">R$ cada <input type="number" class="form-control form-control-sm" data-faixa-preco step="0.01" value="${esc(f.preco)}"></label><button type="button" class="btn btn-link btn-sm text-danger" data-acao="tirar-faixa">tirar</button></div>`).join("")}</div>
-        <button type="button" class="btn-outline-blush btn-sm-blush" data-acao="mais-faixa">+ faixa de quantidade</button>
-      </details>
-
-      <details class="al-secao">
-        <summary>Personalização</summary>
-        <label class="al-check"><input type="checkbox" data-campo="pers-ativa"${p.ativa ? " checked" : ""}> A cliente personaliza esta peça</label>
-        <div class="al-tabela">
-          ${CAMPOS.map(([idCampo, rotulo, padrao, maximo]) => {
-            const c = campos[idCampo] || {};
-            return `<div class="al-linha" data-campo-pers="${idCampo}">
-              <label class="al-check"><input type="checkbox" data-pers="ativo"${c.ativo ? " checked" : ""}> ${rotulo}</label>
-              <label class="al-campo">Texto do campo <input class="form-control form-control-sm" data-pers="rotulo" value="${esc(c.rotulo || rotulo)}" maxlength="40"></label>
-              <label class="al-campo al-numero">Limite <input type="number" class="form-control form-control-sm" data-pers="limite" min="1" max="${maximo}" value="${esc(c.limite || padrao)}"></label>
-              <label class="al-check"><input type="checkbox" data-pers="obrigatorio"${c.obrigatorio ? " checked" : ""}> obrigatório</label>
-            </div>`;
-          }).join("")}
-        </div>
-        <p class="al-subtitulo">Estilos de letra</p>
-        <div class="al-linha">${LETRAS.map(([v, r]) => `<label class="al-check"><input type="checkbox" data-letra="${v}"${(p.letras || []).includes(v) ? " checked" : ""}> ${r}</label>`).join("")}</div>
-        <p class="al-subtitulo">Cores do texto</p>
-        <p class="form-text mt-0">A loja só mostra as que dão boa leitura na cor da peça escolhida.</p>
-        <div class="al-linha">${regras.CORES_DO_TEXTO.map(c => `<label class="al-check"><input type="checkbox" data-cor-texto="${esc(c.id)}"${!p.coresTexto || p.coresTexto.includes(c.id) ? " checked" : ""}> ${esc(c.nome)}</label>`).join("")}</div>
-        <p class="al-subtitulo">Artes prontas</p>
-        <div class="al-linha">${ARTES.map(([v, r]) => `<label class="al-check"><input type="checkbox" data-arte="${v}"${(p.artes || []).includes(v) ? " checked" : ""}> ${r}</label>`).join("")}</div>
-        <div class="al-linha">
-          <label class="al-campo al-numero">Fotos: mínimo <input type="number" class="form-control form-control-sm" data-campo="fotos-min" min="0" max="8" value="${esc((p.fotos && p.fotos.min) || 0)}"></label>
-          <label class="al-campo al-numero">máximo <input type="number" class="form-control form-control-sm" data-campo="fotos-max" min="0" max="8" value="${esc((p.fotos && p.fotos.max) || 0)}"></label>
-          <label class="al-campo">Formato da foto <select class="form-select form-select-sm" data-campo="fotos-formato">${opcoesDe([["circulo", "Círculo"], ["quadrado", "Quadrado"]], (p.fotos && p.fotos.formato) || "circulo")}</select></label>
-          <label class="al-check"><input type="checkbox" data-campo="verso"${p.verso ? " checked" : ""}> tem verso (frase do outro lado)</label>
-        </div>
-      </details>
-
-      <details class="al-secao"${config.estampas && config.estampas.ativa ? " open" : ""}>
-        <summary>Estampas</summary>
-        <div data-bloco-estampas>${blocoDeEstampas()}</div>
-      </details>
-
-      <details class="al-secao">
-        <summary>Frete: peso e caixa</summary>
-        <div class="al-linha">
-          <label class="al-campo al-numero">Peso (kg) <input type="number" class="form-control form-control-sm" data-campo="peso" min="0.01" max="30" step="0.01" value="${esc(config.peso)}"></label>
-          <label class="al-campo al-numero">Largura (cm) <input type="number" class="form-control form-control-sm" data-caixa="largura" min="1" max="100" step="0.5" value="${esc(config.caixa.largura)}"></label>
-          <label class="al-campo al-numero">Altura (cm) <input type="number" class="form-control form-control-sm" data-caixa="altura" min="1" max="100" step="0.5" value="${esc(config.caixa.altura)}"></label>
-          <label class="al-campo al-numero">Comprimento (cm) <input type="number" class="form-control form-control-sm" data-caixa="comprimento" min="1" max="100" step="0.5" value="${esc(config.caixa.comprimento)}"></label>
-        </div>
-        <p class="form-text">Peso e medidas de uma unidade já embalada. O site junta várias peças numa caixa só para cotar no Melhor Envio.</p>
-      </details>`;
+        ${incluir("mais-combinacao", "Parar uma combinação", config.variacoes.length || config.adicionais.length ? "" : " disabled")}`)}
+      ${secao("adicionais", "Adicionais e quantidade", r.adicionais, `
+        <div class="opcoes" data-adicionais>${config.adicionais.map(a => linhaDeOpcao(a, false)).join("")}</div>
+        ${incluir("mais-adicional", "Novo adicional")}
+        <h3 class="mini-titulo">Preço por quantidade</h3>
+        <div data-faixas>${config.faixas.map(f => linhaDeFaixa(f.min, f.preco)).join("")}</div>
+        ${incluir("mais-faixa", "Novo preço por quantidade")}
+        ${numero("Pedido mínimo", 'data-campo="qtdMinima" min="1" max="100" step="1"', config.qtdMinima || 1)}`)}
+      ${secao("escreve", "O que a cliente escreve", r.escreve, `
+        ${liga("A cliente personaliza esta peça", 'data-campo="pers-ativa"', p.ativa)}
+        ${CAMPOS.map(([idCampo, rotulo, padrao, maximo]) => {
+          const c = campos[idCampo] || {};
+          return `<div class="escrito" data-campo-pers="${idCampo}">${liga(rotulo, 'data-pers="ativo"', c.ativo)}
+            <div class="so-ligado">${dois(texto("Como aparece", 'data-pers="rotulo" maxlength="40"', c.rotulo || rotulo), numero("Limite de letras", `data-pers="limite" min="1" max="${maximo}" step="1"`, c.limite || padrao))}${marca("Precisa preencher", 'data-pers="obrigatorio"', c.obrigatorio)}</div></div>`;
+        }).join("")}
+        ${liga("Tem frase do outro lado", 'data-campo="verso"', p.verso)}
+        <h3 class="mini-titulo">Fotos</h3>
+        ${dois(numero("Mínimo", 'data-campo="fotos-min" min="0" max="8" step="1"', p.fotos?.min || 0), numero("Máximo", 'data-campo="fotos-max" min="0" max="8" step="1"', p.fotos?.max || 0))}
+        ${escolha("Formato da foto", 'data-campo="fotos-formato"', [["circulo", "Círculo"], ["quadrado", "Quadrado"]], p.fotos?.formato || "circulo")}
+        <h3 class="mini-titulo">Artes prontas</h3><div class="caixinhas">${ARTES.map(([v, t]) => marca(t, `data-arte="${v}"`, (p.artes || []).includes(v))).join("")}</div>
+        <h3 class="mini-titulo">Letras</h3><div class="caixinhas">${LETRAS.map(([v, t]) => marca(t, `data-letra="${v}"`, (p.letras || []).includes(v))).join("")}</div>
+        <h3 class="mini-titulo">Cores do texto</h3><p class="ajuda">A loja só mostra as que dão para ler na cor da peça.</p>
+        <div class="caixinhas">${regras.CORES_DO_TEXTO.map(c => marca(esc(c.nome), `data-cor-texto="${esc(c.id)}"`, !p.coresTexto || p.coresTexto.includes(c.id))).join("")}</div>`)}
+      ${secao("impressao", "Impressão", r.impressao, `
+        ${escolha("Tipo de peça", 'data-campo="molde"', MOLDES, config.molde)}
+        <div data-so-copo${config.molde === "copo" ? "" : " hidden"}>${escolha("Formato do copo", 'data-campo="formato"', FORMATOS_DO_COPO, config.formato || "")}</div>
+        <div data-bloco-tamanho>${blocoDeTamanho(config.molde)}</div>
+        ${dois(cor("Cor da peça", 'data-campo="corPeca"', config.corPeca || "#FFFFFF"), cor("Cor da alça", 'data-campo="corAlca"', config.corAlca || config.corPeca || "#FFFFFF"))}
+        ${liga("Caneca mágica", 'data-campo="magica"', config.magica, "A arte aparece com o calor")}
+        <div data-so-foto${config.molde === "foto" ? "" : " hidden"}>
+          <p class="ajuda">Escolha a foto e ajuste o retângulo onde a arte entra.</p>
+          ${escolha("Foto", 'data-campo="moldeFoto"', fotosDoProduto.length ? fotosDoProduto.map((f, i) => [f, `Foto ${i + 1}`]) : [["", "Coloque uma foto e salve primeiro"]], config.moldeFoto?.foto || fotosDoProduto[0] || "")}
+          <div data-molde-previa></div>
+          ${dois(...[["x", "Esquerda (%)"], ["y", "Topo (%)"], ["w", "Largura (%)"], ["h", "Altura (%)"]].map(([k, t]) => numero(t, `data-area="${k}" min="0" max="100" step="1"`, Math.round(area[k] * 100))))}
+          ${marca("Peça curva", 'data-area="curva"', area.curva)}
+        </div>`)}
+      ${secao("estampas", "Estampas", r.estampas, `<div data-bloco-estampas>${blocoDeEstampas()}</div>`)}
+      ${secao("caixa", "Peso e caixa", r.caixa, `
+        <p class="ajuda">De uma peça já embalada. É com isso que o frete é calculado.</p>
+        ${dois(numero("Peso (kg)", 'data-campo="peso" min="0.01" max="30" step="0.01"', config.peso), ...[["largura", "Largura (cm)"], ["altura", "Altura (cm)"], ["comprimento", "Comprimento (cm)"]].map(([k, t]) => numero(t, `data-caixa="${k}" min="1" max="100" step="0.5"`, config.caixa[k])))}`)}
+      ${secao("onde", "Onde aparece na loja", r.onde, `
+        <h3 class="mini-titulo">Tipo</h3><div class="caixinhas" data-categorias="tipo">${categorias.filter(c => c.grupo !== "ocasiao").map(caixaDeCategoria).join("")}</div>
+        <h3 class="mini-titulo">Ocasião</h3><div class="caixinhas" data-categorias="ocasiao">${categorias.filter(c => c.grupo === "ocasiao").map(caixaDeCategoria).join("")}</div>
+        <button type="button" class="leve" data-a="novacategoria">${ic("bi-plus-lg")}Nova categoria</button>`)}
+      ${secao("outras", "Outras informações", "Selos, código, medida e cuidados", `
+        ${selos}
+        ${dois(texto("Medida", 'data-campo="medida" placeholder="325 ml" maxlength="40"', config.medida), texto("Código", 'data-campo="codigo" placeholder="CAN-BRA-325" maxlength="30"', config.codigo))}
+        ${escolha("Aviso na loja", 'data-campo="aviso"', [["", "Nenhum"], ["ultimas", "Últimas unidades"], ["consultar", "Consultar disponibilidade"]], config.aviso || "")}
+        ${campoDeTexto("Cuidados com a peça", 'data-campo="cuidados" maxlength="600"', config.cuidados)}`)}`;
     renderMoldeFoto();
   }
 
@@ -262,7 +208,7 @@
     const foto = raiz.querySelector("[data-campo=moldeFoto]")?.value;
     if(!foto){ alvo.innerHTML = ""; return; }
     const v = (k) => Number(raiz.querySelector(`[data-area=${k}]`).value) || 0;
-    alvo.innerHTML = `<div class="al-molde-foto"><img src="${esc(foto)}" alt=""><span style="left:${v("x")}%;top:${v("y")}%;width:${v("w")}%;height:${v("h")}%"></span></div>`;
+    alvo.innerHTML = `<div class="molde-foto"><img src="${esc(foto)}" alt=""><span style="left:${v("x")}%;top:${v("y")}%;width:${v("w")}%;height:${v("h")}%"></span></div>`;
   }
 
   function ler(principal){
@@ -331,7 +277,7 @@
       estampas: {
         ativa: valor("[data-campo=estampas-ativa]").checked && MOLDES_COM_ESTAMPA.includes(molde),
         obrigatoria: valor("[data-campo=estampas-obrigatoria]").checked,
-        ids: [...raiz.querySelectorAll("[data-estampa]")].filter(c => c.checked).map(c => c.dataset.estampa),
+        ids: raiz.querySelector("[data-estampa]") ? [...raiz.querySelectorAll("[data-estampa]")].filter(c => c.checked).map(c => c.dataset.estampa) : config.estampas?.ids || [],
         propria: {
           padrao: valor("[data-campo=propria-padrao]").checked,
           imagem: valor("[data-campo=propria-imagem]").checked,
@@ -360,11 +306,11 @@
       if(acao === "mais-opcao"){
         const grupo = e.target.closest("[data-grupo]");
         const comCor = ["alca", "peca"].includes(grupo.querySelector("[data-campo=previa]").value);
-        grupo.querySelector(".al-opcoes").insertAdjacentHTML("beforeend", linhaDeOpcao({ nome: "", preco: 0 }, comCor));
+        grupo.querySelector("[data-opcoes]").insertAdjacentHTML("beforeend", linhaDeOpcao({ nome: "", preco: 0 }, comCor));
       }
       if(acao === "mais-grupo") raiz.querySelector("[data-grupos]").insertAdjacentHTML("beforeend", blocoDeGrupo({ id: "", nome: "", previa: null, opcoes: [{ nome: "", preco: 0 }] }));
       if(acao === "mais-adicional") raiz.querySelector("[data-adicionais]").insertAdjacentHTML("beforeend", linhaDeOpcao({ nome: "", preco: 0 }, false));
-      if(acao === "mais-faixa") raiz.querySelector("[data-faixas]").insertAdjacentHTML("beforeend", `<div class="al-linha" data-faixa><label class="al-campo al-numero">A partir de <input type="number" class="form-control form-control-sm" data-faixa-min min="2" value="11"></label><label class="al-campo al-numero">R$ cada <input type="number" class="form-control form-control-sm" data-faixa-preco step="0.01" value=""></label><button type="button" class="btn btn-link btn-sm text-danger" data-acao="tirar-faixa">tirar</button></div>`);
+      if(acao === "mais-faixa") raiz.querySelector("[data-faixas]").insertAdjacentHTML("beforeend", linhaDeFaixa(11, ""));
     });
     raiz.addEventListener("change", (e) => {
       if(e.target.matches("[data-campo=molde]")){
@@ -399,7 +345,6 @@
   }
 
   function problemas(){
-    if(!raiz) return [];
     const lista = [];
     const conferir = (linhas, onde) => {
       const vistos = new Set();
@@ -429,16 +374,19 @@
   }
 
   window.ArteAdminLoja = {
-    abrir(produto, listaDeCategorias, elemento){
+    abrir(produto, listaDeCategorias, elemento, selos){
       raiz = elemento;
-      config = JSON.parse(JSON.stringify(produto.config || {}));
-      fotosDoProduto = Array.isArray(produto.photos) ? produto.photos : [];
-      categorias = Array.isArray(listaDeCategorias) ? listaDeCategorias : [];
-      if(!raiz.dataset.ligado){ ligar(); raiz.dataset.ligado = "1"; }
-      render();
-      if(window.ArteAdminEstampas && !window.ArteAdminEstampas.lista().length) window.ArteAdminEstampas.carregar().then(renderEstampas).catch(() => {});
+      config = JSON.parse(JSON.stringify(produto.config));
+      fotosDoProduto = produto.photos;
+      categorias = listaDeCategorias;
+      ligar();
+      render(selos);
     },
     ler,
     problemas,
+    novaCategoria(c){
+      categorias = [...categorias, c];
+      raiz.querySelector(`[data-categorias=${c.grupo === "ocasiao" ? "ocasiao" : "tipo"}]`).insertAdjacentHTML("beforeend", marca(esc(c.label), `data-categoria="${esc(c.slug)}"`, true));
+    },
   };
 })();

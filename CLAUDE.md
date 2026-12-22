@@ -88,7 +88,7 @@ e que nenhum dado da Adriana voltou.
 | Assunto | Onde |
 |---|---|
 | Produtos, categorias (tipo e ocasião), selos | `lib/catalogo.js` e painel (Produtos) |
-| Variações, adicionais, faixas de quantidade, personalização por produto | painel → editar produto (`js/admin-loja.js`); regras em `js/regras-produto.js` (servidor e loja) |
+| Variações, adicionais, faixas de quantidade, personalização por produto | painel → Produtos → abrir o produto → Detalhes (`js/admin-loja.js`); regras em `js/regras-produto.js` (servidor e loja) |
 | Moldes da prévia e arte | `loja/src/componentes/Previa.tsx` (SVG, também usado no arquivo de produção); na loja a arte vai na peça 3D por `Peca3d.tsx` |
 | Produtos ainda sem peça 3D por falta de foto (potinho, quebra-cabeça, mousepad, toalhinha, máscara, polaroid) | desenho do estúdio: `CAIXAS_PLANAS` e `encaixeNoEstudio` em `Previa.tsx` |
 | Formato 3D de cada peça | **um modelo só** para a imagem da prévia e para o "Ver em 3D": contorno e faixa de impressão em `loja/src/modelo/formas.ts`, peça montada e materiais em `loja/src/modelo/pecas.ts`. Mudou um dos dois: `node scripts/prateleira/gerar.js larga-<peça> verso-<peça>` e `npm run comparar-3d -- <id>` (fotografa a prévia e o 3D, acusa diferença; capturas em `.conferencia/comparar-3d/`). Que peça cada produto usa: `formato` em `lib/catalogo.js` e `FORMATOS` em `js/pecas-3d.js` |
@@ -155,12 +155,15 @@ Tudo fica em `server/` (é a pasta que a hospedagem usa como raiz). O
   em `lib/etapas-pedido.js`, ver `server/docs/PAINEL-PRODUCAO.md`), único lugar
   que compra etiqueta. **Pedidos e Clientes** ficam em `js/admin-pedidos.js`
   (consulta, dados da cliente, arquivos, WhatsApp, avaliação, corrigir rastreio,
-  apagar não pago, planilhas). Ainda no visual antigo, em `js/admin.js`:
-  Produtos, Estampas, Avaliações, Cupons, Vendas do mês e Ajustes da loja
+  apagar não pago, planilhas). **Produtos e Estampas** ficam em
+  `js/admin-produtos.js` (lista, fotos e corte, ordem, categorias, prazo, frete,
+  descontos e guias; ver `server/docs/PAINEL-PRODUTOS.md`), e os Detalhes do
+  produto em `js/admin-loja.js`. Ainda no visual antigo, em `js/admin.js`:
+  Avaliações, Cupons, Vendas do mês e Ajustes da loja
   (Depoimentos, Novidades, Mensagens, backup, Instagram, aviso de venda).
 - **Estampas** (padrão que dá a volta na peça: flores, Brasília…): biblioteca
   no banco (`estampas` em `lib/db.js`, imagens em `lib/estampas.js`, 3
-  exemplos em `lib/estampas-exemplo.js`, painel em `js/admin-estampas.js`),
+  exemplos em `lib/estampas-exemplo.js`, painel em `js/admin-produtos.js`),
   ligadas no produto em Produtos → Estampas (`config.estampas`). Regras e
   geometria da volta em `js/regras-produto.js` (`COBERTURA_DA_VOLTA`,
   `voltaDaPeca`): caneca 240 × 95 mm até a alça, emenda atrás da alça. Prévia
@@ -228,6 +231,7 @@ Tudo fica em `server/` (é a pasta que a hospedagem usa como raiz). O
 - `server/docs/instagram-setup.md` — token do Instagram.
 - `server/docs/PEDIDO-DA-CLIENTE.md` — lista do que pedir para a Janaina.
 - `server/docs/PAINEL-PRODUCAO.md` — etapas do pedido, prazo e planilhas da aba Produção.
+- `server/docs/PAINEL-PRODUTOS.md` — como usar Produtos e Estampas no painel.
 - `server/docs/ESTUDIO-E-PEDIDO.md` — cor do texto, resolução, guias, conferência, combinações sem estoque, regra Pix × cupom, pacote de produção e conciliação.
 - `server/docs/CHECKLIST-DEPLOY.md` — o que conferir antes e depois de publicar.
 - `server/docs/RESPOSTA-A-INCIDENTE.md` — o que fazer se algo der errado.

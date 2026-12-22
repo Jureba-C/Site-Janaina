@@ -4323,6 +4323,25 @@ function estampaDaPreviaDoItem(pedido, item){
   return estampaDoItem(item.escolhas, "textura") || estampaPropriaDoItem(item.config, item.escolhas, pedido.external_reference, false);
 }
 
+function mandarCena(res, peca){
+  const html = lojaSsr.cenaDoItem(peca);
+  res.setHeader("Content-Type", "text/html; charset=utf-8");
+  res.setHeader("Content-Security-Policy", "default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'");
+  res.send(html);
+}
+
+app.get("/api/admin/products/:id/cena.html", auth.requireAdmin, auth.requireAdminTwoFactor, (req, res) => {
+  const id = Number(req.params.id);
+  if(!productExists(id)) return res.status(404).json({ error: "Produto não encontrado." });
+  const { name: nome, config } = effectiveProduct(id, getProductOverridesMap());
+  try {
+    mandarCena(res, { nome, config, escolhas: regras.escolhasPadrao({ config }), cena: req.query.cena, fotos: {} });
+  } catch (err) {
+    console.error("Erro ao montar a imagem do produto:", registro.resumoDeErro(err));
+    res.status(500).json({ error: "Não foi possível montar a imagem agora." });
+  }
+});
+
 app.get("/api/admin/pedidos/:reference/itens/:indice/cena.html", auth.requireAdmin, auth.requireAdminTwoFactor, (req, res) => {
   const pedido = db.getOrderByExternalReference(String(req.params.reference || ""));
   const bruto = pedido && etapas.itensDoPedido(pedido)[Number(req.params.indice)];
@@ -4331,10 +4350,7 @@ app.get("/api/admin/pedidos/:reference/itens/:indice/cena.html", auth.requireAdm
   if(!item.config) return res.status(404).json({ error: "Este item não tem imagem." });
   try {
     item.escolhas ||= regras.escolhasPadrao({ config: item.config });
-    const html = lojaSsr.cenaDoItem({ nome: item.name, config: item.config, escolhas: item.escolhas, lado: req.query.lado, cena: req.query.cena, fotos: fotosDoItem(pedido, item, false), estampa: estampaDaPreviaDoItem(pedido, item) });
-    res.setHeader("Content-Type", "text/html; charset=utf-8");
-    res.setHeader("Content-Security-Policy", "default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'");
-    res.send(html);
+    mandarCena(res, { nome: item.name, config: item.config, escolhas: item.escolhas, lado: req.query.lado, cena: req.query.cena, fotos: fotosDoItem(pedido, item, false), estampa: estampaDaPreviaDoItem(pedido, item) });
   } catch (err) {
     console.error("Erro ao montar a imagem da peça:", registro.resumoDeErro(err));
     res.status(500).json({ error: "Não foi possível montar a imagem agora." });
