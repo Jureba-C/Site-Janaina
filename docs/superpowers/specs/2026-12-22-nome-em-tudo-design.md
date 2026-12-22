@@ -81,12 +81,22 @@ Prévia feita sobre o site real: `2026-12-22-previa-computador.png` e
      colunas no tablet e no celular: Noivos, Padrinhos, Mãe, Pai, Professora,
      Empresa, Aniversário, Namorados. O escolhido fica em terracota; Mãe já vem
      escolhida.
-   - Embaixo, um painel rosa **sem cartões dentro**: "para a mãe" em letra
-     cursiva, as três peças apoiadas numa prateleira de madeira, nome e preço
-     embaixo de cada uma e o botão "Ver tudo para a mãe", que leva à categoria.
-   - Uma ponta liga o painel ao adesivo escolhido no computador e se move com a
-     escolha. Em telas de até 800 px ela some.
-   - Os preços ficam na mesma altura, tenha o nome uma ou três linhas.
+   - Embaixo, um **cenário com profundidade**: parede rosa com luz de janela e
+     sombra de folhas, prateleira de madeira com veio e sombra na parede. No
+     computador há um vaso de ipê à esquerda e caixas de presente à direita; no
+     tablet e no celular ficam só a prateleira e as peças, para sobrar espaço.
+   - "para a mãe" em letra cursiva no alto, três peças apoiadas em cima da
+     madeira com sombra de contato, e nome e preço em etiquetas de papel
+     penduradas na prateleira. Embaixo, o botão "Ver tudo para a mãe", que leva
+     à categoria.
+   - Uma ponta liga o cenário ao adesivo escolhido no computador e se move com
+     a escolha. Em telas de até 800 px ela some.
+   - O fundo são duas imagens prontas (computador e celular), feitas em 3D com o
+     Three.js que o projeto já tem. O celular não monta 3D nenhum. A cena e as
+     imagens estão em `2026-12-22-prateleira/`; para refazer:
+     `node docs/superpowers/specs/2026-12-22-prateleira/fotografar.js "$PWD/server"`
+     (gera PNG; converter para WebP com o sharp, qualidade 82).
+   - As peças, o nome e os preços continuam sendo do site, por cima do fundo.
    - Ideias vêm das categorias que já existem, só com produto disponível.
      Cada opção começa por um tipo diferente e nenhum produto é a primeira ideia
      de duas opções, quando houver alternativa. É automático, sem painel.
