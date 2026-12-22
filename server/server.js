@@ -42,7 +42,7 @@ const regras = require("./js/regras-produto.js");
 const estampaPropria = require("./js/estampa-propria.js");
 const { itemParaExibir, textoDoResumo, fotosDaPersonalizacao } = require("./lib/itens-pedido.js");
 const { prazoDaCotacao } = require("./lib/prazoFrete.js");
-const { meFetch, rastreioDoPedido } = require("./lib/melhorEnvio.js");
+const { meFetch, rastreioDoPedido, rastreioDoEnvio, explicarErro } = require("./lib/melhorEnvio.js");
 const pricing = require("./js/pricing.js");
 const produtoUrl = require("./js/produto-url.js");
 const lojaDados = require("./lib/loja-dados.js");
@@ -50,6 +50,7 @@ const lojaSsr = require("./lib/loja-ssr.js");
 const producao = require("./lib/producao.js");
 const etapas = require("./lib/etapas-pedido.js");
 const pacoteDeProducao = require("./lib/pacote-de-producao.js");
+const { buildZip } = require("./lib/xlsx.js");
 const ambiente = require("./lib/ambiente.js");
 const estadoDoPedido = require("./lib/estado-do-pedido.js");
 const mercadoPagoApi = require("./lib/mercado-pago-api.js");
@@ -1770,7 +1771,18 @@ app.get("/api/depoimentos/fotos/:id", async (req, res) => {
 });
 
 
-async function purchaseShippingLabel(order, externalReference){
+function itensDaEtiqueta(order){
+  const overridesMap = getProductOverridesMap();
+  return order.items
+    .map(({ id, qty, price }) => ({ qty, product: effectiveProduct(id, overridesMap), unitPrice: price }))
+    .filter(({ product }) => product);
+}
+
+function tirarDoCarrinho(id){
+  return meFetch(`/api/v2/me/cart/${encodeURIComponent(id)}`, { method: "DELETE", timeoutMs: 15000 });
+}
+
+async function purchaseShippingLabel(order, externalReference, { precoMostrado = null } = {}){
   if(order.shipping?.service_id === OPCAO_RETIRADA.service_id){
     throw { status: 409, message: "Este pedido é para retirada na loja: não precisa de etiqueta." };
   }
@@ -1789,10 +1801,7 @@ async function purchaseShippingLabel(order, externalReference){
     country_id: "BR",
   };
 
-  const labelOverridesMap = getProductOverridesMap();
-  const labelItems = order.items
-    .map(({ id, qty, price }) => ({ qty, product: effectiveProduct(id, labelOverridesMap), unitPrice: price }))
-    .filter(({ product }) => product);
+  const labelItems = itensDaEtiqueta(order);
   if(labelItems.length === 0){
     throw new Error("Nenhum item válido no pedido para gerar a etiqueta.");
   }
@@ -1830,18 +1839,30 @@ async function purchaseShippingLabel(order, externalReference){
     },
   });
 
-  await meFetch("/api/v2/me/shipment/checkout", {
-    method: "POST",
-    timeoutMs: 30000,
-    body: { orders: [cartItem.id] },
-  }).catch(err => {
-    if(externalReference && !(err.status >= 400 && err.status < 500)) db.setMelhorEnvioShipmentId(externalReference, String(cartItem.id));
+  const largarCarrinho = () => tirarDoCarrinho(cartItem.id).catch(err => console.error("A etiqueta não paga ficou no carrinho do Melhor Envio:", registro.resumoDeErro(err)));
+
+  const precoNovo = Number(cartItem.price);
+  if(precoMostrado !== null && precoNovo > precoMostrado + 0.009){
+    await largarCarrinho();
+    throw Object.assign(new Error("O preço da etiqueta mudou."), { precoNovo });
+  }
+
+  try {
+    await meFetch("/api/v2/me/shipment/checkout", { method: "POST", timeoutMs: 30000, body: { orders: [cartItem.id] } });
+  } catch(err) {
+    if(err.status >= 400 && err.status < 500){
+      await largarCarrinho();
+    } else if(externalReference){
+      db.setMelhorEnvioShipmentId(externalReference, String(cartItem.id));
+      err.compraIncerta = true;
+    }
     throw err;
-  });
+  }
 
   if(externalReference) db.setMelhorEnvioShipmentId(externalReference, String(cartItem.id));
 
-  return gerarEtiquetaComprada(cartItem.id);
+  await gerarEtiquetaComprada(cartItem.id).catch(err => console.error("Etiqueta paga, mas ainda não gerada (o painel gera ao imprimir):", registro.resumoDeErro(err)));
+  return { tracking: await rastreioDoEnvio(cartItem.id) };
 }
 
 function gerarEtiquetaComprada(id){
@@ -1952,7 +1973,8 @@ async function runApprovedOrderSideEffects(orderRow, info){
     } else {
       try{
         const label = await purchaseShippingLabel(order, info.external_reference);
-        rastreioDaEtiqueta = label?.[0]?.tracking || label?.tracking || null;
+        rastreioDaEtiqueta = label.tracking;
+        if(rastreioDaEtiqueta) db.guardarRastreio(info.external_reference, rastreioDaEtiqueta);
         console.log(`Etiqueta de envio comprada para o pedido ${String(info.external_reference).slice(0, 8)}${rastreioDaEtiqueta ? ` (rastreio ${rastreioDaEtiqueta})` : ""}.`);
       }catch(labelErr){
         db.soltarEtiqueta(info.external_reference);
@@ -3247,6 +3269,10 @@ app.get("/api/admin/orders", auth.requireAdmin, auth.requireAdminTwoFactor, (req
         address,
         shipping: { name: shipping.name, deliveryTime: shipping.delivery_time, retirada: shipping.service_id === "retirada" },
         trackingCode: row.tracking_code || "",
+        rastreioGuardado: row.rastreio_guardado || "",
+        temEtiqueta: Boolean(row.melhor_envio_shipment_id),
+        temEmail: Boolean(row.customer_email),
+        andamento: etapas.andamentoDoPedido(row),
         fulfillmentStatus: row.fulfillment_status || null,
         etapa,
         aprovarArte: etapas.precisaAprovarArte(JSON.parse(row.items_json)),
@@ -3608,6 +3634,165 @@ function avancarEtapa(acao){
 
 app.post("/api/admin/orders/:reference/arte-aprovada", auth.requireAdmin, auth.requireAdminTwoFactor, avancarEtapa(db.marcarArteAprovada));
 app.post("/api/admin/orders/:reference/pronto", auth.requireAdmin, auth.requireAdminTwoFactor, avancarEtapa(db.marcarPronto));
+
+function pedidoPago(req, res){
+  const order = db.getOrderByExternalReference(String(req.params.reference || ""));
+  if(!order){ res.status(404).json({ error: "Pedido não encontrado." }); return null; }
+  if(order.status !== "pago"){ res.status(409).json({ error: "Este pedido ainda não foi pago." }); return null; }
+  return order;
+}
+
+function mudarAndamento(reference, mudanca){
+  const andamento = { ...etapas.andamentoDoPedido(db.getOrderByExternalReference(reference)), ...mudanca };
+  db.gravarAndamento(reference, andamento);
+  return andamento;
+}
+
+app.patch("/api/admin/orders/:reference/andamento", auth.requireAdmin, auth.requireAdminTwoFactor, (req, res) => {
+  try {
+    const order = pedidoPago(req, res);
+    if(!order) return;
+    if(["enviado", "entregue"].includes(etapas.etapaDoPedido(order))){
+      return res.status(409).json({ error: "Este pedido já saiu da produção." });
+    }
+    const { peca, pronta, marco, feito } = req.body || {};
+    if(marco !== undefined){
+      if(!etapas.MARCOS.includes(marco) || typeof feito !== "boolean") return res.status(400).json({ error: "Passo desconhecido." });
+      return res.json({ ok: true, andamento: mudarAndamento(order.external_reference, { [marco]: feito }) });
+    }
+    if(!Number.isInteger(peca) || !etapas.itensDoPedido(order)[peca] || typeof pronta !== "boolean"){
+      return res.status(400).json({ error: "Esta peça não está no pedido." });
+    }
+    const prontas = new Set(etapas.andamentoDoPedido(order).prontas);
+    prontas[pronta ? "add" : "delete"](peca);
+    res.json({ ok: true, andamento: mudarAndamento(order.external_reference, { prontas: [...prontas].sort((a, b) => a - b) }) });
+  } catch (err) {
+    console.error("Erro ao salvar o andamento do pedido:", registro.resumoDeErro(err));
+    res.status(500).json({ error: "Não foi possível salvar agora. Tente de novo." });
+  }
+});
+
+app.post("/api/admin/orders/:reference/voltar-etapa", auth.requireAdmin, auth.requireAdminTwoFactor, (req, res) => {
+  try {
+    const order = pedidoPago(req, res);
+    if(!order) return;
+    const reference = order.external_reference;
+    const de = etapas.etapaDoPedido(order);
+    const para = etapas.etapaAnterior(order);
+    if(req.body?.de !== de) return res.status(409).json({ error: "Este pedido já mudou de etapa. A lista foi atualizada.", etapa: de });
+    if(!para) return res.status(409).json({ error: "Este pedido já está na primeira etapa." });
+    if(order.melhor_envio_shipment_id && req.body?.confirmado !== true){
+      return res.status(409).json({ error: "A etiqueta deste pedido já foi paga. Ela continua guardada.", temEtiqueta: true });
+    }
+    if(de === "enviado") mudarAndamento(reference, { avisado: order.tracking_code || "" });
+    if(de === "pronto") mudarAndamento(reference, { conferiu: false });
+    db.voltarEtapa(reference, para);
+    eventos.registrar("etapa_voltada", { req, pedido: reference, detalhes: { de, para } });
+    res.json({ ok: true, etapa: para });
+  } catch (err) {
+    console.error("Erro ao voltar a etapa do pedido:", registro.resumoDeErro(err));
+    res.status(500).json({ error: "Não foi possível voltar a etapa agora. Tente de novo." });
+  }
+});
+
+function pedidoParaEnviar(req, res){
+  const order = pedidoPago(req, res);
+  if(!order) return null;
+  if(ehRetirada(order)){ res.status(409).json({ error: "Este pedido é para retirar. Não precisa de envio." }); return null; }
+  if(["enviado", "entregue"].includes(etapas.etapaDoPedido(order))){ res.status(409).json({ error: "Este pedido já foi postado." }); return null; }
+  return order;
+}
+
+const codigoDeRastreio = valor => String(valor || "").trim().toUpperCase().slice(0, 60);
+
+app.put("/api/admin/orders/:reference/rastreio-guardado", auth.requireAdmin, auth.requireAdminTwoFactor, (req, res) => {
+  try {
+    const order = pedidoParaEnviar(req, res);
+    if(!order) return;
+    const codigo = codigoDeRastreio(req.body?.codigo);
+    if(!codigo) return res.status(400).json({ error: "Digite o código de rastreio." });
+    db.guardarRastreio(order.external_reference, codigo);
+    res.json({ ok: true, rastreioGuardado: codigo });
+  } catch (err) {
+    console.error("Erro ao guardar o rastreio:", registro.resumoDeErro(err));
+    res.status(500).json({ error: "Não foi possível guardar o código agora. Tente de novo." });
+  }
+});
+
+app.post("/api/admin/orders/:reference/postei", auth.requireAdmin, auth.requireAdminTwoFactor, async (req, res) => {
+  try {
+    let order = pedidoPago(req, res);
+    if(!order) return;
+    const reference = order.external_reference;
+    const codigo = codigoDeRastreio(req.body?.codigo) || order.rastreio_guardado || await rastreioDoEnvio(order.melhor_envio_shipment_id);
+    order = db.getOrderByExternalReference(reference);
+    const etapa = etapas.etapaDoPedido(order);
+    if(etapa === "enviado") return res.json({ ok: true, jaEstava: true, etapa });
+    if(etapa !== "pronto" || ehRetirada(order)) return res.status(409).json({ error: "Este pedido não está na etapa de embalar.", etapa });
+    if(!codigo) return res.status(409).json({ error: "Falta o código de rastreio. Ele fica no recibo dos Correios.", precisaRastreio: true });
+    const { avisado } = etapas.andamentoDoPedido(order);
+    if(avisado === codigo){
+      db.updateOrderTracking(reference, codigo);
+      return res.json({ ok: true, etapa: "enviado", avisou: false });
+    }
+    if(avisado) db.deleteOutboxEntry("pedido_postado", reference);
+    const naFila = salvarRastreioEAvisar(reference, codigo);
+    mudarAndamento(reference, { avisado: codigo });
+    res.json({ ok: true, etapa: "enviado", avisou: Boolean(naFila) });
+    entregarEmailDaFila(naFila).catch(() => {});
+  } catch (err) {
+    console.error("Erro ao marcar o pedido como postado:", registro.resumoDeErro(err));
+    res.status(500).json({ error: "Não foi possível marcar como postado agora. Tente de novo." });
+  }
+});
+
+app.get("/api/admin/orders/:reference/frete-atual", auth.requireAdmin, auth.requireAdminTwoFactor, async (req, res) => {
+  const order = pedidoParaEnviar(req, res);
+  if(!order) return;
+  try {
+    const endereco = JSON.parse(order.address_json);
+    const envio = JSON.parse(order.shipping_json);
+    const opcoes = await quoteShipping(endereco.cep, itensDaEtiqueta({ items: JSON.parse(order.items_json) }));
+    const opcao = opcoes.find(o => String(o.service_id) === String(envio.service_id));
+    if(!opcao) return res.status(409).json({ error: "O Melhor Envio não está oferecendo este frete agora. Tente mais tarde ou poste no balcão e cole o rastreio.", titulo: "Frete indisponível" });
+    res.json({ preco: opcao.price, nome: opcao.name, pagoPelaCliente: order.shipping_price });
+  } catch (err) {
+    console.error("Erro ao consultar o preço da etiqueta:", registro.resumoDeErro(err));
+    const { titulo, texto, motivo } = explicarErro(err);
+    res.status(502).json({ error: texto, titulo, motivo });
+  }
+});
+
+app.post("/api/admin/orders/:reference/etiqueta", auth.requireAdmin, auth.requireAdminTwoFactor, async (req, res) => {
+  const order = pedidoPago(req, res);
+  if(!order) return;
+  const reference = order.external_reference;
+  const id = order.melhor_envio_shipment_id;
+  if(!id) return res.status(409).json({ error: "Este pedido ainda não tem etiqueta." });
+  try {
+    const envio = await meFetch(`/api/v2/me/orders/${encodeURIComponent(id)}`, { timeoutMs: 15000 });
+    const naoPaga = envio?.status === "pending" && !envio.paid_at;
+    if(naoPaga || envio?.status === "canceled"){
+      if(naoPaga) await tirarDoCarrinho(id);
+      db.setMelhorEnvioShipmentId(reference, null);
+      db.soltarEtiqueta(reference);
+      db.guardarRastreio(reference, null);
+      return res.status(409).json({ titulo: naoPaga ? "A compra não foi concluída" : "Esta etiqueta foi cancelada", error: naoPaga ? "Nada foi cobrado. Compre a etiqueta de novo." : "Ela foi cancelada no Melhor Envio. Compre outra para enviar este pedido.", semEtiqueta: true });
+    }
+    if(envio && !envio.generated_at) await gerarEtiquetaComprada(id);
+    const { url } = await meFetch("/api/v2/me/shipment/print", { method: "POST", timeoutMs: 30000, body: { mode: "public", orders: [id] } });
+    if(!/^https?:\/\//.test(url || "")) throw new Error("Melhor Envio não devolveu o endereço da etiqueta.");
+    if(!order.rastreio_guardado){
+      const codigo = envio?.tracking || await rastreioDoEnvio(id);
+      if(codigo) db.guardarRastreio(reference, codigo);
+    }
+    const andamento = mudarAndamento(reference, { imprimiu: true });
+    res.json({ ok: true, url, andamento, rastreioGuardado: db.getOrderByExternalReference(reference).rastreio_guardado || "" });
+  } catch (err) {
+    console.error("Erro ao abrir a etiqueta:", registro.resumoDeErro(err));
+    res.status(502).json({ titulo: "A etiqueta não abriu", error: "Ela continua guardada no Melhor Envio. Espere um minuto e tente de novo. Se não abrir, imprima pelo site do Melhor Envio." });
+  }
+});
 
 app.patch("/api/admin/orders/:reference/delivered", auth.requireAdmin, auth.requireAdminTwoFactor, (req, res) => {
   try {
@@ -4122,6 +4307,40 @@ function estampaDoItem(escolhas, tamanho, bruta = false){
   return { ...estampas.estampaPublica(meta), textura: `data:${imagem.mime};base64,${Buffer.from(imagem.data).toString("base64")}` };
 }
 
+function fotosDoItem(pedido, item, original){
+  const fotos = {};
+  for(const id of item.fotos){
+    const linha = db.lerFotoPersonalizacao(id);
+    if(!linha || linha.pedido !== pedido.external_reference) continue;
+    fotos[id] = original
+      ? `data:${linha.mime_type};base64,${Buffer.from(linha.data).toString("base64")}`
+      : `data:image/webp;base64,${Buffer.from(linha.miniatura).toString("base64")}`;
+  }
+  return fotos;
+}
+
+function estampaDaPreviaDoItem(pedido, item){
+  return estampaDoItem(item.escolhas, "textura") || estampaPropriaDoItem(item.config, item.escolhas, pedido.external_reference, false);
+}
+
+app.get("/api/admin/pedidos/:reference/itens/:indice/cena.html", auth.requireAdmin, auth.requireAdminTwoFactor, (req, res) => {
+  const pedido = db.getOrderByExternalReference(String(req.params.reference || ""));
+  const bruto = pedido && etapas.itensDoPedido(pedido)[Number(req.params.indice)];
+  if(!bruto) return res.status(404).json({ error: "Item não encontrado." });
+  const item = itemParaExibir(bruto, getProductOverridesMap());
+  if(!item.config) return res.status(404).json({ error: "Este item não tem imagem." });
+  try {
+    item.escolhas ||= regras.escolhasPadrao({ config: item.config });
+    const html = lojaSsr.cenaDoItem({ nome: item.name, config: item.config, escolhas: item.escolhas, lado: req.query.lado, cena: req.query.cena, fotos: fotosDoItem(pedido, item, false), estampa: estampaDaPreviaDoItem(pedido, item) });
+    res.setHeader("Content-Type", "text/html; charset=utf-8");
+    res.setHeader("Content-Security-Policy", "default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'");
+    res.send(html);
+  } catch (err) {
+    console.error("Erro ao montar a imagem da peça:", registro.resumoDeErro(err));
+    res.status(500).json({ error: "Não foi possível montar a imagem agora." });
+  }
+});
+
 app.get("/api/admin/pedidos/:reference/itens/:indice/:tipo.svg", auth.requireAdmin, auth.requireAdminTwoFactor, (req, res, next) => {
   const tipo = req.params.tipo === "arte" ? "arte" : req.params.tipo === "previa" ? "previa" : null;
   if(!tipo) return next();
@@ -4132,16 +4351,9 @@ app.get("/api/admin/pedidos/:reference/itens/:indice/:tipo.svg", auth.requireAdm
   if(!bruto) return res.status(404).json({ error: "Item não encontrado." });
   const item = itemParaExibir(bruto, getProductOverridesMap());
   if(!item.config || !item.escolhas) return res.status(404).json({ error: "Este item não tem personalização." });
-  const fotos = {};
-  for(const id of item.fotos){
-    const linha = db.lerFotoPersonalizacao(id);
-    if(!linha || linha.pedido !== pedido.external_reference) continue;
-    fotos[id] = tipo === "arte"
-      ? `data:${linha.mime_type};base64,${Buffer.from(linha.data).toString("base64")}`
-      : `data:image/webp;base64,${Buffer.from(linha.miniatura).toString("base64")}`;
-  }
+  const fotos = fotosDoItem(pedido, item, tipo === "arte");
   try {
-    const svg = lojaSsr.svgDoItem({ tipo, config: item.config, escolhas: item.escolhas, lado: req.query.lado, fotos, estampa: tipo === "previa" ? (estampaDoItem(item.escolhas, "textura") || estampaPropriaDoItem(item.config, item.escolhas, pedido.external_reference, false)) : null });
+    const svg = lojaSsr.svgDoItem({ tipo, config: item.config, escolhas: item.escolhas, lado: req.query.lado, fotos, estampa: tipo === "previa" ? estampaDaPreviaDoItem(pedido, item) : null });
     res.setHeader("Content-Type", "image/svg+xml; charset=utf-8");
     res.setHeader("Cache-Control", "private, no-store");
     res.setHeader("Content-Security-Policy", "default-src 'none'; img-src data:; font-src data:; style-src 'unsafe-inline'");
@@ -4181,18 +4393,61 @@ function svgDeProducaoDoItem(pedido, item){
   });
 }
 
+async function dadosDoPacote({ pedido, indice, item, bruto }){
+  return {
+    pedido, indice, item, bruto,
+    lerFoto: lerFotoDoPedido(pedido),
+    svgDeProducao: await svgDeProducaoDoItem(pedido, item),
+    estampaDaLoja: estampaDoItem(item.escolhas, "original", true),
+    estampaDaPrevia: estampaDaPreviaDoItem(pedido, item),
+  };
+}
+
+const MAXIMO_DE_PEDIDOS_NO_ZIP = 20;
+const nomeDePasta = texto => String(texto).replace(/[\\/:*?"<>|\p{Cc}]/gu, " ").replace(/\s+/g, " ").trim().slice(0, 80).replace(/^\.+|[. ]+$/g, "");
+const numeroDoPedido = pedido => pedido.external_reference.slice(0, 8).toUpperCase();
+
+app.get("/api/admin/producao/arquivos.zip", auth.requireAdmin, auth.requireAdminTwoFactor, async (req, res) => {
+  const referencias = [...new Set(String(req.query.pedidos || "").split(",").filter(Boolean))];
+  if(!referencias.length) return res.status(400).json({ error: "Escolha pelo menos um pedido." });
+  if(referencias.length > MAXIMO_DE_PEDIDOS_NO_ZIP) return res.status(400).json({ error: `Baixe até ${MAXIMO_DE_PEDIDOS_NO_ZIP} pedidos por vez.` });
+  const pedidos = referencias.map(ref => db.getOrderByExternalReference(ref));
+  if(pedidos.some(p => !p || p.status !== "pago")) return res.status(404).json({ error: "Um dos pedidos não foi encontrado. Atualize a página." });
+  try {
+    const overridesMap = getProductOverridesMap();
+    const arquivos = [];
+    for(const pedido of pedidos){
+      const cliente = JSON.parse(pedido.address_json || "{}")?.nome || "Cliente";
+      const pasta = nomeDePasta(`Pedido ${numeroDoPedido(pedido)} - ${cliente}`);
+      const entrega = ehRetirada(pedido) ? "Cliente vai retirar" : "Envio";
+      for(const [indice, bruto] of etapas.itensDoPedido(pedido).entries()){
+        const item = itemParaExibir(bruto, overridesMap);
+        const peca = etapas.pecaDoItem(bruto, overridesMap);
+        const destino = `${pasta}/${nomeDePasta(`${indice + 1} - ${peca.produto}`)} (${peca.qtd} ${peca.qtd === 1 ? "unidade" : "unidades"})`;
+        const daPeca = item.config?.personalizacao?.ativa && item.escolhas
+          ? await pacoteDeProducao.arquivosDoPacote(await dadosDoPacote({ pedido, indice, item, bruto }))
+          : [];
+        arquivos.push({ name: `${destino}/LEIA - como fazer.txt`, content: Buffer.from("\ufeff" + pacoteDeProducao.fichaDaPeca(peca, entrega)) });
+        for(const arquivo of daPeca) arquivos.push({ ...arquivo, name: `${destino}/${arquivo.name}` });
+      }
+    }
+    const nome = pedidos.length === 1 ? `pedido-${numeroDoPedido(pedidos[0])}` : `producao-${pedidos.length}-pedidos`;
+    res.setHeader("Content-Type", "application/zip");
+    res.setHeader("Content-Disposition", `attachment; filename="${nome}.zip"`);
+    res.setHeader("Cache-Control", "private, no-store");
+    res.send(buildZip(arquivos));
+  } catch (err) {
+    console.error("Erro ao montar os arquivos de produção:", registro.resumoDeErro(err));
+    res.status(500).json({ error: "Não foi possível montar os arquivos agora. Tente de novo." });
+  }
+});
+
 app.get("/api/admin/pedidos/:reference/itens/:indice/pacote.zip", auth.requireAdmin, auth.requireAdminTwoFactor, async (req, res) => {
   const achado = itemPersonalizado(req, res);
   if(!achado) return;
   const { pedido, indice, bruto, item } = achado;
   try {
-    const zip = await pacoteDeProducao.montarPacote({
-      pedido, indice, item, bruto,
-      lerFoto: lerFotoDoPedido(pedido),
-      svgDeProducao: await svgDeProducaoDoItem(pedido, item),
-      estampaDaLoja: estampaDoItem(item.escolhas, "original", true),
-      estampaDaPrevia: estampaDoItem(item.escolhas, "textura") || estampaPropriaDoItem(item.config, item.escolhas, pedido.external_reference, false),
-    });
+    const zip = await pacoteDeProducao.montarPacote(await dadosDoPacote({ pedido, indice, item, bruto }));
     res.setHeader("Content-Type", "application/zip");
     res.setHeader("Content-Disposition", `attachment; filename="pacote-${pedido.external_reference.slice(0, 8)}-item${indice + 1}-${produtoUrl.apelido(item.name)}.zip"`);
     res.setHeader("Cache-Control", "private, no-store");
@@ -5043,23 +5298,25 @@ app.post("/api/admin/orders/:reference/generate-label", auth.requireAdmin, auth.
       address: JSON.parse(orderRow.address_json),
       shipping: JSON.parse(orderRow.shipping_json),
     };
-    const generated = await purchaseShippingLabel(order, reference);
-    const trackingCode = generated?.[0]?.tracking || generated?.tracking || null;
-    if(trackingCode){
-      entregarEmailDaFila(salvarRastreioEAvisar(reference, trackingCode)).catch(() => {});
-    }
-    res.json({ ok: true, trackingCode });
+    const mostrado = Number(req.body?.preco);
+    const { tracking } = await purchaseShippingLabel(order, reference, { precoMostrado: mostrado > 0 ? mostrado : null });
+    db.guardarRastreio(reference, tracking);
+    mudarAndamento(reference, { imprimiu: false });
+    eventos.registrar("etiqueta_comprada", { req, pedido: reference });
+    res.json({ ok: true, trackingCode: tracking });
   } catch (err) {
     if(reservada) db.soltarEtiqueta(reference);
+    if(err.precoNovo) return res.status(409).json({ error: "O preço da etiqueta mudou. Nada foi comprado.", precoNovo: err.precoNovo });
     console.error(`Erro ao gerar etiqueta para o pedido ${reference}:`, registro.resumoDeErro(err));
-    const detail = err?.data?.errors
-      ? Object.values(err.data.errors).flat().join(" ")
-      : err?.message;
-    res.status(502).json({
-      error: detail
-        ? `Não foi possível gerar a etiqueta: ${detail}`
-        : "Não foi possível gerar a etiqueta agora. Confira as credenciais do Melhor Envio ou gere manualmente no painel deles.",
-    });
+    if(err.compraIncerta){
+      return res.status(502).json({
+        error: "O Melhor Envio demorou para responder. A compra pode ter sido feita. Toque em Imprimir etiqueta para conferir.",
+        titulo: "Confira antes de comprar de novo",
+        compraIncerta: true,
+      });
+    }
+    const { titulo, texto, motivo } = explicarErro(err);
+    res.status(502).json({ error: texto, titulo, motivo });
   }
 });
 

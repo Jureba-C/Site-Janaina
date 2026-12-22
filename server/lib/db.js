@@ -213,6 +213,8 @@ ensureColumn("orders", "etiqueta_reservada_em", "INTEGER");
 ensureColumn("orders", "arquivado_em", "INTEGER");
 ensureColumn("orders", "regra_desconto", "TEXT");
 ensureColumn("orders", "conciliado_em", "INTEGER");
+ensureColumn("orders", "andamento_json", "TEXT");
+ensureColumn("orders", "rastreio_guardado", "TEXT");
 db.exec(`
   CREATE TABLE IF NOT EXISTS cupons_reservados (
     codigo    TEXT NOT NULL,
@@ -1094,6 +1096,26 @@ function markOrderDelivered(ref, quando) {
   const now = Date.now();
   stmtMarkOrderDelivered.run(quando || now, now, ref);
   stmtAgendarApagarFotos.run((quando || now) + DIAS_FOTOS_APOS_ENTREGA * 86400000, ref);
+}
+const stmtGravarAndamento = db.prepare(`UPDATE orders SET andamento_json = ?, updated_at = ? WHERE external_reference = ?`);
+function gravarAndamento(ref, andamento) {
+  stmtGravarAndamento.run(JSON.stringify(andamento), Date.now(), ref);
+}
+const stmtGuardarRastreio = db.prepare(`UPDATE orders SET rastreio_guardado = ?, updated_at = ? WHERE external_reference = ?`);
+function guardarRastreio(ref, codigo) {
+  stmtGuardarRastreio.run(codigo || null, Date.now(), ref);
+}
+const stmtVoltarPara = {
+  aprovar: db.prepare(`UPDATE orders SET arte_aprovada_em = NULL, updated_at = ? WHERE external_reference = ?`),
+  produzir: db.prepare(`UPDATE orders SET fulfillment_status = 'em_producao', pronto_em = NULL, updated_at = ? WHERE external_reference = ?`),
+  pronto: db.prepare(`
+    UPDATE orders SET fulfillment_status = 'pronto', rastreio_guardado = COALESCE(NULLIF(tracking_code, ''), rastreio_guardado),
+      tracking_code = NULL, shipped_at = NULL, delivered_at = NULL, updated_at = ? WHERE external_reference = ?`),
+  enviado: db.prepare(`UPDATE orders SET fulfillment_status = 'postado', delivered_at = NULL, updated_at = ? WHERE external_reference = ?`),
+};
+function voltarEtapa(ref, para) {
+  stmtVoltarPara[para].run(Date.now(), ref);
+  stmtAgendarApagarFotos.run(null, ref);
 }
 function setMelhorEnvioShipmentId(ref, shipmentId) {
   stmtSetMelhorEnvioShipmentId.run(shipmentId, Date.now(), ref);
@@ -2596,6 +2618,9 @@ module.exports = {
   listOrdersAwaitingDelivery,
   markOrderDelivered,
   setMelhorEnvioShipmentId,
+  gravarAndamento,
+  guardarRastreio,
+  voltarEtapa,
   getOrderStats,
   registrarPagamentoMp,
   trocarStatusDoPedido,

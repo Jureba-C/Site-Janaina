@@ -127,4 +127,8 @@ function svgDaArteSemFontes({ config, escolhas, lado, fotos }){
   return renderizador().renderizarSvgDaArte({ config, escolhas, lado, fotos, estilo: "", medidor });
 }
 
-module.exports = { montarDocumento, escapar, arquivosDoCliente, svgDoItem, svgDaArteSemFontes };
+function cenaDoItem({ nome, config, escolhas, lado, fotos, estampa = null, cena }){
+  return renderizador().renderizarCenaDaPeca({ nome, config, escolhas, lado: lado === "verso" ? "verso" : "frente", fotos, estilo: "", estampa, medidor, cena: cena === "palco" ? "palco" : "cartao" });
+}
+
+module.exports = { cenaDoItem, montarDocumento, escapar, arquivosDoCliente, svgDoItem, svgDaArteSemFontes };

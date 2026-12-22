@@ -35,6 +35,8 @@ const TIPOS = {
   reembolso_sem_pagamento: { gravidade: "aviso" },
   estorno_sem_pagamento: { gravidade: "aviso" },
   status_desconhecido: { gravidade: "aviso" },
+  etiqueta_comprada: { gravidade: "info" },
+  etapa_voltada: { gravidade: "info" },
   etiqueta_repetida_bloqueada: { gravidade: "aviso" },
   upload_quota: { gravidade: "aviso", alertar: true, agruparMin: 60, titulo: "Muitas fotos enviadas", resumo: "O limite de fotos soltas (sem pedido) foi atingido e novos envios estão sendo recusados por um tempo.", orientacao: "Se for movimento normal de clientes, avise o Caio para aumentar o limite." },
   cron_token_invalido: { gravidade: "aviso", alertar: true, agruparMin: 360, limiarParaAlertar: 10, titulo: "Chamadas erradas na rotina automática", resumo: "Alguém tentou chamar a rotina automática da loja com a chave errada.", orientacao: "Nada a fazer se continuar assim." },

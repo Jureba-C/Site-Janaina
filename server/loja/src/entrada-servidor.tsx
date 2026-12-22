@@ -2,6 +2,7 @@ import { renderToStaticMarkup, renderToString } from "react-dom/server";
 import { App } from "./App";
 import { regras } from "./compartilhado";
 import { Arte, PecaSvg, coresDaPeca, usarMedidorDoServidor, type Lado, type MedidorDeTexto } from "./componentes/Previa";
+import { CenaPequena, PecaDoProduto, pecaDoProduto } from "./componentes/Peca3d";
 import type { ConfigProduto, DadosDaPagina, Escolhas, EstampaPublica, FotoEnviada } from "./tipos";
 
 export function renderizarPagina(dados: DadosDaPagina): string {
@@ -36,6 +37,17 @@ export function renderizarSvgDaPeca({ config, escolhas, lado, fotos, estilo, est
     <PecaSvg config={config} escolhas={escolhas} lado={lado} aquecida urlDaFoto={urlDe(fotos)} medir={false} exemplos={false} estampa={estampa ?? null} />,
   ));
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 380" width="720" height="760"><style>${estilo}</style><rect width="360" height="380" fill="#F6E1DE"/>${corpo}</svg>`;
+}
+
+export function renderizarCenaDaPeca({ nome, cena, config, escolhas, lado, fotos, estampa, medidor }: PedidoDeSvg & { nome: string; cena: "palco" | "cartao" }): string {
+  const arte = { nome, config, escolhas, lado, aquecida: true, urlDaFoto: urlDe(fotos), medir: false, exemplos: false, estampa: estampa ?? null };
+  const noPalco = cena === "palco" && pecaDoProduto(nome, config, escolhas, true);
+  return comMedidor(medidor, () => renderToStaticMarkup(noPalco ? (
+    <span className="cena cena-palco">
+      <img className="cena-fundo" src="/img/prateleira/palco_rosa.webp" alt="" />
+      <PecaDoProduto cena="palco" modo="larga" tamanhos="(max-width: 700px) 100vw, 50vw" {...arte} />
+    </span>
+  ) : <CenaPequena {...arte} />));
 }
 
 export function renderizarSvgDaArte({ config, escolhas, lado, fotos, estilo, medidor }: PedidoDeSvg): string {

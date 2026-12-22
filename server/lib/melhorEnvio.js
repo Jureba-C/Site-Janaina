@@ -128,8 +128,29 @@ async function rastreioDoPedido({ trackingCode, shipmentId }){
   };
 }
 
+async function rastreioDoEnvio(shipmentId){
+  if(!shipmentId || !process.env.MELHOR_ENVIO_TOKEN) return null;
+  try{
+    const envio = await meFetch(`/api/v2/me/orders/${encodeURIComponent(shipmentId)}`, { timeoutMs: 6000 });
+    return envio?.tracking || envio?.self_tracking || null;
+  }catch(err){
+    console.error(`Não foi possível buscar o rastreio do envio ${shipmentId}:`, err.message || err);
+    return null;
+  }
+}
+
+function explicarErro(err){
+  const detalhe = [err?.data?.error, err?.data?.message, ...Object.values(err?.data?.errors || {}).flat(), err?.message].filter(Boolean).join(" ");
+  if(/saldo|balance/i.test(detalhe)) return { motivo: "saldo", titulo: "Faltou saldo no Melhor Envio", texto: "Nada foi comprado. Coloque saldo na sua conta do Melhor Envio e tente de novo." };
+  if(err?.status === 401 || err?.status === 403) return { motivo: "acesso", titulo: "O Melhor Envio recusou o acesso", texto: "Nada foi comprado. Peça ao Caio para renovar a ligação da loja com o Melhor Envio." };
+  if(err?.status === 422 || err?.status === 400) return { motivo: "dados", titulo: "O Melhor Envio não aceitou os dados", texto: `Nada foi comprado. Confira o endereço da cliente.${detalhe ? ` Resposta deles: ${detalhe.slice(0, 200)}` : ""}` };
+  return { motivo: "fora", titulo: "O Melhor Envio não respondeu", texto: "Nada foi comprado. Espere alguns minutos e tente de novo." };
+}
+
 module.exports = {
   meFetch,
+  rastreioDoEnvio,
+  explicarErro,
   buscarEnvioPeloCodigo,
   rastrearEnvio,
   rastreioDoPedido,

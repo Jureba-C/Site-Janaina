@@ -105,6 +105,25 @@ function etapaDoPedido(row){
   return "produzir";
 }
 
+function etapaAnterior(row){
+  const etapa = etapaDoPedido(row);
+  if(etapa === "entregue") return ehRetiradaDoPedido(row) ? "pronto" : "enviado";
+  if(etapa === "enviado") return "pronto";
+  if(etapa === "pronto") return "produzir";
+  if(etapa === "produzir" && precisaAprovarArte(itensDoPedido(row))) return "aprovar";
+  return null;
+}
+
+const MARCOS = ["baixou", "mandouArte", "conferiu", "imprimiu", "avisouRetirada"];
+
+function andamentoDoPedido(row){
+  let salvo = {};
+  try { salvo = JSON.parse(row.andamento_json || "{}") || {}; } catch {}
+  const total = itensDoPedido(row).length;
+  const prontas = [...new Set(Array.isArray(salvo.prontas) ? salvo.prontas : [])].filter(i => Number.isInteger(i) && i >= 0 && i < total);
+  return { ...Object.fromEntries(MARCOS.map(m => [m, salvo[m] === true])), prontas, avisado: String(salvo.avisado || "") };
+}
+
 const ROTULO_DA_ETAPA = {
   aprovar: "Aprovar arte",
   produzir: "Produzir",
@@ -126,13 +145,16 @@ function pecaDoItem(item, overridesMap){
   const escolhas = item.escolhas || {};
   const pers = escolhas.personalizacao || {};
   const variacao = (config.variacoes || [])
-    .map(g => (g.opcoes || []).find(o => o.id === escolhas.variacoes?.[g.id])?.nome)
+    .map(g => (g.opcoes || []).find(o => o.id === escolhas.variacoes?.[g.id]))
     .filter(Boolean);
+  const medida = exibir.config ? regras.medidaDaPeca(config, escolhas) : null;
   const adicionais = (config.adicionais || []).filter(a => (escolhas.adicionais || []).includes(a.id)).map(a => a.nome);
   return {
     produto: exibir.name,
     qtd: Number(item.qty) || 1,
-    variacao: variacao.join(" · "),
+    variacao: variacao.map(o => o.nome).join(" · "),
+    variacoes: variacao.map(o => ({ nome: o.nome, hex: o.hex || "" })),
+    medida: medida ? `${medida.largura} × ${medida.altura} mm` : "",
     adicionais: adicionais.join(" · "),
     nome: pers.nome || "",
     frase: pers.frase || "",
@@ -155,5 +177,5 @@ function pecaDoItem(item, overridesMap){
 module.exports = {
   pecaDoItem,
   PRAZO_PADRAO_DIAS_UTEIS, ehDiaUtil, somarDiasUteis, previsaoDeEntrega, diasDeProducaoDoPedido, prazoDoPedido, textoDoPrazo,
-  precisaAprovarArte, etapaDoPedido, rotuloDaEtapa, ehRetiradaDoPedido, itensDoPedido,
+  precisaAprovarArte, etapaDoPedido, etapaAnterior, andamentoDoPedido, MARCOS, rotuloDaEtapa, ehRetiradaDoPedido, itensDoPedido,
 };

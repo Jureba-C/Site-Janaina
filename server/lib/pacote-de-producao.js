@@ -62,7 +62,7 @@ async function previaEmPng(svg){
   return sharp(Buffer.from(textoEmCurvas(svg)), { unlimited: true }).resize({ width: LARGURA_DA_PREVIA }).png().toBuffer();
 }
 
-async function montarPacote({ pedido, indice, item, bruto, lerFoto, svgDeProducao, estampaDaLoja, estampaDaPrevia }){
+async function arquivosDoPacote({ pedido, indice, item, bruto, lerFoto, svgDeProducao, estampaDaLoja, estampaDaPrevia }){
   const { config, escolhas } = item;
   const arquivos = [{ name: "arte-para-producao.svg", content: Buffer.from(svgDeProducao) }];
   const fotos = {};
@@ -84,7 +84,20 @@ async function montarPacote({ pedido, indice, item, bruto, lerFoto, svgDeProduca
   const lista = arquivos.map(a => ({ nome: a.name, bytes: a.content.length, sha256: crypto.createHash("sha256").update(a.content).digest("hex") }));
   const metadados = { ...metadadosDoItem({ pedido, indice, item, bruto, arquivos: lista }), fotos_apagadas: faltando };
   arquivos.push({ name: "dados.json", content: Buffer.from(JSON.stringify(metadados, null, 2)) });
-  return buildZip(arquivos);
+  return arquivos;
 }
 
-module.exports = { montarPacote, metadadosDoItem };
+async function montarPacote(dados){
+  return buildZip(await arquivosDoPacote(dados));
+}
+
+function fichaDaPeca(peca, entrega){
+  return [
+    ["Quantidade", peca.qtd], ["Produto", peca.produto], ["Cor ou modelo", peca.variacao], ["Adicionais", peca.adicionais],
+    ["Nome", peca.nome], ["Frase", peca.frase], ["Data", peca.data], ["Letra", peca.letra], ["Cor do texto", peca.corTexto],
+    ["Estampa", peca.estampa], ["Impressão", peca.medida], ["Recado da cliente", peca.observacoes],
+    ["Atenção", peca.resolucaoBaixa ? "foto pequena, a cliente aceitou o risco" : ""], ["Entrega", entrega],
+  ].filter(([, valor]) => valor).map(([rotulo, valor]) => `${rotulo}: ${valor}`).join("\r\n") + "\r\n";
+}
+
+module.exports = { arquivosDoPacote, fichaDaPeca, montarPacote, metadadosDoItem };
