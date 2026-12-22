@@ -86,7 +86,7 @@
   }
 
   function telaDasMensagens(){
-    return `<div class="estreito"><h1 tabindex="-1">Mensagens</h1><p class="estado">Chegam pelo formulário de contato da loja.</p>
+    return `<div class="estreito"><h1 tabindex="-1">Mensagens</h1><p class="estado">Chegam pelo formulário de contato da loja. Depois de responder, apague para ela sair da lista.</p>
       <ul>${mensagens.map(m => {
         const zap = aj.whatsappUrl(m.telefone, "Olá! Recebemos a sua mensagem na Arte Canecas.");
         return `<li class="fala" data-mensagem="${m.id}"><div><h2 class="de-quem">${esc(m.nome)}</h2><blockquote>${esc(m.mensagem)}</blockquote><small>${[m.ocasiao, m.telefone, quando(m.createdAt)].filter(Boolean).map(esc).join(", ")}</small>
@@ -119,26 +119,65 @@
   }
 
   const PARTES = {
-    depoimentos: ["Depoimentos", "Elogios do WhatsApp e do Instagram", listaDeDepoimentos, fichaDoDepoimento],
-    novidades: ["Novidades por e-mail", "Para quem deixou o e-mail na loja", listaDeNovidades, fichaDaNovidade],
-    mensagens: ["Mensagens", () => mensagens.length ? `${mensagens.length} do formulário de contato` : "Nenhuma por enquanto", telaDasMensagens],
-    avisos: ["Avisos e Instagram", "Aviso de venda e fotos do Instagram", telaDosAvisos],
-    copia: ["Cópia de segurança", "Guardar tudo num arquivo", telaDaCopia],
-    seguranca: ["Segurança", "Acessos ao painel e alertas", telaDaSeguranca],
+    depoimentos: ["Depoimentos", listaDeDepoimentos, fichaDoDepoimento],
+    novidades: ["Novidades por e-mail", listaDeNovidades, fichaDaNovidade],
+    mensagens: ["Mensagens", telaDasMensagens],
+    avisos: ["Avisos e Instagram", telaDosAvisos],
+    copia: ["Cópia de segurança", telaDaCopia],
+    seguranca: ["Segurança", telaDaSeguranca],
   };
+
+  const SALAS = [
+    ["O que a cliente vê", "O que você muda aqui chega até as clientes.", "bi-shop", "rosa", [
+      ["regras", "prazo", "Prazo, frete e descontos"],
+      ["categorias", "categorias", "Categorias"],
+      ["depoimentos", "depoimentos", "Depoimentos"],
+      ["novidades", "novidades", `Novidades por <span class="junto-assim">e-mail</span>`],
+    ]],
+    ["Só você vê", "Fica no painel. A cliente não tem acesso.", "bi-lock", "creme", [
+      ["mensagens", "mensagens", "Mensagens"],
+      ["avisos", "avisos", "Avisos e Instagram"],
+      ["copia", "copia", "Cópia de segurança"],
+      ["seguranca", "seguranca", "Segurança"],
+    ]],
+  ];
+
+  const SITUACOES = {
+    regras(){
+      const dias = window.ArteAdminProdutos.prazo();
+      return dias ? [dias === 1 ? "1 dia útil" : `${dias} dias úteis`] : ["Falta o prazo", true];
+    },
+    categorias: () => [`${window.ArteAdminProdutos.categorias().length} na loja`],
+    depoimentos({ depoimentos }){
+      const n = depoimentos.filter(d => d.status !== "oculto").length;
+      return [n ? `${n} ${n === 1 ? "aparece" : "aparecem"} na loja` : "Nenhum na loja"];
+    },
+    novidades: ({ inscritas }) => [inscritas ? `${pessoas(inscritas)} na lista` : "Ninguém na lista"],
+    mensagens: () => mensagens.length ? [`${mensagens.length} para responder`, true] : ["Nenhuma"],
+    avisos: d => d.para && d.smtpConfigurado && !d.presos && !tarefasParadas(d.tarefasEm) ? ["Tudo funcionando"] : ["Precisa de atenção", true],
+    copia: () => ["Guardar num arquivo"],
+    seguranca({ eventos }){
+      const n = window.ArteAdminSeguranca.graves(eventos);
+      return n ? [n === 1 ? "1 alerta grave" : `${n} alertas graves`, true] : ["Nenhum alerta grave"];
+    },
+  };
+
+  function situacaoDaSala(parte){
+    if(ROTAS[parte] && !dados[parte]) return `<small>${falhou[parte] ? "Sem conexão" : "Carregando"}</small>`;
+    const [dizer, atencao] = SITUACOES[parte](dados[parte]);
+    return `<small${atencao ? ' class="tem"' : ""}>${dizer}</small>`;
+  }
 
   function telaDaParte(aberto){
     const [parte, id] = aberto.split("/");
-    const [titulo, , lista, ficha] = PARTES[parte];
+    const [titulo, lista, ficha] = PARTES[parte];
     const topo = tela.volta(id ? titulo : "Ajustes da loja");
     if(ROTAS[parte] && !dados[parte]) return `${topo}<div class="estreito"><h1 tabindex="-1">${titulo}</h1>${falhou[parte] ? `<p class="nada">Não deu para carregar. Confira a conexão.</p><button type="button" class="leve" data-a="denovo">Tentar de novo</button>` : `<p class="nada" role="status">Carregando</p>`}</div>`;
     const item = itemAberto();
     return topo + (id && (item || id === "novo") ? ficha(item, dados[parte]) : lista(dados[parte]));
   }
 
-  const telaDosAjustes = () => `<div class="estreito"><h1>Ajustes da loja</h1><ul class="lista">
-    ${linha("regras", "Prazo, frete e descontos", "Vale para a loja inteira")}${linha("categorias", "Categorias", "Os grupos do menu da loja")}
-    ${Object.entries(PARTES).map(([id, [titulo, sub]]) => linha(id, titulo, typeof sub === "function" ? sub() : sub)).join("")}</ul></div>`;
+  const telaDosAjustes = () => `<div class="ajustes"><h1>Ajustes da loja</h1>${SALAS.map(([quemVe, explica, icone, parede, salas]) => `<section class="ala ${parede}"><h2>${ic(icone)}${quemVe}</h2><p>${explica}</p><ul class="salas">${salas.map(([abre, objeto, titulo]) => `<li><button type="button" class="sala" data-abre="${abre}"><span class="cena ${parede}"><img src="img/painel/${objeto}.webp" alt="" width="560" height="485"></span><strong>${titulo}</strong><span data-situacao="${abre}">${situacaoDaSala(abre)}</span></button></li>`).join("")}</ul></section>`).join("")}</div>`;
 
   async function carregar(parte){
     try {
@@ -150,6 +189,14 @@
   }
 
   async function aoAbrir(aberto){
+    if(aberto === null){
+      await Promise.all(Object.keys(ROTAS).map(async parte => {
+        await carregar(parte);
+        const lugar = alvo().querySelector(`[data-situacao=${parte}]`);
+        if(lugar) lugar.innerHTML = situacaoDaSala(parte);
+      }));
+      return;
+    }
     const [parte, id] = String(aberto || "").split("/");
     if(!ROTAS[parte] || (id && dados[parte])) return;
     if(parte === "seguranca") ate = EVENTOS_POR_VEZ;

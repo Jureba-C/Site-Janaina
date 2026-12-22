@@ -130,3 +130,6 @@ acumuladas"), com a data.
   especial vale **a partir de 10 unidades**, pelo WhatsApp.
 - 2026-12-22 — **Nada confuso nem bagunçado**: o painel inteiro no mesmo visual da aba
   Produção (pouca informação por vez, uma ação principal por tela).
+- 2026-12-22 — No painel, **o ícone lembra a tarefa** (objeto 3D do que ela vai fazer,
+  não uma caneca com símbolo), e o que a cliente vê fica separado, em outro bloco e
+  outra cor, do que só a Janaina vê. Lista seca de texto não serve.

@@ -766,6 +766,7 @@
     lista: () => produtos,
     estampas: () => estampas,
     categorias: () => categorias,
+    prazo: () => regras.prazoProducao,
     usar(nome, container, { achar: acharItem, ficha, lista, acoes, ...uso }){
       TELAS[nome] = container;
       vista[nome] = { aberto: null, rolagem: 0 };
@@ -796,7 +797,10 @@
           vista[nome].aberto = null;
           desenhar(nome);
         }
-        if(visivel(nome)) document.body.classList.toggle("dentro", vista[nome].aberto !== null);
+        if(visivel(nome)){
+          document.body.classList.toggle("dentro", vista[nome].aberto !== null);
+          usos[nome]?.aoAbrir(vista[nome].aberto);
+        }
       }
     },
   };

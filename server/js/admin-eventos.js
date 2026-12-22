@@ -83,14 +83,17 @@
     return `<li class="linha acontecido is-${nivel(e)}">${ic(icone(e))}<span><strong>${esc(ROTULOS[e.tipo] || e.titulo || e.tipo)}</strong><small>${nivel(e) === "critico" ? "Grave. " : ""}${esc(onde)}</small></span></li>`;
   }
 
+  const daSemana = eventos => eventos.filter(e => e.quando >= Date.now() - SEMANA_MS);
+  const graves = eventos => daSemana(eventos).filter(e => nivel(e) === "critico").length;
+
   function resumo(eventos){
-    const recentes = eventos.filter(e => e.quando >= Date.now() - SEMANA_MS);
+    const recentes = daSemana(eventos);
     const conta = (...tipos) => recentes.filter(e => tipos.includes(e.tipo)).length;
-    const graves = recentes.filter(e => nivel(e) === "critico").length;
+    const alertas = graves(eventos);
     const partes = [[conta("admin_novo_acesso"), "acesso ao painel", "acessos ao painel"], [conta("login_falhou", "admin_2fa_falhou"), "senha ou código errado", "senhas ou códigos errados"], [conta("backup_ok"), "cópia de segurança enviada", "cópias de segurança enviadas"]].map(([n, um, varios]) => `${n || "nenhum" + (um.startsWith("acesso") ? "" : "a")} ${n > 1 ? varios : um}`);
     const texto = partes.join(", ");
-    return `${graves ? `<p class="tranquilo alerta">${ic("bi-exclamation-octagon")}${graves === 1 ? "1 alerta grave" : `${graves} alertas graves`} nos últimos 7 dias</p>` : `<p class="tranquilo">${ic("bi-shield-check")}Nenhum alerta grave nos últimos 7 dias</p>`}<p class="estado">Na semana: ${texto}.</p>`;
+    return `${alertas ? `<p class="tranquilo alerta">${ic("bi-exclamation-octagon")}${alertas === 1 ? "1 alerta grave" : `${alertas} alertas graves`} nos últimos 7 dias</p>` : `<p class="tranquilo">${ic("bi-shield-check")}Nenhum alerta grave nos últimos 7 dias</p>`}<p class="estado">Na semana: ${texto}.</p>`;
   }
 
-  window.ArteAdminSeguranca = { visiveis, linha, resumo };
+  window.ArteAdminSeguranca = { visiveis, linha, resumo, graves };
 })();

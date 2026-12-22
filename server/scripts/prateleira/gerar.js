@@ -16,24 +16,31 @@ const CENAS = [
   ...CENAS_DO_BANNER.map(c => c.nome),
 ];
 const LARGURA_DA_MINI = 560;
+const OBJETOS_DO_PAINEL = ["prazo", "categorias", "depoimentos", "novidades", "mensagens", "avisos", "copia", "seguranca"];
 
 async function gerar(navegador, nome){
   const pagina = await navegador.newPage({ viewport: { width: 800, height: 600 } });
   const erros = [];
+  const objeto = nome.startsWith("painel-") && nome.slice("painel-".length);
   pagina.on("pageerror", erro => erros.push(erro.message));
   await pagina.route("http://cena.local/**", rota => {
     const caminho = new URL(rota.request().url()).pathname;
-    if(caminho.startsWith("/modelo/")) return rota.fulfill({ body: stripTypeScriptTypes(fs.readFileSync(path.join(MODELO, `${path.basename(caminho)}.ts`), "utf8")), contentType: "text/javascript" });
+    if(caminho.startsWith("/modelo/")) {
+      const modelo = stripTypeScriptTypes(fs.readFileSync(path.join(MODELO, `${path.basename(caminho)}.ts`), "utf8"));
+      const extra = objeto && caminho.endsWith("/pecas") ? fs.readFileSync(path.join(__dirname, "objetos-do-painel.js"), "utf8") : "";
+      return rota.fulfill({ body: `${modelo}\n${extra}`, contentType: "text/javascript" });
+    }
     const arquivo = caminho.startsWith("/three/") ? path.join(RAIZ, "node_modules", caminho) : path.join(__dirname, "cena.html");
     rota.fulfill({ body: fs.readFileSync(arquivo), contentType: arquivo.endsWith(".js") ? "text/javascript" : "text/html" });
   });
   const banner = CENAS_DO_BANNER.find(c => c.nome === nome);
-  await pagina.goto(`http://cena.local/#${banner ? `${nome}::${banner.pecas.map(p => p.join(",")).join(";")}` : nome.replace("-", ":")}`);
+  await pagina.goto(`http://cena.local/#${banner ? `${nome}::${banner.pecas.map(p => p.join(",")).join(";")}` : objeto ? `larga:${objeto}` : nome.replace("-", ":")}`);
   await pagina.waitForFunction("window.pronto", null, { timeout: 90000 }).catch(() => { throw new Error(`${nome}: ${erros.join("; ") || "a cena não terminou"}`); });
   const imagem = await pagina.evaluate("saida.toDataURL('image/png')");
   await pagina.close();
   const png = Buffer.from(imagem.split(",")[1], "base64");
-  await sharp(png).webp({ quality: 82, alphaQuality: 92 }).toFile(path.join(DESTINO, `${nome}.webp`));
+  if(objeto) await sharp(png).resize(LARGURA_DA_MINI).webp({ quality: 84, alphaQuality: 92 }).toFile(path.join(RAIZ, "img", "painel", `${objeto}.webp`));
+  else await sharp(png).webp({ quality: 82, alphaQuality: 92 }).toFile(path.join(DESTINO, `${nome}.webp`));
   if(nome.startsWith("larga-")) await sharp(png).resize(LARGURA_DA_MINI).webp({ quality: 80, alphaQuality: 90 }).toFile(path.join(DESTINO, `${nome.replace("larga-", "mini-")}.webp`));
   console.log(nome);
 }
@@ -41,7 +48,7 @@ async function gerar(navegador, nome){
 (async () => {
   fs.mkdirSync(DESTINO, { recursive: true });
   const pedidas = process.argv.slice(2);
-  const fila = pedidas.length ? pedidas : [...CENAS, ...PECAS_3D.map(p => `larga-${p}`), ...PECAS_COM_VERSO.map(p => `verso-${p}`), ...PECAS.map(p => `estreita-${p}`)];
+  const fila = pedidas.length ? pedidas : [...CENAS, ...PECAS_3D.map(p => `larga-${p}`), ...PECAS_COM_VERSO.map(p => `verso-${p}`), ...PECAS.map(p => `estreita-${p}`), ...OBJETOS_DO_PAINEL.map(o => `painel-${o}`)];
   const navegador = await playwright.chromium.launch({ args: ["--use-angle=metal", "--enable-gpu", "--ignore-gpu-blocklist"] });
   try {
     await Promise.all([0, 1].map(async () => { while(fila.length) await gerar(navegador, fila.shift()); }));
