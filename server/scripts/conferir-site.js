@@ -30,11 +30,14 @@ const TELAS_SEM_CAPTURA = [
   { nome: "celular-320", viewport: { width: 320, height: 640 }, isMobile: true, hasTouch: true },
   { nome: "notebook-1024", viewport: { width: 1024, height: 768 } },
   { nome: "notebook-1180", viewport: { width: 1180, height: 820 } },
+  { nome: "notebook-1366", viewport: { width: 1366, height: 650 } },
 ];
 
 const PAGINAS_SEM_CAPTURA = ["inicio", "produto", "categoria", "busca", "conta", "minha-conta", "acompanhar", "politica"];
 
 const LOJA_SEM_ROLAGEM_LATERAL = ["inicio", "produto", "categoria", "busca"];
+
+const CABEM_NA_TELA = ["conta", "minha-conta", "avaliar", "pix", "sucesso", "erro", "pendente", "nova-senha", "nao-encontrada"];
 
 const BARRAS_FIXAS = /\b(faixa-topo|cabecalho|simple-header|comprar|aviso-cookies|whatsapp-flutuante)\b/;
 
@@ -171,9 +174,11 @@ async function conferirPagina(contexto, tela, [nome, rota, esperado], problemas)
   const medidas = await pagina.evaluate(() => ({
     largura: document.documentElement.scrollWidth,
     janela: window.innerWidth,
+    sobra: document.documentElement.scrollHeight - window.innerHeight,
     imagens: [...document.images].filter(i => i.complete && i.getAttribute("src") && i.naturalWidth === 0).map(i => i.getAttribute("src")),
   }));
   if(medidas.largura > medidas.janela + 1) anotar(`rolagem para o lado (${medidas.largura}px numa tela de ${medidas.janela}px)`);
+  if(medidas.janela >= 1200 && CABEM_NA_TELA.includes(nome) && medidas.sobra > 4) anotar(`precisa rolar ${medidas.sobra}px para ver tudo no computador`);
   for(const src of medidas.imagens) anotar(`imagem quebrada ${src}`);
   for(const texto of await elementosCobertos(pagina)) anotar(texto);
   if((tela.viewport?.width ?? 1440) < 700 && LOJA_SEM_ROLAGEM_LATERAL.includes(nome)){

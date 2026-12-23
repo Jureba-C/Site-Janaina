@@ -362,3 +362,24 @@
 @media(max-width:479px){.cliente .no-pix{display:block}}
 .cliente #painelPedidos:not([hidden]){display:contents}
 .cliente main:has(.placa .carregando:not(.d-none)),.cliente main:has(.placa .d-none):not(:has(.placa :is(.situacao,.carregando,form):not(.d-none))){min-height:100vh}
+@media(min-width:1200px){
+  .cliente .rodape{padding-block:8px}
+  .cliente .salao:has(>.quadro){--natural:49.29vw;--altura:calc(var(--natural)*.957);display:grid;align-items:center;min-height:min(var(--altura),100svh - 185px)}
+  .cliente .salao:has(>.lateral){--natural:max(49.29vw,690px)}
+  .cliente #trackSalao:not(:has(.codigo)){--altura:calc(var(--natural)*.87)}
+  .cliente .salao>.quadro,.cliente #trackSalao:not(:has(.codigo))>.quadro{position:absolute;margin:0;bottom:min(var(--natural)*-.043,(100% - var(--natural))*.2)}
+  .cliente .salao>.lateral{position:relative;inset:auto;justify-self:end;margin-right:14%;padding-block:50px 24px}
+  .cliente .salao>.recado,.cliente .tela-pago .salao>.recado,.cliente .tela-pix .salao>.recado{position:relative;top:auto;padding-block:26px}
+}
+@media(min-width:1200px){
+  .cliente:has(#contaAbas:not(.d-none)) .salao:has(>.quadro){min-height:min(var(--altura),100svh - 231px)}
+  .cliente .quadro .reacao{top:max(12%,(var(--natural) - 100svh + 185px)*.8 + 34px)}
+}
+@media(min-width:1200px) and (max-height:740px){
+  .cliente .salao>.recado,.cliente .tela-pago .salao>.recado,.cliente .tela-pix .salao>.recado{gap:10px;padding-block:10px 62px}
+  .cliente .salao>.recado h1:not(.mao){font-size:42px}
+  .cliente .recado .mao{font-size:84px}
+  .cliente .salao>.recado p{font-size:17px}
+  .cliente .salao>.lateral{padding-block:34px 12px}
+  
+}
