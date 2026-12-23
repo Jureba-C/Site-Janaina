@@ -152,7 +152,7 @@
       bloco.classList.remove("d-none");
       window.google.accounts.id.renderButton(bloco.querySelector("[data-auth-google-botao]"), {
         theme: "outline", size: "large", shape: "pill",
-        text: "continue_with", locale: "pt-BR", width: 280,
+        text: "continue_with", locale: "pt-BR", width: innerWidth < 360 ? 240 : 280,
       });
     });
   }
@@ -162,18 +162,9 @@
   const authShell = document.getElementById("authForms");
   const modeButtons = document.querySelectorAll("[data-auth-mode]");
 
-  const registerName = document.getElementById("registerName");
-
-  function escreverNaCaneca(){
-    const { escreverNaPeca, primeiroNome } = window.ArteCliente;
-    escreverNaPeca("nome", authShell.dataset.mode === "register" ? primeiroNome({ name: registerName.value }).slice(0, 14) || "seu nome" : "de novo");
-  }
-  registerName?.addEventListener("input", escreverNaCaneca);
-
   function setAuthMode(mode, moveFocus){
     if(!authShell || authShell.dataset.mode === mode) return;
     authShell.dataset.mode = mode;
-    escreverNaCaneca();
 
     const tabMode = mode === "forgot" ? "login" : mode;
     modeButtons.forEach((btn) => {
@@ -395,6 +386,14 @@
   const registerMsg = document.getElementById("registerMsg");
   const registerCpf = document.getElementById("registerCpf");
 
+  const registerPassword = document.getElementById("registerPassword");
+  registerPassword?.addEventListener("input", () => {
+    const faltam = 10 - registerPassword.value.length;
+    const ajuda = document.getElementById("senhaAjuda");
+    ajuda.classList.toggle("pronta", faltam <= 0);
+    ajuda.textContent = faltam <= 0 ? "Senha no tamanho certo." : faltam === 10 ? "A senha precisa de 10 letras ou números." : `${faltam === 1 ? "Falta 1 letra ou número" : `Faltam ${faltam} letras ou números`} na senha.`;
+  });
+
   registerCpf?.addEventListener("input", () => {
     let v = registerCpf.value.replace(/\D/g, "").slice(0, 11);
     v = v.replace(/(\d{3})(\d)/, "$1.$2");
@@ -484,9 +483,7 @@
     if(user && authForms && alreadyBox){
       authForms.classList.add("d-none");
       alreadyBox.classList.remove("d-none");
-      const nome = window.ArteCliente.primeiroNome(user);
-      document.getElementById("alreadyName").textContent = nome;
-      window.ArteCliente.escreverNaPeca("nome", nome.slice(0, 14));
+      document.getElementById("alreadyName").textContent = window.ArteCliente.primeiroNome(user);
       const primaryLink = document.getElementById("alreadyPrimaryLink");
       if(primaryLink && user.isAdmin){
         primaryLink.href = "admin.html";

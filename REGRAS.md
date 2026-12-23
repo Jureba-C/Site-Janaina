@@ -145,3 +145,5 @@ acumuladas"), com a data.
 - 2026-12-23 — Produto novo já sai com as cores no 3D, no tom exato cadastrado,
   sem gerar imagem à mão. Peça 3D nova que troca de cor precisa das versões
   `base` e `breu` em `server/img/prateleira/`.
+- 2026-12-23 — A página de entrar e criar conta **não leva canecas**: segue o formato
+  do site da Adriana (painel colorido com a flor e o formulário ao lado).

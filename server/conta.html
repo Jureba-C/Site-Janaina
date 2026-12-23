@@ -17,7 +17,7 @@
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/cliente.css">
 </head>
-<body class="cliente">
+<body class="cliente da-entrada">
 
 <header class="topo">
   <a class="voltar" href="/" aria-label="Voltar para a loja"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5 8 12l6.5 7"/></svg>Voltar</a>
@@ -25,43 +25,49 @@
   <div class="lados"><div id="navAccount"></div><a class="sacola" href="/?carrinho=1" aria-label="Abrir a sacola"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 8.5h13l1 11.5h-15zM9 8.5V7a3 3 0 0 1 6 0v1.5"/></svg></a></div>
 </header>
 
-<main class="tela-entrar">
-<div class="salao rosa">
-  <div class="quadro">
-    <picture><source media="(max-width:639px)" srcset="img/prateleira/palco_rosa.webp"><img fetchpriority="high" class="fundo" src="img/prateleira/salao_rosa.webp" alt=""></picture>
-    <span class="peca" aria-hidden="true" style="--x:2.57%;--y:41.33%;--w:36.63%;--xm:-1.22%;--ym:29.53%;--wm:76.98%"><img src="img/prateleira/larga-caneca-amarela.webp" alt=""><svg viewBox="0 0 150 130"><path id="arco0" d="M14.00 63.22A31 6.4452624153505385 0 0 0 76.00 63.22" fill="none"/><text style="font-size:25.7px" data-raio="31"><textPath href="#arco0" startOffset="50%">Oi,</textPath></text></svg></span>
-    <span class="peca" aria-hidden="true" style="--x:19.14%;--y:27.57%;--w:47.34%;--xm:30.01%;--ym:14.09%;--wm:98.14%"><img src="img/prateleira/larga-caneca-rosa.webp" alt=""><svg viewBox="0 0 150 130"><path id="arco1" d="M14.00 61.32A31 6.4452624153505385 0 0 0 76.00 61.32" fill="none"/><text style="font-size:16.2px" data-raio="31" data-vivo="nome"><textPath href="#arco1" startOffset="50%">de novo</textPath></text></svg></span>
-  </div>
-<div class="lateral"><div class="placa pregada"><svg class="cordao" viewBox="0 0 200 60" preserveAspectRatio="none" aria-hidden="true"><path d="M4 60 100 4l96 56"/></svg><i class="prego"></i><i class="papel"></i><i class="linha"></i><i class="ilhos a"></i><i class="ilhos b"></i><div>
-<div id="alreadyLoggedIn" class="auth-pane d-none">
+<svg width="0" height="0" class="guarda-flor" aria-hidden="true"><symbol id="flor" viewBox="0 0 100 100"><g id="petalas"><path id="petala" d="M50 50C35 40 29 20 38 9c4-5 9-5 12 0 3-5 8-5 12 0 9 11 3 31-12 41z"/><use href="#petala" transform="rotate(72 50 50)"/><use href="#petala" transform="rotate(144 50 50)"/><use href="#petala" transform="rotate(216 50 50)"/><use href="#petala" transform="rotate(288 50 50)"/></g><circle class="miolo-da-flor" cx="50" cy="50" r="7"/></symbol></svg>
+<main class="entrada">
+<div id="alreadyLoggedIn" class="ja-entrou d-none">
   <h1>Você já entrou, <span id="alreadyName"></span></h1>
   <a class="botao" href="pedidos.html" id="alreadyPrimaryLink">Ver meus pedidos</a>
   <a class="botao claro" href="/">Voltar para a loja</a>
 </div>
-<div id="authForms" data-mode="login">
+<div id="authForms" class="ficha" data-mode="login">
+  <div class="painel">
+    <svg class="sombra um" viewBox="0 0 100 100" aria-hidden="true"><use href="#flor"/></svg><svg class="sombra dois" viewBox="0 0 100 100" aria-hidden="true"><use href="#flor"/></svg>
+    <span class="medalha"><svg class="flor" viewBox="0 0 100 100" aria-hidden="true"><use href="#flor"/></svg></span>
+    <div class="convites">
+      <div class="convite" data-para="login"><p class="mao">é a sua primeira vez por aqui?</p><p class="convite-titulo">Ainda não tem conta?</p><p>Crie a sua e acompanhe cada pedido de perto.</p><button type="button" data-auth-mode="register">Criar minha conta</button></div>
+      <div class="convite" data-para="register"><p class="mao">que bom te ver de novo</p><p class="convite-titulo">Já tem uma conta?</p><p>Entre para ver seus pedidos.</p><button type="button" data-auth-mode="login">Entrar</button></div>
+      <div class="convite" data-para="forgot"><p class="mao">calma, acontece</p><p class="convite-titulo">Lembrou a senha?</p><p>Volte e entre na sua conta.</p><button type="button" data-auth-mode="login">Voltar para entrar</button></div>
+    </div>
+  </div>
   <div class="troca" role="tablist" aria-label="Entrar ou criar conta">
     <button type="button" role="tab" id="abaEntrar" aria-controls="painelEntrar" aria-selected="true" data-auth-mode="login">Entrar</button>
     <button type="button" role="tab" id="abaCriar" aria-controls="painelCriar" aria-selected="false" data-auth-mode="register">Criar conta</button>
   </div>
   <div class="auth-pane auth-pane-login" id="painelEntrar" role="tabpanel" aria-labelledby="abaEntrar">
-    <h1 class="visually-hidden">Entrar na sua conta</h1>
+    <p class="mao">que bom te ver de novo</p>
+    <h1>Entrar</h1>
+    <p class="apoio">Acesse sua conta para acompanhar seus pedidos.</p>
     <form id="loginForm" novalidate>
       <div class="campo"><label for="loginEmail">E-mail</label><input id="loginEmail" type="email" required autocomplete="email"></div>
-      <div class="campo"><label for="loginPassword">Senha</label><div class="password-field"><input type="password" id="loginPassword" required autocomplete="current-password" minlength="8"><button type="button" class="password-toggle-btn" data-target="loginPassword" aria-label="Mostrar senha" aria-pressed="false"><i class="bi bi-eye" aria-hidden="true"></i></button></div></div>
+      <div class="campo"><div class="rotulo"><label for="loginPassword">Senha</label><button type="button" class="link-botao" data-auth-mode="forgot">Esqueci a senha</button></div><div class="password-field"><input type="password" id="loginPassword" required autocomplete="current-password" minlength="8"><button type="button" class="password-toggle-btn" data-target="loginPassword" aria-label="Mostrar senha" aria-pressed="false"><i class="bi bi-eye" aria-hidden="true"></i></button></div></div>
       <div class="account-msg" id="loginMsg" role="alert"></div>
       <button class="botao" type="submit" id="loginSubmitBtn">Entrar</button>
-      <button type="button" class="link-botao" data-auth-mode="forgot">Esqueci a senha</button>
       <div class="auth-google d-none" data-auth-google><div class="auth-google-ou"><span>ou</span></div><div class="auth-google-botao" data-auth-google-botao></div><div class="account-msg" data-auth-google-msg role="alert"></div></div>
     </form>
   </div>
   <div class="auth-pane auth-pane-register" id="painelCriar" role="tabpanel" aria-labelledby="abaCriar">
-    <h2 class="visually-hidden">Criar conta</h2>
+    <p class="mao">prazer em te conhecer</p>
+    <h2>Criar conta</h2>
+    <p class="apoio">Seus pedidos ficam salvos aqui.</p>
     <form id="registerForm" novalidate>
       <div class="campo"><label for="registerName">Nome completo</label><input id="registerName" type="text" required autocomplete="name" minlength="2"></div>
       <div class="campo"><label for="registerEmail">E-mail</label><input id="registerEmail" type="email" required autocomplete="email"></div>
-      <div class="dupla"><div class="campo"><label for="registerCpf">CPF</label><input id="registerCpf" type="text" required autocomplete="off" inputmode="numeric" placeholder="000.000.000-00" maxlength="14"></div>
-      <div class="campo"><label for="registerPassword">Senha</label><div class="password-field"><input type="password" id="registerPassword" required autocomplete="new-password" minlength="10"><button type="button" class="password-toggle-btn" data-target="registerPassword" aria-label="Mostrar senha" aria-pressed="false"><i class="bi bi-eye" aria-hidden="true"></i></button></div></div></div>
-      <small>Use pelo menos 10 letras ou números na senha.</small>
+      <div class="dupla"><div class="campo"><label for="registerCpf">CPF</label><input id="registerCpf" type="text" required autocomplete="off" inputmode="numeric" placeholder="000.000.000-00" maxlength="14" pattern="\d{3}\.\d{3}\.\d{3}-\d{2}"></div>
+      <div class="campo"><label for="registerPassword">Senha</label><div class="password-field"><input type="password" id="registerPassword" required autocomplete="new-password" minlength="10" aria-describedby="senhaAjuda"><button type="button" class="password-toggle-btn" data-target="registerPassword" aria-label="Mostrar senha" aria-pressed="false"><i class="bi bi-eye" aria-hidden="true"></i></button></div></div></div>
+      <small id="senhaAjuda" aria-live="polite">A senha precisa de 10 letras ou números.</small>
       <div class="consent-check"><input class="form-check-input" type="checkbox" id="registerConsent"><label for="registerConsent">Li e concordo com a <a href="politica.html#privacidade" target="_blank" rel="noopener">Política de Privacidade</a>.</label></div>
       <div class="auth-turnstile" data-turnstile="cadastro"></div>
       <div class="account-msg" id="registerMsg" role="alert"></div>
@@ -70,8 +76,9 @@
     </form>
   </div>
   <div class="auth-pane auth-pane-forgot">
+    <p class="mao">calma, acontece</p>
     <h2>Esqueci a senha</h2>
-    <p>Escreva o e-mail da sua conta. Mandamos um link para você criar uma senha nova.</p>
+    <p class="apoio">Escreva o e-mail da sua conta. Mandamos um link para você criar uma senha nova.</p>
     <form id="forgotForm" novalidate>
       <div class="campo"><label for="forgotEmail">E-mail</label><input id="forgotEmail" type="email" required autocomplete="email"></div>
       <div class="auth-turnstile" data-turnstile="esqueci"></div>
@@ -81,6 +88,7 @@
     </form>
   </div>
   <div class="auth-pane auth-pane-twofactor">
+    <p class="mao">só mais um passo</p>
     <h2>Confirme que é você</h2>
     <div id="twoFactorChoiceStep">
       <div class="verify-choice-group">
@@ -101,12 +109,9 @@
     </div>
     <div class="account-msg" id="twoFactorMsg" role="alert"></div>
   </div>
-</div>
-</div></div></div>
+<p class="duvida">Precisa de ajuda? <a href="https://wa.me/5561996927401" target="_blank" rel="noopener noreferrer">Chame no WhatsApp</a></p>
 </div>
 </main>
-
-<footer class="rodape"><p>Arte Canecas, Brasília. Dúvida com o pedido? <a href="https://wa.me/5561996927401" target="_blank" rel="noopener noreferrer">Chame no WhatsApp</a></p></footer>
 
 <script src="js/error-boundary.js" defer></script>
 <script src="js/loading.js" defer></script>
