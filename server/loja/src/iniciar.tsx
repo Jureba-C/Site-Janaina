@@ -1,5 +1,6 @@
 import { hydrateRoot } from "react-dom/client";
 import { App } from "./App";
+import { guardarDigitado } from "./estado/digitado-antes";
 import type { DadosDaPagina } from "./tipos";
 
 export function iniciar() {
@@ -7,5 +8,5 @@ export function iniciar() {
   const raiz = document.getElementById("loja");
   if (!elemento || !raiz) return;
   const dados = JSON.parse(elemento.textContent || "{}") as DadosDaPagina;
-  hydrateRoot(raiz, <App dados={dados} />);
+  hydrateRoot(raiz, <App dados={dados} aoMontar={guardarDigitado(raiz)} />);
 }

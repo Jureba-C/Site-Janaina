@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { AvisoCookies } from "./componentes/AvisoCookies";
 import { Cabecalho } from "./componentes/Cabecalho";
 import { Carrinho, CarrinhoSeguro } from "./componentes/Carrinho";
@@ -10,9 +11,10 @@ import { Produto } from "./paginas/Produto";
 import { useRevelar } from "./estado/revelar";
 import type { DadosDaPagina } from "./tipos";
 
-export function App({ dados }: { dados: DadosDaPagina }) {
+export function App({ dados, aoMontar }: { dados: DadosDaPagina; aoMontar?: () => void }) {
   const { loja, pagina, caminho } = dados;
   useRevelar(caminho);
+  useEffect(() => { aoMontar?.(); }, [aoMontar]);
   return (
     <>
       <Cabecalho loja={loja} caminho={caminho} termo={pagina.tipo === "busca" ? pagina.termo : undefined} />

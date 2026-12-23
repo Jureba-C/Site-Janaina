@@ -309,6 +309,18 @@ async function conferirInteracoes(contexto, tela, rotaProduto, rotaMagica, probl
   }
 
   if(rotaProduto){
+    const atrasar = async (rota) => { await new Promise(pronto => setTimeout(pronto, 700)); await rota.continue(); };
+    await pagina.route("**/js/loja/*.js", atrasar);
+    await pagina.goto(ORIGEM + rotaProduto, { waitUntil: "domcontentloaded" });
+    if(await pagina.locator("#pers-nome").count()){
+      await pagina.locator("#pers-nome").fill("Cedo");
+      await pagina.locator(".caixa-personalizar .marcar input").last().click();
+      await pagina.waitForLoadState("networkidle");
+      await pagina.waitForTimeout(600);
+      if((await pagina.locator("#pers-nome").inputValue()) !== "Cedo" || !(await pagina.locator("#nome-ajuda").textContent()).startsWith("4 ")) anotar("o nome digitado antes de a página terminar de abrir se perdeu");
+      if(await pagina.locator(".caixa-personalizar .marcar input").last().isChecked()) anotar("a opção desmarcada antes de a página terminar de abrir voltou");
+    }
+    await pagina.unroute("**/js/loja/*.js", atrasar);
     await pagina.goto(ORIGEM + rotaProduto, { waitUntil: "networkidle" });
     await pagina.waitForTimeout(500);
     if(celular && await pagina.locator("#pers-nome").count()){
