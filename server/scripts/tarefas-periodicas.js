@@ -13,6 +13,7 @@ const campanhas = require("../lib/campanhas.js");
 const catalogo = require("../lib/catalogo.js");
 const produtoUrl = require("../js/produto-url.js");
 const pricing = require("../js/pricing.js");
+const { miniaturaParaEmail } = require("../lib/imagem-do-link.js");
 
 const CLIENT_ORIGIN = process.env.CLIENT_ORIGIN || "http://localhost:3333";
 
@@ -100,7 +101,7 @@ function itensComNome(itemsJson){
       id: item.id,
       qty: Number(item.qty) || 1,
       name: p?.name || `Produto #${item.id}`,
-      photoUrl: p?.photoUrl || null,
+      photoUrl: p?.photoUrl || miniaturaParaEmail(CLIENT_ORIGIN, item.id, item.escolhas),
     };
   });
 }
@@ -188,7 +189,7 @@ function produtosDaCampanha(campanha){
     return {
       nome: p.name,
       preco: pricing.formatMoney(p.price),
-      photoUrl: p.photoUrl,
+      photoUrl: p.photoUrl || miniaturaParaEmail(CLIENT_ORIGIN, id),
       url: `${CLIENT_ORIGIN}${produtoUrl.caminhoDoProduto(Number(id), p.name)}?utm_source=newsletter&utm_medium=email&utm_campaign=campanha-${campanha.id}`,
     };
   }).filter(Boolean);

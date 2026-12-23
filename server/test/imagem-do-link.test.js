@@ -34,3 +34,9 @@ test("e-mail não usa mais o laço nem o texto da loja de laços", () => {
   const texto = fs.readFileSync(path.join(__dirname, "..", "lib", "email.js"), "utf8");
   for(const sobra of ["&#127872;", "mamães", "feita à mão"]) assert.ok(!texto.includes(sobra), sobra);
 });
+
+test("lembrete de carrinho leva a miniatura da peça na cor escolhida", () => {
+  const { miniaturaParaEmail } = require("../lib/imagem-do-link.js");
+  assert.equal(miniaturaParaEmail("https://loja.exemplo", "10", { variacoes: { alca: "azul" } }), "https://loja.exemplo/img/link/10.jpg?alca=azul");
+  assert.match(fs.readFileSync(path.join(__dirname, "..", "scripts", "tarefas-periodicas.js"), "utf8"), /miniaturaParaEmail\(CLIENT_ORIGIN, item\.id, item\.escolhas\)/);
+});

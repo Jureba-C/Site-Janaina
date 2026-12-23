@@ -28,7 +28,7 @@ const qrcode = require("qrcode");
 const { MercadoPagoConfig, Preference, Payment } = require("mercadopago");
 const db = require("./lib/db");
 const { imagemNaCor } = require("./lib/cor-exata.js");
-const { imagemDoLink, cenaDoProduto } = require("./lib/imagem-do-link.js");
+const { imagemDoLink, cenaDoProduto, miniaturaParaEmail } = require("./lib/imagem-do-link.js");
 const precompress = require("./lib/precompress");
 const spreadsheetExport = require("./lib/export-spreadsheet");
 const auth = require("./lib/auth");
@@ -709,11 +709,6 @@ app.get("/img/link/:id.jpg", async (req, res, next) => {
     res.type("image/jpeg").send(imagem);
   } catch(erro){ next(erro); }
 });
-
-function miniaturaParaEmail(id, escolhas){
-  const opcoes = new URLSearchParams(escolhas?.variacoes || {}).toString();
-  return `${SITE_URL}/img/link/${Number(id)}.jpg${opcoes ? `?${opcoes}` : ""}`;
-}
 
 function enviarProduto(req, res, prefixo){
   const id = produtoUrl.idDoApelido(req.params.apelido);
@@ -2056,7 +2051,7 @@ async function runApprovedOrderSideEffects(orderRow, info){
     externalReference: info.external_reference,
     items: order.items.map(item => {
       const { id, qty, name, photoUrl, resumo, fotos, escolhas } = itemParaExibir(item, notifyOverridesMap);
-      return { id, qty, name, photoUrl: photoUrl || miniaturaParaEmail(id, escolhas), resumo, fotos: fotos.length };
+      return { id, qty, name, photoUrl: photoUrl || miniaturaParaEmail(SITE_URL, id, escolhas), resumo, fotos: fotos.length };
     }),
     address: order.address,
     total: orderRow.total,
@@ -2091,7 +2086,7 @@ async function runApprovedOrderSideEffects(orderRow, info){
       externalReference: info.external_reference,
       items: order.items.map(item => {
         const { id, qty, unitPrice, name, photoUrl, resumo, escolhas } = itemParaExibir(item, notifyOverridesMap);
-        return { qty, price: unitPrice, name, photoUrl: photoUrl || miniaturaParaEmail(id, escolhas), resumo, cuidados: item.cuidados || "" };
+        return { qty, price: unitPrice, name, photoUrl: photoUrl || miniaturaParaEmail(SITE_URL, id, escolhas), resumo, cuidados: item.cuidados || "" };
       }),
       previsao: { ...previsaoDoPedido(orderRow, order.shipping), retirada: order.shipping?.service_id === "retirada" },
       subtotal: orderRow.subtotal,
@@ -4667,7 +4662,7 @@ function produtosDaCampanha(campanha){
     return {
       nome: p.name,
       preco: pricing.formatMoney(p.price),
-      photoUrl: p.photoUrl || miniaturaParaEmail(Number(id)),
+      photoUrl: p.photoUrl || miniaturaParaEmail(SITE_URL, id),
       url: `${CLIENT_ORIGIN}${produtoUrl.caminhoDoProduto(Number(id), p.name)}?utm_source=newsletter&utm_medium=email&utm_campaign=campanha-${campanha.id}`,
     };
   }).filter(Boolean);

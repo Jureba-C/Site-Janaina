@@ -43,6 +43,11 @@ async function pintar({ parede, peca, x, y, w }){
     .toBuffer();
 }
 
+function miniaturaParaEmail(origem, id, escolhas){
+  const opcoes = new URLSearchParams(escolhas?.variacoes || {}).toString();
+  return `${origem}/img/link/${Number(id)}.jpg${opcoes ? `?${opcoes}` : ""}`;
+}
+
 async function imagemDoLink(produto, variacoes){
   const cena = cenaDoProduto(produto, variacoes);
   if(!cena) return null;
@@ -56,4 +61,4 @@ async function imagemDoLink(produto, variacoes){
   return memoria.get(chave);
 }
 
-module.exports = { imagemDoLink, cenaDoProduto };
+module.exports = { imagemDoLink, cenaDoProduto, miniaturaParaEmail };
