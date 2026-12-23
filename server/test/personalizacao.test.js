@@ -73,6 +73,7 @@ test("foto enviada: o tipo real é conferido e só quem tem a chave enxerga", as
 
   const res = await enviarFoto(await fotoDeTeste());
   assert.equal(res.status, 201);
+  assert.ok(Number(res.headers.get("x-ratelimit-limit")) >= 60, "cabe um pedido com várias peças de foto sem travar a cliente");
   const { id, chave } = await res.json();
   assert.match(id, /^[0-9a-f-]{36}$/);
   assert.match(chave, /^[0-9a-f]{32}$/);

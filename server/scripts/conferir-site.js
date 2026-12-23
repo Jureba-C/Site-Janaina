@@ -224,6 +224,19 @@ async function conferirCarrinho(contexto, tela, problemas){
   fs.mkdirSync(path.join(SAIDA, tela.nome), { recursive: true });
   await pagina.screenshot({ path: path.join(SAIDA, tela.nome, "carrinho.png") });
   if(itens === 0) anotar("o produto não entrou no carrinho");
+  if(itens === 1 && await aceite.count() && await nome.count()){
+    await pagina.locator("dialog.carrinho").getByText("Editar", { exact: true }).click();
+    await pagina.waitForURL(/editar=1/);
+    await pagina.waitForLoadState("networkidle");
+    await pagina.waitForTimeout(300);
+    if((await nome.inputValue()) !== "Teste") anotar("Editar abriu o produto sem o nome escolhido");
+    await nome.fill("Outro");
+    await aceite.check();
+    await botao.click();
+    await pagina.waitForTimeout(700);
+    const nomes = await pagina.evaluate(() => JSON.parse(localStorage.getItem("arte_carrinho_v1") || "[]").map(l => l.escolhas.personalizacao.nome).join("|"));
+    if(nomes !== "Outro") anotar(`Editar deixou o carrinho com «${nomes}»`);
+  }
   await pagina.close();
 }
 

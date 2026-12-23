@@ -121,7 +121,7 @@ function LinhaDoCarrinho({ linha }: { linha: LinhaCarrinho }) {
             <span aria-live="polite">{linha.qty}</span>
             <button type="button" onClick={() => carrinho.quantidade(linha.chave, linha.qty + 1)} aria-label="Aumentar"><Icone nome="mais" tamanho={18} /></button>
           </div>
-          <a href={linha.endereco} className="link-botao">Editar</a>
+          <a href={`${linha.endereco}?editar=1`} className="link-botao" onClick={() => carrinho.marcarEdicao(linha.chave)}>Editar</a>
           <button type="button" className="link-botao" onClick={() => tirar()}>Remover</button>
         </div>
       </div>

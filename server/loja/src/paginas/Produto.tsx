@@ -300,8 +300,8 @@ function MiniPrevia({ produto, escolhas, lado, aquecida }: { produto: TipoProdut
   if (!mostrar) return null;
   return (
     <button type="button" className="mini-previa" onClick={() => document.querySelector(".galeria-palco")?.scrollIntoView({ behavior: "smooth", block: "center" })} aria-label="Ver a prévia grande">
-      <CenaPequena nome={produto.nome} config={produto.config} escolhas={escolhas} lado={lado} aquecida={aquecida} urlDaFoto={urlDaFotoEnviada} estampa={estampaDe(produto, escolhas)} medir={medir} fatias={16} />
-      <span>prévia</span>
+      <CenaPequena nome={produto.nome} config={produto.config} escolhas={escolhas} lado={lado} aquecida={aquecida} urlDaFoto={urlDaFotoEnviada} estampa={estampaDe(produto, escolhas)} medir={medir} fatias={24} />
+      <span className="mini-previa-nome"><Icone nome="busca" tamanho={15} traco={2} />Ver maior</span>
     </button>
   );
 }
@@ -692,12 +692,27 @@ export function Produto({ pagina, loja }: { pagina: PaginaProduto; loja: Loja })
     if (cor && grupo) setEscolhas(e => ({ ...e, variacoes: { ...e.variacoes, [grupo.id]: cor } }));
   }, [config.variacoes]);
 
+  const [editando, setEditando] = useState("");
   useEffect(() => {
+    const linha = carrinho.linhaEmEdicao(produto.id);
+    if (linha) {
+      const { variacoes, adicionais, personalizacao } = linha.escolhas;
+      const existe = (grupo: string, id: string) => config.variacoes.some(g => g.id === grupo && g.opcoes.some(o => o.id === id));
+      setEditando(linha.chave);
+      setQtd(linha.qty);
+      setEscolhas(e => ({
+        variacoes: { ...e.variacoes, ...Object.fromEntries(Object.entries(variacoes || {}).filter(([grupo, id]) => existe(grupo, id))) },
+        adicionais: (adicionais || []).filter(id => config.adicionais.some(a => a.id === id)),
+        personalizacao: { ...e.personalizacao, ...personalizacao, aceite: undefined, aceiteResolucao: undefined },
+      }));
+      if (config.magica) setAquecida(true);
+      return;
+    }
     const nome = produto.recebeNome ? nomeGuardado() : "";
     if (!nome) return;
     setEscolhas(e => (e.personalizacao.nome ? e : { ...e, personalizacao: { ...e.personalizacao, nome } }));
     if (config.magica) setAquecida(true);
-  }, [produto.recebeNome, config.magica]);
+  }, [produto.id, produto.recebeNome, config]);
 
   const unitario = precoUnitario(produto, escolhas, qtd);
   const total = Math.round(unitario * qtd * 100) / 100;
@@ -776,7 +791,11 @@ export function Produto({ pagina, loja }: { pagina: PaginaProduto; loja: Loja })
       corPeca: cores.peca, corAlca: cores.alca, resumo: resumoDasEscolhas(produto, resultado.escolhas), qtdMinima: config.qtdMinima || 1,
       config,
       estampa: estampaDe(produto, resultado.escolhas, true),
-    });
+    }, editando || undefined);
+    if (editando) {
+      setEditando("");
+      window.history.replaceState(window.history.state, "", produto.endereco);
+    }
     setAdicionado(true);
     setTimeout(() => setAdicionado(false), 2500);
   }
@@ -818,15 +837,12 @@ export function Produto({ pagina, loja }: { pagina: PaginaProduto; loja: Loja })
         <div className="produto-info">
           <p className="sobretitulo">{[categoria?.nome, produto.medida].filter(Boolean).join(" · ")}</p>
           <h1 className="produto-titulo">{produto.nome}</h1>
-          {config.codigo ? <p className="produto-codigo">Cód. {config.codigo}</p> : null}
 
           <div className="produto-preco" aria-live="polite">
             <p><strong>{dinheiro(precoNoPix(total))}</strong> <span>no Pix</span></p>
             <p className="produto-preco-cartao"><strong>{dinheiro(total)}</strong> no cartão em até <strong>{parcelas(total)}</strong></p>
             {qtd > 1 ? <p className="produto-preco-unidade">{dinheiro(unitario)} cada{config.faixas.length ? ` · a partir de ${config.faixas[0].min} unidades: ${dinheiro(config.faixas[0].preco)} cada` : ""}</p> : config.faixas.length ? <p className="produto-preco-unidade">A partir de {config.faixas[0].min} unidades: {dinheiro(config.faixas[0].preco)} cada</p> : null}
           </div>
-
-          <Avisos loja={loja} produto={produto} />
 
           {config.variacoes.map(grupo => {
             const escolhida = grupo.opcoes.find(o => o.id === escolhas.variacoes[grupo.id]);
@@ -856,9 +872,9 @@ export function Produto({ pagina, loja }: { pagina: PaginaProduto; loja: Loja })
           })}
 
           {config.personalizacao.ativa ? (
-            <Personalizar produto={produto} escolhas={escolhas} mudar={mudarPers} fotoSelecionada={fotoSelecionada} setFotoSelecionada={setFotoSelecionada} setLado={setLado} aoEscolherEstampa={escolherEstampa} aoEscolherPropria={escolherPropria} risco={risco} />
+            <Personalizar key={editando ? "editando" : "nova"} produto={produto} escolhas={escolhas} mudar={mudarPers} fotoSelecionada={fotoSelecionada} setFotoSelecionada={setFotoSelecionada} setLado={setLado} aoEscolherEstampa={escolherEstampa} aoEscolherPropria={escolherPropria} risco={risco} />
           ) : (
-            <SeletorDeEstampa produto={produto} escolhas={escolhas} aoEscolher={escolherEstampa} aoEscolherPropria={escolherPropria} risco={risco} />
+            <SeletorDeEstampa key={editando ? "editando" : "nova"} produto={produto} escolhas={escolhas} aoEscolher={escolherEstampa} aoEscolherPropria={escolherPropria} risco={risco} />
           )}
 
           {config.adicionais.map(a => {
@@ -878,6 +894,9 @@ export function Produto({ pagina, loja }: { pagina: PaginaProduto; loja: Loja })
             </a>
           ) : null}
 
+          <Avisos loja={loja} produto={produto} />
+          {config.codigo ? <p className="produto-codigo">Cód. {config.codigo}</p> : null}
+
           {parada ? <p className="mensagem-erro" role="alert">{regras.avisoDaCombinacao(config, parada)} Escolha outra opção para continuar.</p> : null}
           {erros.length ? (
             <div className="mensagem-erro" role="alert" tabIndex={-1} ref={caixaDeErros}>
@@ -895,7 +914,7 @@ export function Produto({ pagina, loja }: { pagina: PaginaProduto; loja: Loja })
             </div>
             <button type="button" className={`botao botao-cheio botao-comprar${adicionado ? " feito" : ""}`} onClick={e => { soltarFaiscas(e); adicionar(); }} disabled={produto.esgotado || Boolean(parada)}>
               <Icone nome={adicionado ? "check" : "sacola"} tamanho={20} traco={1.8} />
-              {produto.esgotado || parada ? "Esgotado" : adicionado ? <><span className="so-largo">Adicionado ao carrinho</span><span className="so-curto">Adicionado</span></> : <><span className="so-largo">Adicionar ao carrinho · {dinheiro(total)}</span><span className="so-curto">Adicionar · {dinheiro(total)}</span></>}
+              {produto.esgotado || parada ? "Esgotado" : adicionado ? <><span className="so-largo">Adicionado ao carrinho</span><span className="so-curto">Adicionado</span></> : editando ? <><span className="so-largo">Salvar mudanças · {dinheiro(total)}</span><span className="so-curto">Salvar · {dinheiro(total)}</span></> : <><span className="so-largo">Adicionar ao carrinho · {dinheiro(total)}</span><span className="so-curto">Adicionar · {dinheiro(total)}</span></>}
             </button>
           </div>
           {config.personalizacao.ativa && config.molde !== "nenhum" ? <MandarPrevia produto={produto} escolhas={escolhas} lado={lado} estampa={estampaDe(produto, escolhas)} loja={loja} /> : null}

@@ -29,6 +29,7 @@ interface Estado {
 }
 
 export const CHAVE_CARRINHO = "arte_carrinho_v1";
+const CHAVE_EDITANDO = "arte_editando_v1";
 const VAZIO: Estado = { linhas: [], aberto: false, aviso: null };
 
 let estado: Estado = VAZIO;
@@ -93,14 +94,29 @@ export const carrinho = {
     ouvintes.add(ouvinte);
     return () => ouvintes.delete(ouvinte);
   },
-  adicionar(linha: Omit<LinhaCarrinho, "chave">) {
+  adicionar(linha: Omit<LinhaCarrinho, "chave">, noLugarDe?: string) {
     garantirCarregado();
     const chave = regras.chaveDaLinha(linha.id, linha.escolhas);
-    const existente = estado.linhas.find(l => l.chave === chave);
+    const lugar = estado.linhas.findIndex(l => l.chave === noLugarDe);
+    const outras = estado.linhas.filter(l => l.chave !== noLugarDe);
+    const existente = outras.find(l => l.chave === chave);
     const linhas = existente
-      ? estado.linhas.map(l => (l.chave === chave ? { ...l, qty: Math.min(regras.QTD_MAXIMA, l.qty + linha.qty), erro: undefined } : l))
-      : [...estado.linhas, { ...linha, chave }];
+      ? outras.map(l => (l.chave === chave ? { ...l, qty: Math.min(regras.QTD_MAXIMA, l.qty + linha.qty), erro: undefined } : l))
+      : lugar < 0 ? [...outras, { ...linha, chave }] : estado.linhas.map(l => (l.chave === noLugarDe ? { ...linha, chave } : l));
     mudar({ linhas, aberto: true });
+  },
+  marcarEdicao(chave: string) {
+    try { sessionStorage.setItem(CHAVE_EDITANDO, chave); } catch { return; }
+  },
+  linhaEmEdicao(id: number): LinhaCarrinho | undefined {
+    if (!new URLSearchParams(window.location.search).has("editar")) return undefined;
+    garantirCarregado();
+    try {
+      const chave = sessionStorage.getItem(CHAVE_EDITANDO);
+      return estado.linhas.find(l => l.chave === chave && l.id === id);
+    } catch {
+      return undefined;
+    }
   },
   quantidade(chave: string, qty: number) {
     const linhas = estado.linhas.map(l => (l.chave === chave ? { ...l, qty: Math.min(regras.QTD_MAXIMA, Math.max(l.qtdMinima || 1, qty)) } : l));

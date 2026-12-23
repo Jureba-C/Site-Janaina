@@ -348,7 +348,7 @@ app.use(rateLimit({
   skip: (req) => ["css", "js", "img"].includes(req.path.split("/").filter(Boolean)[0]),
 }));
 
-const ROTA_DE_FOTO = /^\/(products|avaliacoes|depoimentos|hero)\/(photos|fotos)\//;
+const ROTA_DE_FOTO = /^\/((products|avaliacoes|depoimentos|hero)\/(photos|fotos)\/|estampas\/[^/]+\/(miniatura|textura)$)/;
 app.use("/api", rateLimit({
   windowMs: 15 * 60 * 1000, max: 500, handler: sendTooManyRequests,
   skip: (req) => (req.path.startsWith("/orders/") && req.path.endsWith("/status"))
@@ -4251,8 +4251,8 @@ const uploadPersonalizacao = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: LIMITE_FOTO_PERSONALIZACAO, files: 1 },
 });
-const uploadPersonalizacaoLimiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 10, handler: sendTooManyRequests });
-const uploadPersonalizacaoDiaLimiter = rateLimit({ windowMs: 24 * 60 * 60 * 1000, max: 40, handler: sendTooManyRequests });
+const uploadPersonalizacaoLimiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 60, handler: sendTooManyRequests });
+const uploadPersonalizacaoDiaLimiter = rateLimit({ windowMs: 24 * 60 * 60 * 1000, max: 200, handler: sendTooManyRequests });
 const ID_FOTO_PERSONALIZACAO = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
 app.post("/api/personalizacao/fotos", uploadPersonalizacaoLimiter, uploadPersonalizacaoDiaLimiter, (req, res, next) => {

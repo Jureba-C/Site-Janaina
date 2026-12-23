@@ -241,7 +241,7 @@ O que mudou nesta rodada:
 - **Código do app autenticador vale só a janela atual ±30 s** (antes ±2 min).
 - **Ativar/trocar a verificação em duas etapas** passou a ter limite de
   tentativas.
-- **Fotos de personalização:** limite de 40 envios a cada 15 minutos por
+- **Fotos de personalização:** limite de 60 envios a cada 15 minutos por
   endereço; a prévia e a arte do painel só usam fotos ligadas àquele pedido.
 
 Pendências que dependem da hospedagem (⚠️ Caio):
@@ -320,8 +320,8 @@ LGPD) acharam furos reais. Tudo abaixo tem teste em `test/seguranca-*.test.js`
   falhar ou atrasar.
 - **Registro sem dado pessoal** (`lib/registro.js`): e-mail mascarado, erro
   resumido sem o corpo da requisição, link de redefinição nunca em produção.
-- **Fotos:** só JPG/PNG/WEBP/HEIC, até 40 MP, 2 processando por vez, 10 a cada
-  15 min e 40 por dia por IP, cota de fotos soltas, limpeza automática.
+- **Fotos:** só JPG/PNG/WEBP/HEIC, até 40 MP, 2 processando por vez, 60 a cada
+  15 min e 200 por dia por IP (com 10, um pedido de três potinhos travava), cota de fotos soltas, limpeza automática.
 - **Endereço** com campos fixos, sem quebra de linha (antes dava para forjar
   linhas na mensagem de WhatsApp da lojista), UF e telefone conferidos.
 - **LGPD:** excluir a conta tira o e-mail de todos os pedidos e apaga a fila

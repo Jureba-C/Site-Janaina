@@ -30,19 +30,19 @@ function CenaDoSlide({ slide, nome, primeira, perto, pecaDaFrente }: { slide: Fo
     if (corPedida === cor) return;
     let atual = true;
     const imagem = new Image();
-    imagem.src = `/img/prateleira/${window.matchMedia("(max-width: 759px)").matches ? "bannerM" : "bannerD"}_${slide.parede}${corPedida}.webp`;
+    imagem.src = `/img/prateleira/${window.matchMedia("(max-width: 599px)").matches ? "bannerM" : "bannerD"}_${slide.parede}${corPedida}.webp`;
     void imagem.decode().catch(() => {}).then(() => { if (atual) setCor(corPedida); });
     return () => { atual = false; };
   }, [corPedida]);
   return (
     <>
       <picture>
-        <source media="(max-width: 759px)" srcSet={`/img/prateleira/bannerM_${slide.parede}${cor}.webp`} />
+        <source media="(max-width: 599px)" srcSet={`/img/prateleira/bannerM_${slide.parede}${cor}.webp`} />
         <img className="cena-fundo" src={`/img/prateleira/bannerD_${slide.parede}${cor}.webp`} alt="" fetchPriority={primeira ? "high" : undefined} loading={perto ? "eager" : "lazy"} decoding="async" />
       </picture>
       <figure className="banner-foto" aria-hidden="true">
         <i />
-        <Foto src={slide.src} alt="" sizes="(max-width: 759px) 24vw, 160px" largura={198} altura={220} />
+        <Foto src={slide.src} alt="" sizes="(max-width: 599px) 24vw, 160px" largura={198} altura={220} />
         <figcaption className="cursiva">{slide.legenda}</figcaption>
       </figure>
       {texto ? slide.pecas.map(({ peca, larga, estreita }, i) => {
