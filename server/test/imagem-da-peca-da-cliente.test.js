@@ -42,7 +42,7 @@ before(async () => {
   outra = criarConta("outra-peca@t.com");
   db.createOrder({
     externalReference: REF, userId: dona.id, status: "pago",
-    items: [{ id: Number(Object.keys(PRODUCTS)[0]), qty: 1, price: 45 }],
+    items: [{ id: Number(Object.keys(PRODUCTS)[0]), qty: 1, price: 45, escolhas: { variacoes: {}, adicionais: [], personalizacao: { nome: "Bia" } } }],
     address: { nome: "Marina Souza", cidade: "Brasília", uf: "DF" },
     shipping: { service_id: "1", name: "PAC", price: 20, delivery_time: 5 },
     subtotal: 45, shippingPrice: 20, total: 65, customerPhone: "61999999999", customerEmail: "marina-peca@t.com",
@@ -81,4 +81,10 @@ test("o pedido chega com valores, etapa e peças para a tela de acompanhar", asy
   assert.ok(pedido.etapa);
   assert.equal(pedido.items[0].temCena, true);
   assert.equal(pedido.items[0].unitPrice, 45);
+});
+
+test("a lista de pedidos diz o que vai escrito em cada peça", async () => {
+  const { orders } = await (await pedir("/api/orders", { Cookie: dona.cookie })).json();
+  assert.equal(orders[0].items[0].escrito, "Bia");
+  assert.equal(orders[0].items[0].temCena, true);
 });

@@ -1,7 +1,7 @@
 (function(){
   "use strict";
 
-  const { escapar, duasPecas, enderecoDaPeca } = window.ArteCliente;
+  const { escapar, pecasNoSalao, enderecoDaPeca } = window.ArteCliente;
   const { situacaoDoPedido, passosDoPedido, porExtenso, quantasPecas } = window.ArteSituacao;
   const { formatMoney } = window.PLCPricing;
   const WHATSAPP = "https://wa.me/5561996927401";
@@ -62,7 +62,8 @@
 
     const salao = el("trackSalao");
     salao.className = `salao ${s.cor}`;
-    salao.querySelector("source").srcset = `/img/prateleira/palco_${s.cor}.webp`;
+    salao.querySelector("source").srcset = `/img/prateleira/${order.items.length > 1 ? "trio" : "palco"}_${s.cor}.webp`;
+    salao.classList.toggle("varias", order.items.length > 1);
     salao.querySelector(".fundo").src = `/img/prateleira/salao_${s.cor}.webp`;
     return s;
   }
@@ -108,7 +109,7 @@
 
   function renderOrder(order){
     const { chave } = renderPlaca(order);
-    el("trackPecas").innerHTML = duasPecas(order);
+    el("trackPecas").innerHTML = pecasNoSalao(order);
     renderItens(order);
     renderAjuda(order, chave);
     el("trackRecebiBtn")?.addEventListener("click", confirmarRecebimento);

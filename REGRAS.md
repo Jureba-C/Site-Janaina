@@ -136,3 +136,6 @@ acumuladas"), com a data.
 - 2026-12-22 — **Cada tela responde primeiro, em palavras, o que a cliente veio
   saber, e depois mostra o que fazer.** A cena 3D acompanha, nunca esconde nem
   confunde a resposta.
+- 2026-12-22 — Lista é para **bater o olho**: cartão baixo, imagem pequena, uma
+  miniatura por item. Nada de imagem grande empurrando a informação para baixo, e
+  sempre pensar em pedido com mais de um item.

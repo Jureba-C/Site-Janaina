@@ -1,8 +1,8 @@
 (function(){
   "use strict";
 
-  const { escapar, pecaSolta, enderecoDaPeca, primeiroNome } = window.ArteCliente;
-  const { situacaoDoPedido, nomesDasPecas } = window.ArteSituacao;
+  const { escapar, enderecoDaPeca, primeiroNome } = window.ArteCliente;
+  const { situacaoDoPedido, quantasPecas } = window.ArteSituacao;
   const formatMoney = window.PLCPricing.formatMoney;
 
   const stateLoading = document.getElementById("ordersLoading");
@@ -20,67 +20,44 @@
   }
 
   const paginaDo = pedido => `acompanhar-pedido.html?pedido=${encodeURIComponent(pedido.reference)}`;
-  const FIOS = '<i class="fio a"></i><i class="fio b"></i><i class="papel"></i><i class="linha"></i><i class="ilhos a"></i><i class="ilhos b"></i>';
+  const URGENCIA = { pagar: 0, retirar: 1, aprovar: 2 };
+  const urgencia = pedido => URGENCIA[situacaoDoPedido(pedido).chave] ?? 3;
 
-  function cenaDoPedido(pedido){
-    const i = Math.max(0, pedido.items.findIndex(item => item.temCena));
-    return `<peca-do-pedido aria-hidden="true" data-endereco="${escapar(enderecoDaPeca(pedido.reference, i))}"></peca-do-pedido>`;
-  }
-
-  function resumoDoPedido(pedido){
+  function blocoDoPedido(pedido){
     const { curto, texto, data, chave } = situacaoDoPedido(pedido);
-    const quando = data ? `${texto} ${data}.` : texto;
-    return `
-      <h2>${escapar(curto)}</h2>
-      <p>${escapar(nomesDasPecas(pedido.items))}. ${escapar(quando)}</p>
-      ${chave === "pagar" ? `
-      <button type="button" class="botao pagar-pedido" data-reference="${escapar(pedido.reference)}">Pagar ${formatMoney(pedido.total)}</button>
-      <p class="erro" role="alert" hidden></p>
-      <a class="link" href="${paginaDo(pedido)}">Ver o pedido</a>` : `<a class="botao claro" href="${paginaDo(pedido)}">Acompanhar</a>`}`;
-  }
-
-  const LUGARES = { 1: [0.5], 2: [0.355, 0.645], 3: [0.205, 0.5, 0.795] };
-
-  function prateleira(pedidos, titulo){
-    const lugares = LUGARES[pedidos.length];
-    const pecas = pedidos.flatMap((pedido, i) => {
-      const total = Math.min(2, pedido.items.length);
-      return pedido.items.slice(0, 2).map((_, k) => pecaSolta(enderecoDaPeca(pedido.reference, k), {
-        cena: "mostra", em: [lugares[i] + (total === 2 ? (k ? 0.065 : -0.065) : 0), 0.72],
-      }));
-    }).join("");
-    return `
-      <div class="mostra">
-        <img class="fundo" src="img/prateleira/mostra_salvia.webp" alt="">${titulo}${pecas}
-        <div class="fileira ${["", "so-um", "so-dois", ""][pedidos.length]}">${pedidos.map(p => `<article class="placa pendurada pedido${situacaoDoPedido(p).chave === "pagar" ? " acao" : ""}">${FIOS}<div>${resumoDoPedido(p)}</div></article>`).join("")}</div>
-      </div>`;
-  }
-
-  function pedidoAntigo(pedido){
-    const { curto, texto, data, chave } = situacaoDoPedido(pedido);
+    const resto = quantasPecas(pedido.items.slice(4));
     const avaliar = chave === "entregue" && pedido.avaliarUrl && !pedido.avaliacao?.completa;
-    const quando = data ? `${texto} ${data}` : chave === "entregue" ? curto : `${curto}. ${texto}`;
+    const principal = chave === "pagar"
+      ? `<button type="button" class="botao pagar-pedido" data-reference="${escapar(pedido.reference)}">Pagar ${formatMoney(pedido.total)}</button>`
+      : avaliar ? `<a class="botao" href="${escapar(pedido.avaliarUrl)}">Avaliar</a>` : "";
     return `
-      <li>${cenaDoPedido(pedido)}
-        <div><b>${escapar(nomesDasPecas(pedido.items))}</b><span>${escapar(quando)}</span></div>
-        <div class="botoes"><a class="link" href="${paginaDo(pedido)}">Ver o pedido</a>${avaliar ? `<a class="botao claro" href="${escapar(pedido.avaliarUrl)}">Avaliar</a>` : ""}</div>
-      </li>`;
+      <article class="bloco pedido">
+        <div>
+          <h3>${escapar(curto)}</h3>
+          <p class="quando">${chave === "entregue" && data ? "Em" : escapar(texto)}${data ? ` <b>${escapar(data)}</b>.` : ""}</p>
+        </div>
+        <div class="acoes">${principal}<a class="botao claro" href="${paginaDo(pedido)}">Ver o pedido</a></div>
+        <ul class="itens">${pedido.items.slice(0, 4).map(({ qty, name, escrito, fotos }, i) => {
+          const detalhe = escrito ? `Escrito: ${escrito}` : fotos?.length ? "Com foto" : "";
+          return `<li><peca-do-pedido aria-hidden="true" data-endereco="${escapar(enderecoDaPeca(pedido.reference, i))}"></peca-do-pedido><span>${qty > 1 ? `<b>${qty} unidades</b> de ` : ""}${escapar(name)}${detalhe ? `<small>${escapar(detalhe)}</small>` : ""}</span></li>`;
+        }).join("")}</ul>
+        ${resto ? `<p class="resto">E mais ${resto === 1 ? "1 peça" : `${resto} peças`} neste pedido.</p>` : ""}
+        <p class="erro" role="alert" hidden></p>
+      </article>`;
   }
 
   function renderOrders(orders){
     if(!orders.length){ showOnly(stateEmpty); return; }
-    const abertos = orders.filter(p => situacaoDoPedido(p).aberto);
-    const antigos = orders.filter(p => !abertos.includes(p));
-    const titulo = `<h1>Seus pedidos${nome ? `, ${escapar(nome)}` : ""}</h1>`;
-    const grupos = [];
-    for(let i = 0; i < abertos.length; i += 3) grupos.push(abertos.slice(i, i + 3));
+    const abertos = orders.filter(p => situacaoDoPedido(p).aberto).sort((a, b) => urgencia(a) - urgencia(b));
+    const antigos = orders.filter(p => !situacaoDoPedido(p).aberto);
     const todosEntregues = antigos.every(p => situacaoDoPedido(p).chave === "entregue");
+    const grupo = (titulo, pedidos) => pedidos.length ? `<section><h2>${titulo}</h2>${pedidos.map(blocoDoPedido).join("")}</section>` : "";
     listEl.innerHTML = `
-      ${abertos.length ? `<div class="estante">
-        ${grupos.map((g, i) => prateleira(g, i ? "" : titulo)).join("")}
-        <div class="gavetas">${titulo}${abertos.map(p => `<article class="gaveta pedido${situacaoDoPedido(p).chave === "pagar" ? " acao" : ""}">${cenaDoPedido(p)}<div>${resumoDoPedido(p)}</div></article>`).join("")}</div>
-      </div>` : ""}
-      ${antigos.length ? `<div class="papelada uma${abertos.length ? "" : " so-lista"}"><section>${abertos.length ? "" : titulo}<h2>${todosEntregues ? "Entregues" : "Pedidos anteriores"}</h2><ul class="pecas">${antigos.map(pedidoAntigo).join("")}</ul></section></div>` : ""}`;
+      <div class="meus-pedidos">
+        <h1>Seus pedidos${nome ? `, ${escapar(nome)}` : ""}</h1>
+        ${grupo("Em andamento", abertos)}
+        ${grupo(todosEntregues ? "Entregues" : "Anteriores", antigos)}
+      </div>`;
     showOnly(listEl);
   }
 

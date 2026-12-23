@@ -2950,8 +2950,8 @@ app.get("/api/orders", auth.requireAuth, (req, res) => {
     const overridesMap = getProductOverridesMap();
     const orders = rows.map(row => {
       const items = JSON.parse(row.items_json).map(item => {
-        const { id, qty, name, unitPrice, resumo, fotos, config } = itemParaExibir(item, overridesMap);
-        return { id, qty, name, unitPrice, resumo, fotos, temCena: Boolean(config) };
+        const { id, qty, name, unitPrice, resumo, fotos, config, escolhas } = itemParaExibir(item, overridesMap);
+        return { id, qty, name, unitPrice, resumo, fotos, temCena: Boolean(config), escrito: escolhas?.personalizacao?.nome || escolhas?.personalizacao?.frase || "" };
       });
       const shipping = JSON.parse(row.shipping_json);
       return {

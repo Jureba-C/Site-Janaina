@@ -27,14 +27,6 @@
     return (itens || []).reduce((soma, item) => soma + (Number(item.qty) || 1), 0);
   }
 
-  function nomesDasPecas(itens) {
-    const lista = itens || [];
-    if (!lista.length) return "";
-    if (lista.length === 1) return lista[0].qty > 1 ? `${lista[0].qty} de ${lista[0].name}` : lista[0].name;
-    const resto = quantasPecas(lista.slice(1));
-    return `${lista[0].name} e mais ${resto} ${resto === 1 ? "peça" : "peças"}`;
-  }
-
   function situacaoDoPedido(pedido, agora = Date.now()) {
     if (pedido.status !== "pago") {
       return SEM_PAGAMENTO[pedido.status] || { chave: "outro", cor: "creme", curto: "Pedido registrado", titulo: "Pedido registrado", texto: "Se tiver dúvida, fale com a loja." };
@@ -77,5 +69,5 @@
     return passos.map((passo, i) => ({ ...passo, estado: i < agora ? "feito" : i === agora ? "agora" : "" }));
   }
 
-  return { situacaoDoPedido, passosDoPedido, nomesDasPecas, quantasPecas, porExtenso };
+  return { situacaoDoPedido, passosDoPedido, quantasPecas, porExtenso };
 });

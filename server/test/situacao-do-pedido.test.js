@@ -1,6 +1,6 @@
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
-const { situacaoDoPedido, passosDoPedido, nomesDasPecas, porExtenso } = require("../js/situacao-do-pedido.js");
+const { situacaoDoPedido, passosDoPedido, porExtenso } = require("../js/situacao-do-pedido.js");
 
 const AGORA = Date.parse("2026-12-16T15:00:00Z");
 const pedido = (etapa, extra = {}) => ({
@@ -47,9 +47,7 @@ test("pedido sem pagamento não promete produção", () => {
   assert.equal(situacaoDoPedido({ status: "qualquer", items: [] }).titulo, "Pedido registrado");
 });
 
-test("nomes das peças e datas saem em português", () => {
-  assert.equal(nomesDasPecas([{ qty: 3, name: "Caneca" }]), "3 de Caneca");
-  assert.equal(nomesDasPecas([{ qty: 1, name: "Caneca" }, { qty: 2, name: "Xícara" }]), "Caneca e mais 2 peças");
+test("datas saem em português", () => {
   assert.equal(porExtenso(Date.parse("2026-12-20T01:00:00Z")), "19 de dezembro");
   assert.equal(porExtenso(null), "");
 });

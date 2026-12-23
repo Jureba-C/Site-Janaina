@@ -1,7 +1,7 @@
 (function(){
   "use strict";
 
-  const CENAS = { salao: [14, 6.9, 6.1], mostra: [14, 8.2, 3], palco: [4.1, 3.56, 3.05] };
+  const CENAS = { salao: [14, 6.9, 6.1], mostra: [14, 8.2, 3], palco: [4.1, 3.56, 3.05], trio: [6.4, 3.8, 3.3] };
 
   const escapar = valor => String(valor ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   const primeiroNome = usuario => String(usuario?.name || "").trim().split(/\s+/)[0];
@@ -12,19 +12,39 @@
     return [centro - w / 2, (base - 2.38 * vezes) / altura, w].map(v => `${(v * 100).toFixed(2)}%`);
   }
 
-  function pecaSolta(endereco, { cena = "salao", em, noCelular, token = "" }){
+  function pecaSolta(endereco, { cena = "salao", em, celular = "palco", noCelular, token = "" }){
     const [x, y, w] = lugar(cena, ...em);
-    const [xm, ym, wm] = noCelular ? lugar("palco", ...noCelular) : [x, y, w];
+    const [xm, ym, wm] = noCelular ? lugar(celular, ...noCelular) : [x, y, w];
     return `<peca-do-pedido solta aria-hidden="true" data-endereco="${escapar(endereco)}"${token ? ` data-token="${escapar(token)}"` : ""} style="--x:${x};--y:${y};--w:${w};--xm:${xm};--ym:${ym};--wm:${wm}"></peca-do-pedido>`;
   }
 
   const enderecoDaPeca = (referencia, indice) => `/api/orders/${encodeURIComponent(referencia)}/itens/${indice}/cena.html`;
 
-  function duasPecas(pedido){
-    const { reference, items } = pedido;
-    return items.length > 1
-      ? pecaSolta(enderecoDaPeca(reference, 0), { em: [0.2, 1.4], noCelular: [0.29, 0.8] }) + pecaSolta(enderecoDaPeca(reference, 1), { em: [0.42, 1.3], noCelular: [0.72, 0.76] })
-      : pecaSolta(enderecoDaPeca(reference, 0), { em: [0.3, 1.7], noCelular: [0.5, 0.9] });
+  const NA_FILA = {
+    1: { escala: 1.12, centros: [0.48] },
+    2: { escala: 1.05, centros: [0.28, 0.69] },
+    3: { escala: 0.88, centros: [0.165, 0.465, 0.765] },
+    4: { escala: 0.72, centros: [0.12, 0.355, 0.59, 0.825] },
+    5: { escala: 0.58, centros: [0.1, 0.287, 0.474, 0.661, 0.848] },
+  };
+  const NO_SALAO = {
+    1: { escala: 1.7, centros: [0.3] },
+    2: { escala: 1.35, centros: [0.19, 0.41] },
+    3: { escala: 1.12, centros: [0.125, 0.285, 0.445] },
+    4: { escala: 0.86, centros: [0.1, 0.22, 0.34, 0.46] },
+    5: { escala: 0.7, centros: [0.09, 0.185, 0.28, 0.375, 0.47] },
+  };
+
+  const pecasDaCena = pedido => pedido.items.map((item, i) => ({ ...item, i })).filter(item => item.temCena).slice(0, 5);
+
+  function pecasNoSalao(pedido){
+    const pecas = pecasDaCena(pedido);
+    const salao = NO_SALAO[pecas.length] || NO_SALAO[1];
+    const fila = NA_FILA[pecas.length] || NA_FILA[1];
+    return pecas.map(({ i }, k) => pecaSolta(enderecoDaPeca(pedido.reference, i), {
+      em: [salao.centros[k], salao.escala],
+      ...(pecas.length === 1 ? { noCelular: [0.5, 0.9] } : { celular: "trio", noCelular: [fila.centros[k], fila.escala] }),
+    })).join("");
   }
 
   function escreverNaPeca(chave, texto){
@@ -74,5 +94,5 @@
     if(botao) pagarPedido(botao, botao.closest(".pedido").querySelector(".erro"));
   });
 
-  window.ArteCliente = { escapar, primeiroNome, pecaSolta, enderecoDaPeca, duasPecas, escreverNaPeca, agradecer };
+  window.ArteCliente = { escapar, primeiroNome, pecaSolta, enderecoDaPeca, pecasNoSalao, escreverNaPeca, agradecer };
 })();
