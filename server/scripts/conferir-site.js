@@ -150,7 +150,22 @@ async function conferirPagina(contexto, tela, [nome, rota, esperado], problemas)
   pagina.on("requestfailed", req => {
     if(req.url().startsWith(ORIGEM)) anotar(`falhou ${req.url().replace(ORIGEM, "")}`);
   });
+  await pagina.addInitScript(() => {
+    window.pulo = 0;
+    new PerformanceObserver(lista => {
+      for(const e of lista.getEntries()) if(!e.hadRecentInput) window.pulo += e.value;
+    }).observe({ type: "layout-shift", buffered: true });
+  });
   await pagina.goto(ORIGEM + rota, { waitUntil: "networkidle" });
+  const abertura = await pagina.evaluate(() => ({
+    pulo: window.pulo,
+    escondidas: document.body.classList.contains("cliente")
+      ? [...document.images].filter(i => i.naturalWidth && !i.getClientRects().length && ![...document.images].some(v => v.currentSrc === i.currentSrc && v.getClientRects().length)).map(i => i.getAttribute("src")) : [],
+    letras: performance.getEntriesByType("resource").map(r => r.name).filter(n => /(fraunces|josefin|allura|manrope).*-latin\.woff2/.test(n)),
+  }));
+  if(abertura.pulo > 0.1) anotar(`a página pula enquanto abre (${abertura.pulo.toFixed(2)})`);
+  for(const src of abertura.escondidas) anotar(`baixa imagem que não aparece ${src}`);
+  for(const letra of abertura.letras) anotar(`baixa o arquivo completo de letras ${letra.split("/").pop()}`);
   await rolarAteOFim(pagina);
   await pagina.waitForTimeout(400);
   const medidas = await pagina.evaluate(() => ({

@@ -3,7 +3,24 @@
   font-style: normal;
   font-weight: 500 800;
   font-display: swap;
+  src: url("/css/fonts/fraunces-500-800-pt.woff2") format("woff2");
+  unicode-range: U+20-7E, U+A0, U+A9-AA, U+B0, U+B7, U+BA, U+C0-C3, U+C7, U+C9-CA, U+CD, U+D3-D5, U+D7, U+DA, U+DC, U+E0-E3, U+E7, U+E9-EA, U+ED, U+F3-F5, U+FA, U+FC, U+2013-2014, U+2018-2019, U+201C-201D, U+2022, U+2026, U+203A;
+}
+@font-face {
+  font-family: "Fraunces";
+  font-style: normal;
+  font-weight: 500 800;
+  font-display: swap;
   src: url("/css/fonts/fraunces-500-800-latin.woff2") format("woff2");
+  unicode-range: U+A1-A8, U+AB-AF, U+B1-B6, U+B8-B9, U+BB-BF, U+C4-C6, U+C8, U+CB-CC, U+CE-D2, U+D6, U+D8-D9, U+DB, U+DD-DF, U+E4-E6, U+E8, U+EB-EC, U+EE-F2, U+F6-F9, U+FB, U+FD-FF, U+102, U+131, U+152-153, U+2BC, U+2C6, U+2DA, U+2DC, U+300-301, U+303-304, U+308-309, U+323, U+201A, U+201E, U+2032-2033, U+2039, U+2044, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215;
+}
+@font-face {
+  font-family: "Fraunces";
+  font-style: italic;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/css/fonts/fraunces-italico-500-pt.woff2") format("woff2");
+  unicode-range: U+20-7E, U+A0, U+A9-AA, U+B0, U+B7, U+BA, U+C0-C3, U+C7, U+C9-CA, U+CD, U+D3-D5, U+D7, U+DA, U+DC, U+E0-E3, U+E7, U+E9-EA, U+ED, U+F3-F5, U+FA, U+FC, U+2013-2014, U+2018-2019, U+201C-201D, U+2022, U+2026, U+203A;
 }
 @font-face {
   font-family: "Fraunces";
@@ -11,6 +28,15 @@
   font-weight: 500;
   font-display: swap;
   src: url("/css/fonts/fraunces-italico-500-latin.woff2") format("woff2");
+  unicode-range: U+A1-A8, U+AB-AF, U+B1-B6, U+B8-B9, U+BB-BF, U+C4-C6, U+C8, U+CB-CC, U+CE-D2, U+D6, U+D8-D9, U+DB, U+DD-DF, U+E4-E6, U+E8, U+EB-EC, U+EE-F2, U+F6-F9, U+FB, U+FD-FF, U+102, U+131, U+152-153, U+2BC, U+2C6, U+2DA, U+2DC, U+300-301, U+303-304, U+308-309, U+323, U+201A, U+201E, U+2032-2033, U+2039, U+2044, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215;
+}
+@font-face {
+  font-family: "Josefin Sans";
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url("/css/fonts/josefin-300-700-pt.woff2") format("woff2");
+  unicode-range: U+20-7E, U+A0, U+A9-AA, U+B0, U+B7, U+BA, U+C0-C3, U+C7, U+C9-CA, U+CD, U+D3-D5, U+D7, U+DA, U+DC, U+E0-E3, U+E7, U+E9-EA, U+ED, U+F3-F5, U+FA, U+FC, U+2013-2014, U+2018-2019, U+201C-201D, U+2022, U+2026, U+203A;
 }
 @font-face {
   font-family: "Josefin Sans";
@@ -18,6 +44,15 @@
   font-weight: 300 700;
   font-display: swap;
   src: url("/css/fonts/josefin-300-700-latin.woff2") format("woff2");
+  unicode-range: U+A1-A8, U+AB-AF, U+B1-B6, U+B8-B9, U+BB-BF, U+C4-C6, U+C8, U+CB-CC, U+CE-D2, U+D6, U+D8-D9, U+DB, U+DD-DF, U+E4-E6, U+E8, U+EB-EC, U+EE-F2, U+F6-F9, U+FB, U+FD-FF, U+102, U+131, U+152-153, U+2BC, U+2C6, U+2DA, U+2DC, U+300-301, U+303-304, U+308-309, U+323, U+201A, U+201E, U+2032-2033, U+2039, U+2044, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215;
+}
+@font-face {
+  font-family: "Allura";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/css/fonts/allura-400-pt.woff2") format("woff2");
+  unicode-range: U+20-7E, U+A0, U+A9-AA, U+B0, U+B7, U+BA, U+C0-C3, U+C7, U+C9-CA, U+CD, U+D3-D5, U+D7, U+DA, U+DC, U+E0-E3, U+E7, U+E9-EA, U+ED, U+F3-F5, U+FA, U+FC, U+2013-2014, U+2018-2019, U+201C-201D, U+2022, U+2026, U+203A;
 }
 @font-face {
   font-family: "Allura";
@@ -25,6 +60,7 @@
   font-weight: 400;
   font-display: swap;
   src: url("/css/fonts/allura-400-latin.woff2") format("woff2");
+  unicode-range: U+A1-A8, U+AB-AF, U+B1-B6, U+B8-B9, U+BB-BF, U+C4-C6, U+C8, U+CB-CC, U+CE-D2, U+D6, U+D8-D9, U+DB, U+DD-DF, U+E4-E6, U+E8, U+EB-EC, U+EE-F2, U+F6-F9, U+FB, U+FD-FF, U+102, U+131, U+152-153, U+2BC, U+2C6, U+2DA, U+2DC, U+300-301, U+303-304, U+308-309, U+323, U+201A, U+201E, U+2032-2033, U+2039, U+2044, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215;
 }
 @font-face {
   font-family: "Poppins";
@@ -38,7 +74,16 @@
   font-style: normal;
   font-weight: 200 800;
   font-display: swap;
+  src: url("/css/fonts/manrope-200-800-pt.woff2") format("woff2");
+  unicode-range: U+20-7E, U+A0, U+A9-AA, U+B0, U+B7, U+BA, U+C0-C3, U+C7, U+C9-CA, U+CD, U+D3-D5, U+D7, U+DA, U+DC, U+E0-E3, U+E7, U+E9-EA, U+ED, U+F3-F5, U+FA, U+FC, U+2013-2014, U+2018-2019, U+201C-201D, U+2022, U+2026, U+203A;
+}
+@font-face {
+  font-family: "Manrope";
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
   src: url("/css/fonts/manrope-200-800-latin.woff2") format("woff2");
+  unicode-range: U+A1-A8, U+AB-AF, U+B1-B6, U+B8-B9, U+BB-BF, U+C4-C6, U+C8, U+CB-CC, U+CE-D2, U+D6, U+D8-D9, U+DB, U+DD-DF, U+E4-E6, U+E8, U+EB-EC, U+EE-F2, U+F6-F9, U+FB, U+FD-FF, U+102, U+131, U+152-153, U+2BC, U+2C6, U+2DA, U+2DC, U+300-301, U+303-304, U+308-309, U+323, U+201A, U+201E, U+2032-2033, U+2039, U+2044, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215;
 }
 
 :root {
@@ -490,7 +535,7 @@ svg.galeria-previa { position: absolute; left: 50%; top: 84px; width: 380px; hei
 .contador-letras { font-size: 13px; color: var(--tinta-suave); }
 .contador-letras.passou { color: var(--erro); font-weight: 600; }
 .campo [aria-invalid="true"] { border-color: var(--erro); }
-.letras { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+.letras { content-visibility: auto; contain-intrinsic-size: auto 136px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
 .letra { min-height: 64px; border-radius: 16px; cursor: pointer; border: 1.5px solid var(--borda-forte); background: var(--branco); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 6px; overflow: hidden; }
 .letra > span:first-child { line-height: 1; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .letra.ativo { border-color: var(--terracota-forte); background: var(--rosa-claro); }

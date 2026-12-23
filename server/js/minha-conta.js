@@ -370,6 +370,7 @@
   });
 
   window.PLCAuth?.aoSaberDaSessao(({ user }) => {
+    abasEl.classList.remove("reservada");
     abasEl.classList.toggle("d-none", !user);
     if(!user){
       Object.entries(paineis).forEach(([chave, painel]) => { if(painel) painel.hidden = chave !== "pedidos"; });

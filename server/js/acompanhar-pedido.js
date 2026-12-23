@@ -154,8 +154,5 @@
     if(user) loadOrder(); else showOnly(stateLoggedOut);
   });
 
-  PLCAuth.aoSaberDaSessao(({ user, falhou }) => {
-    if(user) loadOrder();
-    else showOnly(falhou ? stateError : stateLoggedOut);
-  });
+  loadOrder();
 })();

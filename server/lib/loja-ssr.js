@@ -1,3 +1,4 @@
+const crypto = require("node:crypto");
 const fs = require("node:fs");
 const path = require("node:path");
 const { larguraDoTexto } = require("./texto-em-curvas.js");
@@ -39,6 +40,19 @@ function renderizador(){
   return valor;
 }
 
+const PAGINAS_GUARDADAS = 60;
+const desenhadas = new Map();
+
+function corpoDaPagina(dados){
+  const { renderizarPagina } = renderizador();
+  const chave = crypto.createHash("sha256").update(`${cachePacote.sig}|${new Date().getFullYear()}|${JSON.stringify(dados)}`).digest("base64");
+  const corpo = desenhadas.get(chave) ?? renderizarPagina(dados);
+  desenhadas.delete(chave);
+  desenhadas.set(chave, corpo);
+  if(desenhadas.size > PAGINAS_GUARDADAS) desenhadas.delete(desenhadas.keys().next().value);
+  return corpo;
+}
+
 function escapar(valor){
   return String(valor ?? "")
     .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
@@ -51,7 +65,7 @@ function jsonSeguro(valor){
 
 function montarDocumento({ dados, meta }){
   const { js, css } = arquivosDoCliente();
-  const corpo = renderizador().renderizarPagina(dados);
+  const corpo = corpoDaPagina(dados);
   const jsonLd = (meta.jsonLd || []).map(bloco => `<script type="application/ld+json">${jsonSeguro(bloco)}</script>`).join("\n");
   return `<!DOCTYPE html>
 <html lang="pt-BR">
@@ -80,8 +94,8 @@ ${(meta.produto ? [
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/img/icone.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="preload" href="/css/fonts/fraunces-500-800-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/css/fonts/josefin-300-700-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/css/fonts/fraunces-500-800-pt.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/css/fonts/josefin-300-700-pt.woff2" as="font" type="font/woff2" crossorigin>
 ${css.map(href => `<link rel="stylesheet" href="${href}">`).join("\n")}
 ${jsonLd}
 </head>

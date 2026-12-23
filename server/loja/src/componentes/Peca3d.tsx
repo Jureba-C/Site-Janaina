@@ -218,14 +218,14 @@ export function PecaDoProduto({ nome, rotulo, cena, escala, modo, classe, priori
   );
 }
 
-export function CenaPequena({ parede = "rosa", nome, ...arte }: Omit<PropsArteNaPeca, "peca"> & { parede?: "rosa" | "creme"; nome: string }) {
+export function CenaPequena({ parede = "rosa", nome, prioridade = false, ...arte }: Omit<PropsArteNaPeca, "peca"> & { parede?: "rosa" | "creme"; nome: string; prioridade?: boolean }) {
   if (!pecaDoProduto(nome, arte.config, arte.escolhas, arte.aquecida)) {
     return <svg className="ilustracao-peca" viewBox="0 0 360 380" aria-hidden="true"><PecaSvg {...arte} /></svg>;
   }
   return (
     <span className="cena cena-cartao">
-      <img className="cena-fundo" src={`/img/prateleira/cartao_${parede}.webp`} alt="" width={638} height={605} loading="lazy" decoding="async" />
-      <PecaDoProduto nome={nome} cena="cartao" {...arte} />
+      <img className="cena-fundo" src={`/img/prateleira/cartao_${parede}.webp`} alt="" width={638} height={605} fetchPriority={prioridade ? "high" : undefined} loading={prioridade ? "eager" : "lazy"} decoding="async" />
+      <PecaDoProduto nome={nome} cena="cartao" prioridade={prioridade} {...arte} />
     </span>
   );
 }

@@ -16,9 +16,9 @@ export function configDeVitrine(p: Pick<ProdutoResumo, "molde" | "corPeca" | "co
   };
 }
 
-export function CenaDoResumo({ produto, nome = "", fatias = 12 }: { produto: ProdutoResumo; nome?: string; fatias?: number }) {
+export function CenaDoResumo({ produto, nome = "", fatias = 12, prioridade = false }: { produto: ProdutoResumo; nome?: string; fatias?: number; prioridade?: boolean }) {
   return (
-    <CenaPequena nome={produto.nome} parede={produto.id % 2 ? "creme" : "rosa"} config={configDeVitrine(produto)} escolhas={{ variacoes: {}, adicionais: [], personalizacao: { arte: produto.arte, letra: produto.letra, nome } }} lado="frente" aquecida={produto.magica} urlDaFoto={() => null} medir={false} fatias={produto.estampaVitrine ? 16 : fatias} estampa={produto.estampaVitrine} />
+    <CenaPequena nome={produto.nome} parede={produto.id % 2 ? "creme" : "rosa"} config={configDeVitrine(produto)} escolhas={{ variacoes: {}, adicionais: [], personalizacao: { arte: produto.arte, letra: produto.letra, nome } }} lado="frente" aquecida={produto.magica} urlDaFoto={() => null} medir={false} fatias={produto.estampaVitrine ? 16 : fatias} estampa={produto.estampaVitrine} prioridade={prioridade} />
   );
 }
 
@@ -41,7 +41,7 @@ export function CartaoProduto({ produto, prioridade = false }: { produto: Produt
           <span className="cartao-titulo-solto">{produto.nome}</span>
         ) : (
           <>
-            <CenaDoResumo produto={produto} nome={nomeDaPessoa} />
+            <CenaDoResumo produto={produto} nome={nomeDaPessoa} prioridade={prioridade} />
             {produto.magica ? <span className="cartao-calor"><Icone nome="calor" tamanho={14} />aparece com o calor</span> : null}
           </>
         )}

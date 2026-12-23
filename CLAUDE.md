@@ -242,5 +242,6 @@ Tudo fica em `server/` (é a pasta que a hospedagem usa como raiz). O
 - `server/docs/PAINEL-AJUSTES.md` — como usar Vendas do mês e Ajustes da loja.
 - `server/docs/PAINEL-PRODUTOS.md` — como usar Produtos e Estampas no painel.
 - `server/docs/ESTUDIO-E-PEDIDO.md` — cor do texto, resolução, guias, conferência, combinações sem estoque, regra Pix × cupom, pacote de produção e conciliação.
+- `server/docs/DESEMPENHO.md` — medições, o que deixou o site rápido, o que não funcionou e como refazer as letras.
 - `server/docs/CHECKLIST-DEPLOY.md` — o que conferir antes e depois de publicar.
 - `server/docs/RESPOSTA-A-INCIDENTE.md` — o que fazer se algo der errado.
