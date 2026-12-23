@@ -73,7 +73,7 @@ function CriarDoBanner({ slide, caneca, idDaCor, aoEscolherCor }: { slide: FotoD
   );
 }
 
-export function canecaDaCor(caneca: CanecaDoBanner | null, idDaCor: string): string | undefined {
+function canecaDaCor(caneca: CanecaDoBanner | null, idDaCor: string): string | undefined {
   const cor = caneca?.cores.find(c => c.id === idDaCor);
   return cor ? pecaEm3d({ nome: "", molde: "caneca", formato: "", corPeca: "#FFFFFF", corAlca: cor.hex }) ?? undefined : undefined;
 }

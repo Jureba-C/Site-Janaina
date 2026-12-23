@@ -240,10 +240,10 @@ test("id inventado responde 404, sem revelar se existe", async () => {
   assert.equal(invalido.status, 404);
 });
 
-test("a cena Veja como fica chega pronta do servidor, com o nome e as cores", async () => {
+test("os três passos chegam prontos do servidor, com o nome de exemplo na caneca e na conversa", async () => {
   const home = await (await fetch(ORIGIN + "/")).text();
-  const cena = home.slice(home.indexOf('class="cena cena-palco'), home.indexOf('class="chamada-previa-texto'));
-  assert.ok(cena.length > 0, "a cena sumiu da home");
-  assert.match(cena, /Madrinha/);
-  assert.equal((cena.match(/type="radio"/g) || []).length, 4);
+  const secao = home.slice(home.indexOf('id="como-personalizar"'), home.indexOf('class="faixa-ipes"'));
+  assert.ok(secao.length > 0, "os três passos sumiram da home");
+  assert.equal((secao.match(/>Marina</g) || []).length, 2);
+  assert.equal((secao.match(/<h3>/g) || []).length, 3);
 });

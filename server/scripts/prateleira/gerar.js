@@ -17,7 +17,7 @@ const CENAS = [
   ...CENAS_DO_BANNER.map(c => c.nome),
 ];
 const LARGURA_DA_MINI = 560;
-const OBJETOS_DO_PAINEL = ["prazo", "categorias", "depoimentos", "novidades", "mensagens", "avisos", "copia", "seguranca", "estampas", "clientes", "avaliacoes", "cupons", "vendas", "ajustes"];
+const OBJETOS_DO_PAINEL = ["prazo", "categorias", "depoimentos", "novidades", "mensagens", "avisos", "copia", "seguranca", "estampas", "clientes", "avaliacoes", "cupons", "vendas", "ajustes", "conferencia"];
 
 async function gerar(navegador, nome){
   const pagina = await navegador.newPage({ viewport: { width: 800, height: 600 } });

@@ -49,6 +49,20 @@ Object.assign(FAMILIAS, {
     add(recorte(bolso, 0.026, 0.009), papel, 0, 0, 0.01, g);
     for (const s of [-1, 1]) { const v = add(caixa(0.53, 0.008, 0.008, 0.003), massa("#CF7F8B"), s * 0.235, 0.14, 0.036, g); v.rotation.z = -s * 0.49; }
   },
+  conferencia() {
+    const g = grupo(0, 0, 0.94), claro = massa("#FFFFFF"), verde = massa(TOM.verde);
+    add(recorte(placaRedonda(0.6, 1, 0.09), 0.07, 0.018), massa(TOM.escuro), 0, 0.5, -0.035, g);
+    add(recorte(placaRedonda(0.545, 0.945, 0.066), 0.008, 0.002), massa("#EBDDCB"), 0, 0.5, 0.036, g);
+    add(recorte(placaRedonda(0.545, 0.12, 0.05), 0.012, 0.003), verde, 0, 0.91, 0.038, g);
+    add(new T.SphereGeometry(0.036, 24, 18), claro, -0.2, 0.91, 0.042, g).scale.z = 0.4;
+    add(caixa(0.2, 0.028, 0.012, 0.005), claro, -0.04, 0.91, 0.05, g);
+    const bolha = (x, y, w, h, m, lado) => { add(recorte(placaRedonda(w, h, 0.045), 0.03, 0.01), m, x, y, 0.045, g); const p = new T.Shape(); p.moveTo(0, 0.05); p.lineTo(lado * 0.055, -0.03); p.lineTo(-lado * 0.05, 0); p.closePath(); add(recorte(p, 0.026, 0.008), m, x + lado * (w / 2 - 0.02), y - h / 2 + 0.025, 0.046, g); };
+    bolha(-0.03, 0.605, 0.43, 0.42, claro, -1);
+    add(recorte(placaRedonda(0.385, 0.375, 0.03), 0.004, 0.001), massa("#F4CFC6", { clearcoat: 0.1 }), -0.03, 0.605, 0.074, g);
+    bolha(0.045, 0.275, 0.4, 0.13, verde, 1);
+    add(recorte(placaRedonda(0.36, 0.085, 0.038), 0.02, 0.006), claro, -0.05, 0.1, 0.042, g);
+    const envia = add(new T.CylinderGeometry(0.045, 0.045, 0.025, 36), verde, 0.2, 0.1, 0.055, g); envia.rotation.x = Math.PI / 2;
+  },
   mensagens() {
     const g = grupo(-0.3, -0.12, 0.9), claro = massa("#FFFFFF"), verde = massa(TOM.verde);
     add(recorte(placaRedonda(0.5, 0.94, 0.085), 0.07, 0.016), massa(TOM.escuro), 0, 0.49, -0.035, g);

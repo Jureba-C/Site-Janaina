@@ -363,14 +363,7 @@ main:focus { outline: none; }
 .cartao-produto-corpo .cartao-produto-acao { margin-top: 16px; }
 .cartao-produto.esgotado .cartao-produto-foto { opacity: .6; }
 
-.chamada-previa { display: flex; flex-wrap: wrap; align-items: center; gap: 48px; background: var(--branco); border-radius: 36px; padding: 56px; border: 1px solid var(--borda); overflow: hidden; }
 
-.chamada-previa-texto { flex: 1 1 420px; min-width: 0; }
-.chamada-previa-texto h2 { font-size: clamp(34px, 3.6vw, 48px); line-height: 1.04; margin-top: 16px; }
-.passos { list-style: none; padding: 0; margin: 28px 0 32px; display: flex; flex-direction: column; gap: 18px; }
-.passos li { display: flex; gap: 16px; align-items: flex-start; font-size: 17px; }
-.passos li > span:last-child { padding-top: 8px; }
-.passos strong { font-weight: 600; }
 .passo-numero { flex: none; width: 40px; height: 40px; border-radius: 999px; border: 1.5px solid var(--terracota-forte); color: var(--terracota-forte); display: grid; place-items: center; font-family: var(--fonte-titulo); font-weight: 700; font-size: 18px; }
 
 .faixa-ipes { margin-top: 110px; background: var(--rosa-claro); }
@@ -874,7 +867,6 @@ svg.galeria-previa { position: absolute; left: 50%; top: 84px; width: 380px; hei
   .cartao-produto-pix { padding-top: 8px; font-size: 12px; }
   .cartao-produto-corpo .cartao-produto-acao { display: none; }
   .cartao-preco-cheio { display: none; }
-  .chamada-previa { padding: 28px 20px; gap: 12px; border-radius: 28px; }
   .faixa-ipes { margin-top: 72px; }
   .faixa-ipes-grade { padding-top: 56px; padding-bottom: 56px; gap: 28px; }
   .faixa-ipes .cursiva { font-size: 32px; }
@@ -992,8 +984,6 @@ a.vantagem-link:hover .vantagem-texto strong { color: var(--terracota-forte); te
   .vantagem-curta { display: inline; }
 }
 
-.passos li .passo-numero { transition: background-color .3s ease, color .3s ease, scale .3s ease; }
-.passos li.ativo .passo-numero { background: var(--terracota-forte); color: var(--branco); scale: 1.08; }
 
 @media (prefers-reduced-motion: reduce) { .demo3d-legenda span, .demo3d-nome { animation: none; } }
 
@@ -1003,14 +993,6 @@ a.vantagem-link:hover .vantagem-texto strong { color: var(--terracota-forte); te
 .estudio-ramo-esq { left: 4%; rotate: -14deg; }
 .estudio-ramo-dir { right: 4%; rotate: 12deg; }
 @media (max-width: 760px) {
-  .chamada-previa { padding: 18px 14px 22px; gap: 14px; border-radius: 24px; }
-  .chamada-previa-texto .etiqueta { font-size: 11px; padding: 5px 11px; }
-  .chamada-previa-texto h2 { font-size: 26px; margin-top: 10px; }
-  .passos { margin: 16px 0 20px; gap: 10px; }
-  .passos li { font-size: 15px; gap: 12px; line-height: 1.4; }
-  .passos li > span:last-child { padding-top: 4px; }
-  .passos li .passo-numero { width: 30px; height: 30px; font-size: 15px; }
-  .chamada-previa-texto .botao-grande { width: 100%; justify-content: center; min-height: 48px; font-size: 15px; }
   .estudio-ramo { width: 17%; }
 }
 .galeria-palco { background: #EFE2D3; }
@@ -1324,8 +1306,6 @@ svg.galeria-previa { overflow: visible; }
 .arte-amostra { overflow: hidden; }
 .arte-amostra .cena-cartao { height: 100%; width: auto; margin: 0 auto; min-width: 100%; }
 
-.chamada-previa .cena-palco { flex: 1 1 420px; min-width: 0; max-width: 560px; border-radius: 28px; }
-.cena-cores { position: absolute; left: 50%; bottom: 2%; translate: -50% 0; }
 .cena-ipes { flex: 1.5 1 520px; min-width: 0; aspect-ratio: 6.4 / 3.8; border-radius: 28px; box-shadow: 0 26px 34px -24px rgba(90, 40, 20, 0.5); }
 
 .pr-fundo { container-type: inline-size; }
@@ -1353,8 +1333,6 @@ svg.galeria-previa { overflow: visible; }
   .pedido-placa.pr-placa { margin: 83.5% 8% 34px; padding: 18px 14px 16px; }
   .pedido-texto { font-size: 14.5px; }
   .cena-ipes { flex-basis: 100%; border-radius: 22px; }
-  .chamada-previa .cena-palco { flex-basis: 100%; border-radius: 20px; }
-  .cena-cores { bottom: 0; }
 }
 @media (min-width: 900px) {
   .presente-lado { display: grid; grid-template-columns: minmax(270px, 308px) minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: 36px; align-items: start; }
@@ -1382,4 +1360,32 @@ svg.galeria-previa { overflow: visible; }
 @media (prefers-reduced-motion: reduce) {
   .banner-trilho, .cena-cartao, .pedido-placa { transition: none; }
   .peca-troca { animation: none; }
+}
+.como { text-align: center; }
+.como-cena { aspect-ratio: 14 / 6.9; margin-top: 26px; border-radius: 28px; container-type: inline-size; }
+.como-numero { display: grid; place-items: center; border-radius: 50%; color: var(--terracota-forte); font: 800 19px/1 var(--fonte-titulo); }
+.como-cena .como-numero { position: absolute; left: 16.4%; bottom: 6.2%; translate: -50% 50%; width: 36px; height: 36px; background: var(--branco); box-shadow: 0 5px 12px -3px rgba(70, 25, 8, .6), inset 0 0 0 2px #F0D9C6; }
+.como-cena .como-numero + .como-numero { left: 50%; }
+.como-cena .como-numero + .como-numero + .como-numero { left: 81.4%; }
+.como-foto { position: absolute; left: 22.6%; top: 18.7%; width: 24.8%; aspect-ratio: 1.09; border-radius: 6%; overflow: hidden; }
+.como-foto > span { position: absolute; left: 1%; top: -5%; width: 129%; aspect-ratio: 150 / 130; }
+.como-foto img, .como-foto svg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; max-width: none; }
+.como-resposta { position: absolute; left: 26.7%; top: 54.5%; width: 25.7%; translate: 0 -42%; color: #fff; font-size: 1.13cqw; font-weight: 600; line-height: 1; white-space: nowrap; }
+.como-passos { list-style: none; margin: 26px 0 32px; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 34px; }
+.como-passos .como-numero { display: none; }
+.como h2 { text-wrap: balance; }
+.como-passos h3 { font-family: var(--fonte-titulo); font-weight: 700; font-size: 28px; line-height: 1.1; text-wrap: balance; }
+.como-passos p { max-width: 31ch; margin: 7px auto 0; text-wrap: pretty; }
+@media (max-width: 759px) {
+  .como-cena { aspect-ratio: 6.4 / 3.8; margin-top: 18px; border-radius: 22px; }
+  .como-cena .como-numero { left: 14.5%; bottom: 6%; width: 24px; height: 24px; font-size: 13px; }
+  .como-cena .como-numero + .como-numero + .como-numero { left: 82%; }
+  .como-resposta { font-size: 2.9cqw; }
+  .como-resposta span { display: none; }
+  .como-passos { grid-template-columns: 1fr; gap: 18px; margin: 20px 0 24px; text-align: left; }
+  .como-passos li { display: grid; grid-template-columns: 38px 1fr; column-gap: 13px; }
+  .como-passos .como-numero { display: grid; width: 38px; height: 38px; background: var(--rosa-claro); }
+  .como-passos h3 { padding-top: 7px; font-size: 22px; }
+  .como-passos p { grid-column: 2; max-width: none; margin: 4px 0 0; }
+  .como .botao-grande { width: 100%; justify-content: center; }
 }

@@ -1,13 +1,13 @@
 import { useDeferredValue, useState } from "react";
 import { linkWhatsApp } from "../compartilhado";
 import { CartaoProduto } from "../componentes/CartaoProduto";
-import { BannerDoTopo, canecaDaCor } from "../componentes/BannerDoTopo";
+import { BannerDoTopo } from "../componentes/BannerDoTopo";
 import { BordaRasgada } from "../componentes/Enfeites";
 import { Icone } from "../componentes/Icone";
 import { PresenteGuiado } from "../componentes/PresenteGuiado";
-import { NomeNaPeca, ParedeAteOFim, Peca, noCentro, type Posicao } from "../componentes/Peca3d";
+import { LugarNaCena, NomeNaPeca, ParedeAteOFim, Peca, type Posicao } from "../componentes/Peca3d";
 import { useNome } from "../estado/nome";
-import type { CanecaDoBanner, Loja, PaginaInicio } from "../tipos";
+import type { Loja, PaginaInicio } from "../tipos";
 
 function Vantagens({ loja }: { loja: Loja }) {
   const itens = [
@@ -67,22 +67,36 @@ function Vitrine({ pagina }: { pagina: PaginaInicio }) {
   );
 }
 
-function VejaComoFica({ caneca }: { caneca: CanecaDoBanner }) {
-  const nome = useDeferredValue(useNome());
-  const [idDaCor, setIdDaCor] = useState(caneca.cores[0]?.id ?? "");
-  const peca = canecaDaCor(caneca, idDaCor) ?? "caneca-branca";
+function TresPassos({ loja, comecar }: { loja: Loja; comecar: string }) {
+  const nome = useDeferredValue(useNome()) || "Marina";
+  const passos = [
+    { titulo: "Você monta", texto: "Escolha a peça e a cor e escreva o nome. A prévia muda na hora." },
+    { titulo: `A ${loja.responsavel} confere`, texto: "Ela ajusta a arte à mão e, se você quiser, manda no WhatsApp antes de fazer." },
+    { titulo: "Chega até você", texto: `Enviamos para todo o Brasil${loja.retirada ? ", ou você retira na Asa Norte" : ""}.` },
+  ];
   return (
-    <div className="cena cena-palco">
-      <img className="cena-fundo" src="/img/prateleira/palco_rosa.webp" alt="" loading="lazy" decoding="async" />
-      <Peca key={peca} peca={peca} cena="palco" em={noCentro(peca, "palco", 1)} modo="larga" tamanhos="(max-width: 759px) 92vw, 520px" classe="peca-troca" rotulo={`Caneca com o nome ${nome || "Madrinha Lara"}`}>
-        <NomeNaPeca peca={peca} nome={nome || "Madrinha Lara"} />
-      </Peca>
-      {caneca.cores.length > 1 ? (
-        <div className="bolinhas cena-cores" role="radiogroup" aria-label="Cor da alça da demonstração">
-          {caneca.cores.map(c => <input key={c.id} type="radio" name="cor-da-demonstracao" value={c.id} checked={c.id === idDaCor} aria-label={c.nome} style={{ ["--cor" as string]: c.hex }} onChange={() => setIdDaCor(c.id)} />)}
-        </div>
-      ) : null}
-    </div>
+    <section className="secao envolve como" id="como-personalizar" aria-labelledby="como-titulo">
+      <h2 id="como-titulo">Do seu jeito, em três passos</h2>
+      <div className="cena como-cena" aria-hidden="true">
+        <picture>
+          <source media="(max-width: 759px)" srcSet="/img/prateleira/trio_rosa.webp" />
+          <img className="cena-fundo" src="/img/prateleira/salao_rosa.webp" alt="" loading="lazy" decoding="async" />
+        </picture>
+        <Peca peca="caneca-rosa" cena="salao" em={[0.189, 1.42]} noCelular={{ cena: "trio", em: [0.18, 0.84] }} modo="larga" tamanhos="(max-width: 759px) 52vw, 500px"><NomeNaPeca peca="caneca-rosa" nome={nome} /></Peca>
+        <LugarNaCena peca="conferencia" cena="salao" em={[0.5, 1.5]} noCelular={{ cena: "trio", em: [0.5, 0.95] }}>
+          <img src="/img/painel/conferencia.webp" alt="" width={560} height={485} loading="lazy" decoding="async" />
+          <span className="como-foto"><span><img src="/img/prateleira/mini-caneca-rosa.webp" alt="" width={560} height={485} loading="lazy" decoding="async" /><NomeNaPeca peca="caneca-rosa" nome={nome} /></span></span>
+          <b className="como-resposta">Amei<span>, pode fazer</span>!</b>
+        </LugarNaCena>
+        <LugarNaCena peca="entrega" cena="salao" em={[0.782, 1.3]} noCelular={{ cena: "trio", em: [0.797, 0.72] }}><img src="/img/painel/prazo.webp" alt="" width={560} height={485} loading="lazy" decoding="async" /></LugarNaCena>
+        <Peca peca="presente" cena="salao" em={[0.914, 0.8]} noCelular={{ cena: "trio", em: [0.925, 0.42] }} />
+        {passos.map((p, i) => <i key={p.titulo} className="como-numero">{i + 1}</i>)}
+      </div>
+      <ol className="como-passos">
+        {passos.map((p, i) => <li key={p.titulo}><span className="como-numero" aria-hidden="true">{i + 1}</span><h3>{p.titulo}</h3><p>{p.texto}</p></li>)}
+      </ol>
+      <a className="botao botao-cheio botao-grande" href={comecar}>Montar a minha caneca</a>
+    </section>
   );
 }
 
@@ -165,21 +179,7 @@ export function Inicio({ pagina, loja }: { pagina: PaginaInicio; loja: Loja }) {
 
       <Avaliacoes pagina={pagina} />
 
-      <section className="secao envolve" id="previa" aria-labelledby="previa-titulo">
-        <div className="chamada-previa">
-          {pagina.canecaDoBanner ? <VejaComoFica caneca={pagina.canecaDoBanner} /> : null}
-          <div className="chamada-previa-texto" id="como-personalizar">
-            <p className="etiqueta">Novo no site</p>
-            <h2 id="previa-titulo">Veja como fica antes de comprar</h2>
-            <ol className="passos">
-              <li><span className="passo-numero">1</span><span><strong>Escolha a peça e a cor</strong>: caneca, xícara, garrafa ou vidro.</span></li>
-              <li><span className="passo-numero">2</span><span><strong>Escreva o nome, a frase ou envie fotos</strong>: a prévia muda na hora.</span></li>
-              <li><span className="passo-numero">3</span><span><strong>A {loja.responsavel} finaliza a arte</strong> e, se você quiser, aprova com você pelo WhatsApp antes de produzir.</span></li>
-            </ol>
-            <a className="botao botao-cheio botao-grande" href={pagina.canecaDoBanner?.produto.endereco ?? "/categoria/canecas"}>Experimentar agora</a>
-          </div>
-        </div>
-      </section>
+      <TresPassos loja={loja} comecar={pagina.canecaDoBanner?.produto.endereco ?? "/categoria/canecas"} />
 
       <section className="faixa-ipes" aria-labelledby="ipes">
         <BordaRasgada className="faixa-borda" semente={17} />

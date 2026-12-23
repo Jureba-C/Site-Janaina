@@ -7,7 +7,7 @@ import { corposNaTela, eixoDaPeca, escalaDaArte, type CorpoNaTela } from "../mod
 
 export const CENAS = {
   bannerD: [11.2, 3.75, 3.25], bannerM: [3.8, 4.1, 2.5], pedidoD: [6.6, 7.6, 2.72], pedidoM: [4.1, 8, 2.72],
-  trio: [6.4, 3.8, 3.3], cartao: [2.9, 2.75, 2.38], palco: [4.1, 3.56, 3.05],
+  trio: [6.4, 3.8, 3.3], cartao: [2.9, 2.75, 2.38], palco: [4.1, 3.56, 3.05], salao: [14, 6.9, 6.1],
 } as const;
 
 export type NomeDaCena = keyof typeof CENAS;
