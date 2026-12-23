@@ -529,6 +529,10 @@ svg.galeria-previa { position: absolute; left: 50%; top: 84px; width: 380px; hei
 .caixa-personalizar .grupo-escolha { margin-top: 18px; }
 .campos-duplos { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-top: 18px; }
 .campo-personalizacao input, .campo-personalizacao textarea { background: var(--papel); width: 100%; }
+.campo-personalizacao { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; }
+.campo-personalizacao > :is(input, textarea) { grid-area: 2 / 1 / auto / -1; }
+.campo-personalizacao > .contador-letras { grid-area: 1 / 2; }
+.campo-personalizacao > .contador-letras.passou { grid-area: 3 / 1 / auto / -1; }
 .campo-largo { margin-top: 18px; }
 .obrigatorio { font-weight: 400; color: var(--tinta-suave); font-size: 13px; }
 .contador-letras { font-size: 13px; color: var(--tinta-suave); }
@@ -565,6 +569,7 @@ svg.galeria-previa { position: absolute; left: 50%; top: 84px; width: 380px; hei
 .marcar { display: flex; gap: 12px; align-items: flex-start; margin-top: 18px; font-size: 15px; cursor: pointer; }
 .marcar input { width: 22px; height: 22px; margin: 0; accent-color: var(--terracota-forte); flex: none; }
 .marcar strong { font-weight: 600; }
+.marcar small { display: block; margin-top: 2px; font-size: 13px; color: var(--tinta-suave); }
 .marcar-adicional { padding: 14px 16px; border: 1px solid var(--borda); border-radius: 18px; background: var(--branco); align-items: center; }
 .adicional-nome { flex: 1; min-width: 0; }
 .adicional-preco { flex: none; white-space: nowrap; font-weight: 700; color: var(--terracota-forte); }
@@ -669,7 +674,7 @@ svg.galeria-previa { position: absolute; left: 50%; top: 84px; width: 380px; hei
 .caixa-aceite { margin-top: 20px; padding: 14px 16px; border: 1.5px solid var(--caramelo); border-radius: 18px; background: #FFF8F3; line-height: 1.4; }
 .caixa-aceite:has(input:checked) { border-color: var(--ok); background: #F3F8F4; }
 .linha .caixa-aceite, .linha .marcar { margin-top: 10px; padding: 10px 12px; font-size: 14px; }
-.gabarito { text-align: center; }
+.gabarito { margin-top: 8px; text-align: center; }
 .gabarito > .botao-link { min-height: 44px; padding: 0 4px; border: 0; background: none; color: var(--terracota-forte); font: inherit; font-size: 14px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .gabarito figure { margin: 6px 0 0; padding: 16px; border: 1px solid var(--borda); border-radius: 20px; background: var(--branco); }
 .gabarito svg { display: block; width: 100%; max-height: 320px; margin: 0 auto; }
@@ -728,8 +733,13 @@ svg.galeria-previa { position: absolute; left: 50%; top: 84px; width: 380px; hei
   .galeria-rotulo { font-size: 24px; top: 70px; right: 16px; }
 
   .produto-grade { gap: 18px; margin-top: 10px; }
-  .produto-titulo { margin-top: 4px; font-size: 27px; }
-  .produto-preco { margin-top: 10px; }
+  .trilha > :nth-last-child(-n + 2) { display: none; }
+  .produto-nome { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; }
+  .produto-nome .sobretitulo { order: 1; letter-spacing: 0; text-transform: none; font-size: 15px; font-weight: 400; color: var(--tinta-media); }
+  .galeria { gap: 10px; }
+  .galeria-abaixo .botao { min-height: 48px; }
+  .produto-titulo { margin-top: 0; font-size: 27px; }
+  .produto-preco { margin-top: 6px; }
   .produto-preco > p:first-child strong { font-size: 32px; }
   .produto-preco-cartao { margin-top: 3px; }
   .grupo-escolha { margin-top: 16px; }

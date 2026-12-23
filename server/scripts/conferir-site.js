@@ -311,6 +311,20 @@ async function conferirInteracoes(contexto, tela, rotaProduto, rotaMagica, probl
   if(rotaProduto){
     await pagina.goto(ORIGEM + rotaProduto, { waitUntil: "networkidle" });
     await pagina.waitForTimeout(500);
+    if(celular && await pagina.locator("#pers-nome").count()){
+      const topo = await pagina.locator("#pers-nome").evaluate(e => Math.round(e.getBoundingClientRect().top + scrollY));
+      if(tela.viewport.width < 700 && topo > 1150) anotar(`o campo do nome só aparece em ${topo}px, longe da foto`);
+      const soFoto = pagina.locator(".arte-opcao", { hasText: "Só foto" });
+      if(await soFoto.count()){
+        await soFoto.scrollIntoViewIfNeeded();
+        const antes = await soFoto.evaluate(e => e.getBoundingClientRect().top);
+        await soFoto.click();
+        await pagina.waitForTimeout(200);
+        const pulo = Math.round(await soFoto.evaluate(e => e.getBoundingClientRect().top) - antes);
+        if(Math.abs(pulo) > 2) anotar(`escolher a arte fez a tela pular ${pulo}px`);
+        await pagina.locator(".arte-opcao").first().click();
+      }
+    }
     const verso = pagina.locator(".galeria-lados [role=tab]").nth(1);
     if(await verso.count() && await clicar(pagina, verso, anotar, "Verso")){
       if((await verso.getAttribute("aria-selected")) !== "true") anotar("o botão Verso não virou a prévia");

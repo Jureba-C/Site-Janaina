@@ -1,4 +1,5 @@
 import { Suspense, lazy, useEffect, useRef, useState, type ChangeEvent, type PointerEvent as EventoPonteiro } from "react";
+import { flushSync } from "react-dom";
 import { dinheiro, escolhasPadrao, geradorDeEstampa, linkWhatsApp, parcelas, pecasComVerso, precoNoPix, precoUnitario, regras, resumoDasEscolhas, validarEscolhas } from "../compartilhado";
 import { CartaoProduto } from "../componentes/CartaoProduto";
 import { Foto, urlDaFoto as urlDaFotoDoProduto } from "../componentes/Foto";
@@ -306,9 +307,8 @@ function MiniPrevia({ produto, escolhas, lado, aquecida }: { produto: TipoProdut
   );
 }
 
-function Galeria({ produto, comGuias, escolhas, lado, setLado, aquecida, setAquecida, fotoSelecionada, aoTocarFoto }: {
+function Galeria({ produto, escolhas, lado, setLado, aquecida, setAquecida, fotoSelecionada, aoTocarFoto }: {
   produto: TipoProduto;
-  comGuias: boolean;
   escolhas: Escolhas;
   lado: Lado;
   setLado: (l: Lado) => void;
@@ -388,10 +388,9 @@ function Galeria({ produto, comGuias, escolhas, lado, setLado, aquecida, setAque
               <Icone nome="girar" tamanho={18} />{modo3d ? "Sair do 3D" : "Ver em 3D"}
             </button>
           ) : null}
-          {config.personalizacao.ativa ? <p className="galeria-nota">{modo3d ? "Arraste a peça para girar." : "Prévia ilustrativa. A Janaina ajusta a arte à mão."}</p> : null}
+          {modo3d ? <p className="galeria-nota">Arraste a peça para girar.</p> : null}
         </div>
       ) : null}
-      {!mostrandoFoto && comGuias ? <Gabarito config={config} escolhas={escolhas} estampa={estampa} /> : null}
       {(temPrevia ? 1 : 0) + produto.fotos.length > 1 ? (
         <div className="galeria-miniaturas" role="group" aria-label="Fotos do produto">
           {temPrevia ? (
@@ -540,36 +539,24 @@ function Personalizar({ produto, escolhas, mudar, fotoSelecionada, setFotoSeleci
   const soFoto = (p.arte || pers.artes[0]) === "foto";
   const temTexto = Boolean(campos.frase || (!soFoto && (campos.nome || campos.data)));
   let passo = 0;
+  const numeroTexto = temTexto ? ++passo : undefined;
   const numeroEstampa = temEstampas(produto) ? ++passo : undefined;
   const numeroArte = pers.artes.length > 1 ? ++passo : undefined;
-  const numeroTexto = temTexto ? ++passo : undefined;
   const numeroLetra = pers.letras.length > 1 ? ++passo : undefined;
   const cores = regras.coresDoTexto(produto.config, escolhas);
   const numeroCor = cores.length > 1 && !soFoto ? ++passo : undefined;
   const corAtual = cores.find(c => c.id === p.corTexto);
   const numerar = passo > 1;
+
+  function trocarArte(id: string, botao: HTMLElement) {
+    const antes = botao.getBoundingClientRect().top;
+    flushSync(() => { mudar({ arte: id }); setLado("frente"); });
+    window.scrollBy({ top: botao.getBoundingClientRect().top - antes, behavior: "instant" });
+  }
+
   return (
     <div className="caixa-personalizar">
       <h2>Personalize {produto.config.molde === "caneca" ? "a sua" : "do seu jeito"}</h2>
-      <SeletorDeEstampa produto={produto} escolhas={escolhas} aoEscolher={aoEscolherEstampa} aoEscolherPropria={aoEscolherPropria} risco={risco} numero={numerar ? numeroEstampa : undefined} />
-      {pers.artes.length > 1 ? (
-        <fieldset className="grupo-escolha">
-          <legend><Passo numero={numerar ? numeroArte : undefined} />Arte: <span>{regras.nomeDaArte(p.arte || pers.artes[0])}</span></legend>
-          <div className={`artes-grade artes-${pers.artes.length}`}>
-            {pers.artes.map(id => {
-              const ativo = (p.arte || pers.artes[0]) === id;
-              return (
-                <button key={id} type="button" aria-pressed={ativo} className={`arte-opcao${ativo ? " ativo" : ""}`} onClick={() => { mudar({ arte: id }); setLado("frente"); }}>
-                  <span className="arte-amostra">
-                    <CenaPequena nome={produto.nome} config={produto.config} escolhas={{ ...escolhas, personalizacao: { ...p, arte: id } }} lado="frente" aquecida urlDaFoto={urlDaFotoEnviada} estampa={estampa} medir={medir} fatias={8} />
-                  </span>
-                  <span className="arte-nome">{regras.nomeDaArte(id)}</span>
-                </button>
-              );
-            })}
-          </div>
-        </fieldset>
-      ) : null}
       {temTexto ? (
         <fieldset className="grupo-escolha">
           {numerar ? <legend><Passo numero={numeroTexto} />Escreva</legend> : null}
@@ -580,6 +567,29 @@ function Personalizar({ produto, escolhas, mudar, fotoSelecionada, setFotoSeleci
           </div>
         </fieldset>
       ) : null}
+      <SeletorDeEstampa produto={produto} escolhas={escolhas} aoEscolher={aoEscolherEstampa} aoEscolherPropria={aoEscolherPropria} risco={risco} numero={numerar ? numeroEstampa : undefined} />
+      {pers.artes.length > 1 ? (
+        <fieldset className="grupo-escolha">
+          <legend><Passo numero={numerar ? numeroArte : undefined} />Arte: <span>{regras.nomeDaArte(p.arte || pers.artes[0])}</span></legend>
+          <div className={`artes-grade artes-${pers.artes.length}`}>
+            {pers.artes.map(id => {
+              const ativo = (p.arte || pers.artes[0]) === id;
+              return (
+                <button key={id} type="button" aria-pressed={ativo} className={`arte-opcao${ativo ? " ativo" : ""}`} onClick={e => trocarArte(id, e.currentTarget)}>
+                  <span className="arte-amostra">
+                    <CenaPequena nome={produto.nome} config={produto.config} escolhas={{ ...escolhas, personalizacao: { ...p, arte: id } }} lado="frente" aquecida urlDaFoto={urlDaFotoEnviada} estampa={estampa} medir={medir} fatias={8} />
+                  </span>
+                  <span className="arte-nome">{regras.nomeDaArte(id)}</span>
+                </button>
+              );
+            })}
+          </div>
+        </fieldset>
+      ) : null}
+      {usaFotos(produto, escolhas) ? (
+        <EnvioDeFotos produto={produto} fotos={p.fotos || []} setFotos={fotos => mudar({ fotos })} selecionada={fotoSelecionada} setSelecionada={setFotoSelecionada} />
+      ) : null}
+      {usaFotos(produto, escolhas) ? <AvisoDeResolucao config={produto.config} escolhas={escolhas} onde="foto" {...risco} /> : null}
       {pers.letras.length > 1 ? (
         <fieldset className="grupo-escolha">
           <legend><Passo numero={numerar ? numeroLetra : undefined} />Estilo da letra</legend>
@@ -612,14 +622,10 @@ function Personalizar({ produto, escolhas, mudar, fotoSelecionada, setFotoSeleci
           <p className="dica">Só aparecem as cores que dão boa leitura nesta peça.{corAtual?.id === "dourado" ? " O dourado é impresso em tom chapado, sem brilho de metal." : ""}</p>
         </fieldset>
       ) : null}
-      {usaFotos(produto, escolhas) ? (
-        <EnvioDeFotos produto={produto} fotos={p.fotos || []} setFotos={fotos => mudar({ fotos })} selecionada={fotoSelecionada} setSelecionada={setFotoSelecionada} />
-      ) : null}
-      {usaFotos(produto, escolhas) ? <AvisoDeResolucao config={produto.config} escolhas={escolhas} onde="foto" {...risco} /> : null}
       {campos.observacoes ? <CampoDeTexto id="observacoes" campo={campos.observacoes} valor={p.observacoes || ""} aoMudar={v => mudar({ observacoes: v })} multilinha /> : null}
       <label className="marcar">
         <input type="checkbox" checked={p.aprovarWhatsApp !== false} onChange={e => mudar({ aprovarWhatsApp: e.target.checked })} />
-        <span>Quero <strong>aprovar a arte pelo WhatsApp</strong> antes da produção</span>
+        <span>Quero <strong>aprovar a arte pelo WhatsApp</strong> antes da produção<small>A prévia é ilustrativa. A Janaina ajusta a arte à mão.</small></span>
       </label>
     </div>
   );
@@ -831,12 +837,14 @@ export function Produto({ pagina, loja }: { pagina: PaginaProduto; loja: Loja })
       </div>
 
       <div className="produto-grade">
-        <Galeria produto={produto} comGuias={temGuias(produto, loja)} escolhas={escolhas} lado={lado} setLado={setLado} aquecida={aquecida} setAquecida={setAquecida} fotoSelecionada={fotoSelecionada} aoTocarFoto={podeArrastar ? aoTocarFoto : undefined} />
+        <Galeria produto={produto} escolhas={escolhas} lado={lado} setLado={setLado} aquecida={aquecida} setAquecida={setAquecida} fotoSelecionada={fotoSelecionada} aoTocarFoto={podeArrastar ? aoTocarFoto : undefined} />
         {config.personalizacao.ativa && config.molde !== "nenhum" ? <MiniPrevia produto={produto} escolhas={escolhas} lado={lado} aquecida={aquecida} /> : null}
 
         <div className="produto-info">
-          <p className="sobretitulo">{[categoria?.nome, produto.medida].filter(Boolean).join(" · ")}</p>
-          <h1 className="produto-titulo">{produto.nome}</h1>
+          <div className="produto-nome">
+            <p className="sobretitulo">{categoria ? <span className="so-largo">{categoria.nome}{produto.medida ? " · " : ""}</span> : null}{produto.medida}</p>
+            <h1 className="produto-titulo">{produto.nome}</h1>
+          </div>
 
           <div className="produto-preco" aria-live="polite">
             <p><strong>{dinheiro(precoNoPix(total))}</strong> <span>no Pix</span></p>
@@ -876,6 +884,7 @@ export function Produto({ pagina, loja }: { pagina: PaginaProduto; loja: Loja })
           ) : (
             <SeletorDeEstampa key={editando ? "editando" : "nova"} produto={produto} escolhas={escolhas} aoEscolher={escolherEstampa} aoEscolherPropria={escolherPropria} risco={risco} />
           )}
+          {temGuias(produto, loja) ? <Gabarito config={config} escolhas={escolhas} estampa={estampaDe(produto, escolhas)} /> : null}
 
           {config.adicionais.map(a => {
             const semEstoque = a.esgotado || (!escolhas.adicionais.includes(a.id) && Boolean(regras.combinacaoParada(config, { ...escolhas, adicionais: [...escolhas.adicionais, a.id] })));
