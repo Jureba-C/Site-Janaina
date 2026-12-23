@@ -29,10 +29,10 @@
   };
   const NO_SALAO = {
     1: { escala: 1.7, centros: [0.3] },
-    2: { escala: 1.35, centros: [0.19, 0.41] },
-    3: { escala: 1.12, centros: [0.125, 0.285, 0.445] },
-    4: { escala: 0.86, centros: [0.1, 0.22, 0.34, 0.46] },
-    5: { escala: 0.7, centros: [0.09, 0.185, 0.28, 0.375, 0.47] },
+    2: { escala: 1.06, centros: [0.16, 0.335] },
+    3: { escala: 0.83, centros: [0.11, 0.235, 0.36] },
+    4: { escala: 0.6, centros: [0.09, 0.185, 0.28, 0.375] },
+    5: { escala: 0.5, centros: [0.085, 0.162, 0.239, 0.316, 0.393] },
   };
 
   const pecasDaCena = pedido => pedido.items.map((item, i) => ({ ...item, i })).filter(item => item.temCena).slice(0, 5);

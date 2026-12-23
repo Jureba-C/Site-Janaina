@@ -29,3 +29,19 @@
   font-display: swap;
   src: url(fonts/allura-400-latin.woff2) format('woff2');
 }
+
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(fonts/poppins-600-latin.woff2) format('woff2');
+}
+
+@font-face {
+  font-family: 'Manrope';
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url(fonts/manrope-200-800-latin.woff2) format('woff2');
+}

@@ -1,6 +1,3 @@
-@font-face{ font-family:"Poppins"; font-style:normal; font-weight:600; font-display:swap; src:url("fonts/poppins-600-latin.woff2") format("woff2"); }
-@font-face{ font-family:"Manrope"; font-style:normal; font-weight:200 800; font-display:swap; src:url("fonts/manrope-200-800-latin.woff2") format("woff2"); }
-
 :root{ --papel:#FBF8F3; --linha:#EADFD3; --barro:#9E4A18; --barro2:#7E3A12; --rosa:#F6E1DE; --tinta:#323230; --suave:#6B6259; --erro:#A8231C; --verde:#2F6B4F; --bilhete:#FFF6DC; }
 
 body.painel{ background:var(--papel); }
