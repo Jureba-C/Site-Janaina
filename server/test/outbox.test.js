@@ -206,10 +206,10 @@ test("todo cid de produto no HTML tem anexo correspondente", async () => {
   }
 });
 
-test("produto sem foto não gera anexo, e mostra o laço", async () => {
+test("produto sem foto não gera anexo, e mostra a xícara", async () => {
   const msg = reciboCom([{ qty: 1, name: "Sem foto", price: 50, photoUrl: null }]);
   assert.deepEqual(await emailPhotos.anexosDeMiniaturas(msg.html), []);
-  assert.match(msg.html, /&#127872;/, "o laço substitui a foto que não existe");
+  assert.match(msg.html, /&#9749;/, "a xícara substitui a foto que não existe");
 });
 
 test("o mesmo produto repetido custa um anexo só", async () => {

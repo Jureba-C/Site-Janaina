@@ -167,7 +167,7 @@ function celulaMiniatura(photoUrl, nome){
   } else if(/^https?:\/\//i.test(photoUrl || "")){
     interior = `<img src="${escapeHTML(photoUrl)}" alt="${alt}" ${ESTILO_IMG}>`;
   } else {
-    interior = "&#127872;";
+    interior = "&#9749;";
   }
 
   return `<td width="56" bgcolor="${CORES.faixa}" align="center" valign="middle" class="e-caixa e-borda" style="width:56px; height:56px; background:${CORES.faixa}; border-radius:10px; font-size:26px; line-height:56px; mso-line-height-rule:exactly; border-bottom:1px solid ${CORES.faixa};">${interior}</td>`;
@@ -824,7 +824,7 @@ function formatPedirAvaliacaoEmail({ externalReference, address, items, avaliarU
     "",
     `Conta pra gente o que achou? Leva menos de um minuto: ${avaliarUrl}`,
     "",
-    "Sua avaliação ajuda outras mamães a escolherem — e a gente lê cada uma com carinho.",
+    "Sua avaliação ajuda outras pessoas a escolherem — e a gente lê cada uma com carinho.",
     "",
     ASSINATURA_LOJA,
   ].join("\n");
@@ -858,7 +858,7 @@ function formatPedirAvaliacaoEmail({ externalReference, address, items, avaliarU
       ${botaoEmail(avaliarUrl, "Avaliar meu pedido")}
       <tr>
         <td class="e-apoio" align="center" style="font-family:${FONT_CORPO}; color:${CORES.apoio}; font-size:13px; line-height:1.6; padding-top:22px;">
-          Sua avaliação ajuda outras mamães a escolherem — e a gente lê cada uma com carinho.
+          Sua avaliação ajuda outras pessoas a escolherem — e a gente lê cada uma com carinho.
         </td>
       </tr>
     `,
@@ -899,7 +899,7 @@ function formatCarrinhoEsquecidoEmail({ address, items, retomarUrl, whatsappUrl,
     `Se quiser terminar, é só abrir este link — os itens já voltam para o carrinho: ${retomarUrl}`,
     "",
     ...(whatsappUrl ? [`Ficou com alguma dúvida? Fala comigo no WhatsApp: ${whatsappUrl}`, ""] : []),
-    "Cada peça é feita à mão, sob encomenda, na cor que você escolher.",
+    "Cada peça é personalizada sob encomenda, na cor que você escolher.",
     "",
     ASSINATURA_LOJA,
     ...(unsubscribeUrl ? ["", `Não quer mais receber estes e-mails? ${unsubscribeUrl}`] : []),
@@ -934,7 +934,7 @@ function formatCarrinhoEsquecidoEmail({ address, items, retomarUrl, whatsappUrl,
       ${botaoEmail(retomarUrl, "Terminar meu pedido")}
       <tr>
         <td class="e-apoio" align="center" style="font-family:${FONT_CORPO}; color:${CORES.apoio}; font-size:13px; line-height:1.6; padding-top:22px;">
-          Cada peça é feita à mão, sob encomenda${whatsappUrl ? `. Qualquer dúvida, <a href="${escapeHTML(whatsappUrl)}" style="color:${CORES.apoio};">fala comigo no WhatsApp</a>` : ""}.
+          Cada peça é personalizada sob encomenda${whatsappUrl ? `. Qualquer dúvida, <a href="${escapeHTML(whatsappUrl)}" style="color:${CORES.apoio};">fala comigo no WhatsApp</a>` : ""}.
         </td>
       </tr>
       ${rodapeDeDescadastro(unsubscribeUrl)}

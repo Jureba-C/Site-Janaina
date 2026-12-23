@@ -28,6 +28,7 @@ const qrcode = require("qrcode");
 const { MercadoPagoConfig, Preference, Payment } = require("mercadopago");
 const db = require("./lib/db");
 const { imagemNaCor } = require("./lib/cor-exata.js");
+const { imagemDoLink, cenaDoProduto } = require("./lib/imagem-do-link.js");
 const precompress = require("./lib/precompress");
 const spreadsheetExport = require("./lib/export-spreadsheet");
 const auth = require("./lib/auth");
@@ -689,6 +690,31 @@ app.get("/api/busca", buscaLimiter, (req, res) => {
   res.json({ produtos: termo.trim().length >= 2 ? lojaDados.sugestoes(termo, limite) : [] });
 });
 
+function imagemDeCompartilhar(id, p){
+  if(p.fotos[0]) return imagemAbsoluta(p.fotos[0]);
+  const produto = effectiveProduct(id, getProductOverridesMap());
+  const cena = produto.config && cenaDoProduto(produto);
+  return cena ? `${SITE_URL}/img/link/${id}.jpg?v=${crypto.createHash("sha256").update(JSON.stringify(cena)).digest("hex").slice(0, 8)}` : OG_IMAGEM_PADRAO;
+}
+
+app.get("/img/link/:id.jpg", async (req, res, next) => {
+  const id = Number(req.params.id);
+  const produto = Number.isInteger(id) && productExists(id) ? effectiveProduct(id, getProductOverridesMap()) : null;
+  if(!produto || produto.hidden) return res.sendStatus(404);
+  try{
+    const variacoes = Object.fromEntries(Object.entries(req.query).filter(([, v]) => typeof v === "string"));
+    const imagem = await imagemDoLink(produto, variacoes);
+    if(!imagem) return res.sendStatus(404);
+    res.setHeader("Cache-Control", "public, max-age=86400, stale-while-revalidate=2592000");
+    res.type("image/jpeg").send(imagem);
+  } catch(erro){ next(erro); }
+});
+
+function miniaturaParaEmail(id, escolhas){
+  const opcoes = new URLSearchParams(escolhas?.variacoes || {}).toString();
+  return `${SITE_URL}/img/link/${Number(id)}.jpg${opcoes ? `?${opcoes}` : ""}`;
+}
+
 function enviarProduto(req, res, prefixo){
   const id = produtoUrl.idDoApelido(req.params.apelido);
   const produto = id == null ? null : effectiveProduct(id, getProductOverridesMap());
@@ -734,7 +760,7 @@ function enviarProduto(req, res, prefixo){
       canonico: SITE_URL + canonico,
       ogTipo: "product",
       produto: { preco: p.precoMinimo.toFixed(2), esgotado: p.esgotado },
-      imagem: imagemAbsoluta(p.fotos[0]),
+      imagem: imagemDeCompartilhar(id, p),
       jsonLd: [produtoLd, { "@context": "https://schema.org", ...politicaTroca }, trilhaLd([{ nome: "Início", caminho: "/" }, ...cats, { nome: p.nome, caminho: canonico }])],
     },
   }));
@@ -2029,8 +2055,8 @@ async function runApprovedOrderSideEffects(orderRow, info){
   const notificationOrder = {
     externalReference: info.external_reference,
     items: order.items.map(item => {
-      const { id, qty, name, photoUrl, resumo, fotos } = itemParaExibir(item, notifyOverridesMap);
-      return { id, qty, name, photoUrl, resumo, fotos: fotos.length };
+      const { id, qty, name, photoUrl, resumo, fotos, escolhas } = itemParaExibir(item, notifyOverridesMap);
+      return { id, qty, name, photoUrl: photoUrl || miniaturaParaEmail(id, escolhas), resumo, fotos: fotos.length };
     }),
     address: order.address,
     total: orderRow.total,
@@ -2064,8 +2090,8 @@ async function runApprovedOrderSideEffects(orderRow, info){
     const conteudo = email.formatOrderConfirmationEmail({
       externalReference: info.external_reference,
       items: order.items.map(item => {
-        const { qty, unitPrice, name, photoUrl, resumo } = itemParaExibir(item, notifyOverridesMap);
-        return { qty, price: unitPrice, name, photoUrl, resumo, cuidados: item.cuidados || "" };
+        const { id, qty, unitPrice, name, photoUrl, resumo, escolhas } = itemParaExibir(item, notifyOverridesMap);
+        return { qty, price: unitPrice, name, photoUrl: photoUrl || miniaturaParaEmail(id, escolhas), resumo, cuidados: item.cuidados || "" };
       }),
       previsao: { ...previsaoDoPedido(orderRow, order.shipping), retirada: order.shipping?.service_id === "retirada" },
       subtotal: orderRow.subtotal,
@@ -4641,7 +4667,7 @@ function produtosDaCampanha(campanha){
     return {
       nome: p.name,
       preco: pricing.formatMoney(p.price),
-      photoUrl: p.photoUrl,
+      photoUrl: p.photoUrl || miniaturaParaEmail(Number(id)),
       url: `${CLIENT_ORIGIN}${produtoUrl.caminhoDoProduto(Number(id), p.name)}?utm_source=newsletter&utm_medium=email&utm_campaign=campanha-${campanha.id}`,
     };
   }).filter(Boolean);
