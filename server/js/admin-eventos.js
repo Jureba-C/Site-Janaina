@@ -32,6 +32,8 @@
     estorno_revertido: "Estorno revertido",
     disputa_aberta: "Disputa aberta",
     cupom_repetido: "Cupom de uso único repetido",
+    etiqueta_comprada: "Etiqueta comprada",
+    etapa_voltada: "Pedido voltou uma etapa",
     etiqueta_repetida_bloqueada: "Etiqueta repetida bloqueada",
     upload_quota: "Limite de fotos atingido",
     cron_token_invalido: "Chamada errada na rotina automática",

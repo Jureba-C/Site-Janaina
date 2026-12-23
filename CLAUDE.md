@@ -47,7 +47,8 @@ cd server
 npm install            # Node 22.13 ou mais novo (usa node:sqlite)
 npm run ao-vivo        # site em http://localhost:3000, recarrega sozinho a cada mudança
 npm run dev            # servidor + site em http://localhost:3333
-npm run conferir       # navegador de verdade em 5 telas; capturas em .conferencia/
+npm run conferir       # navegador de verdade em 5 telas, com o painel por dentro; capturas em .conferencia/
+npm run conferir -- painel   # só o painel, com pedidos fictícios (test/apoio/painel-de-exemplo.js)
 npm test               # testes (node:test)
 npm run sem-comentarios
 npm run verificar      # sem comentários + testes — rodar depois de toda mudança
@@ -224,7 +225,7 @@ Tudo fica em `server/` (é a pasta que a hospedagem usa como raiz). O
     nunca volta, efeitos uma vez só), API do Mercado Pago em
     `lib/mercado-pago-api.js`, assinatura em `lib/pagamento.js`;
   - painel: só app autenticador, `exigirConfirmacaoRecente` nas
-    `ROTAS_SENSIVEIS` do `server.js`, modal em `js/admin-seguranca.js`, aba
+    `ROTAS_SENSIVEIS` do `server.js`, janela do código e volta de acesso vencido em `js/admin-seguranca.js`, aba
     Segurança em Ajustes da loja (`js/admin-eventos.js`);
   - eventos e alertas: `lib/eventos-seguranca.js` (tabela
     `eventos_seguranca`); toda ação sensível nova deve chamar

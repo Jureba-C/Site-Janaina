@@ -349,7 +349,7 @@ app.use(rateLimit({
   skip: (req) => ["css", "js", "img"].includes(req.path.split("/").filter(Boolean)[0]),
 }));
 
-const ROTA_DE_FOTO = /^\/((products|avaliacoes|depoimentos|hero)\/(photos|fotos)\/|estampas\/[^/]+\/(miniatura|textura)$)/;
+const ROTA_DE_FOTO = /^\/((products|avaliacoes|depoimentos)\/(photos|fotos)\/|estampas\/[^/]+\/(miniatura|textura)$|admin\/pedidos\/[^/]+\/itens\/\d+\/cena\.html$)/;
 app.use("/api", rateLimit({
   windowMs: 15 * 60 * 1000, max: 500, handler: sendTooManyRequests,
   skip: (req) => (req.path.startsWith("/orders/") && req.path.endsWith("/status"))
@@ -3166,15 +3166,6 @@ app.post("/api/admin/confirmar", authLimiter, auth.requireAdmin, auth.requireAdm
   res.json({ ok: true, valePorMinutos: Math.round(auth.CONFIRMACAO_VALE_MS / 60000) });
 });
 
-app.get("/api/admin/2fa/status", auth.requireAdmin, (req, res) => {
-  const user = db.getUserById(req.user.id);
-  res.json({
-    enabled: Boolean(user?.totp_secret),
-    required: auth.ADMIN_2FA_REQUIRED,
-    recoveryCodesLeft: JSON.parse(user?.totp_recovery_json || "[]").length,
-  });
-});
-
 app.get("/api/admin/eventos", auth.requireAdmin, auth.requireAdminTwoFactor, (req, res) => {
   const dias = Math.min(180, Math.max(1, Number(req.query.dias) || 30));
   res.json({ eventos: eventos.listar({ desde: Date.now() - dias * 86400000, limite: 1000 }) });
@@ -3205,17 +3196,6 @@ app.get("/api/admin/diagnostico-ip", auth.requireAdmin, auth.requireAdminTwoFact
     cabecalhoCloudflare: req.get("cf-connecting-ip") || null,
     confianca: ambiente.descreverConfianca(CONFIANCA_DO_PROXY),
   });
-});
-
-app.get("/api/admin/login-attempts", auth.requireAdmin, auth.requireAdminTwoFactor, (req, res) => {
-  try {
-    db.pruneLoginAttempts(90 * 24 * 60 * 60 * 1000);
-    const rows = db.listRecentLoginAttempts({ sinceMs: 7 * 24 * 60 * 60 * 1000, limit: 200 });
-    res.json(rows.map(r => ({ email: r.email, ip: r.ip, ok: Boolean(r.ok), at: r.created_at })));
-  } catch (err) {
-    console.error("Erro ao listar tentativas de login:", registro.resumoDeErro(err));
-    res.status(500).json({ error: "Não foi possível carregar as tentativas de login." });
-  }
 });
 
 app.get("/api/admin/aviso-de-venda", auth.requireAdmin, auth.requireAdminTwoFactor, (req, res) => {
@@ -5020,17 +5000,6 @@ app.put("/api/admin/estampas/ordem", auth.requireAdmin, auth.requireAdminTwoFact
   res.json({ ok: true });
 });
 
-const MAX_FOTOS_HERO = 6;
-const ENQUADRAMENTOS = new Set(["top", "center", "bottom"]);
-
-const heroPhotoUpload = multer({
-  storage: multer.memoryStorage(),
-  limits: { fileSize: 8 * 1024 * 1024, files: 1 },
-  fileFilter(req, file, cb){
-    cb(null, Boolean(PRODUCT_PHOTO_MIME_EXT[file.mimetype]));
-  },
-});
-
 function textoDeFoto(valor, maximo){
   if(typeof valor !== "string") return null;
   const limpo = valor.trim().replace(/\s+/g, " ");
@@ -5038,149 +5007,13 @@ function textoDeFoto(valor, maximo){
   return limpo;
 }
 
-app.get("/api/admin/hero/fotos", auth.requireAdmin, auth.requireAdminTwoFactor, (req, res) => {
-  res.json({
-    fotos: db.listHeroPhotos().map(f => ({
-      id: f.id,
-      alt: f.alt,
-      legenda: f.legenda,
-      focus: f.focus,
-      url: `/api/hero/fotos/${f.id}?w=480`,
-    })),
-    max: MAX_FOTOS_HERO,
-    usandoPadrao: db.countHeroPhotos() === 0,
-    padrao: lojaDados.TIPOS_DO_TOPO.map(f => ({
-      legenda: f.legenda,
-      alt: f.alt,
-      url: comVersao(f.src.slice(1)),
-    })),
-  });
-});
-
-app.post("/api/admin/hero/fotos", auth.requireAdmin, auth.requireAdminTwoFactor, (req, res) => {
-  if(db.countHeroPhotos() >= MAX_FOTOS_HERO){
-    return res.status(409).json({ error: `O topo aceita no máximo ${MAX_FOTOS_HERO} fotos. Apague uma antes de enviar outra.` });
-  }
-  heroPhotoUpload.single("photo")(req, res, async (err) => {
-    if(err instanceof multer.MulterError){
-      if(err.code === "LIMIT_FILE_SIZE"){
-        return res.status(413).json({ error: "Imagem muito grande. O limite é 8MB." });
-      }
-      return res.status(400).json({ error: "Não foi possível enviar a imagem." });
-    }
-    if(err){
-      console.error("Erro no upload de foto do topo:", registro.resumoDeErro(err));
-      return res.status(500).json({ error: "Não foi possível enviar a imagem agora." });
-    }
-    if(!req.file){
-      return res.status(400).json({ error: "Envie um arquivo de imagem (JPEG, PNG, WEBP ou GIF)." });
-    }
-
-    const alt = textoDeFoto(req.body.alt, 180);
-    const legenda = textoDeFoto(req.body.legenda, 90);
-    if(!alt) return res.status(400).json({ error: "Escreva a descrição da foto (até 180 caracteres)." });
-    if(!legenda) return res.status(400).json({ error: "Escreva a legenda curta da foto (até 90 caracteres)." });
-    const focus = ENQUADRAMENTOS.has(req.body.focus) ? req.body.focus : "center";
-
-    try{
-      const original = await sharp(req.file.buffer, filaDeImagens.OPCOES_DE_ENTRADA)
-        .rotate()
-        .resize({ width: 1600, height: 1600, fit: "inside", withoutEnlargement: true })
-        .jpeg({ quality: 85, mozjpeg: true })
-        .toBuffer();
-      const id = randomUUID();
-      db.insertHeroPhoto(id, alt, legenda, focus, "image/jpeg", original);
-      res.status(201).json({ id, url: `/api/hero/fotos/${id}?w=480` });
-    }catch(procErr){
-      console.error("Erro ao processar foto do topo:", registro.resumoDeErro(procErr));
-      res.status(500).json({ error: "Não foi possível processar a imagem enviada." });
-    }
-  });
-});
-
-app.patch("/api/admin/hero/fotos/:id", auth.requireAdmin, auth.requireAdminTwoFactor, (req, res) => {
-  if(!UUID_PATTERN.test(req.params.id)) return res.status(404).json({ error: "Foto não encontrada." });
-  const alt = textoDeFoto(req.body.alt, 180);
-  const legenda = textoDeFoto(req.body.legenda, 90);
-  if(!alt) return res.status(400).json({ error: "Escreva a descrição da foto (até 180 caracteres)." });
-  if(!legenda) return res.status(400).json({ error: "Escreva a legenda curta da foto (até 90 caracteres)." });
-  const focus = ENQUADRAMENTOS.has(req.body.focus) ? req.body.focus : "center";
-  if(!db.updateHeroPhoto(req.params.id, alt, legenda, focus)){
-    return res.status(404).json({ error: "Foto não encontrada." });
-  }
-  res.json({ ok: true });
-});
-
-app.delete("/api/admin/hero/fotos/:id", auth.requireAdmin, auth.requireAdminTwoFactor, (req, res) => {
-  if(!UUID_PATTERN.test(req.params.id)) return res.status(404).json({ error: "Foto não encontrada." });
-  db.deleteHeroPhoto(req.params.id);
-  res.json({ ok: true, usandoPadrao: db.countHeroPhotos() === 0 });
-});
-
-app.put("/api/admin/hero/fotos/ordem", auth.requireAdmin, auth.requireAdminTwoFactor, (req, res) => {
-  const ids = req.body?.ids;
-  if(!Array.isArray(ids) || ids.length > MAX_FOTOS_HERO || !ids.every(i => UUID_PATTERN.test(i))){
-    return res.status(400).json({ error: "Ordem inválida." });
-  }
-  const atuais = db.listHeroPhotos().map(f => f.id);
-  if(ids.length !== atuais.length || new Set(ids).size !== ids.length || !ids.every(i => atuais.includes(i))){
-    return res.status(409).json({ error: "A lista de fotos mudou. Recarregue a página e tente de novo." });
-  }
-  db.setHeroPhotoOrder(ids);
-  res.json({ ok: true });
-});
-
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
-const LARGURAS_HERO = new Set([480, 960]);
-const ENQUADRAMENTO_SHARP = { top: "top", center: "centre", bottom: "bottom" };
 
 app.get("/api/carrinho-esquecido/:referencia", strictLimiter, (req, res) => {
   const itens = db.itensDoCarrinhoEsquecido(String(req.params.referencia || ""));
   if(!itens || !itens.length) return res.status(404).json({ error: "Carrinho não encontrado." });
   res.setHeader("Cache-Control", "no-store");
   res.json({ items: itens });
-});
-
-app.get("/api/hero/fotos/:id", async (req, res) => {
-  if(!UUID_PATTERN.test(req.params.id)) return res.status(404).end();
-
-  const pedida = Number(req.query.w);
-  const largura = LARGURAS_HERO.has(pedida) ? pedida : 960;
-  const querWebp = /\bimage\/webp\b/.test(req.headers.accept || "");
-  const formato = querWebp ? "webp" : "jpeg";
-
-  res.setHeader("Cache-Control", "public, max-age=3600, must-revalidate");
-  res.vary("Accept");
-
-  const emCache = db.getHeroPhotoVariant(req.params.id, largura, formato);
-  if(emCache){
-    res.setHeader("Content-Type", emCache.mime_type);
-    return res.end(Buffer.from(emCache.data));
-  }
-
-  const foto = db.getHeroPhoto(req.params.id);
-  if(!foto) return res.status(404).end();
-
-  try{
-    const mime = formato === "webp" ? "image/webp" : "image/jpeg";
-    let pipeline = sharp(Buffer.from(foto.data)).resize({
-      width: largura,
-      height: Math.round(largura * 1.25),
-      fit: "cover",
-      position: ENQUADRAMENTO_SHARP[foto.focus] || "centre",
-    });
-    pipeline = formato === "webp"
-      ? pipeline.webp({ quality: 74 })
-      : pipeline.jpeg({ quality: 80, mozjpeg: true });
-    const recortada = await pipeline.toBuffer();
-
-    db.saveHeroPhotoVariant(req.params.id, largura, formato, mime, recortada);
-    res.setHeader("Content-Type", mime);
-    res.end(recortada);
-  }catch(err){
-    console.error(`Falha ao recortar a foto do topo ${req.params.id}:`, registro.resumoDeErro(err));
-    res.status(500).end();
-  }
 });
 
 function slugifyCategory(label){

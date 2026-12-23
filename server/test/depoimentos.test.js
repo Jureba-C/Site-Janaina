@@ -120,7 +120,6 @@ test("com 6 avaliações reais, os depoimentos saem sozinhos", async () => {
   assert.ok(!home.includes("depoimento que deve sumir"),
     "a seção só tem 6 lugares: avaliação real empurra o depoimento para fora");
   assert.equal((home.match(/Compra verificada/g) || []).length, 6);
-  assert.equal(db.contarDepoimentosPublicados(), 1);
 });
 
 test("sem confirmar a autorização da cliente, a rota recusa", async () => {

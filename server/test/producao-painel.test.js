@@ -255,3 +255,12 @@ test("lista de cupons diz quais a loja usa sozinha", async () => {
   assert.equal(automatico("BEMVINDA10"), "boas-vindas");
   assert.equal(automatico("ANIVERSARIO10"), "aniversario");
 });
+
+test("as imagens dos pedidos não gastam o limite geral da loja", async () => {
+  const ref = criarPedido();
+  const res = await fetch(`${ORIGIN}/api/admin/pedidos/${ref}/itens/0/cena.html`, { headers: { Cookie: adminCookie } });
+  assert.equal(res.status, 200);
+  assert.equal(res.headers.get("x-ratelimit-limit"), "3000");
+  const lista = await fetch(`${ORIGIN}/api/admin/orders`, { headers: { Cookie: adminCookie } });
+  assert.equal(lista.headers.get("x-ratelimit-limit"), "500");
+});

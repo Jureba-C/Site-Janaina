@@ -3,6 +3,7 @@
 
   const fetchOriginal = window.fetch.bind(window);
   let pedidoEmAndamento = null;
+  let entradaEmAndamento = null;
 
   function montarJanela(){
     const janela = document.createElement("dialog");
@@ -79,6 +80,57 @@
     return pedidoEmAndamento;
   }
 
+  function pedirEntrada(){
+    if(entradaEmAndamento) return entradaEmAndamento;
+    entradaEmAndamento = new Promise(resolver => {
+      const janela = document.createElement("dialog");
+      janela.className = "novo janela entrar-de-novo";
+      janela.setAttribute("aria-labelledby", "entrarDeNovoTitulo");
+      janela.innerHTML = `
+        <h2 id="entrarDeNovoTitulo">Seu acesso terminou</h2>
+        <p>O que você escreveu continua aqui. Entre na aba que vai abrir e depois volte para esta.</p>
+        <p class="janela-erro" role="alert"></p>
+        <div class="botoes">
+          <a class="pri" href="/conta.html?admin=1" target="_blank">Entrar</a>
+          <button type="button" class="leve" data-entrei hidden>Já entrei</button>
+          <button type="button" class="leve" data-nao>Agora não</button>
+        </div>`;
+      document.body.appendChild(janela);
+      const erro = janela.querySelector(".janela-erro");
+      const entrei = janela.querySelector("[data-entrei]");
+      let entrou = false;
+
+      async function conferir(){
+        const res = await fetchOriginal("/api/auth/me").catch(() => null);
+        const user = res?.ok ? await res.json().catch(() => null) : null;
+        if(user?.isAdmin){
+          entrou = true;
+          janela.close();
+        }
+        return res ? "Você ainda não entrou no painel." : "Sem conexão. Tente de novo.";
+      }
+      const aoVoltar = () => { if(document.visibilityState === "visible") conferir(); };
+      janela.querySelector("a").addEventListener("click", () => { entrei.hidden = false; });
+      entrei.addEventListener("click", async () => {
+        erro.textContent = "";
+        const aviso = await conferir();
+        if(!entrou) erro.textContent = aviso;
+      });
+      janela.querySelector("[data-nao]").addEventListener("click", () => janela.close());
+      document.addEventListener("visibilitychange", aoVoltar);
+      janela.addEventListener("close", () => {
+        document.removeEventListener("visibilitychange", aoVoltar);
+        janela.remove();
+        entradaEmAndamento = null;
+        resolver(entrou);
+      });
+      janela.showModal();
+    });
+    return entradaEmAndamento;
+  }
+
+  const painelAberto = () => !document.getElementById("adminContent").classList.contains("d-none");
+
   function enderecoDe(entrada){
     if(typeof entrada === "string") return entrada;
     if(entrada && typeof entrada.url === "string") return entrada.url;
@@ -88,16 +140,15 @@
   window.fetch = async function(entrada, opcoes){
     const res = await fetchOriginal(entrada, opcoes);
     const url = enderecoDe(entrada);
-    if(res.status !== 403 || !/\/api\/admin\//.test(url) || /\/api\/admin\/confirmar/.test(url)) return res;
+    if(![401, 403].includes(res.status) || !/\/api\/admin\//.test(url) || /\/api\/admin\/confirmar|\/cena\.html/.test(url)) return res;
     const corpo = await res.clone().json().catch(() => ({}));
-    if(corpo.precisaEntrarDeNovo){
-      window.location.href = "/conta.html?admin=1";
+    const { signal, ...semSinal } = opcoes || {};
+    if(res.status === 401 || corpo.precisaEntrarDeNovo){
+      if(painelAberto()) return await pedirEntrada() ? window.fetch(entrada, semSinal) : res;
+      if(corpo.precisaEntrarDeNovo) window.location.href = "/conta.html?admin=1";
       return res;
     }
     if(!corpo.precisaConfirmar) return res;
-    const confirmou = await pedirConfirmacao();
-    if(!confirmou) return res;
-    const { signal, ...semSinal } = opcoes || {};
-    return fetchOriginal(entrada, semSinal);
+    return await pedirConfirmacao() ? fetchOriginal(entrada, semSinal) : res;
   };
 })();

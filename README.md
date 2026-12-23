@@ -35,7 +35,8 @@ npm run verificar
 
 Confere que não há nenhum comentário no código e roda todos os testes.
 Depois, `npm run conferir` abre o site num navegador de verdade em 5 telas
-(celular 360/390, tablet 768, computador 1440/1920) e guarda capturas em
+(celular 360/390, tablet 768, computador 1440/1920), entra no painel com
+pedidos fictícios e guarda capturas em
 `server/.conferencia/`.
 
 ## Estrutura

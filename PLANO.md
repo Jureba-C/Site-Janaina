@@ -63,7 +63,7 @@ foto, lista de produtos e preços, e as capturas de referência em
 
 - Dados reais em `marca.json` (nome, WhatsApp, Instagram, e-mail). CNPJ,
   endereço e domínio continuam marcados como `[a confirmar]`.
-- Logo provisório em SVG com texto em curvas (`npm run gerar-logo` →
+- Logo provisório em SVG com texto em curvas (`node scripts/gerar-logo.js` →
   `img/logo.svg`), favicon, ícone do celular, imagem de compartilhamento e
   logo dos e-mails gerados por `scripts/gerar-marca.js`. Troca pelo arquivo
   real da Janaina quando ela mandar.

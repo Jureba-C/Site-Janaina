@@ -203,18 +203,19 @@ AES-256-GCM e guarda em `server/backups/data-AAAA-MM-DD-HH-MM-SS.db.enc`,
 apagando sozinho o que passar de 30 dias.
 
 ⚠️ **Se a hospedagem não tiver cron job** (é o caso do painel novo da
-Hostinger, que publica direto do GitHub): não existe onde agendar nada. Use
-um serviço externo gratuito (cron-job.org e similares) batendo de 15 em 15
-minutos em:
+Hostinger, que publica direto do GitHub): use um serviço externo gratuito
+(cron-job.org e similares) que chame, de 15 em 15 minutos:
 
 ```
-https://SEUDOMINIO/api/interno/tarefas-periodicas?token=SEU_CRON_SECRET
+POST https://SEUDOMINIO/api/interno/tarefas-periodicas
+Authorization: Bearer SEU_CRON_SECRET
 ```
 
-Ver `CRON_SECRET` em `server/docs/CONFIGURACAO.md`. Sem isso, a fila de e-mail, o lembrete
-de carrinho esquecido e as campanhas nunca rodam sozinhos. O backup abaixo
-não tem equivalente por HTTP — nessa hospedagem ele precisa ser rodado à
-mão por SSH de vez em quando.
+A chave vai no cabeçalho, nunca no endereço, porque endereço fica gravado em
+registros de acesso. Ver `CRON_SECRET` em `server/docs/CONFIGURACAO.md`. Sem
+isso, a fila de e-mail, o lembrete de carrinho esquecido, as campanhas e a
+cópia diária fora do servidor não rodam sozinhos. A cópia fora do servidor
+também precisa das variáveis `BACKUP_S3_*`.
 
 **Agendar (cron do hPanel, diário às 3h):**
 

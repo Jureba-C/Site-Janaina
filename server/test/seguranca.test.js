@@ -41,7 +41,6 @@ after(() => {
 const SEM_2FA_DE_PROPOSITO = new Set([
   "POST /api/admin/2fa/setup",
   "POST /api/admin/2fa/activate",
-  "GET /api/admin/2fa/status",
 ]);
 
 test("entrar com o Google recusa admin e quem tem verificação em duas etapas", () => {

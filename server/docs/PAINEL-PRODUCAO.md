@@ -9,7 +9,7 @@
 
 Errou? Toque em "Desfazer" no aviso, ou em "Mais opções" e "Voltar uma etapa". Voltar não avisa a cliente de novo nem mexe no pagamento.
 
-Telas em `js/admin-producao.js` e `js/admin-janela.js` (janelas, avisos e imagem da peça); visual em `css/admin-painel.css` e `css/admin-producao.css`. A etiqueta só é comprada na Produção. As seções abaixo que citam a tela antiga valem só para regras e planilhas.
+Telas em `js/admin-producao.js` e `js/admin-janela.js` (janelas, avisos e imagem da peça); visual em `css/admin-painel.css` e `css/admin-producao.css`. A etiqueta só é comprada na Produção.
 
 ---
 
@@ -20,14 +20,17 @@ Telas em `js/admin-producao.js` e `js/admin-janela.js` (janelas, avisos e imagem
 
 ## Etapas
 
-| Etapa | Quando | Botão que avança |
+| Aba | Quando | O que faz avançar |
 |---|---|---|
-| Aprovar arte | alguma peça tem "quero aprovar a arte pelo WhatsApp" marcado e a arte ainda não foi aprovada | **Cliente aprovou** → `POST /api/admin/orders/:ref/arte-aprovada` (grava `arte_aprovada_em`) |
-| Produzir | pago, sem aprovação pendente | **Ficou pronto** → `POST /api/admin/orders/:ref/pronto` (`fulfillment_status = 'pronto'`, grava `pronto_em`) |
-| Prontos (envio) | `pronto` e frete pelos Correios/transportadora | **Comprar etiqueta** ou colar o rastreio (rotas que já existiam) → vira `postado` |
-| Prontos (retirada) | `pronto` e `shipping.service_id === "retirada"` | **Avisar que está pronto** (WhatsApp com mensagem pronta) e **Cliente retirou** (`PATCH .../delivered`) |
-| A caminho | `postado` | **Conferir entrega** / **Marcar entregue** (rotas que já existiam) |
-| Entregue | `entregue` | some da aba; continua em "Vendas e pedidos" |
+| Aprovar | alguma peça tem "quero aprovar a arte pelo WhatsApp" e a arte ainda não foi aprovada | **Mandar a arte**, depois **Cliente aprovou** (`POST /api/admin/orders/:ref/arte-aprovada`) |
+| Produzir | pago, sem aprovação pendente | **Baixar tudo para produzir**, **Esta peça está pronta** em cada uma (`PATCH .../andamento`) e **Tudo pronto, embalar** (`POST .../pronto`) |
+| Embalar, com envio | `pronto` e frete pelos Correios ou transportadora | conferir o pacote, **Comprar etiqueta** (`POST .../generate-label`), **Imprimir etiqueta** (`POST .../etiqueta`) e **Já postei** (`POST .../postei`). Quem posta no balcão usa "Já tenho o rastreio" |
+| Embalar, retirada | `pronto` e `shipping.service_id === "retirada"` | conferir o pacote, **Avisar no WhatsApp** e **Cliente retirou** (`PATCH .../delivered`) |
+| A caminho | `postado` | **Já chegou** ou "Ver se chegou" |
+| Entregue | `entregue` | sai da Produção e continua em Pedidos |
+
+Comprar a etiqueta não muda a etapa nem avisa a cliente. Isso só acontece em
+"Já postei".
 
 As rotas novas pedem login de admin, verificação em duas etapas e origem do
 próprio site (como as outras do painel). Pedido não pago ou já postado
@@ -48,15 +51,14 @@ Produtos, que a loja mostra para a cliente; se estiver em branco, o painel usa
 A data do pagamento fica em `orders.pago_em` (gravada quando o Mercado Pago
 confirma). Pedidos pagos antes desta mudança usam a data de criação.
 
-Selo em cada cartão: **Atrasado X dias** (vermelho), **Vence hoje**,
-**Vence amanhã** ou **Faltam 2 dias** (amarelo) ou **Faltam X dias**. O cartão
-ganha a mesma cor, e os contadores "Vencem logo" e "Atrasados" filtram a fila.
-O prazo é o que valia na compra, mesmo que o painel mude depois.
+O cartão mostra **Atrasado X dias**, **Para hoje**, **Para amanhã** ou **Até**
+o dia. O prazo é o que valia na compra, mesmo que o painel mude depois.
 
-## Pacote completo
+## Arquivos
 
-Botão em cada peça, em Aprovar arte e Produzir: baixa um ZIP com a arte, as
-fotos, a prévia e os dados. Conteúdo em `ESTUDIO-E-PEDIDO.md`.
+"Baixar tudo para produzir" junta num ZIP a arte, as fotos, a prévia e os dados
+de todas as peças do pedido. "Escolher vários" faz o mesmo com até 20 pedidos.
+Conteúdo em `ESTUDIO-E-PEDIDO.md`.
 
 ## Planilhas e impressão
 
@@ -78,13 +80,18 @@ fotos, a prévia e os dados. Conteúdo em `ESTUDIO-E-PEDIDO.md`.
   cliente quando ela usou foto; a imagem inteira sai cobrindo o gabarito,
   cortada pelo centro. A foto também aparece na lista de fotos do pedido.
   O tamanho do gabarito é o "Área de impressão" do produto.
-- **Backup completo** (a planilha antiga com todas as tabelas) foi para
-  "Loja e configurações".
+- **Planilha completa** (todas as tabelas) fica em Ajustes da loja, "Cópia de
+  segurança".
 
-## Celular
+## Sem internet ou com o acesso vencido
 
-Abaixo de 1200 px as etapas viram abas com o número de pedidos; a partir de
-1200 px aparecem as 4 colunas lado a lado.
+- **Sem internet**: o painel avisa, o que estava escrito continua na tela e é só
+  tocar de novo.
+- **Acesso vencido** (30 minutos sem uso ou 12 horas): aparece "Seu acesso
+  terminou". "Entrar" abre outra aba. Ao voltar, o painel termina sozinho o que
+  ela tinha pedido, sem perder o que estava escrito (`js/admin-seguranca.js`).
+- As imagens dos pedidos têm limite próprio de 3.000 a cada 15 minutos e não
+  gastam as 500 chamadas do resto do site (`ROTA_DE_FOTO` no `server.js`).
 
 ## Abas Pedidos e Clientes
 

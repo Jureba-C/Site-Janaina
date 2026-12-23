@@ -25,4 +25,3 @@ todos os pedidos.
 - As telas se registram com `ArteAdminProdutos.usar(aba, container, {achar, ficha, lista, acoes, aoAbrir, emProdutos})`.
 - Os endereços internos são `depoimentos/3`, `novidades/5`, `depoimentos/novo`.
 - "Saindo aos poucos" é a novidade que já entrou toda na fila mas ainda tem e-mail para sair.
-- As rotas das fotos do topo continuam no servidor, sem tela no painel.

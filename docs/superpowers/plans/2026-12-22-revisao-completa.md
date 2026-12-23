@@ -11,6 +11,8 @@ Parte 4: visual aprovado aplicado em 22/12/2026 nas telas de conta, pedidos, aco
 
 Parte 7: feita em 23/12/2026. Títulos e descrições do Google dizem só o que cada peça aceita, `robots.txt` e `llms.txt` usam o domínio certo, produto sem foto manda a peça 3D e todo link de WhatsApp abre com mensagem. Falta cadastrar o site no Google Search Console, depois do domínio próprio, e abrir os e-mails num celular de verdade.
 
+Parte 8: feita em 23/12/2026, na cópia local com dados fictícios. O `conferir` entra no painel, abre todas as abas em 5 telas e faz um dia inteiro da Janaina no celular e no computador. Corrigidos: formulário que sumia quando o acesso vencia, imagens dos pedidos que gastavam o limite geral do site e busca da Produção pesada com 100 pedidos. Saíram as rotas das fotos do topo e outras que nenhuma tela usava; as tabelas continuam no banco. Falta decidir sobre "Mensagens" e "Reconectar o Instagram", que estão no painel sem ter uso na loja.
+
 ## O que já encontrei
 
 Medi o site no ar uma vez, num celular simulado de 390 px, com internet de

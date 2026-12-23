@@ -324,7 +324,8 @@
   async function recarregarPedidos(){
     try{
       const res = await fetchWithTimeout("/api/admin/orders", {}, 20000);
-      if(res.status === 401 || res.status === 403){ loadDashboard(); return false; }
+      if(res.status === 401) return false;
+      if(res.status === 403){ loadDashboard(); return false; }
       if(!res.ok) throw new Error(`HTTP ${res.status}`);
       const dados = await res.json();
       const orders = Array.isArray(dados.orders) ? dados.orders : [];

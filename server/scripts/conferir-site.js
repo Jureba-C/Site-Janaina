@@ -17,6 +17,7 @@ const ORIGEM = `http://localhost:${PORTA}`;
 const SAIDA = path.join(RAIZ, ".conferencia");
 const BANCO = path.join(os.tmpdir(), `conferir-${process.pid}-${Date.now()}.db`);
 const { caminhoDoProduto } = require("../js/produto-url.js");
+const { subirPainelDeExemplo } = require("../test/apoio/painel-de-exemplo.js");
 
 const TELAS = [
   { nome: "celular-360", viewport: { width: 360, height: 780 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 },
@@ -39,7 +40,7 @@ const LOJA_SEM_ROLAGEM_LATERAL = ["inicio", "produto", "categoria", "busca"];
 
 const CABEM_NA_TELA = ["conta", "minha-conta", "avaliar", "pix", "sucesso", "erro", "pendente", "nova-senha", "nao-encontrada"];
 
-const BARRAS_FIXAS = /\b(faixa-topo|cabecalho|simple-header|comprar|aviso-cookies|whatsapp-flutuante)\b/;
+const BARRAS_FIXAS = /\b(fazer|faixa-topo|cabecalho|simple-header|comprar|aviso-cookies|whatsapp-flutuante)\b/;
 
 const PAGINAS = [
   ["inicio", "/"],
@@ -116,7 +117,7 @@ async function elementosCobertos(pagina){
         const caixa = el.getBoundingClientRect();
         const estilo = getComputedStyle(el);
         if(caixa.width < 8 || caixa.height < 8 || caixa.bottom < 0 || caixa.top > innerHeight) continue;
-        if(estilo.visibility === "hidden" || Number(estilo.opacity) === 0) continue;
+        if(!el.checkVisibility() || estilo.visibility === "hidden" || Number(estilo.opacity) === 0) continue;
         if(naBarra(el) || el.closest("[aria-hidden=true], dialog:not([open]), .visualmente-oculto, svg, [hidden]")) continue;
         const x = caixa.left + caixa.width / 2;
         const y = caixa.top + caixa.height / 2;
@@ -450,6 +451,199 @@ async function conferirPrevia(navegador, tela, rotaProduto, problemas){
   }
 }
 
+const ABAS_DO_PAINEL = ["producao", "pedidos", "produtos", "estampas", "clientes", "avaliacoes", "cupons", "dashboard", "loja"];
+const FICHAS_DO_PAINEL = ["pedidos", "produtos", "estampas", "clientes", "cupons"];
+const TELAS_DO_DIA = ["celular-390", "computador-1440"];
+const AJUSTES_DO_PAINEL = ["regras", "categorias", "depoimentos", "novidades", "mensagens", "avisos", "copia", "seguranca"];
+
+async function conferirPainel(navegador, tela, parte, loja, problemas){
+  const { nome: nomeDaTela, ...opcoes } = tela;
+  const contexto = await navegador.newContext({ ...opcoes, reducedMotion: "reduce", locale: "pt-BR", extraHTTPHeaders: { "X-Forwarded-For": loja.outroAparelho() } });
+  await contexto.addInitScript(() => localStorage.setItem("plc_cookie_consent", "seen"));
+  await contexto.addCookies([loja.entrar()]);
+  const pagina = await contexto.newPage();
+  let lugar = "abertura";
+  let vencido = false;
+  const anotar = (texto) => problemas.push(`[${nomeDaTela}] painel, ${lugar}: ${texto}`);
+  pagina.on("pageerror", erro => anotar(`erro de JavaScript — ${erro.message}`));
+  pagina.on("console", msg => { if(msg.type() === "error" && !msg.text().startsWith("Failed to load resource")) anotar(`console — ${msg.text()}`); });
+  pagina.on("response", r => { if(r.status() >= 400 && !(vencido && r.status() === 401)) anotar(`${r.status()} em ${r.url().replace(loja.origem, "")}`); });
+  fs.mkdirSync(path.join(SAIDA, nomeDaTela), { recursive: true });
+
+  const olhar = async (onde) => {
+    lugar = onde;
+    await pagina.waitForLoadState("networkidle");
+    await rolarAteOFim(pagina);
+    const medidas = await pagina.evaluate(() => ({
+      largura: document.documentElement.scrollWidth,
+      janela: innerWidth,
+      quebradas: [...document.images].filter(i => i.complete && i.getAttribute("src") && !i.naturalWidth).map(i => i.getAttribute("src")),
+      pequenos: [...document.querySelectorAll(".admin-tab-panel:not(.d-none) button, .admin-tab-panel:not(.d-none) a, .embaixo button")]
+        .filter(b => b.checkVisibility() && b.getBoundingClientRect().height < 43.5).map(b => (b.getAttribute("aria-label") || b.textContent).trim().slice(0, 30)),
+    }));
+    if(medidas.largura > medidas.janela + 1) anotar(`rolagem para o lado (${medidas.largura}px numa tela de ${medidas.janela}px)`);
+    for(const src of medidas.quebradas) anotar(`imagem quebrada ${src}`);
+    if(opcoes.hasTouch) for(const texto of new Set(medidas.pequenos)) anotar(`botão com menos de 44 px «${texto}»`);
+    for(const texto of await elementosCobertos(pagina)) anotar(texto);
+    await pagina.screenshot({ path: path.join(SAIDA, nomeDaTela, `painel-${onde}.png`), fullPage: true });
+  };
+  const irPara = async (aba) => {
+    lugar = aba;
+    const direto = pagina.locator(`[data-tab="${aba}"]:visible`);
+    if(await direto.count()) return clicar(pagina, direto.first(), anotar, `aba ${aba}`);
+    await clicar(pagina, pagina.locator('[data-tab="mais"]:visible'), anotar, "Mais");
+    return clicar(pagina, pagina.locator(`[data-tab-ir="${aba}"]:visible`), anotar, `aba ${aba}`);
+  };
+  const dentro = (aba, alvo) => pagina.locator(`[data-tab-panel="${aba}"] ${alvo}`).first();
+
+  const partes = {
+    async abas(){
+      for(const aba of ABAS_DO_PAINEL) if(await irPara(aba)) await olhar(aba);
+      const mais = pagina.locator('[data-tab="mais"]:visible');
+      if(await mais.count() && await clicar(pagina, mais, anotar, "Mais")) await olhar("mais");
+    },
+    async fichas(){
+      for(const aba of FICHAS_DO_PAINEL){
+        if(!(await irPara(aba)) || !(await clicar(pagina, dentro(aba, '[data-abre]:not([data-abre="novo"])'), anotar, `primeiro item de ${aba}`))) continue;
+        await olhar(`${aba}-aberto`);
+        await pagina.goBack();
+      }
+    },
+    async ajustes(){
+      await irPara("loja");
+      for(const parte of AJUSTES_DO_PAINEL){
+        if(!(await clicar(pagina, dentro("loja", `[data-abre="${parte}"]`), anotar, `ajuste ${parte}`))) continue;
+        await olhar(`ajuste-${parte}`);
+        await pagina.goBack();
+      }
+    },
+    async producao(){
+      for(const [etapa, referencia] of Object.entries(loja.pedidos)){
+        if(etapa === "falta") continue;
+        lugar = `produção ${etapa}`;
+        await pagina.locator("#producaoBusca").fill(referencia.slice(0, 8), { timeout: 5000 });
+        if(!(await clicar(pagina, pagina.locator(`#producaoTela [data-pedido="${referencia}"]`), anotar, `pedido em ${etapa}`))) continue;
+        await olhar(`producao-${etapa}`);
+        await clicar(pagina, pagina.locator('#producaoTela [data-a="lista"]'), anotar, "Todos os pedidos");
+      }
+    },
+    async quedas(){
+      const salvar = pagina.locator("#produtosTela .fazer .pri");
+      const janela = (texto) => pagina.locator("dialog[open]", { hasText: texto });
+      const nome = `Caneca de teste ${nomeDaTela}`;
+      await irPara("produtos");
+      await pagina.locator("#produtosTela .cartao").last().click();
+      await pagina.locator('#produtosTela [data-p="nome"]').fill(nome);
+      lugar = "sem internet";
+      await contexto.setOffline(true);
+      await salvar.click();
+      await janela("Você está sem internet").getByRole("button").click();
+      if((await pagina.locator('#produtosTela [data-p="nome"]').inputValue()) !== nome) anotar("o que estava escrito se perdeu");
+      await contexto.setOffline(false);
+      lugar = "acesso vencido";
+      await contexto.clearCookies();
+      vencido = true;
+      await salvar.click();
+      await janela("Seu acesso terminou").waitFor();
+      await pagina.screenshot({ path: path.join(SAIDA, nomeDaTela, "painel-acesso-vencido.png") });
+      const [entrada] = await Promise.all([contexto.waitForEvent("page"), pagina.getByRole("link", { name: "Entrar", exact: true }).click()]);
+      await entrada.close();
+      await contexto.addCookies([loja.entrar()]);
+      await pagina.getByRole("button", { name: "Já entrei" }).click();
+      await pagina.getByText("Salvo na loja.").waitFor();
+      if(!(await pagina.locator("#produtosTela .cartao", { hasText: nome }).count())) anotar("depois de entrar de novo, o nome novo não ficou salvo");
+    },
+    async dia(){
+      const fazer = (acao) => pagina.locator(`#producaoTela .fazer [data-a="${acao}"]`).first();
+      const passo = async (nome, acao, depois) => {
+        lugar = `dia da Janaina, ${nome}`;
+        await fazer(acao).click();
+        await depois?.();
+        await pagina.waitForFunction(() => !document.querySelector("#producaoTela[aria-busy]"));
+      };
+      const simNaJanela = (titulo) => pagina.locator("dialog[open]", { hasText: titulo }).locator(".pri").click();
+      const conferirPacote = async () => {
+        for(let i = 0; i < 3; i++) await pagina.locator("#producaoTela .checar button").nth(i).click();
+        await passo("fechar o pacote", "fechar", () => pagina.getByText("Pacote conferido.").waitFor());
+      };
+      const abrirPedido = async (referencia) => {
+        await pagina.goto(`${loja.origem}/admin.html?dia=${referencia}`, { waitUntil: "networkidle" });
+        await pagina.locator("#producaoBusca").fill(referencia.slice(0, 8));
+        await pagina.locator(`#producaoTela [data-pedido="${referencia}"]`).click();
+      };
+      await contexto.route(/api\.whatsapp\.com|wa\.me/, rota => rota.fulfill({ body: "WhatsApp de teste" }));
+      const comEnvio = loja.pedido(`Dia ${nomeDaTela}`, [loja.peca(6, 1, { nome: "Lia", aprovarWhatsApp: true }), loja.peca(1, 2, { nome: "Teo" })]);
+      const comRetirada = loja.pedido(`Retirada ${nomeDaTela}`, [loja.peca(1, 1, { nome: "Bia" })], { pronto: true, retirada: true });
+
+      lugar = "dia da Janaina, pedido novo";
+      await abrirPedido(comEnvio);
+      await passo("mandar a arte", "mandar", () => simNaJanela("Mande a arte"));
+      await passo("cliente aprovou", "aprovou", () => fazer("baixartudo").waitFor());
+      const [arquivo] = await Promise.all([pagina.waitForEvent("download"), passo("baixar tudo", "baixartudo", () => fazer("peca").waitFor())]);
+      if(!/\.zip$/.test(arquivo.suggestedFilename())) anotar(`baixou ${arquivo.suggestedFilename()} em vez do pacote`);
+      await passo("primeira peça", "peca", () => pagina.getByText("1 de 2 prontas").waitFor());
+      await passo("segunda peça", "peca", () => fazer("embalar").waitFor());
+      await passo("embalar", "embalar", () => pagina.locator("#producaoTela .checar").waitFor());
+      await conferirPacote();
+      await pagina.locator('#producaoTela [data-a="comprar"]:not([disabled])').waitFor();
+      await passo("comprar a etiqueta", "comprar", () => simNaJanela("Comprar a etiqueta de"));
+      const [etiqueta] = await Promise.all([contexto.waitForEvent("page"), passo("imprimir a etiqueta", "imprimir", () => fazer("postei").waitFor())]);
+      await etiqueta.getByText("Etiqueta de teste").waitFor();
+      await etiqueta.close();
+      await passo("postar", "postei", () => simNaJanela("O pacote já foi postado?"));
+      await passo("chegou", "entregue", () => pagina.getByText("Pedido entregue.").waitFor());
+
+      await abrirPedido(comRetirada);
+      await conferirPacote();
+      const [conversa] = await Promise.all([contexto.waitForEvent("page"), passo("avisar a retirada", "avisar", () => fazer("retirou").waitFor())]);
+      if(!decodeURIComponent(conversa.url()).includes("ficou pronto")) anotar("o aviso de retirada abriu sem a mensagem");
+      await conversa.close();
+      await passo("cliente retirou", "retirou", () => pagina.getByText("Pedido entregue.").waitFor());
+
+      lugar = "dia da Janaina, produto novo";
+      const nome = `Caneca do dia ${nomeDaTela}`;
+      await irPara("produtos");
+      await pagina.locator('#produtosTela [data-abre="novo"]').click();
+      await pagina.locator('#produtosTela [data-p="nome"]').fill(nome);
+      await pagina.locator('#produtosTela [data-p="preco"]').fill("49.9");
+      await pagina.locator("#produtosTela .fazer .pri").click();
+      await pagina.locator("#produtosTela h1", { hasText: nome }).waitFor();
+      const { products } = await (await fetch(`${loja.origem}/api/products`)).json();
+      if(!products.some(p => p.name === nome && Number(p.price) === 49.9)) anotar("o produto novo não apareceu na loja");
+
+      lugar = "dia da Janaina, cupom";
+      const codigo = `DIA${opcoes.viewport.width}`;
+      await pagina.goto(`${loja.origem}/admin.html?dia=cupom`, { waitUntil: "networkidle" });
+      await irPara("cupons");
+      await pagina.locator('#cuponsTela [data-abre="novo"]').click();
+      await pagina.locator('#cuponsTela [data-c="codigo"]').fill(codigo);
+      await pagina.locator('#cuponsTela [data-c="desconto"]').fill("15");
+      await pagina.locator("#cuponsTela .fazer .pri").click();
+      await pagina.locator(`#cuponsTela [data-abre="${codigo}"]`).waitFor();
+
+      lugar = "dia da Janaina, mensagem";
+      loja.db.createContactMessage({ nome: `Contato ${nomeDaTela}`, telefone: "61900000002", ocasiao: "", mensagem: "Mensagem de exemplo." });
+      await pagina.goto(`${loja.origem}/admin.html?dia=mensagem`, { waitUntil: "networkidle" });
+      await irPara("loja");
+      await pagina.locator('#lojaTela [data-abre="mensagens"]').click();
+      const fala = pagina.locator("#lojaTela .fala", { hasText: `Contato ${nomeDaTela}` });
+      if(!(await fala.locator("a.zap").getAttribute("href")).includes("text=")) anotar("o botão Responder abre sem mensagem pronta");
+      await fala.getByRole("button", { name: "Apagar" }).click();
+      await simNaJanela("Apagar esta mensagem?");
+      await fala.waitFor({ state: "detached" });
+    },
+  };
+  pagina.setDefaultTimeout(8000);
+  try{
+    await pagina.goto(`${loja.origem}/admin.html`, { waitUntil: "networkidle" });
+    if(await pagina.locator("#producaoTela .cartao").count()) await partes[parte]();
+    else anotar("o painel não abriu na Produção com os pedidos");
+  }catch(erro){
+    anotar(`a conferência parou — ${erro.message.split("\n")[0]}`);
+  }
+  await contexto.close();
+}
+
 async function principal(){
   const somente = process.argv.slice(2).filter(a => !a.startsWith("--"));
   const paginas = somente.length ? PAGINAS.filter(([nome]) => somente.includes(nome)) : PAGINAS;
@@ -463,6 +657,7 @@ async function principal(){
   const magico = lista.find(p => p.config?.magica);
   const rotaMagica = magico ? caminhoDoProduto(magico.id, magico.name) : null;
   const navegador = await playwright.chromium.launch();
+  const loja = !somente.length || somente.includes("painel") ? await subirPainelDeExemplo(PORTA - 1) : null;
   const navegadorDo3d = await playwright.chromium.launch({ args: process.platform === "darwin" ? ["--use-angle=metal", "--enable-gpu", "--ignore-gpu-blocklist"] : [] });
   const semAvisos = () => {
     try{
@@ -496,16 +691,22 @@ async function principal(){
         if(produto?.[1]) await conferirPrevia(navegador, tela, produto[1], problemas);
       }
     };
-    await Promise.all([0, 1, 2].map(async () => { while(fila.length) await conferirTela(fila.shift()); }));
+    const doPainel = loja ? TELAS.flatMap(tela => ["abas", "fichas", "ajustes", "producao", ...(TELAS_DO_DIA.includes(tela.nome) ? ["quedas", "dia"] : [])].map(parte => [tela, parte])) : [];
+    await Promise.all([
+      ...[0, 1, 2].map(async () => { while(fila.length) await conferirTela(fila.shift()); }),
+      ...[0, 1, 2, 3].map(async () => { while(doPainel.length) await conferirPainel(navegador, ...doPainel.shift(), loja, problemas); }),
+    ]);
     if(!somente.length){
-      for(const tela of TELAS_SEM_CAPTURA){
+      const semCaptura = [...TELAS_SEM_CAPTURA];
+      const conferirSemCaptura = async (tela) => {
         const { nome, ...opcoes } = tela;
         const contexto = await abrirContexto(navegador, opcoes);
         const marcada = { ...tela, semCaptura: true };
         for(const pagina of paginas.filter(([n]) => PAGINAS_SEM_CAPTURA.includes(n))) await conferirPagina(contexto, marcada, pagina, problemas);
         await interagir(opcoes, marcada);
         await contexto.close();
-      }
+      };
+      await Promise.all([0, 1].map(async () => { while(semCaptura.length) await conferirSemCaptura(semCaptura.shift()); }));
     }
     const animado = await navegador.newContext({ viewport: { width: 1440, height: 900 } });
     await conferirPagina(animado, { nome: "computador-animado" }, PAGINAS[0], problemas);
@@ -513,6 +714,7 @@ async function principal(){
   }finally{
     await Promise.all([navegador.close(), navegadorDo3d.close()]);
     servidor.kill();
+    loja?.fechar();
     for(const s of ["", "-wal", "-shm"]) fs.rmSync(BANCO + s, { force: true });
   }
   const unicos = [...new Set(problemas)];

@@ -167,21 +167,6 @@ test("upsertProductOverride — photos: [] explícito nunca vira NULL, e a ORDEM
   assert.equal(depoisDeOutraEdicao.photos, "[]", "edição de outro campo preserva o estado sem foto");
 });
 
-test("listCustomColors / insertCustomColor — round-trip de uma cor criada pelo painel", () => {
-  assert.deepEqual(db.listCustomColors().map(c => c.hex), []);
-  const created = db.insertCustomColor({ hex: "#7A2E4F", label: "Vinho" });
-  assert.deepEqual(created, { hex: "#7A2E4F", label: "Vinho" });
-  const listed = db.listCustomColors();
-  assert.equal(listed.length, 1);
-  assert.equal(listed[0].hex, "#7A2E4F");
-  assert.equal(listed[0].label, "Vinho");
-
-  db.deleteCustomColor("#7A2E4F");
-  assert.deepEqual(db.listCustomColors().map(c => c.hex), []);
-
-  db.deleteCustomColor("#000000");
-});
-
 test("upsertProductOverride — allow_second_color: NULL e 0 são a mesma coisa (desligado), sem distinção especial", () => {
   const semTocar = db.upsertProductOverride(90003, { name: "Kit Teste" });
   assert.ok(!semTocar.allow_second_color, "chave ausente fica \"desligado\" (NULL ou 0 — os dois são equivalentes aqui)");

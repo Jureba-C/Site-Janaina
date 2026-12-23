@@ -711,10 +711,6 @@ const stmtRecentFailures = db.prepare(
     WHERE email = ? AND ip = ? AND ok = 0 AND created_at > ?
     ORDER BY created_at ASC`
 );
-const stmtListLoginAttempts = db.prepare(
-  `SELECT email, ip, ok, created_at FROM login_attempts
-    WHERE created_at > ? ORDER BY created_at DESC LIMIT ?`
-);
 const stmtPruneLoginAttempts = db.prepare(`DELETE FROM login_attempts WHERE created_at < ?`);
 
 function recordLoginAttempt({ email, ip, ok }) {
@@ -753,9 +749,6 @@ function falhasDaConta(email, janelaMs){
   return { falhas: linha.n, ips: linha.ips, ultima: linha.ultima || 0 };
 }
 
-function listRecentLoginAttempts({ sinceMs, limit = 200 }) {
-  return stmtListLoginAttempts.all(Date.now() - sinceMs, limit);
-}
 const stmtEsvaziaEmailsAntigos = db.prepare(
   `UPDATE email_outbox SET text_body = '', html_body = '' WHERE sent_at IS NOT NULL AND sent_at < ? AND (text_body <> '' OR html_body <> '')`
 );
@@ -1293,76 +1286,6 @@ function saveProductPhotoVariant(photoId, width, format, mimeType, buffer) {
   stmtInsertProductPhotoVariant.run(photoId, width, format, mimeType, buffer, Date.now());
 }
 
-const stmtListHeroPhotos = db.prepare(
-  `SELECT id, position, alt, legenda, focus, created_at
-     FROM hero_photos ORDER BY position, created_at`
-);
-const stmtGetHeroPhoto = db.prepare(`SELECT mime_type, data, focus FROM hero_photos WHERE id = ?`);
-const stmtInsertHeroPhoto = db.prepare(
-  `INSERT INTO hero_photos (id, position, alt, legenda, focus, mime_type, data, created_at)
-   VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
-);
-const stmtUpdateHeroPhoto = db.prepare(
-  `UPDATE hero_photos SET alt = ?, legenda = ?, focus = ? WHERE id = ?`
-);
-const stmtDeleteHeroPhoto = db.prepare(`DELETE FROM hero_photos WHERE id = ?`);
-const stmtPosicaoLivreHero = db.prepare(`SELECT IFNULL(MAX(position), -1) + 1 AS n FROM hero_photos`);
-const stmtContarHeroPhotos = db.prepare(`SELECT COUNT(*) AS n FROM hero_photos`);
-const stmtMoverHeroPhoto = db.prepare(`UPDATE hero_photos SET position = ? WHERE id = ?`);
-const stmtApagarVariantesHero = db.prepare(`DELETE FROM hero_photo_variants WHERE photo_id = ?`);
-
-function listHeroPhotos(){
-  return stmtListHeroPhotos.all();
-}
-function countHeroPhotos(){
-  return stmtContarHeroPhotos.get().n;
-}
-function getHeroPhoto(id){
-  return stmtGetHeroPhoto.get(id) || null;
-}
-function insertHeroPhoto(id, alt, legenda, focus, mimeType, buffer){
-  stmtInsertHeroPhoto.run(
-    id, stmtPosicaoLivreHero.get().n, alt, legenda, focus, mimeType, buffer, Date.now()
-  );
-}
-function updateHeroPhoto(id, alt, legenda, focus){
-  const antes = stmtGetHeroPhoto.get(id);
-  if(!antes) return false;
-  stmtUpdateHeroPhoto.run(alt, legenda, focus, id);
-  if(antes.focus !== focus) stmtApagarVariantesHero.run(id);
-  return true;
-}
-function deleteHeroPhoto(id){
-  stmtDeleteHeroPhoto.run(id);
-}
-function setHeroPhotoOrder(ids){
-  db.exec("BEGIN");
-  try{
-    ids.forEach((id, i) => stmtMoverHeroPhoto.run(i, id));
-    db.exec("COMMIT");
-  }catch(err){
-    db.exec("ROLLBACK");
-    throw err;
-  }
-}
-
-const stmtGetHeroVariant = db.prepare(
-  `SELECT mime_type, data FROM hero_photo_variants
-    WHERE photo_id = ? AND width = ? AND format = ?`
-);
-const stmtInsertHeroVariant = db.prepare(
-  `INSERT OR REPLACE INTO hero_photo_variants
-     (photo_id, width, format, mime_type, data, created_at)
-   VALUES (?, ?, ?, ?, ?, ?)`
-);
-function getHeroPhotoVariant(photoId, width, format){
-  return stmtGetHeroVariant.get(photoId, width, format) || null;
-}
-function saveHeroPhotoVariant(photoId, width, format, mimeType, buffer){
-  stmtInsertHeroVariant.run(photoId, width, format, mimeType, buffer, Date.now());
-}
-
-
 const stmtListDepoimentos = db.prepare(
   `SELECT id, texto, cliente_nome, cliente_cidade, origem, photo_id,
           consentimento_em, posicao, status, created_at
@@ -1384,7 +1307,6 @@ const stmtUpdateDepoimento = db.prepare(
 );
 const stmtDeleteDepoimento = db.prepare(`DELETE FROM depoimentos WHERE id = ?`);
 const stmtPosicaoLivreDepoimento = db.prepare(`SELECT IFNULL(MAX(posicao), -1) + 1 AS n FROM depoimentos`);
-const stmtContarDepoimentos = db.prepare(`SELECT COUNT(*) AS n FROM depoimentos WHERE status = 'publicado'`);
 const stmtMoverDepoimento = db.prepare(`UPDATE depoimentos SET posicao = ? WHERE id = ?`);
 const stmtFotoDeDepoimentoPublicado = db.prepare(
   `SELECT p.mime_type, p.data FROM review_photos p
@@ -1397,9 +1319,6 @@ function listarDepoimentos(){
 }
 function depoimentosPublicados(limite){
   return stmtDepoimentosPublicados.all(limite);
-}
-function contarDepoimentosPublicados(){
-  return stmtContarDepoimentos.get().n;
 }
 function criarDepoimento({ texto, nome, cidade, origem, photoId, consentimentoEm }){
   const agora = Date.now();
@@ -1609,24 +1528,6 @@ function updateCustomCategoryLabel(slug, label) {
 }
 function deleteCustomCategory(slug) {
   stmtDeleteCustomCategory.run(slug);
-}
-
-const stmtListCustomColors = db.prepare(`SELECT * FROM custom_colors ORDER BY created_at`);
-const stmtInsertCustomColor = db.prepare(
-  `INSERT INTO custom_colors (hex, label, created_at) VALUES (?, ?, ?)`
-);
-
-const stmtDeleteCustomColor = db.prepare(`DELETE FROM custom_colors WHERE hex = ?`);
-
-function listCustomColors() {
-  return stmtListCustomColors.all();
-}
-function insertCustomColor({ hex, label }) {
-  stmtInsertCustomColor.run(hex, label, Date.now());
-  return { hex, label };
-}
-function deleteCustomColor(hex) {
-  stmtDeleteCustomColor.run(hex);
 }
 
 const stmtInsertSubscriber = db.prepare(
@@ -2597,7 +2498,6 @@ module.exports = {
   deleteUserAccount,
   recordLoginAttempt,
   getLoginLockout,
-  listRecentLoginAttempts,
   pruneLoginAttempts,
   setUserTotp,
   createTwoFactorChallenge,
@@ -2644,18 +2544,8 @@ module.exports = {
   getProductPhoto,
   deleteProductPhoto,
   getProductPhotoVariant,
-  listHeroPhotos,
-  countHeroPhotos,
-  getHeroPhoto,
-  insertHeroPhoto,
-  updateHeroPhoto,
-  deleteHeroPhoto,
-  setHeroPhotoOrder,
-  getHeroPhotoVariant,
-  saveHeroPhotoVariant,
   listarDepoimentos,
   depoimentosPublicados,
-  contarDepoimentosPublicados,
   criarDepoimento,
   atualizarDepoimento,
   removerDepoimento,
@@ -2674,9 +2564,6 @@ module.exports = {
   insertCustomCategory,
   updateCustomCategoryLabel,
   deleteCustomCategory,
-  listCustomColors,
-  insertCustomColor,
-  deleteCustomColor,
   addNewsletterSubscriber,
   listNewsletterSubscribers,
   getOrCreateUnsubscribeToken,

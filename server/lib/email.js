@@ -715,15 +715,6 @@ function formatContactEmail({ nome, telefone, ocasiao, mensagem }) {
   return { subject, text, html };
 }
 
-async function notifyOwnerOfContactMessage(dados) {
-  const ownerEmail = process.env.OWNER_EMAIL;
-  if (!ownerEmail) {
-    throw new Error("OWNER_EMAIL não configurado no .env — e-mail não enviado.");
-  }
-  const { subject, text, html } = formatContactEmail(dados);
-  await sendEmail({ to: ownerEmail, subject, text, html });
-}
-
 async function sendAdminLoginAlert({ email: contaAlvo, ip, failures }) {
   const subject = "⚠️ Tentativas de login no painel da loja";
   const quando = new Date().toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" });
@@ -1150,7 +1141,6 @@ module.exports = {
   formatTrackingEmail,
   sendEmail,
   notifyOwnerOfPaidOrder,
-  notifyOwnerOfContactMessage,
   sendPasswordResetEmail,
   sendTwoFactorEmailCode,
   sendConfirmarNovoEmail,

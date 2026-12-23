@@ -87,3 +87,13 @@ test("a rota de saúde responde sem cache e a lista de eventos é só do painel"
   db.createSession({ tokenHash: crypto.createHash("sha256").update(token).digest("hex"), userId: user.id, expiresAt: Date.now() + 60000 });
   assert.equal((await fetch(`${ORIGIN}/api/admin/eventos`, { headers: { Cookie: `plc_session=${token}` } })).status, 403);
 });
+
+test("todo evento registrado tem nome em português no painel", () => {
+  const raiz = path.join(__dirname, "..");
+  const ler = (arquivo) => fs.readFileSync(path.join(raiz, arquivo), "utf8");
+  const fontes = ["server.js", ...["lib", "scripts"].flatMap(pasta => fs.readdirSync(path.join(raiz, pasta)).filter(f => f.endsWith(".js")).map(f => `${pasta}/${f}`))];
+  const tipos = new Set(fontes.flatMap(f => [...ler(f).matchAll(/eventos\.registrar\(([^,{]+)/g)].flatMap(m => [...m[1].matchAll(/(?<!=== )"([a-z_0-9]+)"/g)].map(t => t[1]))));
+  assert.ok(tipos.size > 20, "a busca pelos eventos parou de funcionar");
+  const painel = ler("js/admin-eventos.js");
+  assert.deepEqual([...tipos].filter(t => !painel.includes(`    ${t}: "`)), []);
+});

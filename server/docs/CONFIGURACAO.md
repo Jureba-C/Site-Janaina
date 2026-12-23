@@ -35,6 +35,8 @@ Cadastre o webhook em `https://dominio/api/webhook`, evento **pagamentos**.
 | `MELHOR_ENVIO_BASE_URL` | Sempre `https://melhorenvio.com.br` (o sandbox foi descontinuado e responde 401). |
 | `MELHOR_ENVIO_USER_AGENT` | Exigido pela API: `Nome da loja (email de contato)`. |
 | `ORIGIN_CEP` | CEP de onde saem os envios, só números. |
+| `RETIRADA_ATIVA` | Opcional (padrão `true`). `false` tira a retirada grátis da loja. |
+| `RETIRADA_LOCAL` | Opcional (padrão `Asa Norte, Brasília`). Lugar que a cliente vê na retirada. |
 | `AUTO_PURCHASE_SHIPPING_LABEL` | `true` compra a etiqueta sozinho quando o pagamento é aprovado (gasta saldo). Deixe `false` até validar. |
 | `SELLER_NAME`, `SELLER_PHONE`, `SELLER_EMAIL`, `SELLER_DOCUMENT`, `SELLER_ADDRESS`, `SELLER_NUMBER`, `SELLER_COMPLEMENT`, `SELLER_DISTRICT`, `SELLER_CITY`, `SELLER_STATE` | Remetente da etiqueta. Obrigatórios para gerar etiqueta (manual no painel ou automática). `SELLER_DOCUMENT` é CPF ou CNPJ só com números. |
 

@@ -9,6 +9,7 @@
   const ENVELHECE_MS = 5 * 60 * 1000;
   const MESES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
   const ESPERA_DA_ETIQUETA_MS = 150000;
+  const ESPERA_DA_BUSCA_MS = 150;
 
   let aj = null;
   let pedidos = [];
@@ -22,6 +23,7 @@
   let ocupado = false;
   let ligado = false;
   let atualizadoEm = 0;
+  let esperaDaBusca = null;
   const conferidos = new Map();
   const fretes = new Map();
   const errosDeEnvio = new Map();
@@ -734,10 +736,13 @@
     el("producaoLote").addEventListener("click", aoClicar);
     tela().addEventListener("input", e => {
       if(e.target.id !== "producaoBusca") return;
-      const cursor = e.target.selectionStart;
       busca = e.target.value;
-      desenhar();
-      el("producaoBusca").setSelectionRange(cursor, cursor);
+      clearTimeout(esperaDaBusca);
+      esperaDaBusca = setTimeout(() => {
+        const cursor = el("producaoBusca")?.selectionStart;
+        desenhar();
+        el("producaoBusca")?.setSelectionRange(cursor, cursor);
+      }, ESPERA_DA_BUSCA_MS);
     });
     window.addEventListener("popstate", e => { if(visivel()) abrir(e.state?.producao || null, { historico: false }); });
     document.addEventListener("visibilitychange", () => {
