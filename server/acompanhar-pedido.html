@@ -16,117 +16,71 @@
 <link rel="stylesheet" href="css/vendor/bootstrap-icons.subset.css">
 <link rel="stylesheet" href="css/fonts.css">
 <link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/cliente.css">
 </head>
-<body>
+<body class="cliente">
 
-<header class="simple-header">
-  <div class="container d-flex align-items-center justify-content-between">
-    <a href="index.html" class="plc-brand" aria-label="Arte Canecas — página inicial">
-      <img src="img/logo.svg" alt="Arte Canecas" width="92" height="54">
-    </a>
-    <div id="navAccount" class="d-flex align-items-center gap-2"></div>
-  </div>
+<p class="faixa">10% de desconto no Pix</p>
+<header class="topo">
+  <a class="voltar" href="pedidos.html" aria-label="Voltar para meus pedidos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5 8 12l6.5 7"/></svg>Voltar</a>
+  <a class="marca" href="/" aria-label="Arte Canecas, página inicial"><img src="img/logo.svg" alt="Arte Canecas" width="112" height="66"></a>
+  <div class="lados"><div id="navAccount"></div><a class="sacola" href="/?carrinho=1" aria-label="Abrir a sacola"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 8.5h13l1 11.5h-15zM9 8.5V7a3 3 0 0 1 6 0v1.5"/></svg></a></div>
 </header>
 
-<main class="account-main">
-  <div class="container">
-    <div class="orders-wrap mx-auto">
-      <a href="pedidos.html" class="policy-back"><i class="bi bi-arrow-left"></i> Meus pedidos</a>
-      <div class="mb-4">
-        <span class="section-eyebrow"><i class="bi bi-truck"></i> acompanhamento</span>
-        <h1 class="section-title" style="font-size:1.8rem">Seu pedido</h1>
-      </div>
-
-      <div id="trackLoading" class="text-center py-5">
-        <div class="spinner-border" role="status" style="color:var(--blush-600)">
-          <span class="visually-hidden">Carregando pedido...</span>
-        </div>
-        <p class="section-sub mt-3">Carregando seu pedido...</p>
-      </div>
-
-      <div id="trackLoggedOut" class="account-card text-center d-none">
-        <i class="bi bi-lock" style="font-size:2rem; color:var(--blush-600)"></i>
-        <p class="mt-3 mb-3">Faça login para acompanhar este pedido.</p>
-        <a href="conta.html" class="btn-blush">Entrar ou criar conta</a>
-      </div>
-
-      <div id="trackNotFound" class="account-card text-center d-none">
-        <i class="bi bi-question-circle" style="font-size:2rem; color:var(--blush-300)"></i>
-        <p class="section-sub mt-3 mb-3">Não encontramos este pedido na sua conta.</p>
-        <a href="pedidos.html" class="btn-blush">Ver meus pedidos</a>
-      </div>
-
-      <div id="trackError" class="account-card text-center d-none">
-        <i class="bi bi-exclamation-triangle" style="font-size:2rem; color:var(--blush-700)"></i>
-        <p class="section-sub mt-3 mb-3">Não foi possível carregar este pedido agora.</p>
-        <button type="button" class="btn-outline-blush" id="trackRetryBtn">Tentar de novo</button>
-      </div>
-
-      <div id="trackContent" class="d-none">
-        <div class="order-card mb-4">
-          <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-1">
-            <div>
-              <div class="fw-semibold" id="trackReference">Pedido</div>
-              <div class="small" style="color:var(--ink-soft)" id="trackDate"></div>
-            </div>
-            <span class="order-status" id="trackStatusBadge"></span>
-          </div>
-        </div>
-
-        <div id="trackTimelineWrap" class="order-card mb-4 d-none">
-          <div class="fulfillment-timeline" id="trackTimeline"></div>
-          <div class="text-center mt-3 d-none" id="trackRecebiWrap">
-            <button type="button" class="btn-outline-blush" id="trackRecebiBtn"><i class="bi bi-check2-circle me-1"></i>Já recebi meu pedido</button>
-            <p class="small mb-0 mt-2 d-none" id="trackRecebiFeedback" style="color:var(--color-success)"></p>
-          </div>
-          <div class="text-center mt-3 d-none" id="trackAvaliarWrap">
-            <a href="#" class="btn-blush" id="trackAvaliarLink"><i class="bi bi-star-fill me-1"></i>Avaliar meu pedido</a>
-          </div>
-        </div>
-
-        <div id="trackPrazos" class="order-card mb-4 d-none">
-          <h2 class="section-title" style="font-size:1.05rem">Prazos</h2>
-          <p class="mb-0" id="trackPrazosTexto"></p>
-        </div>
-
-        <div id="trackPaymentIssue" class="account-card text-center d-none">
-          <p class="section-sub mb-0" id="trackPaymentIssueText"></p>
-        </div>
-
-        <div id="trackShippingWrap" class="order-card d-none">
-          <h2 class="section-title" style="font-size:1.05rem">Rastreio</h2>
-
-          <div id="trackNoCode" class="section-sub d-none" style="font-size:.9rem">
-            Ainda não foi postado — assim que a lojista despachar, o código de rastreio aparece aqui.
-          </div>
-
-          <div id="trackWithCode" class="d-none">
-            <p class="small mb-2">
-              Código de rastreio: <strong id="trackCode"></strong>
-              — <a id="trackCarrierLink" href="#" target="_blank" rel="noopener noreferrer">ver na transportadora <i class="bi bi-box-arrow-up-right"></i></a>
-            </p>
-
-            <div id="trackNoRoute" class="small d-none" style="color:var(--ink-soft)">
-              Ainda não temos o detalhe da rota — use o link acima para consultar direto na transportadora.
-            </div>
-
-            <ol class="tracking-route d-none" id="trackRoute"></ol>
-          </div>
-        </div>
-
-        <div id="trackCuidados" class="order-card mt-4 d-none">
-          <h2 class="section-title" style="font-size:1.05rem">Como cuidar</h2>
-          <div id="trackCuidadosLista"></div>
-        </div>
-      </div>
-    </div>
+<main>
+<div id="trackLoading" class="carregando" role="status"><span class="spinner-border" aria-hidden="true"></span><p>Buscando seu pedido...</p></div>
+<div id="trackAviso" class="d-none">
+<div class="salao rosa">
+  <div class="quadro">
+    <picture><source media="(max-width:639px)" srcset="img/prateleira/palco_rosa.webp"><img class="fundo" src="img/prateleira/salao_rosa.webp" alt=""></picture>
+    <span class="peca" aria-hidden="true" style="--x:10.92%;--y:25.04%;--w:49.31%;--xm:14.25%;--ym:22.51%;--wm:86.60%"><img src="img/prateleira/larga-caneca-rosa.webp" alt=""><svg viewBox="0 0 150 130"><path id="arco5" d="M14.00 63.22A31 6.4452624153505385 0 0 0 76.00 63.22" fill="none"/><text style="font-size:25.7px" data-raio="31"><textPath href="#arco5" startOffset="50%">oi!</textPath></text></svg></span>
   </div>
+  <div class="recado d-none" id="trackLoggedOut">
+    <h1>Entre para ver este pedido</h1>
+    <p>Use o mesmo e-mail da compra.</p>
+    <div class="acoes"><a class="botao" href="conta.html">Entrar ou criar conta</a></div>
+  </div>
+  <div class="recado d-none" id="trackNotFound">
+    <h1>Não achamos este pedido na sua conta</h1>
+    <p>Veja se você entrou com o mesmo e-mail da compra.</p>
+    <div class="acoes"><a class="botao" href="pedidos.html">Ver meus pedidos</a></div>
+  </div>
+  <div class="recado d-none" id="trackError">
+    <h1>Não conseguimos abrir o pedido</h1>
+    <p>Pode ser a sua internet. O pedido continua guardado.</p>
+    <div class="acoes"><button type="button" class="botao" id="trackRetryBtn">Tentar de novo</button></div>
+  </div>
+</div>
+</div>
+<div id="trackContent" class="d-none">
+<div class="salao azul" id="trackSalao">
+  <div class="quadro">
+    <picture><source media="(max-width:639px)" srcset="img/prateleira/palco_azul.webp"><img class="fundo" src="img/prateleira/salao_azul.webp" alt=""></picture>
+    <div id="trackPecas"></div>
+  </div>
+<div class="lateral"><div class="placa pregada"><svg class="cordao" viewBox="0 0 200 60" preserveAspectRatio="none" aria-hidden="true"><path d="M4 60 100 4l96 56"/></svg><i class="prego"></i><i class="papel"></i><i class="linha"></i><i class="ilhos a"></i><i class="ilhos b"></i><div>
+<div id="trackPlaca" class="situacao pedido" aria-live="polite"></div>
+</div></div></div>
+</div>
+<div class="papelada">
+  <section><h2>O que você pediu</h2><p class="numero" id="trackReference"></p><ul class="pecas" id="trackItens"></ul><dl class="contas" id="trackContas"></dl></section>
+  <div class="ajuda">
+    <section><h2 id="trackAjudaTitulo"></h2><p id="trackAjudaTexto"></p><a class="botao claro" id="trackAjudaLink" href="https://wa.me/5561996927401" target="_blank" rel="noopener noreferrer">Falar com a loja no WhatsApp</a></section>
+    <section id="trackCuidados"><h2>Como cuidar</h2><div id="trackCuidadosLista"></div></section>
+  </div>
+</div>
+</div>
 </main>
+
+<footer class="rodape"><p>Arte Canecas, Brasília. Dúvida com o pedido? <a href="https://wa.me/5561996927401" target="_blank" rel="noopener noreferrer">Chame no WhatsApp</a></p></footer>
 
 <script src="js/error-boundary.js" defer></script>
 <script src="js/loading.js" defer></script>
-<script src="js/vendor/bootstrap.min.js" defer></script>
 <script src="js/auth.js" defer></script>
+<script src="js/pricing.js" defer></script>
+<script src="js/situacao-do-pedido.js" defer></script>
+<script src="js/peca-do-pedido.js" defer></script>
+<script src="js/telas-da-cliente.js" defer></script>
 <script src="js/acompanhar-pedido.js" defer></script>
 <script src="js/cookie-consent.js" defer></script>
 </body>

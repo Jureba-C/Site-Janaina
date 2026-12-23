@@ -1,253 +1,145 @@
 (function(){
   "use strict";
 
-  function escapeHTML(str){
-    return String(str).replace(/[&<>"']/g, ch => ({
-      "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
-    }[ch]));
-  }
+  const { escapar, duasPecas, enderecoDaPeca } = window.ArteCliente;
+  const { situacaoDoPedido, passosDoPedido, porExtenso, quantasPecas } = window.ArteSituacao;
+  const { formatMoney } = window.PLCPricing;
+  const WHATSAPP = "https://wa.me/5561996927401";
 
-  function formatDate(ts){
-    if(!ts) return "";
-    return new Date(ts).toLocaleDateString("pt-BR", { day:"2-digit", month:"short", year:"numeric" });
-  }
-  function formatDateTime(v){
-    if(!v) return "";
-    const d = typeof v === "number" ? new Date(v) : new Date(v);
-    if(Number.isNaN(d.getTime())) return escapeHTML(String(v));
-    return d.toLocaleString("pt-BR", { day:"2-digit", month:"short", year:"numeric", hour:"2-digit", minute:"2-digit" });
-  }
-
-  const PAYMENT_ISSUE_LABELS = {
-    "pendente": "Este pedido ainda está aguardando confirmação de pagamento.",
-    "em análise": "O pagamento deste pedido está em análise.",
-    "recusado": "O pagamento deste pedido foi recusado.",
-    "cancelado": "Este pedido foi cancelado.",
-    "reembolsado": "Este pedido foi reembolsado.",
-    "estornado": "O pagamento deste pedido foi estornado.",
-  };
-  const STATUS_LABELS = {
-    "pendente":    { label:"Pagamento pendente", cls:"order-status-pending" },
-    "em análise":  { label:"Pagamento em análise", cls:"order-status-pending" },
-    "pago":        { label:"Pago", cls:"order-status-paid" },
-    "recusado":    { label:"Pagamento recusado", cls:"order-status-failed" },
-    "cancelado":   { label:"Cancelado", cls:"order-status-failed" },
-    "reembolsado": { label:"Reembolsado", cls:"order-status-failed" },
-    "estornado":   { label:"Estornado", cls:"order-status-failed" },
-  };
-
-  const FULFILLMENT_STEPS = [
-    { key: "confirmado", label: "Confirmado" },
-    { key: "em_producao", label: "Em produção" },
-    { key: "postado", label: "Postado" },
-    { key: "entregue", label: "Entregue" },
-  ];
-
-  const ETAPAS_DA_RETIRADA = [
-    { key: "confirmado", label: "Confirmado" },
-    { key: "em_producao", label: "Em produção" },
-    { key: "entregue", label: "Retirado" },
-  ];
-
-  let etapasAtuais = FULFILLMENT_STEPS;
-
-  const stateLoading = document.getElementById("trackLoading");
-  const stateLoggedOut = document.getElementById("trackLoggedOut");
-  const stateNotFound = document.getElementById("trackNotFound");
-  const stateError = document.getElementById("trackError");
-  const content = document.getElementById("trackContent");
-  const retryBtn = document.getElementById("trackRetryBtn");
+  const el = id => document.getElementById(id);
+  const stateLoading = el("trackLoading");
+  const stateLoggedOut = el("trackLoggedOut");
+  const stateNotFound = el("trackNotFound");
+  const stateError = el("trackError");
+  const content = el("trackContent");
+  const aviso = el("trackAviso");
+  const referencia = new URLSearchParams(location.search).get("pedido") || "";
 
   function showOnly(target){
-    [stateLoading, stateLoggedOut, stateNotFound, stateError, content].forEach(node => {
-      if(node) node.classList.toggle("d-none", node !== target);
-    });
+    [stateLoading, stateLoggedOut, stateNotFound, stateError, content].forEach(node => node.classList.toggle("d-none", node !== target));
+    aviso.classList.toggle("d-none", !aviso.contains(target));
   }
 
-  function getReferenceFromQuery(){
-    return new URLSearchParams(window.location.search).get("pedido") || "";
+  function dataEHora(valor){
+    const quando = new Date(valor);
+    return Number.isNaN(quando.getTime()) ? String(valor) : quando.toLocaleString("pt-BR", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
   }
 
-  function renderTimeline(fulfillmentStatus){
-    const currentIndex = fulfillmentStatus
-      ? etapasAtuais.findIndex(s => s.key === fulfillmentStatus)
-      : 0;
-    const timeline = document.getElementById("trackTimeline");
-    timeline.innerHTML = etapasAtuais.map((step, i) => {
-      const cls = i < currentIndex ? "is-done" : i === currentIndex ? "is-current" : "";
+  function rota(eventos){
+    if(!eventos.length) return "";
+    return `<details class="rota"><summary>Por onde o pacote passou</summary><ol>${eventos.map(ev => `
+      <li><b>${escapar(ev.description || "")}</b><span>${escapar([ev.location, ev.date && dataEHora(ev.date)].filter(Boolean).join(", "))}</span></li>`).join("")}</ol></details>`;
+  }
+
+  function envio(order){
+    const codigo = order.trackingCode;
+    return `
+      ${codigo ? `<div class="codigo"><span>Código de rastreio</span><b>${escapar(codigo)}</b></div>` : ""}
+      <div class="acoes">
+        ${codigo && order.carrierUrl ? `<a class="botao" href="${escapar(order.carrierUrl)}" target="_blank" rel="noopener noreferrer">Rastrear o pacote</a>` : ""}
+        <button type="button" class="botao claro" id="trackRecebiBtn">Já chegou</button>
+      </div>
+      <p class="erro" role="alert" hidden></p>
+      ${rota(order.tracking?.events || [])}`;
+  }
+
+  function acoes(order, chave){
+    if(chave === "pagar") return `<button type="button" class="botao pagar-pedido" data-reference="${escapar(order.reference)}">Pagar ${formatMoney(order.total)}</button><p class="erro" role="alert" hidden></p>`;
+    if(chave === "caminho") return envio(order);
+    if(chave === "entregue" && order.avaliarUrl && !order.avaliado) return `<a class="botao" href="${escapar(order.avaliarUrl)}">Avaliar ${quantasPecas(order.items) === 1 ? "minha peça" : "minhas peças"}</a>`;
+    if(["recusado", "cancelado"].includes(chave)) return `<a class="botao" href="/">Voltar para a loja</a>`;
+    return "";
+  }
+
+  function renderPlaca(order){
+    const s = situacaoDoPedido(order);
+    const passos = s.chave === "entregue" ? [] : passosDoPedido(order);
+    el("trackPlaca").innerHTML = `
+      <h1>${escapar(s.titulo)}</h1>
+      <p class="quando">${escapar(s.texto)}${s.data ? ` <b>${escapar(s.data)}</b>.` : ""}</p>
+      ${acoes(order, s.chave)}
+      ${passos.length ? `<ol class="passos">${passos.map(p => `<li class="${p.estado}"${p.estado === "agora" ? ' aria-current="step"' : ""}><b>${p.nome}</b>${p.texto ? `<span>${escapar(p.texto)}</span>` : ""}</li>`).join("")}</ol>` : ""}`;
+
+    const salao = el("trackSalao");
+    salao.className = `salao ${s.cor}`;
+    salao.querySelector("source").srcset = `/img/prateleira/palco_${s.cor}.webp`;
+    salao.querySelector(".fundo").src = `/img/prateleira/salao_${s.cor}.webp`;
+    return s;
+  }
+
+  function renderItens(order){
+    el("trackReference").textContent = `Pedido ${order.reference.slice(0, 8)}, feito em ${porExtenso(order.createdAt)}.`;
+    el("trackItens").innerHTML = order.items.map((item, i) => {
+      const escolhas = item.resumo.map(l => `${l.rotulo}: ${l.valor}`).join(". ");
       return `
-        <div class="fulfillment-step ${cls}">
-          <span class="fulfillment-dot"></span>
-          <span>${escapeHTML(step.label)}</span>
-        </div>
-      `;
+        <li>${item.temCena ? `<peca-do-pedido aria-hidden="true" data-endereco="${escapar(enderecoDaPeca(order.reference, i))}"></peca-do-pedido>` : '<span class="cena-falta" aria-hidden="true"></span>'}
+          <div><b>${escapar(item.name)}</b><span>${item.qty} ${item.qty === 1 ? "unidade" : "unidades"}${item.unitPrice != null ? `, ${formatMoney(item.unitPrice * item.qty)}` : ""}</span>${escolhas ? `<span>${escapar(escolhas)}</span>` : ""}</div>
+        </li>`;
     }).join("");
+
+    const linhas = [["Peças", formatMoney(order.subtotal)]];
+    if(order.discount > 0) linhas.push([`Desconto${order.couponCode ? ` (${order.couponCode})` : ""}`, `-${formatMoney(order.discount)}`]);
+    if(order.pixDiscount > 0) linhas.push(["Desconto do Pix", `-${formatMoney(order.pixDiscount)}`]);
+    linhas.push([order.shipping?.retirada ? "Retirada na Asa Norte" : `Frete${order.shipping?.name ? `, ${order.shipping.name}` : ""}`, order.shippingPrice > 0 ? formatMoney(order.shippingPrice) : "grátis"]);
+    el("trackContas").innerHTML = linhas.map(([a, b]) => `<dt>${escapar(a)}</dt><dd>${escapar(b)}</dd>`).join("")
+      + `<dt class="total">Total${order.paymentMethod === "pix" ? " no Pix" : ""}</dt><dd class="total">${formatMoney(order.total)}</dd>`;
   }
 
-  function renderShipping(order){
-    const wrap = document.getElementById("trackShippingWrap");
-    const noCode = document.getElementById("trackNoCode");
-    const withCode = document.getElementById("trackWithCode");
-    wrap.classList.remove("d-none");
-    wrap.querySelector(".section-title").textContent = order.shipping?.retirada ? "Retirada" : "Rastreio";
+  const AJUDA = {
+    fazendo: ["Precisa mudar alguma coisa?", "Fale agora, enquanto a peça ainda está sendo feita."],
+    aprovar: ["A arte não chegou?", "Chame a loja no WhatsApp que a gente manda de novo."],
+    caminho: ["O pacote parou?", "Mande o código para a gente, que nós falamos com a transportadora."],
+    entregue: ["Veio com problema?", "Mande uma foto. Peça com defeito ou diferente do pedido a gente troca e paga o frete."],
+  };
 
-    if(order.shipping?.retirada){
-      noCode.textContent = order.fulfillmentStatus === "entregue"
-        ? "Pedido retirado na Asa Norte. Obrigada!"
-        : "Retirada grátis na Asa Norte. Quando o pedido ficar pronto, a Janaina combina o dia com você pelo WhatsApp.";
-      noCode.classList.remove("d-none");
-      withCode.classList.add("d-none");
-      return;
-    }
+  function renderAjuda(order, chave){
+    const [titulo, texto] = AJUDA[chave] || ["Ficou com dúvida?", "Fale com a loja que a gente resolve."];
+    el("trackAjudaTitulo").textContent = titulo;
+    el("trackAjudaTexto").textContent = texto;
+    el("trackAjudaLink").href = `${WHATSAPP}?text=${encodeURIComponent(`Oi! É sobre o pedido ${order.reference.slice(0, 8)}.`)}`;
 
-    if(!order.trackingCode){
-      noCode.classList.remove("d-none");
-      withCode.classList.add("d-none");
-      return;
-    }
-    noCode.classList.add("d-none");
-    withCode.classList.remove("d-none");
-
-    document.getElementById("trackCode").textContent = order.trackingCode;
-    const link = document.getElementById("trackCarrierLink");
-    if(order.carrierUrl){
-      link.href = order.carrierUrl;
-      link.classList.remove("d-none");
-    }else{
-      link.classList.add("d-none");
-    }
-
-    const events = order.tracking?.events || [];
-    const noRoute = document.getElementById("trackNoRoute");
-    const routeEl = document.getElementById("trackRoute");
-    if(!events.length){
-      noRoute.classList.remove("d-none");
-      routeEl.classList.add("d-none");
-      routeEl.innerHTML = "";
-      return;
-    }
-    noRoute.classList.add("d-none");
-    routeEl.classList.remove("d-none");
-    routeEl.innerHTML = events.map(ev => `
-      <li class="tracking-route-item">
-        ${ev.date ? `<div class="tracking-route-date">${escapeHTML(formatDateTime(ev.date))}</div>` : ""}
-        <div class="tracking-route-desc">${escapeHTML(ev.description || "")}${ev.location ? ` — ${escapeHTML(ev.location)}` : ""}</div>
-      </li>
-    `).join("");
-  }
-
-  function diasUteis(n){
-    return `${n} ${n === 1 ? "dia útil" : "dias úteis"}`;
-  }
-
-  function renderPrazos(order){
-    const { prazo_producao_dias_uteis: producao, prazo_frete_dias_uteis: frete, data_estimada: data, retirada } = order.shipping || {};
-    const visivel = Boolean(producao && data) && order.status === "pago" && !["postado", "entregue"].includes(order.fulfillmentStatus);
-    document.getElementById("trackPrazos").classList.toggle("d-none", !visivel);
-    if(!visivel) return;
-    const [ano, mes, dia] = data.split("-");
-    document.getElementById("trackPrazosTexto").textContent =
-      `Produção: ${diasUteis(producao)}${retirada ? "" : frete ? `. Frete, depois de pronto: ${diasUteis(frete)}` : ""}. ${retirada ? "Pronto para retirar até" : "Previsão de chegada até"} ${dia}/${mes}/${ano}.`;
-  }
-
-  function renderCuidados(order){
     const porTexto = new Map();
-    for(const item of order.items || []){
+    for(const item of order.items){
       if(item.cuidados) porTexto.set(item.cuidados, [...(porTexto.get(item.cuidados) || []), item.name]);
     }
-    document.getElementById("trackCuidados").classList.toggle("d-none", !porTexto.size);
-    document.getElementById("trackCuidadosLista").innerHTML = [...porTexto].map(([texto, nomes]) =>
-      `<p class="mb-2"><strong>${escapeHTML([...new Set(nomes)].join(", "))}</strong><br>${escapeHTML(texto)}</p>`).join("");
+    el("trackCuidados").hidden = !porTexto.size;
+    el("trackCuidadosLista").innerHTML = [...porTexto].map(([cuidado, nomes]) => `<p><b>${escapar([...new Set(nomes)].join(", "))}</b><br>${escapar(cuidado)}</p>`).join("");
   }
 
   function renderOrder(order){
-    document.getElementById("trackReference").textContent = `Pedido #${order.reference.slice(0, 8)}`;
-    document.getElementById("trackDate").textContent = formatDate(order.createdAt);
-    const status = STATUS_LABELS[order.status] || { label: escapeHTML(order.status), cls:"order-status-pending" };
-    const badge = document.getElementById("trackStatusBadge");
-    badge.textContent = status.label;
-    badge.className = `order-status ${status.cls}`;
-
-    renderPrazos(order);
-    renderCuidados(order);
-    const timelineWrap = document.getElementById("trackTimelineWrap");
-    const paymentIssue = document.getElementById("trackPaymentIssue");
-    const shippingWrap = document.getElementById("trackShippingWrap");
-
-    if(order.status !== "pago"){
-      timelineWrap.classList.add("d-none");
-      shippingWrap.classList.add("d-none");
-      paymentIssue.classList.remove("d-none");
-      document.getElementById("trackPaymentIssueText").textContent =
-        PAYMENT_ISSUE_LABELS[order.status] || "Não há atualização de envio para este pedido.";
-      return;
-    }
-
-    paymentIssue.classList.add("d-none");
-    timelineWrap.classList.remove("d-none");
-    etapasAtuais = order.shipping?.retirada ? ETAPAS_DA_RETIRADA : FULFILLMENT_STEPS;
-    renderTimeline(order.fulfillmentStatus);
-    renderConfirmacao(order);
-    renderShipping(order);
+    const { chave } = renderPlaca(order);
+    el("trackPecas").innerHTML = duasPecas(order);
+    renderItens(order);
+    renderAjuda(order, chave);
+    el("trackRecebiBtn")?.addEventListener("click", confirmarRecebimento);
   }
 
-  const recebiWrap = document.getElementById("trackRecebiWrap");
-  const recebiBtn = document.getElementById("trackRecebiBtn");
-  const recebiFeedback = document.getElementById("trackRecebiFeedback");
-  const avaliarWrap = document.getElementById("trackAvaliarWrap");
-  const avaliarLink = document.getElementById("trackAvaliarLink");
-  let referenciaAtual = "";
-  let avaliarUrlAtual = "";
-
-  function mostrarAvaliar(visivel){
-    if(!avaliarWrap || !avaliarLink) return;
-    if(visivel && avaliarUrlAtual) avaliarLink.href = avaliarUrlAtual;
-    avaliarWrap.classList.toggle("d-none", !(visivel && avaliarUrlAtual));
-  }
-
-  function renderConfirmacao(order){
-    if(!recebiWrap) return;
-    referenciaAtual = order.reference;
-    avaliarUrlAtual = order.avaliarUrl || "";
-    const podeConfirmar = order.fulfillmentStatus === "postado";
-    recebiWrap.classList.toggle("d-none", !podeConfirmar);
-    recebiFeedback.classList.add("d-none");
-    if(recebiBtn) recebiBtn.disabled = false;
-    mostrarAvaliar(order.fulfillmentStatus === "entregue" && !order.avaliado);
-  }
-
-  recebiBtn?.addEventListener("click", async () => {
-    if(!referenciaAtual) return;
-    recebiBtn.disabled = true;
+  async function confirmarRecebimento(e){
+    const botao = e.currentTarget;
+    const erro = el("trackPlaca").querySelector(".erro");
+    botao.disabled = true;
+    erro.hidden = true;
     try{
-      const res = await fetch(`/api/orders/${encodeURIComponent(referenciaAtual)}/recebi`, { method: "POST" });
-      if(!res.ok) throw new Error("falhou");
-      recebiWrap.classList.add("d-none");
-      renderTimeline("entregue");
-      recebiFeedback.textContent = "Que bom que chegou! Obrigada.";
-      recebiFeedback.classList.remove("d-none");
-      recebiWrap.classList.remove("d-none");
-      recebiBtn.classList.add("d-none");
-      mostrarAvaliar(true);
+      const res = await fetch(`/api/orders/${encodeURIComponent(referencia)}/recebi`, { method: "POST" });
+      if(!res.ok) throw new Error(`HTTP ${res.status}`);
+      await loadOrder();
+      scrollTo({ top: 0 });
     }catch(err){
-      recebiBtn.disabled = false;
+      console.error("Erro ao confirmar o recebimento:", err);
+      erro.textContent = "Não conseguimos anotar agora. Tente de novo em alguns minutos.";
+      erro.hidden = false;
+      botao.disabled = false;
     }
-  });
+  }
 
   async function loadOrder(){
-    const reference = getReferenceFromQuery();
-    if(!reference){
-      showOnly(stateNotFound);
-      return;
-    }
-    showOnly(stateLoading);
+    if(!referencia) return showOnly(stateNotFound);
     try{
-      const res = await fetch(`/api/orders/${encodeURIComponent(reference)}`);
-      if(res.status === 401){ showOnly(stateLoggedOut); return; }
-      if(res.status === 404){ showOnly(stateNotFound); return; }
-      if(!res.ok) throw new Error("Falha ao carregar pedido (HTTP " + res.status + ").");
-      const order = await res.json();
-      renderOrder(order);
+      const res = await fetch(`/api/orders/${encodeURIComponent(referencia)}`);
+      if(res.status === 401) return showOnly(stateLoggedOut);
+      if(res.status === 404) return showOnly(stateNotFound);
+      if(!res.ok) throw new Error(`HTTP ${res.status}`);
+      renderOrder(await res.json());
       showOnly(content);
     }catch(err){
       console.error("Erro ao carregar pedido:", err);
@@ -255,7 +147,7 @@
     }
   }
 
-  retryBtn?.addEventListener("click", async () => {
+  el("trackRetryBtn").addEventListener("click", async () => {
     showOnly(stateLoading);
     const user = await PLCAuth.checkSession();
     if(user) loadOrder(); else showOnly(stateLoggedOut);
@@ -263,7 +155,6 @@
 
   PLCAuth.aoSaberDaSessao(({ user, falhou }) => {
     if(user) loadOrder();
-    else if(falhou) showOnly(stateError);
-    else showOnly(stateLoggedOut);
+    else showOnly(falhou ? stateError : stateLoggedOut);
   });
 })();

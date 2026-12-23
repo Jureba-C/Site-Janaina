@@ -1494,8 +1494,8 @@ app.get("/api/orders/:reference", statusPollLimiter, auth.requireAuth, async (re
     }
     const overridesMap = getProductOverridesMap();
     const items = JSON.parse(order.items_json).map(item => {
-      const { id, qty, name, resumo, fotos } = itemParaExibir(item, overridesMap);
-      return { id, qty, name, resumo, fotos, cuidados: item.cuidados || "" };
+      const { id, qty, name, unitPrice, resumo, fotos, config } = itemParaExibir(item, overridesMap);
+      return { id, qty, name, unitPrice, resumo, fotos, temCena: Boolean(config), cuidados: item.cuidados || "" };
     });
     const shipping = JSON.parse(order.shipping_json);
     const trackingCode = order.tracking_code || "";
@@ -1509,6 +1509,8 @@ app.get("/api/orders/:reference", statusPollLimiter, auth.requireAuth, async (re
       reference: order.external_reference,
       status: order.status,
       fulfillmentStatus: entregou ? "entregue" : (order.fulfillment_status || null),
+      etapa: entregou ? "entregue" : etapas.etapaDoPedido(order),
+      pagoEm: order.pago_em || null,
       shippedAt: order.shipped_at || null,
       deliveredAt: entregou ? rastreio.dataDoEvento(entregou) || Date.now() : (order.delivered_at || null),
       items,
@@ -1516,6 +1518,12 @@ app.get("/api/orders/:reference", statusPollLimiter, auth.requireAuth, async (re
         name: shipping.name, deliveryTime: shipping.delivery_time, retirada: shipping.service_id === "retirada",
         ...previsaoDoPedido(order, shipping),
       },
+      couponCode: order.coupon_code,
+      subtotal: order.subtotal,
+      discount: order.discount,
+      pixDiscount: order.pix_discount || 0,
+      paymentMethod: order.payment_method || "card",
+      shippingPrice: order.shipping_price,
       total: order.total,
       createdAt: order.created_at,
       trackingCode,
@@ -1534,7 +1542,13 @@ app.get("/api/orders/:reference", statusPollLimiter, auth.requireAuth, async (re
 function previsaoDoPedido(order, shipping){
   if(!shipping.prazo_producao_dias_uteis) return {};
   const daCompra = order.pago_em || order.created_at;
-  return etapas.previsaoDeEntrega(shipping.prazo_producao_dias_uteis, shipping.prazo_frete_dias_uteis, daCompra);
+  const { prazo_producao_dias_uteis: producao, prazo_frete_dias_uteis: frete } = shipping;
+  const previsao = etapas.previsaoDeEntrega(producao, frete, daCompra);
+  return {
+    ...previsao,
+    pronto_ate: etapas.previsaoDeEntrega(producao, null, daCompra).data_estimada,
+    chega_ate: !frete ? null : order.shipped_at ? etapas.somarDiasUteis(order.shipped_at, frete) : previsao.data_estimada,
+  };
 }
 
 const MAX_COMENTARIO_AVALIACAO = 1000;
@@ -1552,11 +1566,11 @@ function produtosDoPedido(order){
   const overridesMap = getProductOverridesMap();
   const vistos = new Set();
   const lista = [];
-  for(const item of JSON.parse(order.items_json)){
+  for(const [indice, item] of JSON.parse(order.items_json).entries()){
     if(vistos.has(item.id)) continue;
     vistos.add(item.id);
     const produto = effectiveProduct(item.id, overridesMap);
-    lista.push({ id: item.id, name: produto?.name || `Produto #${item.id}`, photoUrl: produto?.photoUrl || null });
+    lista.push({ id: item.id, item: indice, temCena: Boolean(item.config || produto?.config), name: produto?.name || `Produto #${item.id}`, photoUrl: produto?.photoUrl || null });
   }
   return lista;
 }
@@ -2936,19 +2950,20 @@ app.get("/api/orders", auth.requireAuth, (req, res) => {
     const overridesMap = getProductOverridesMap();
     const orders = rows.map(row => {
       const items = JSON.parse(row.items_json).map(item => {
-        const { id, qty, name, unitPrice, resumo, fotos } = itemParaExibir(item, overridesMap);
-        return { id, qty, name, unitPrice, resumo, fotos };
+        const { id, qty, name, unitPrice, resumo, fotos, config } = itemParaExibir(item, overridesMap);
+        return { id, qty, name, unitPrice, resumo, fotos, temCena: Boolean(config) };
       });
       const shipping = JSON.parse(row.shipping_json);
       return {
         reference: row.external_reference,
         status: row.status,
         fulfillmentStatus: row.fulfillment_status || null,
+        etapa: etapas.etapaDoPedido(row),
         shippedAt: row.shipped_at || null,
         deliveredAt: row.delivered_at || null,
         trackingCode: row.tracking_code || "",
         items,
-        shipping: { name: shipping.name, deliveryTime: shipping.delivery_time, retirada: shipping.service_id === "retirada" },
+        shipping: { name: shipping.name, deliveryTime: shipping.delivery_time, retirada: shipping.service_id === "retirada", ...previsaoDoPedido(row, shipping) },
         couponCode: row.coupon_code,
         subtotal: row.subtotal,
         discount: row.discount,
@@ -4358,8 +4373,7 @@ app.get("/api/admin/products/:id/cena.html", auth.requireAdmin, auth.requireAdmi
   }
 });
 
-app.get("/api/admin/pedidos/:reference/itens/:indice/cena.html", auth.requireAdmin, auth.requireAdminTwoFactor, (req, res) => {
-  const pedido = db.getOrderByExternalReference(String(req.params.reference || ""));
+function mandarCenaDoItem(req, res, pedido){
   const bruto = pedido && etapas.itensDoPedido(pedido)[Number(req.params.indice)];
   if(!bruto) return res.status(404).json({ error: "Item não encontrado." });
   const item = itemParaExibir(bruto, getProductOverridesMap());
@@ -4371,6 +4385,19 @@ app.get("/api/admin/pedidos/:reference/itens/:indice/cena.html", auth.requireAdm
     console.error("Erro ao montar a imagem da peça:", registro.resumoDeErro(err));
     res.status(500).json({ error: "Não foi possível montar a imagem agora." });
   }
+}
+
+app.get("/api/admin/pedidos/:reference/itens/:indice/cena.html", auth.requireAdmin, auth.requireAdminTwoFactor, (req, res) => {
+  mandarCenaDoItem(req, res, db.getOrderByExternalReference(String(req.params.reference || "")));
+});
+
+app.get("/api/orders/:reference/itens/:indice/cena.html", statusPollLimiter, auth.requireAuth, (req, res) => {
+  const pedido = db.getOrderByExternalReference(String(req.params.reference || ""));
+  mandarCenaDoItem(req, res, pedido?.user_id === req.user.id ? pedido : null);
+});
+
+app.get("/api/avaliar/:reference/itens/:indice/cena.html", statusPollLimiter, (req, res) => {
+  mandarCenaDoItem(req, res, pedidoDoToken(req));
 });
 
 app.get("/api/admin/pedidos/:reference/itens/:indice/:tipo.svg", auth.requireAdmin, auth.requireAdminTwoFactor, (req, res, next) => {

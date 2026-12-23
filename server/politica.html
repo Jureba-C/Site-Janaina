@@ -16,60 +16,131 @@
 <link rel="stylesheet" href="css/vendor/bootstrap-icons.subset.css">
 <link rel="stylesheet" href="css/fonts.css">
 <link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/cliente.css">
 </head>
-<body>
+<body class="cliente">
 
-<header class="simple-header">
-  <div class="container d-flex align-items-center justify-content-between">
-    <a href="index.html" class="plc-brand" aria-label="Arte Canecas — página inicial">
-      <img src="img/logo.svg" alt="Arte Canecas" width="92" height="54">
-    </a>
-    <div id="navAccount" class="d-flex align-items-center gap-2"></div>
-  </div>
+<p class="faixa">10% de desconto no Pix</p>
+<header class="topo">
+  <a class="voltar" href="/" aria-label="Voltar para a loja"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5 8 12l6.5 7"/></svg>Voltar</a>
+  <a class="marca" href="/" aria-label="Arte Canecas, página inicial"><img src="img/logo.svg" alt="Arte Canecas" width="112" height="66"></a>
+  <div class="lados"><div id="navAccount"></div><a class="sacola" href="/?carrinho=1" aria-label="Abrir a sacola"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 8.5h13l1 11.5h-15zM9 8.5V7a3 3 0 0 1 6 0v1.5"/></svg></a></div>
 </header>
 
-<main class="account-main">
-  <div class="container">
-    <div class="policy-wrap">
-
-      <a href="index.html" class="policy-back"><i class="bi bi-arrow-left"></i> Voltar à loja</a>
-      <h1 class="section-title mb-1">Políticas da loja</h1>
-      <p class="section-sub">
-        Transparência sobre como cuidamos dos seus dados e como funcionam trocas,
-        devoluções e cancelamentos.
-        <br><span class="policy-updated">Última atualização: 29/10/2026</span>
-      </p>
-
-            <nav class="policy-index" aria-label="Índice das políticas">
-        <a href="#quem-somos">Quem somos</a>
-        <a href="#privacidade">Privacidade e dados</a>
-        <a href="#arrependimento">Direito de arrependimento</a>
-        <a href="#trocas">Trocas e devoluções</a>
-        <a href="#prazos">Prazos e entrega</a>
-        <a href="#pagamento">Pagamento</a>
-      </nav>
-
-      <section class="policy-section" id="quem-somos">
-        <h2>Quem somos</h2>
-        <dl class="policy-data">
-          <dt>Razão social / Nome</dt>
-          <dd>Janaina</dd>
-
-          <dt>CNPJ / CPF</dt>
-          <dd>00.000.000/0000-00</dd>
-
-          <dt>Endereço</dt>
-          <dd>Endereço completo — CEP 00000-000 — Cidade/UF</dd>
-
-          <dt>E-mail</dt>
-          <dd><a href="mailto:arte.canecasbsb@gmail.com">arte.canecasbsb@gmail.com</a></dd>
-
-          <dt>WhatsApp</dt>
-          <dd><a href="https://wa.me/5561996927401" target="_blank" rel="noopener noreferrer">(61) 99692-7401</a></dd>
-        </dl>
+<main>
+<div class="estante regrinhas"><div class="cena trio so-celular"><img class="fundo" src="img/prateleira/trio_rosa.webp" alt=""><span class="peca" aria-hidden="true" style="--x:6.66%;--y:27.67%;--w:55.48%;--xm:6.66%;--ym:27.67%;--wm:55.48%"><img src="img/prateleira/larga-caneca-verde.webp" alt=""><svg viewBox="0 0 150 130"></svg></span><span class="peca" aria-hidden="true" style="--x:52.79%;--y:30.95%;--w:52.39%;--xm:52.79%;--ym:30.95%;--wm:52.39%"><img src="img/prateleira/larga-presente.webp" alt=""><svg viewBox="0 0 150 130"></svg></span></div>
+<div class="mostra"><img class="fundo" src="img/prateleira/mostra_rosa.webp" alt=""><h1>Trocas e prazos</h1><span class="peca" aria-hidden="true" style="--x:7.77%;--y:15.26%;--w:19.72%;--xm:7.77%;--ym:15.26%;--wm:19.72%"><img src="img/prateleira/larga-caneca-verde.webp" alt=""><svg viewBox="0 0 150 130"></svg></span><span class="peca" aria-hidden="true" style="--x:31.47%;--y:15.87%;--w:19.16%;--xm:31.47%;--ym:15.87%;--wm:19.16%"><img src="img/prateleira/larga-xicara-branca.webp" alt=""><svg viewBox="0 0 150 130"></svg></span><span class="peca" aria-hidden="true" style="--x:53.85%;--y:14.04%;--w:20.85%;--xm:53.85%;--ym:14.04%;--wm:20.85%"><img src="img/prateleira/larga-presente.webp" alt=""><svg viewBox="0 0 150 130"></svg></span><span class="peca" aria-hidden="true" style="--x:77.56%;--y:14.65%;--w:20.29%;--xm:77.56%;--ym:14.65%;--wm:20.29%"><img src="img/prateleira/larga-garrafa-rosa.webp" alt=""><svg viewBox="0 0 150 130"></svg></span>
+<div class="fileira quatro"><div class="placa pendurada"><i class="fio a"></i><i class="fio b"></i><i class="papel"></i><i class="linha"></i><i class="ilhos a"></i><i class="ilhos b"></i><div><h2>Desistiu?</h2><p>Avise em até <b>7 dias</b> e receba tudo de volta.</p></div></div>
+<div class="placa pendurada"><i class="fio a"></i><i class="fio b"></i><i class="papel"></i><i class="linha"></i><i class="ilhos a"></i><i class="ilhos b"></i><div><h2>Veio com defeito?</h2><p>Avise em até <b>90 dias</b> e a gente troca.</p></div></div>
+<div class="placa pendurada"><i class="fio a"></i><i class="fio b"></i><i class="papel"></i><i class="linha"></i><i class="ilhos a"></i><i class="ilhos b"></i><div><h2>Veio errado?</h2><p>Trocamos e pagamos o frete.</p></div></div>
+<div class="placa pendurada"><i class="fio a"></i><i class="fio b"></i><i class="papel"></i><i class="linha"></i><i class="ilhos a"></i><i class="ilhos b"></i><div><h2>Quando chega?</h2><p>O tempo de fazer a peça mais o tempo do envio.</p></div></div></div></div></div>
+<div class="regras">
+<nav class="indice" aria-label="Assuntos"><a href="#arrependimento">Desistir da compra</a><a href="#trocas">Trocas</a><a href="#prazos">Prazos e entrega</a><a href="#pagamento">Pagamento</a><a href="#privacidade">Seus dados</a><a href="#quem-somos">Quem somos</a></nav>
+<div class="folhas">
+<section id="arrependimento">
+        <h2>Direito de arrependimento (7 dias)</h2>
+        <div class="destaque">
+          <p>
+            Comprou e se arrependeu? Você tem <strong>7 dias corridos após receber</strong>
+            o pedido para desistir da compra, <strong>sem precisar dar nenhum motivo</strong>.
+            Devolvemos <strong>100% do valor pago, incluindo o frete</strong>.
+          </p>
+        </div>
+        <p>Para exercer esse direito, é só nos avisar pelo WhatsApp ou e-mail dentro do prazo.</p>
+        <ul>
+          <li>A peça precisa voltar sem sinais de uso. Se ainda tiver a embalagem original, melhor — mas ela não é obrigatória.</li>
+          <li>O custo do envio de volta é por nossa conta.</li>
+          <li>Pedimos o estorno ao Mercado Pago assim que você avisa, pelo mesmo meio de pagamento usado na compra. O valor aparece na fatura ou na conta no prazo do seu banco (no Pix costuma ser na hora).</li>
+        </ul>
+        <p>
+          Peças personalizadas (com nome, frase, fotos ou arte exclusiva) são
+          feitas só para você. Se mudar de ideia, avise o quanto antes: se a
+          produção ainda não começou, cancelamos na hora e devolvemos tudo.
+          [Regra para peça personalizada já produzida: a confirmar com a Janaina.]
+        </p>
       </section>
+<section id="trocas">
+        <h2>Trocas e devoluções</h2>
 
-      <section class="policy-section" id="privacidade">
+        <h3>Peça com defeito</h3>
+        <p>
+          Se a peça chegar com qualquer problema de fabricação ou quebrada no
+          transporte, você tem <strong>90 dias a partir do recebimento</strong>
+          para pedir a troca (art. 26, II do CDC — canecas, xícaras, garrafas
+          e as demais peças são produtos duráveis). Defeito <strong>sempre</strong>
+          tem troca, inclusive em peça personalizada. Resolvemos por troca da peça ou devolução do valor
+          — o que você preferir. O frete é por nossa conta.
+        </p>
+
+        <h3>Peça errada</h3>
+        <p>
+          Chegou diferente do que você pediu? É erro nosso: trocamos e pagamos
+          o frete das duas viagens.
+        </p>
+
+        <h3>Trocar por outro modelo ou cor</h3>
+        <p>
+          Peça personalizada é feita só para você, por isso não tem troca por
+          outro modelo, cor ou texto (a não ser por defeito ou erro nosso). Para
+          itens sem personalização, como acessórios e embalagens, aceitamos a
+          troca em até <strong>7 dias</strong> do recebimento, com o frete de
+          envio por conta da cliente. [Regra final: a confirmar com a Janaina.]
+        </p>
+        <p>
+          Não confunda com o
+          <a href="#arrependimento">direito de arrependimento</a>: lá você
+          desiste da compra e recebe <strong>todo o dinheiro de volta,
+          inclusive o frete</strong>. Esta troca aqui é uma cortesia nossa
+          para quem quer continuar com a gente, só trocando por outra
+          peça — por isso é só troca (não reembolso) e o frete fica com
+          você.
+        </p>
+
+        <h3>Como pedir</h3>
+        <p>
+          Chame no <a href="https://wa.me/5561996927401" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+          com o número do pedido (está em "Minha conta") e uma foto da peça.
+          A gente combina o envio de volta.
+        </p>
+      </section>
+<section id="prazos">
+        <h2>Prazos e entrega</h2>
+        <p>
+          Cada peça é personalizada à mão, então o prazo total tem duas partes:
+          <strong>produção</strong> mais <strong>transporte</strong>.
+        </p>
+        <ul>
+          <li><strong>Produção:</strong> aparece na página de cada produto e no carrinho.</li>
+          <li><strong>Transporte:</strong> o prazo aparece no carrinho quando você calcula o frete, e varia conforme a transportadora escolhida (Loggi Express, Correios&nbsp;PAC ou Correios&nbsp;SEDEX).</li>
+          <li><strong>Retirada:</strong> grátis na Asa Norte, em Brasília. Combinamos o dia pelo WhatsApp quando o pedido ficar pronto.</li>
+        </ul>
+        <p>
+          Se você pediu para <strong>aprovar a arte pelo WhatsApp</strong>, a
+          produção começa depois da sua aprovação.
+        </p>
+        <p>
+          O prazo de produção começa a contar <strong>depois da confirmação do
+          pagamento</strong>, não do pedido.
+        </p>
+        <p>
+          Assim que o pedido é postado, avisamos por e-mail e o código de
+          rastreio aparece em "Minha conta".
+        </p>
+      </section>
+<section id="pagamento">
+        <h2>Pagamento</h2>
+        <ul>
+          <li><strong>Pix</strong> — com 10% de desconto, pago aqui mesmo no site pelo QR code.</li>
+          <li><strong>Cartão de crédito</strong> — em até 3x sem juros, concluído no ambiente seguro do Mercado Pago.</li>
+          <li><strong>Boleto</strong> — o pedido é liberado após a compensação, que leva até 3 dias úteis.</li>
+        </ul>
+        <p>
+          Todo o processamento é feito pelo <strong>Mercado Pago</strong>. Os dados
+          do seu cartão são digitados no ambiente deles e não passam nem ficam
+          guardados no nosso site.
+        </p>
+      </section>
+<section id="privacidade">
         <h2>Privacidade e proteção de dados</h2>
 
         <h3>O que coletamos</h3>
@@ -165,7 +236,7 @@
           aparece na primeira visita é só para informar: não há nada a aceitar
           ou recusar além do que faz o site funcionar.
         </p>
-        <p class="policy-note">
+        <p>
           No seu próprio navegador (armazenamento local, não no nosso servidor)
           ficam só o carrinho, os produtos que você favoritou e a marcação de
           que você já viu o aviso de cookies. Tudo some quando você limpa os
@@ -200,7 +271,7 @@
           <strong>Responsável pelos dados:</strong> Janaina —
           <a href="mailto:arte.canecasbsb@gmail.com">arte.canecasbsb@gmail.com</a>.
         </p>
-        <p class="policy-note">
+        <p>
           Pedidos já pagos precisam ser mantidos pelo prazo legal acima, mesmo
           após a exclusão da conta — é obrigação fiscal, não escolha nossa. Nesses
           pedidos, ao excluir a conta, tiramos seu e-mail e anonimizamos nome,
@@ -223,130 +294,34 @@
           que possa afetar você, avisamos você e a ANPD.
         </p>
       </section>
+<section id="quem-somos">
+        <h2>Quem somos</h2>
+        <dl>
+          <dt>Razão social / Nome</dt>
+          <dd>Janaina</dd>
 
-      <section class="policy-section" id="arrependimento">
-        <h2>Direito de arrependimento (7 dias)</h2>
-        <div class="policy-highlight">
-          <p class="mb-0">
-            Comprou e se arrependeu? Você tem <strong>7 dias corridos após receber</strong>
-            o pedido para desistir da compra, <strong>sem precisar dar nenhum motivo</strong>.
-            Devolvemos <strong>100% do valor pago, incluindo o frete</strong>.
-          </p>
-        </div>
-        <p>Para exercer esse direito, é só nos avisar pelo WhatsApp ou e-mail dentro do prazo.</p>
-        <ul>
-          <li>A peça precisa voltar sem sinais de uso. Se ainda tiver a embalagem original, melhor — mas ela não é obrigatória.</li>
-          <li>O custo do envio de volta é por nossa conta.</li>
-          <li>Pedimos o estorno ao Mercado Pago assim que você avisa, pelo mesmo meio de pagamento usado na compra. O valor aparece na fatura ou na conta no prazo do seu banco (no Pix costuma ser na hora).</li>
-        </ul>
-        <p class="policy-note">
-          Peças personalizadas (com nome, frase, fotos ou arte exclusiva) são
-          feitas só para você. Se mudar de ideia, avise o quanto antes: se a
-          produção ainda não começou, cancelamos na hora e devolvemos tudo.
-          [Regra para peça personalizada já produzida: a confirmar com a Janaina.]
-        </p>
+          <dt>CNPJ / CPF</dt>
+          <dd>00.000.000/0000-00</dd>
+
+          <dt>Endereço</dt>
+          <dd>Endereço completo — CEP 00000-000 — Cidade/UF</dd>
+
+          <dt>E-mail</dt>
+          <dd><a href="mailto:arte.canecasbsb@gmail.com">arte.canecasbsb@gmail.com</a></dd>
+
+          <dt>WhatsApp</dt>
+          <dd><a href="https://wa.me/5561996927401" target="_blank" rel="noopener noreferrer">(61) 99692-7401</a></dd>
+        </dl>
       </section>
-
-      <section class="policy-section" id="trocas">
-        <h2>Trocas e devoluções</h2>
-
-        <h3>Peça com defeito</h3>
-        <p>
-          Se a peça chegar com qualquer problema de fabricação ou quebrada no
-          transporte, você tem <strong>90 dias a partir do recebimento</strong>
-          para pedir a troca (art. 26, II do CDC — canecas, xícaras, garrafas
-          e as demais peças são produtos duráveis). Defeito <strong>sempre</strong>
-          tem troca, inclusive em peça personalizada. Resolvemos por troca da peça ou devolução do valor
-          — o que você preferir. O frete é por nossa conta.
-        </p>
-
-        <h3>Peça errada</h3>
-        <p>
-          Chegou diferente do que você pediu? É erro nosso: trocamos e pagamos
-          o frete das duas viagens.
-        </p>
-
-        <h3>Trocar por outro modelo ou cor</h3>
-        <p>
-          Peça personalizada é feita só para você, por isso não tem troca por
-          outro modelo, cor ou texto (a não ser por defeito ou erro nosso). Para
-          itens sem personalização, como acessórios e embalagens, aceitamos a
-          troca em até <strong>7 dias</strong> do recebimento, com o frete de
-          envio por conta da cliente. [Regra final: a confirmar com a Janaina.]
-        </p>
-        <p class="policy-note">
-          Não confunda com o
-          <a href="#arrependimento">direito de arrependimento</a>: lá você
-          desiste da compra e recebe <strong>todo o dinheiro de volta,
-          inclusive o frete</strong>. Esta troca aqui é uma cortesia nossa
-          para quem quer continuar com a gente, só trocando por outra
-          peça — por isso é só troca (não reembolso) e o frete fica com
-          você.
-        </p>
-
-        <h3>Como pedir</h3>
-        <p>
-          Chame no <a href="https://wa.me/5561996927401" target="_blank" rel="noopener noreferrer">WhatsApp</a>
-          com o número do pedido (está em "Minha conta") e uma foto da peça.
-          A gente combina o envio de volta.
-        </p>
-      </section>
-
-      <section class="policy-section" id="prazos">
-        <h2>Prazos e entrega</h2>
-        <p>
-          Cada peça é personalizada à mão, então o prazo total tem duas partes:
-          <strong>produção</strong> mais <strong>transporte</strong>.
-        </p>
-        <ul>
-          <li><strong>Produção:</strong> aparece na página de cada produto e no carrinho.</li>
-          <li><strong>Transporte:</strong> o prazo aparece no carrinho quando você calcula o frete, e varia conforme a transportadora escolhida (Loggi Express, Correios&nbsp;PAC ou Correios&nbsp;SEDEX).</li>
-          <li><strong>Retirada:</strong> grátis na Asa Norte, em Brasília. Combinamos o dia pelo WhatsApp quando o pedido ficar pronto.</li>
-        </ul>
-        <p>
-          Se você pediu para <strong>aprovar a arte pelo WhatsApp</strong>, a
-          produção começa depois da sua aprovação.
-        </p>
-        <p>
-          O prazo de produção começa a contar <strong>depois da confirmação do
-          pagamento</strong>, não do pedido.
-        </p>
-        <p class="policy-note">
-          Assim que o pedido é postado, avisamos por e-mail e o código de
-          rastreio aparece em "Minha conta".
-        </p>
-      </section>
-
-      <section class="policy-section" id="pagamento">
-        <h2>Pagamento</h2>
-        <ul>
-          <li><strong>Pix</strong> — com 10% de desconto, pago aqui mesmo no site pelo QR code.</li>
-          <li><strong>Cartão de crédito</strong> — em até 3x sem juros, concluído no ambiente seguro do Mercado Pago.</li>
-          <li><strong>Boleto</strong> — o pedido é liberado após a compensação, que leva até 3 dias úteis.</li>
-        </ul>
-        <p>
-          Todo o processamento é feito pelo <strong>Mercado Pago</strong>. Os dados
-          do seu cartão são digitados no ambiente deles e não passam nem ficam
-          guardados no nosso site.
-        </p>
-      </section>
-
-      <div class="policy-footer-note">
-        <i class="bi bi-chat-heart"></i>
-        <p class="mb-0">
-          Ficou com dúvida sobre qualquer ponto? Chame no
-          <a href="https://wa.me/5561996927401" target="_blank" rel="noopener noreferrer">WhatsApp</a>
-          — é mais rápido que e-mail e a gente resolve junto.
-        </p>
-      </div>
-
-    </div>
-  </div>
+<p class="atualizada">Última atualização: 29/10/2026</p>
+</div>
+</div>
 </main>
+
+<footer class="rodape"><p>Arte Canecas, Brasília. Dúvida com o pedido? <a href="https://wa.me/5561996927401" target="_blank" rel="noopener noreferrer">Chame no WhatsApp</a></p></footer>
 
 <script src="js/error-boundary.js" defer></script>
 <script src="js/loading.js" defer></script>
-<script src="js/vendor/bootstrap.min.js" defer></script>
 <script src="js/auth.js" defer></script>
 <script src="js/cookie-consent.js" defer></script>
 </body>

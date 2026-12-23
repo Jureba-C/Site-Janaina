@@ -180,7 +180,9 @@ export function Carrinho({ loja }: { loja: Loja }) {
       } catch {
         setEndereco(e => e);
       }
+      if (params.get("pagar") === "cartao") setPagamento("card");
       params.delete("carrinho");
+      params.delete("pagar");
       history.replaceState(null, "", window.location.pathname + (params.toString() ? `?${params}` : ""));
       carrinho.abrir();
     }

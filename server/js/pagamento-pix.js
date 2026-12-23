@@ -31,6 +31,7 @@
 
   showOnly(statePagar);
   document.getElementById("pixAmount").textContent = brl(dados.total);
+  document.getElementById("pixAmountBilhete").textContent = brl(dados.total);
   document.getElementById("pixCode").value = dados.qrCode;
 
   const qrImg = document.getElementById("pixQrImg");
@@ -41,36 +42,38 @@
     document.getElementById("pixQrFrame").remove();
   }
 
-  if(dados.expiresAt){
-    const q = new Date(dados.expiresAt);
-    if(!isNaN(q)){
-      document.getElementById("pixExpiry").textContent =
-        `Este código vale até ${q.toLocaleString("pt-BR", { day:"2-digit", month:"2-digit", hour:"2-digit", minute:"2-digit" })}.`;
-    }
+  const statusEl = document.getElementById("pixStatusTexto");
+  const vence = dados.expiresAt ? new Date(dados.expiresAt) : null;
+  if(vence && !isNaN(vence)){
+    const hora = vence.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }).replace(":", "h");
+    const dia = vence.toDateString() === new Date().toDateString() ? "" : ` de ${vence.toLocaleDateString("pt-BR", { day: "numeric", month: "long" })}`;
+    statusEl.textContent = `Aguardando o pagamento, até ${hora}${dia}.`;
   }
 
   const copyBtn = document.getElementById("pixCopyBtn");
   copyBtn.addEventListener("click", async () => {
-    const campo = document.getElementById("pixCode");
+    let texto = "Código copiado";
     try{
       await navigator.clipboard.writeText(dados.qrCode);
     }catch(err){
-
       console.warn("Área de transferência indisponível, selecionando o texto:", err);
+      const campo = document.getElementById("pixCode");
+      campo.hidden = false;
       campo.focus();
       campo.select();
+      texto = "Copie o código abaixo";
     }
-    copyBtn.innerHTML = `<i class="bi bi-check2"></i> Copiado`;
-    setTimeout(() => { copyBtn.innerHTML = `<i class="bi bi-clipboard"></i> Copiar`; }, 2000);
+    copyBtn.textContent = texto;
+    setTimeout(() => { copyBtn.textContent = "Copiar o código Pix"; }, 2500);
   });
 
-  const statusEl = document.getElementById("pixStatus");
   const comecou = Date.now();
   let timer = null;
 
   function pararDePerguntar(){
     clearInterval(timer);
     timer = null;
+    document.querySelector("#pixStatus i").hidden = true;
   }
 
   function confirmar(){
@@ -83,6 +86,7 @@
       console.warn("Não foi possível limpar o carrinho salvo:", err);
     }
     showOnly(statePago);
+    window.ArteCliente.agradecer(statePago, dados.reference);
     statePago.querySelector("h1")?.focus();
   }
 
@@ -94,10 +98,10 @@
       if(status === "pago") return confirmar();
       if(status === "recusado" || status === "cancelado"){
         pararDePerguntar();
-        statusEl.innerHTML = `<i class="bi bi-exclamation-triangle"></i> ${status === "cancelado" ? "Este código Pix venceu ou foi cancelado." : "Este pagamento foi recusado."} Nada foi cobrado. <a href="/?carrinho=1">Voltar ao carrinho</a>`;
+        statusEl.innerHTML = `${status === "cancelado" ? "Este código Pix venceu ou foi cancelado." : "Este pagamento foi recusado."} Nada foi cobrado. <a href="/?carrinho=1">Voltar para a sacola</a>`;
       } else if(Date.now() - comecou > LIMITE_MS){
         pararDePerguntar();
-        statusEl.innerHTML = `<i class="bi bi-info-circle"></i> Ainda não recebemos a confirmação. Se você já pagou, o pedido aparece em <a href="pedidos.html">Meus pedidos</a> assim que o banco confirmar.`;
+        statusEl.innerHTML = `Ainda não recebemos a confirmação. Se você já pagou, o pedido aparece em <a href="pedidos.html">Meus pedidos</a> assim que o banco confirmar.`;
       }
     }catch(err){
 

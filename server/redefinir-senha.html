@@ -16,72 +16,41 @@
 <link rel="stylesheet" href="css/vendor/bootstrap-icons.subset.css">
 <link rel="stylesheet" href="css/fonts.css">
 <link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/cliente.css">
 </head>
-<body>
+<body class="cliente">
 
-<svg width="0" height="0" style="position:absolute">
-  <symbol id="bow-shape" viewBox="0 0 100 70">
-    <ellipse cx="50" cy="18" rx="8.5" ry="15"/>
-    <ellipse cx="50" cy="18" rx="8.5" ry="15" transform="rotate(72 50 35)"/>
-    <ellipse cx="50" cy="18" rx="8.5" ry="15" transform="rotate(144 50 35)"/>
-    <ellipse cx="50" cy="18" rx="8.5" ry="15" transform="rotate(216 50 35)"/>
-    <ellipse cx="50" cy="18" rx="8.5" ry="15" transform="rotate(288 50 35)"/>
-  </symbol>
-</svg>
-
-<header class="simple-header">
-  <div class="container d-flex align-items-center justify-content-between">
-    <a href="index.html" class="plc-brand" aria-label="Arte Canecas — página inicial">
-      <img src="img/logo.svg" alt="Arte Canecas" width="92" height="54">
-    </a>
-    <div id="navAccount" class="d-flex align-items-center gap-2"></div>
-  </div>
+<p class="faixa">10% de desconto no Pix</p>
+<header class="topo">
+  <a class="voltar" href="conta.html" aria-label="Voltar para entrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5 8 12l6.5 7"/></svg>Voltar</a>
+  <a class="marca" href="/" aria-label="Arte Canecas, página inicial"><img src="img/logo.svg" alt="Arte Canecas" width="112" height="66"></a>
+  <div class="lados"><div id="navAccount"></div><a class="sacola" href="/?carrinho=1" aria-label="Abrir a sacola"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 8.5h13l1 11.5h-15zM9 8.5V7a3 3 0 0 1 6 0v1.5"/></svg></a></div>
 </header>
 
-<main class="account-main">
-  <div class="container">
-    <div class="account-card mx-auto">
-
-      <div class="text-center mb-4">
-        <span class="auth-bow-wrap auth-bow-wrap-solo" aria-hidden="true">
-          <svg class="auth-bow"><use href="#bow-shape"/></svg>
-        </span>
-        <h1 class="auth-title mt-3">Criar nova senha</h1>
-        <p class="auth-subtitle mb-0">Escolha uma senha nova para a sua conta.</p>
-      </div>
-
-            <div id="resetInvalid" class="d-none text-center">
-        <p class="section-sub">Este link de redefinição está incompleto ou já expirou.</p>
-        <a href="conta.html" class="btn-blush d-block w-100">Pedir um novo link</a>
-      </div>
-
-      <div id="resetDone" class="d-none text-center">
-        <i class="bi bi-check-circle" style="font-size:2rem; color:var(--blush-600)"></i>
-        <p class="section-sub mt-3">Senha alterada! Agora é só entrar com ela.</p>
-        <a href="conta.html" class="btn-blush d-block w-100">Ir para o login</a>
-      </div>
-
-      <form id="resetForm" class="d-none" novalidate>
-        <div class="mb-3">
-          <label class="form-label small fw-semibold" for="resetPassword">Nova senha</label>
-          <input type="password" class="form-control" id="resetPassword" required autocomplete="new-password" minlength="10">
-          <div class="form-text">Mínimo de 10 caracteres. Evite datas, nomes e sequências como 123456.</div>
-        </div>
-        <div class="mb-3">
-          <label class="form-label small fw-semibold" for="resetPasswordConfirm">Repita a nova senha</label>
-          <input type="password" class="form-control" id="resetPasswordConfirm" required autocomplete="new-password" minlength="10">
-        </div>
-        <button class="btn-blush w-100" type="submit" id="resetSubmitBtn">Salvar nova senha</button>
-        <div class="small mt-2 account-msg" id="resetMsg" role="alert"></div>
-      </form>
-
-    </div>
+<main class="tela-senha">
+<div class="salao azul">
+  <div class="quadro">
+    <picture><source media="(max-width:639px)" srcset="img/prateleira/palco_azul.webp"><img class="fundo" src="img/prateleira/salao_azul.webp" alt=""></picture>
+    <span class="peca" aria-hidden="true" style="--x:10.92%;--y:25.04%;--w:49.31%;--xm:14.95%;--ym:23.91%;--wm:84.67%"><img src="img/prateleira/larga-caneca-azul.webp" alt=""><svg viewBox="0 0 150 130"><path id="arco11" d="M14.00 63.22A31 6.4452624153505385 0 0 0 76.00 63.22" fill="none"/><text style="font-size:25.7px" data-raio="31"><textPath href="#arco11" startOffset="50%">Oi!</textPath></text></svg></span>
   </div>
+<div class="lateral"><div class="placa pregada"><svg class="cordao" viewBox="0 0 200 60" preserveAspectRatio="none" aria-hidden="true"><path d="M4 60 100 4l96 56"/></svg><i class="prego"></i><i class="papel"></i><i class="linha"></i><i class="ilhos a"></i><i class="ilhos b"></i><div>
+<div id="resetInvalid" class="situacao d-none"><h1>Este link venceu</h1><p>Peça outro: na tela de entrar, toque em Esqueci a senha.</p><a class="botao" href="conta.html">Pedir outro link</a></div>
+<div id="resetDone" class="situacao d-none"><h1>Senha trocada</h1><p>Agora é só entrar com ela.</p><a class="botao" href="conta.html">Entrar</a></div>
+<form id="resetForm" class="d-none" novalidate>
+  <h1>Senha nova</h1>
+  <div class="campo"><label for="resetPassword">Nova senha</label><input id="resetPassword" type="password" required autocomplete="new-password" minlength="10" aria-describedby="resetPasswordDica"><small id="resetPasswordDica">Pelo menos 10 letras ou números. Evite datas, nomes e sequências como 123456.</small></div>
+  <div class="campo"><label for="resetPasswordConfirm">Repita a nova senha</label><input id="resetPasswordConfirm" type="password" required autocomplete="new-password" minlength="10"></div>
+  <div class="account-msg" id="resetMsg" role="alert"></div>
+  <button class="botao" type="submit" id="resetSubmitBtn">Salvar a senha</button>
+</form>
+</div></div></div>
+</div>
 </main>
+
+<footer class="rodape"><p>Arte Canecas, Brasília. Dúvida com o pedido? <a href="https://wa.me/5561996927401" target="_blank" rel="noopener noreferrer">Chame no WhatsApp</a></p></footer>
 
 <script src="js/error-boundary.js" defer></script>
 <script src="js/loading.js" defer></script>
-<script src="js/vendor/bootstrap.min.js" defer></script>
 <script src="js/auth.js" defer></script>
 <script src="js/redefinir-senha.js" defer></script>
 <script src="js/cookie-consent.js" defer></script>

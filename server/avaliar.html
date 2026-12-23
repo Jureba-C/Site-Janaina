@@ -16,84 +16,45 @@
 <link rel="stylesheet" href="css/vendor/bootstrap-icons.subset.css">
 <link rel="stylesheet" href="css/fonts.css">
 <link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/cliente.css">
 </head>
-<body>
+<body class="cliente">
 
-<header class="simple-header">
-  <div class="container d-flex align-items-center justify-content-between">
-    <a href="index.html" class="plc-brand" aria-label="Arte Canecas — página inicial">
-      <img src="img/logo.svg" alt="Arte Canecas" width="92" height="54">
-    </a>
-  </div>
+<p class="faixa">10% de desconto no Pix</p>
+<header class="topo">
+  <a class="voltar" href="pedidos.html" aria-label="Voltar para meus pedidos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5 8 12l6.5 7"/></svg>Voltar</a>
+  <a class="marca" href="/" aria-label="Arte Canecas, página inicial"><img src="img/logo.svg" alt="Arte Canecas" width="112" height="66"></a>
+  <div class="lados"><a class="sacola" href="/?carrinho=1" aria-label="Abrir a sacola"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 8.5h13l1 11.5h-15zM9 8.5V7a3 3 0 0 1 6 0v1.5"/></svg></a></div>
 </header>
 
-<main class="account-main avaliar-main">
-  <div class="container">
-    <div class="orders-wrap mx-auto">
-      <a href="pedidos.html" class="policy-back"><i class="bi bi-arrow-left"></i> Meus pedidos</a>
-
-      <div class="avaliar-cabecalho">
-        <span class="section-eyebrow"><i class="bi bi-stars"></i> sua opinião</span>
-        <h1 class="section-title avaliar-titulo" id="avaliarTitulo">Como ficou o seu presente?</h1>
-        <p class="avaliar-pedido" id="avaliarPedido"></p>
-        <ol class="avaliar-passos d-none" id="avaliarPassos" aria-label="Etapas">
-          <li data-passo="recebido"><span class="avaliar-passo-marca" aria-hidden="true"><i class="bi bi-gift-fill"></i></span>Recebido</li>
-          <li data-passo="avaliar"><span class="avaliar-passo-marca" aria-hidden="true"><i class="bi bi-star-fill"></i></span>Sua avaliação</li>
-          <li data-passo="loja"><span class="avaliar-passo-marca" aria-hidden="true"><i class="bi bi-heart-fill"></i></span>A loja publica</li>
-        </ol>
-      </div>
-
-      <div id="avaliarCarregando" class="text-center py-5">
-        <div class="spinner-border" role="status" style="color:var(--blush-600)">
-          <span class="visually-hidden">Carregando pedido...</span>
-        </div>
-        <p class="section-sub mt-3">Carregando seu pedido...</p>
-      </div>
-
-      <div id="avaliarInvalido" class="account-card avaliar-estado text-center d-none">
-        <span class="avaliar-estado-icone" aria-hidden="true"><i class="bi bi-question-circle"></i></span>
-        <p class="section-sub mt-3 mb-4">Este link não é válido. Abra de novo pelo e-mail que enviamos, ou entre na sua conta para ver seus pedidos.</p>
-        <a href="pedidos.html" class="btn-blush">Ver meus pedidos</a>
-      </div>
-
-      <div id="avaliarConfirmar" class="account-card avaliar-estado text-center d-none">
-        <span class="avaliar-estado-icone is-presente" aria-hidden="true"><i class="bi bi-gift"></i></span>
-        <p class="avaliar-estado-titulo">Seu pedido já chegou?</p>
-        <p class="section-sub mb-4">Confirme que recebeu e, se quiser, conte o que achou de cada peça.</p>
-        <button type="button" class="btn-blush" id="avaliarRecebiBtn"><i class="bi bi-check2-circle me-1"></i>Sim, recebi meu pedido</button>
-        <p class="small mt-3 mb-0 avaliar-aviso">Ainda não chegou? Responda o e-mail que enviamos ou fale com a gente pelo WhatsApp.</p>
-        <p class="small mt-2 mb-0 avaliar-erro d-none" id="avaliarRecebiErro" role="alert"></p>
-      </div>
-
-      <form id="avaliarForm" class="d-none" novalidate>
-        <p class="section-sub mb-3">Toque nas estrelas de cada peça. O comentário e a foto são opcionais.</p>
-        <div id="avaliarProdutos" class="avaliar-produtos"></div>
-        <p class="small avaliar-aviso"><i class="bi bi-shield-check me-1"></i>As avaliações passam pela loja antes de aparecer no site. Só mostramos seu primeiro nome e sua cidade.</p>
-        <div class="avaliar-barra">
-          <p class="small avaliar-erro d-none" id="avaliarErro" role="alert"></p>
-          <div class="avaliar-barra-linha">
-            <span class="avaliar-progresso" id="avaliarProgresso" aria-live="polite"></span>
-            <button type="submit" class="btn-blush" id="avaliarEnviarBtn"><i class="bi bi-send me-1"></i>Enviar avaliação</button>
-          </div>
-        </div>
-      </form>
-
-      <div id="avaliarObrigado" class="account-card avaliar-estado avaliar-obrigado text-center d-none">
-        <span class="avaliar-coracoes" aria-hidden="true"><i class="bi bi-heart-fill"></i><i class="bi bi-heart-fill"></i><i class="bi bi-heart-fill"></i></span>
-        <span class="avaliar-estado-icone is-obrigado" aria-hidden="true"><i class="bi bi-heart-fill"></i></span>
-        <p class="avaliar-estado-titulo">Obrigada por contar pra gente!</p>
-        <p class="section-sub mb-4" id="avaliarObrigadoTexto">A gente lê cada avaliação com carinho.</p>
-        <div class="d-flex flex-wrap justify-content-center gap-2">
-          <a href="pedidos.html" class="btn-outline-blush">Ver meus pedidos</a>
-          <a href="index.html#colecoes" class="btn-blush">Voltar para a loja</a>
-        </div>
-      </div>
-    </div>
+<main class="tela-avaliar">
+<div class="salao caramelo">
+  <div class="quadro">
+    <picture><source media="(max-width:639px)" srcset="img/prateleira/palco_caramelo.webp"><img class="fundo" src="img/prateleira/salao_caramelo.webp" alt=""></picture>
+    <div id="avaliarPeca"></div><p class="reacao" id="avaliarReacao" aria-live="polite"></p>
   </div>
+<div class="lateral"><div class="placa pregada"><svg class="cordao" viewBox="0 0 200 60" preserveAspectRatio="none" aria-hidden="true"><path d="M4 60 100 4l96 56"/></svg><i class="prego"></i><i class="papel"></i><i class="linha"></i><i class="ilhos a"></i><i class="ilhos b"></i><div>
+<div id="avaliarCarregando" class="carregando" role="status"><span class="spinner-border" aria-hidden="true"></span><p>Buscando seu pedido...</p></div>
+<div id="avaliarInvalido" class="situacao d-none"><h1 id="avaliarInvalidoTitulo">Este link não abriu</h1><p id="avaliarInvalidoTexto">Abra de novo pelo e-mail que mandamos, ou entre na sua conta para ver seus pedidos.</p><a class="botao" href="pedidos.html">Ver meus pedidos</a></div>
+<div id="avaliarConfirmar" class="situacao d-none"><h1>Seu pedido já chegou?</h1><button type="button" class="botao" id="avaliarRecebiBtn">Sim, chegou</button><p class="erro d-none" id="avaliarRecebiErro" role="alert"></p><p>Ainda não? <a class="link" href="https://wa.me/5561996927401" target="_blank" rel="noopener noreferrer">Fale com a loja no WhatsApp</a></p></div>
+<form id="avaliarForm" class="d-none" novalidate>
+  <div id="avaliarProdutos"></div>
+  <p class="erro d-none" id="avaliarErro" role="alert"></p>
+  <p class="contagem" id="avaliarProgresso" aria-live="polite"></p>
+  <div class="acoes"><button type="button" class="botao claro" id="avaliarAnteriorBtn">Anterior</button><button type="button" class="botao" id="avaliarProximaBtn">Próxima peça</button><button type="submit" class="botao" id="avaliarEnviarBtn">Enviar</button></div>
+  <small>A loja lê antes de publicar. No site aparecem só o primeiro nome e a cidade.</small>
+</form>
+<div id="avaliarObrigado" class="situacao d-none"><h1>Obrigada por contar!</h1><p id="avaliarObrigadoTexto">A gente lê cada avaliação.</p><a class="botao" href="pedidos.html">Ver meus pedidos</a><a class="botao claro" href="/">Voltar para a loja</a></div>
+</div></div></div>
+</div>
 </main>
+
+<footer class="rodape"><p>Arte Canecas, Brasília. Dúvida com o pedido? <a href="https://wa.me/5561996927401" target="_blank" rel="noopener noreferrer">Chame no WhatsApp</a></p></footer>
 
 <script src="js/error-boundary.js" defer></script>
 <script src="js/loading.js" defer></script>
+<script src="js/peca-do-pedido.js" defer></script>
+<script src="js/telas-da-cliente.js" defer></script>
 <script src="js/avaliar.js" defer></script>
 <script src="js/cookie-consent.js" defer></script>
 </body>

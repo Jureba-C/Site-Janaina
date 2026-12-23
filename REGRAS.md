@@ -133,3 +133,6 @@ acumuladas"), com a data.
 - 2026-12-22 — No painel, **o ícone lembra a tarefa** (objeto 3D do que ela vai fazer,
   não uma caneca com símbolo), e o que a cliente vê fica separado, em outro bloco e
   outra cor, do que só a Janaina vê. Lista seca de texto não serve.
+- 2026-12-22 — **Cada tela responde primeiro, em palavras, o que a cliente veio
+  saber, e depois mostra o que fazer.** A cena 3D acompanha, nunca esconde nem
+  confunde a resposta.

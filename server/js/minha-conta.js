@@ -126,20 +126,12 @@
     msg: document.getElementById("perfilMsg"),
     salvar: document.getElementById("perfilSalvar"),
     emailAtual: document.getElementById("emailAtual"),
-    avatar: document.getElementById("perfilAvatar"),
     cabNome: document.getElementById("perfilCabecalhoNome"),
     cabEmail: document.getElementById("perfilCabecalhoEmail"),
     cabDesde: document.getElementById("perfilCabecalhoDesde"),
   };
   let salvo = { nome: "", telefone: "", nascimento: "" };
-
-  function iniciais(nome){
-    const partes = String(nome || "").trim().split(/\s+/).filter(Boolean);
-    if(!partes.length) return "·";
-    const primeira = partes[0][0];
-    const ultima = partes.length > 1 ? partes[partes.length - 1][0] : "";
-    return (primeira + ultima).toUpperCase();
-  }
+  perfil.form.inert = true;
 
   function valoresAtuais(){
     return {
@@ -148,6 +140,11 @@
       nascimento: perfil.nascimento.value,
     };
   }
+
+  function escreverNome(){
+    window.ArteCliente.escreverNaPeca("perfil", window.ArteCliente.primeiroNome({ name: perfil.nome.value }).slice(0, 14) || "você");
+  }
+  perfil.nome.addEventListener("input", escreverNome);
 
   function atualizarBotaoSalvar(){
     const atual = valoresAtuais();
@@ -163,7 +160,7 @@
     perfil.nascimento.title = dados.nascimentoTravado ? "Já cadastrada. Para corrigir, fale com a gente pelo WhatsApp." : "";
     perfil.cpf.textContent = dados.cpfMascarado || "Não cadastrado";
     perfil.emailAtual.textContent = dados.email || "—";
-    perfil.avatar.textContent = iniciais(dados.name);
+    escreverNome();
     perfil.cabNome.textContent = dados.name || "Sua conta";
     perfil.cabEmail.textContent = dados.email || "";
     perfil.cabDesde.textContent = dados.criadoEm
@@ -179,6 +176,7 @@
       if(!res.ok) throw new Error();
       preencherPerfil(await res.json());
       perfilCarregado = true;
+      perfil.form.inert = false;
       limpar(perfil.msg);
     }catch{
       mensagem(perfil.msg, "Não conseguimos carregar seus dados agora. Recarregue a página.", "erro");

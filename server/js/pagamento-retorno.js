@@ -7,7 +7,7 @@
   if(ref && lineEl){
     const short = ref.replace(/[^a-zA-Z0-9-]/g, "").slice(0, 8);
 
-    if(short) lineEl.innerHTML = `Pedido <strong class="order-ref">#${short}</strong> — ${lineEl.textContent}`;
+    if(short) lineEl.textContent = `Pedido ${short}`;
   }
 
   if(document.body.dataset.paymentResult !== "sucesso") return;
@@ -35,8 +35,8 @@
     let status = "";
     try{
       const res = await fetch(`/api/orders/${encodeURIComponent(ref)}/status`);
-      if(res.status === 401) return avisar("Entre na sua conta para conferir", "O pagamento é confirmado mesmo com esta página fechada. Entre em \"Meus pedidos\" para ver como está.");
-      if(res.status === 404) return avisar("Não achamos este pedido", "Confira em \"Meus pedidos\" se você entrou com a mesma conta da compra.");
+      if(res.status === 401) return avisar("Entre na sua conta para conferir", "O pagamento é confirmado mesmo com esta página fechada. Entre para ver como está.");
+      if(res.status === 404) return avisar("Não achamos este pedido", "Confira em Meus pedidos se você entrou com a mesma conta da compra.");
       if(res.ok) status = (await res.json()).status;
     }catch(err){
       console.warn("Falha ao consultar o status do pedido:", err);
@@ -45,19 +45,20 @@
       esvaziarCarrinho();
       espera.classList.add("d-none");
       pago.classList.remove("d-none");
+      window.ArteCliente.agradecer(pago, ref);
       pago.querySelector("h1").focus();
       return;
     }
     if(status === "recusado" || status === "cancelado"){
-      return avisar("O pagamento não foi aprovado", "Nada foi cobrado. Seu carrinho continua guardado para você tentar de novo.");
+      return avisar("O pagamento não foi aprovado", "Nada foi cobrado. Sua sacola continua guardada para você tentar de novo.");
     }
     if(status) esvaziarCarrinho();
     if(Date.now() - comecou > LIMITE_MS){
-      return avisar("Pagamento em análise", "A confirmação ainda não chegou. Assim que chegar, avisamos por e-mail e o pedido muda em \"Meus pedidos\".");
+      return avisar("Ainda estamos conferindo", "A confirmação ainda não chegou. Assim que chegar, avisamos por e-mail e o pedido muda em Meus pedidos.");
     }
     setTimeout(conferir, INTERVALO_MS);
   }
 
   if(ref) conferir();
-  else avisar("Nenhum pagamento para mostrar", "Esta página abre depois de uma compra. Para ver as suas, entre em \"Meus pedidos\".");
+  else avisar("Nenhum pagamento para mostrar", "Esta página abre depois de uma compra. Para ver as suas, entre em Meus pedidos.");
 })();

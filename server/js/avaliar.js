@@ -2,18 +2,22 @@
   "use strict";
 
   const LADO_MAXIMO_FOTO = 1600;
-  const ROTULOS_NOTA = ["", "Não gostei", "Poderia ser melhor", "Gostei", "Gostei muito", "Amei!"];
-  const SUGESTOES = ["Acabamento perfeito", "Chegou rápido", "Veio bem embalado", "Cor igual à foto", "A arte ficou linda"];
+  const REACOES = ["", "não gostei", "faltou algo", "é boa", "gostei muito", "amei!"];
+  const SUGESTOES = ["Acabamento perfeito", "Chegou rápido", "Bem embalado", "A arte ficou linda"];
   const MAX_COMENTARIO = 1000;
+  const { escapar, pecaSolta } = window.ArteCliente;
 
   const params = new URLSearchParams(location.search);
   const referencia = params.get("pedido") || "";
   const token = new URLSearchParams(location.hash.slice(1)).get("t") || "";
 
   const el = {
-    titulo: document.getElementById("avaliarTitulo"),
-    pedido: document.getElementById("avaliarPedido"),
-    passos: document.getElementById("avaliarPassos"),
+    peca: document.getElementById("avaliarPeca"),
+    reacao: document.getElementById("avaliarReacao"),
+    invalidoTitulo: document.getElementById("avaliarInvalidoTitulo"),
+    invalidoTexto: document.getElementById("avaliarInvalidoTexto"),
+    anterior: document.getElementById("avaliarAnteriorBtn"),
+    proxima: document.getElementById("avaliarProximaBtn"),
     progresso: document.getElementById("avaliarProgresso"),
     carregando: document.getElementById("avaliarCarregando"),
     invalido: document.getElementById("avaliarInvalido"),
@@ -30,27 +34,43 @@
 
   const estado = new Map();
 
-  const PASSO_ATUAL = { confirmar: "recebido", form: "avaliar", obrigado: "loja" };
-  const ORDEM_PASSOS = ["recebido", "avaliar", "loja"];
+  let pecas = [];
+  let atual = 0;
 
   function mostrar(qual){
-    for(const chave of ["carregando", "invalido", "confirmar", "form", "obrigado"]){
-      el[chave].classList.toggle("d-none", chave !== qual);
-    }
-    const atual = PASSO_ATUAL[qual];
-    el.passos.classList.toggle("d-none", !atual);
-    if(!atual) return;
-    const indice = ORDEM_PASSOS.indexOf(atual);
-    el.passos.querySelectorAll("li").forEach(li => {
-      const i = ORDEM_PASSOS.indexOf(li.dataset.passo);
-      li.classList.toggle("is-feito", i < indice || (qual === "obrigado" && i <= indice));
-      li.classList.toggle("is-agora", i === indice && qual !== "obrigado");
-      if(i === indice) li.setAttribute("aria-current", "step"); else li.removeAttribute("aria-current");
-    });
+    for(const chave of ["carregando", "invalido", "confirmar", "form", "obrigado"]) el[chave].classList.toggle("d-none", chave !== qual);
+    if(qual !== "form") el.reacao.textContent = qual === "obrigado" ? "obrigada!" : "";
   }
 
-  function escapeHTML(texto){
-    return String(texto ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+  function avisar(titulo, texto){
+    el.invalidoTitulo.textContent = titulo;
+    el.invalidoTexto.textContent = texto;
+    mostrar("invalido");
+  }
+
+  function mostrarPeca(produto){
+    el.peca.innerHTML = pecaSolta(`/api/avaliar/${encodeURIComponent(referencia)}/itens/${produto.item}/cena.html`, { token, em: [0.3, 1.8], noCelular: [0.46, 0.86] });
+  }
+
+  function reagir(nota, comAnimacao){
+    el.reacao.textContent = REACOES[nota] || "";
+    if(comAnimacao && !matchMedia("(prefers-reduced-motion: reduce)").matches){
+      el.reacao.animate([{ scale: 0.7, opacity: 0 }, { scale: 1.06, opacity: 1 }, { scale: 1 }], { duration: 420, easing: "ease-out" });
+    }
+  }
+
+  function irPara(indice){
+    atual = indice;
+    const { id } = pecas[atual];
+    [...el.produtos.children].forEach((secao, i) => { secao.hidden = i !== atual; });
+    mostrarPeca(pecas[atual]);
+    reagir(estado.get(id).nota);
+    el.progresso.textContent = pecas.length > 1 ? `Peça ${atual + 1} de ${pecas.length}` : "";
+    el.progresso.hidden = pecas.length < 2;
+    el.anterior.hidden = atual === 0;
+    el.proxima.hidden = atual === pecas.length - 1;
+    el.enviarBtn.hidden = atual !== pecas.length - 1;
+    esconderErro();
   }
 
   function cabecalhos(){
@@ -62,111 +82,65 @@
   }
 
   async function carregar(){
-    if(!referencia || !token){ el.titulo.textContent = "Não encontramos esse pedido"; mostrar("invalido"); return; }
+    if(!referencia || !token) return mostrar("invalido");
     mostrar("carregando");
     try{
       const res = await fetch(`/api/avaliar/${encodeURIComponent(referencia)}`, { headers: cabecalhos() });
-      if(res.status === 404){ el.titulo.textContent = "Não encontramos esse pedido"; mostrar("invalido"); return; }
+      if(res.status === 404) return mostrar("invalido");
       if(!res.ok) throw new Error();
       render(await res.json());
     }catch{
-      el.invalido.querySelector("p").textContent = "Não conseguimos carregar seu pedido agora. Tente de novo em alguns minutos.";
-      mostrar("invalido");
+      avisar("Não conseguimos abrir agora", "Pode ser a sua internet. Tente de novo em alguns minutos.");
     }
   }
 
   function render(pedido){
-    const pecas = pedido.produtos.length;
-    el.pedido.textContent = `Pedido #${pedido.reference.slice(0, 8)} · ${pecas} ${pecas === 1 ? "peça" : "peças"}`;
-    if(pedido.fulfillmentStatus === "postado"){
-      el.titulo.textContent = "Confirme a entrega";
-      mostrar("confirmar");
-      return;
-    }
-    el.titulo.textContent = "Como ficou o seu presente?";
-    if(pedido.fulfillmentStatus !== "entregue"){
-      el.invalido.querySelector("p").textContent = "Seu pedido ainda está sendo preparado. Assim que ele chegar, você poderá avaliar por aqui.";
-      mostrar("invalido");
-      return;
-    }
+    mostrarPeca(pedido.produtos[0]);
+    if(pedido.fulfillmentStatus === "postado") return mostrar("confirmar");
+    if(pedido.fulfillmentStatus !== "entregue") return avisar("Seu pedido ainda não chegou", "Assim que ele chegar, você avalia por aqui.");
 
     const jaFeitas = new Map(pedido.avaliacoes.map(a => [a.productId, a]));
-    const abertos = pedido.produtos.filter(p => {
+    pecas = pedido.produtos.filter(p => {
       const feita = jaFeitas.get(p.id);
       return !feita || feita.status === "pendente";
     });
-    if(abertos.length === 0){
-      el.obrigadoTexto.textContent = "Você já avaliou este pedido. A gente lê cada avaliação com carinho.";
-      mostrar("obrigado");
-      return;
+    if(pecas.length === 0){
+      el.obrigadoTexto.textContent = "Você já avaliou este pedido.";
+      return mostrar("obrigado");
     }
 
     estado.clear();
-    el.produtos.innerHTML = abertos.map(p => {
+    el.produtos.innerHTML = pecas.map(p => {
       const feita = jaFeitas.get(p.id);
       estado.set(p.id, { nota: feita?.rating || 0, foto: null, fotoEnviada: Boolean(feita?.temFoto), removerFoto: false });
-      return cartaoProduto(p, feita);
+      return secaoDaPeca(p, feita);
     }).join("");
-    for(const p of abertos){ pintarEstrelas(p.id); contarCaracteres(p.id); }
-    atualizarProgresso();
-    for(const p of abertos) if(estado.get(p.id).fotoEnviada) carregarFotoEnviada(p.id);
+    for(const { id } of pecas){
+      pintarEstrelas(id);
+      marcarSugestoes(id);
+      if(estado.get(id).fotoEnviada) carregarFotoEnviada(id);
+      mostrarFoto(id);
+    }
     mostrar("form");
+    irPara(0);
   }
 
-  function miniatura(url){
-    if(!url) return `<div class="avaliar-thumb avaliar-thumb-vazia" aria-hidden="true"><i class="bi bi-heart-fill"></i></div>`;
-    const src = url.startsWith("/api/products/photos/") ? `${url}?w=160` : url;
-    return `<img class="avaliar-thumb" src="${escapeHTML(src)}" alt="" width="64" height="64" loading="lazy">`;
-  }
-
-  function cartaoProduto(p, feita){
-    const id = p.id;
-    const estrelas = [1, 2, 3, 4, 5].map(n => `
-      <button type="button" class="avaliar-estrela" data-produto="${id}" data-nota="${n}"
-              role="radio" aria-checked="false" aria-label="${n} ${n === 1 ? "estrela" : "estrelas"}">
-        <i class="bi bi-star-fill" aria-hidden="true"></i>
-      </button>`).join("");
+  function secaoDaPeca(p, feita){
+    const { id } = p;
+    const nome = escapar(p.name);
     return `
-      <section class="avaliar-produto" data-produto="${id}">
-        <div class="avaliar-produto-topo">
-          ${miniatura(p.photoUrl)}
-          <div>
-            <h2 class="avaliar-produto-nome">${escapeHTML(p.name)}</h2>
-            ${feita ? `<span class="avaliar-selo-enviada"><i class="bi bi-hourglass-split" aria-hidden="true"></i> Enviada · dá para ajustar</span>` : ""}
-          </div>
+      <section class="situacao" data-produto="${id}" hidden>
+        <h1>O que você achou?</h1>
+        <p class="quando">${nome}${feita ? ". Você já avaliou e ainda pode mudar." : ""}</p>
+        <div class="estrelas" role="radiogroup" aria-label="Sua nota para ${nome}">${[1, 2, 3, 4, 5].map(n => `<button type="button" role="radio" data-nota="${n}" aria-checked="false" aria-label="${n} ${n === 1 ? "estrela" : "estrelas"}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6 6.5.9-4.7 4.6 1.1 6.5L12 17.5l-5.8 3.1 1.1-6.5L2.6 9.5l6.5-.9z"/></svg></button>`).join("")}</div>
+        <p class="socorro" hidden>Sentimos muito. <a class="link" href="https://wa.me/5561996927401" target="_blank" rel="noopener noreferrer">Fale com a loja</a> que a gente resolve.</p>
+        <div class="fichas" role="group" aria-label="Sugestões para o comentário">${SUGESTOES.map(t => `<button type="button" data-texto="${t}">${t}</button>`).join("")}</div>
+        <textarea id="comentario-${id}" rows="2" maxlength="${MAX_COMENTARIO}" aria-label="Comentário sobre ${nome}" placeholder="Quer contar mais? (opcional)">${escapar(feita?.comment || "")}</textarea>
+        <div class="foto-escolhida" id="previa-${id}" hidden>
+          <div><img alt="Sua foto" id="previa-img-${id}"><button type="button" class="link-botao" data-remover>Tirar a foto</button></div>
+          <div class="consent-check" id="consent-wrap-${id}"><input class="form-check-input" type="checkbox" id="consent-${id}"><label for="consent-${id}">Pode publicar esta foto no site. Se aparece uma criança, sou responsável por ela.</label></div>
         </div>
-        <div class="avaliar-estrelas" role="radiogroup" aria-label="Sua nota para ${escapeHTML(p.name)}">${estrelas}</div>
-        <p class="small avaliar-rotulo-nota" id="rotulo-${id}" aria-live="polite"></p>
-        <div class="avaliar-sugestoes" aria-label="Sugestões para o comentário">
-          ${SUGESTOES.map(t => `<button type="button" class="avaliar-sugestao" data-produto="${id}" data-texto="${escapeHTML(t)}">${escapeHTML(t)}</button>`).join("")}
-        </div>
-        <label class="visually-hidden" for="comentario-${id}">Comentário sobre ${escapeHTML(p.name)}</label>
-        <textarea class="form-control avaliar-comentario" id="comentario-${id}" data-produto="${id}" rows="3" maxlength="${MAX_COMENTARIO}"
-                  placeholder="Conte o que achou (opcional)">${escapeHTML(feita?.comment || "")}</textarea>
-        <span class="avaliar-contador" id="contador-${id}" aria-hidden="true"></span>
-
-        <div class="avaliar-foto">
-          <input type="file" accept="image/jpeg,image/png,image/webp" id="foto-${id}" class="visually-hidden avaliar-foto-input" data-produto="${id}">
-          <label for="foto-${id}" class="avaliar-foto-botao" id="foto-botao-${id}"><i class="bi bi-image" aria-hidden="true"></i><span>${feita?.temFoto ? "Trocar foto" : "Adicionar foto (opcional)"}</span></label>
-          ${feita?.temFoto ? `
-          <div class="avaliar-foto-previa avaliar-foto-enviada" id="enviada-${id}">
-            <img alt="Foto que você já enviou" id="enviada-img-${id}">
-            <span class="d-flex flex-column align-items-start gap-1">
-              <span class="small avaliar-ja-enviada"><i class="bi bi-check2-circle me-1"></i>Foto já enviada</span>
-              <button type="button" class="avaliar-foto-remover avaliar-foto-remover-enviada" data-produto="${id}">Remover foto</button>
-            </span>
-          </div>` : ""}
-          <div class="avaliar-foto-previa d-none" id="previa-${id}">
-            <img alt="Prévia da foto escolhida" id="previa-img-${id}">
-            <button type="button" class="avaliar-foto-remover" data-produto="${id}">Remover foto</button>
-          </div>
-          <div class="form-check consent-check avaliar-consentimento d-none" id="consent-wrap-${id}">
-            <input class="form-check-input" type="checkbox" id="consent-${id}">
-            <label class="form-check-label small" for="consent-${id}">
-              Autorizo publicar esta foto no site da Arte Canecas. Se aparece uma criança, sou responsável por ela.
-            </label>
-          </div>
-        </div>
+        <div><input type="file" accept="image/jpeg,image/png,image/webp" id="foto-${id}" class="visually-hidden"><label for="foto-${id}" class="botao claro foto-botao">Pôr uma foto</label></div>
       </section>`;
   }
 
@@ -174,50 +148,40 @@
     try{
       const res = await fetch(`/api/avaliar/${encodeURIComponent(referencia)}/foto/${id}`, { headers: cabecalhos() });
       if(!res.ok) return;
-      const img = document.getElementById(`enviada-img-${id}`);
-      const blob = await res.blob();
       const leitor = new FileReader();
-      leitor.onload = () => { if(img) img.src = leitor.result; };
-      leitor.readAsDataURL(blob);
+      leitor.onload = () => { if(!estado.get(id).foto) document.getElementById(`previa-img-${id}`).src = leitor.result; };
+      leitor.readAsDataURL(await res.blob());
     }catch{}
   }
 
-  function mostrarFotoEnviada(id){
+  const secaoDe = id => el.produtos.querySelector(`[data-produto="${id}"]`);
+
+  function mostrarFoto(id){
     const item = estado.get(id);
-    const visivel = item.fotoEnviada && !item.removerFoto && !item.foto;
-    document.getElementById(`enviada-${id}`)?.classList.toggle("d-none", !visivel);
-    const botao = document.getElementById(`foto-botao-${id}`);
-    const texto = botao?.querySelector("span");
-    if(texto) texto.textContent = visivel || item.foto ? "Trocar foto" : "Adicionar foto (opcional)";
+    const comFoto = Boolean(item.foto) || (item.fotoEnviada && !item.removerFoto);
+    document.getElementById(`previa-${id}`).hidden = !comFoto;
+    document.getElementById(`consent-wrap-${id}`).hidden = !item.foto;
+    secaoDe(id).classList.toggle("com-foto", comFoto);
+    secaoDe(id).querySelector(".foto-botao").textContent = comFoto ? "Trocar a foto" : "Pôr uma foto";
   }
 
-  function contarCaracteres(id){
-    const campo = document.getElementById(`comentario-${id}`);
-    const contador = document.getElementById(`contador-${id}`);
-    if(!campo || !contador) return;
-    contador.textContent = campo.value.length ? `${campo.value.length}/${MAX_COMENTARIO}` : "";
-    const atual = campo.value.toLowerCase();
-    el.produtos.querySelectorAll(`.avaliar-sugestao[data-produto="${id}"]`).forEach(chip => {
-      chip.classList.toggle("is-usada", atual.includes(chip.dataset.texto.toLowerCase()));
+  function marcarSugestoes(id){
+    const texto = document.getElementById(`comentario-${id}`).value.toLowerCase();
+    secaoDe(id).querySelectorAll("[data-texto]").forEach(ficha => {
+      const marcada = texto.includes(ficha.dataset.texto.toLowerCase());
+      ficha.classList.toggle("marcada", marcada);
+      ficha.setAttribute("aria-pressed", String(marcada));
     });
-  }
-
-  function atualizarProgresso(){
-    const total = estado.size;
-    const comNota = [...estado.values()].filter(item => item.nota > 0).length;
-    el.progresso.textContent = total > 1 ? `${comNota} de ${total} peças com nota` : (comNota ? "Pronto para enviar" : "Escolha as estrelas");
-    el.progresso.classList.toggle("is-pronto", comNota > 0);
   }
 
   function pintarEstrelas(id){
-    const nota = estado.get(id)?.nota || 0;
-    el.produtos.querySelectorAll(`.avaliar-estrela[data-produto="${id}"]`).forEach(botao => {
+    const { nota } = estado.get(id);
+    secaoDe(id).querySelectorAll("[data-nota]").forEach(botao => {
       const n = Number(botao.dataset.nota);
-      botao.classList.toggle("is-acesa", n <= nota);
+      botao.classList.toggle("cheia", n <= nota);
       botao.setAttribute("aria-checked", String(n === nota));
     });
-    const rotulo = document.getElementById(`rotulo-${id}`);
-    if(rotulo) rotulo.textContent = ROTULOS_NOTA[nota] || "";
+    secaoDe(id).querySelector(".socorro").hidden = !nota || nota > 2;
   }
 
   async function reduzirFoto(arquivo){
@@ -247,73 +211,56 @@
   }
 
   el.produtos.addEventListener("click", (e) => {
-    const estrela = e.target.closest(".avaliar-estrela");
-    if(estrela){
-      const id = Number(estrela.dataset.produto);
-      estado.get(id).nota = Number(estrela.dataset.nota);
+    const alvo = e.target.closest("button");
+    if(!alvo) return;
+    const { id } = pecas[atual];
+    if(alvo.dataset.nota){
+      estado.get(id).nota = Number(alvo.dataset.nota);
       pintarEstrelas(id);
-      estrela.classList.remove("is-pop");
-      void estrela.offsetWidth;
-      estrela.classList.add("is-pop");
-      atualizarProgresso();
+      reagir(estado.get(id).nota, true);
       esconderErro();
-      return;
-    }
-    const sugestao = e.target.closest(".avaliar-sugestao");
-    if(sugestao){
-      const id = Number(sugestao.dataset.produto);
+    }else if(alvo.dataset.texto){
       const campo = document.getElementById(`comentario-${id}`);
-      const texto = sugestao.dataset.texto;
-      if(!campo || campo.value.toLowerCase().includes(texto.toLowerCase())) return;
+      const { texto } = alvo.dataset;
       const base = campo.value.trim();
-      const junto = base ? `${base}${/[.!?]$/.test(base) ? "" : "."} ${texto}.` : `${texto}.`;
-      if(junto.length > MAX_COMENTARIO) return;
-      campo.value = junto;
-      contarCaracteres(id);
-      return;
-    }
-    const removerEnviada = e.target.closest(".avaliar-foto-remover-enviada");
-    if(removerEnviada){
-      const id = Number(removerEnviada.dataset.produto);
-      estado.get(id).removerFoto = true;
-      mostrarFotoEnviada(id);
-      return;
-    }
-    const remover = e.target.closest(".avaliar-foto-remover");
-    if(remover){
-      const id = Number(remover.dataset.produto);
-      estado.get(id).foto = null;
+      if(base.toLowerCase().includes(texto.toLowerCase())) campo.value = base.replace(`${texto}.`, "").replace(/ {2,}/g, " ").trim();
+      else{
+        const junto = base ? `${base}${/[.!?]$/.test(base) ? "" : "."} ${texto}.` : `${texto}.`;
+        if(junto.length <= MAX_COMENTARIO) campo.value = junto;
+      }
+      marcarSugestoes(id);
+    }else if("remover" in alvo.dataset){
+      const item = estado.get(id);
+      item.foto = null;
+      item.removerFoto = item.fotoEnviada;
       document.getElementById(`foto-${id}`).value = "";
-      document.getElementById(`previa-${id}`).classList.add("d-none");
-      document.getElementById(`consent-wrap-${id}`).classList.add("d-none");
       document.getElementById(`consent-${id}`).checked = false;
-      mostrarFotoEnviada(id);
+      mostrarFoto(id);
     }
   });
 
   el.produtos.addEventListener("input", (e) => {
-    const campo = e.target.closest(".avaliar-comentario");
-    if(campo) contarCaracteres(Number(campo.dataset.produto));
+    if(e.target.matches("textarea")) marcarSugestoes(pecas[atual].id);
   });
 
   el.produtos.addEventListener("change", async (e) => {
-    const input = e.target.closest(".avaliar-foto-input");
-    if(!input || !input.files?.[0]) return;
-    const id = Number(input.dataset.produto);
+    if(e.target.type !== "file" || !e.target.files[0]) return;
+    const { id } = pecas[atual];
     esconderErro();
     try{
-      const { blob, previa } = await reduzirFoto(input.files[0]);
+      const { blob, previa } = await reduzirFoto(e.target.files[0]);
       if(!blob) throw new Error();
       estado.get(id).foto = blob;
       document.getElementById(`previa-img-${id}`).src = previa;
-      document.getElementById(`previa-${id}`).classList.remove("d-none");
-      document.getElementById(`consent-wrap-${id}`).classList.remove("d-none");
-      mostrarFotoEnviada(id);
+      mostrarFoto(id);
     }catch{
-      input.value = "";
+      e.target.value = "";
       mostrarErro("Não conseguimos abrir essa foto. Tente outra imagem (JPG ou PNG).");
     }
   });
+
+  el.proxima.addEventListener("click", () => { irPara(atual + 1); secaoDe(pecas[atual].id).querySelector("[data-nota]").focus(); });
+  el.anterior.addEventListener("click", () => irPara(atual - 1));
 
   function mostrarErro(msg){
     el.erro.textContent = msg;
@@ -331,7 +278,8 @@
       if(!item.nota) continue;
       const autorizaFoto = document.getElementById(`consent-${id}`)?.checked === true;
       if(item.foto && !autorizaFoto){
-        mostrarErro("Para enviar a foto, marque a autorização logo abaixo dela — ou toque em \"Remover foto\".");
+        irPara(pecas.findIndex(p => p.id === id));
+        mostrarErro("Para mandar a foto, marque a autorização ao lado dela ou toque em Tirar a foto.");
         document.getElementById(`consent-${id}`)?.focus();
         return;
       }
@@ -345,7 +293,7 @@
       if(item.foto) dados.append(`foto-${id}`, item.foto, `foto-${id}.jpg`);
     }
     if(avaliacoes.length === 0){
-      mostrarErro("Escolha as estrelas de pelo menos uma peça.");
+      mostrarErro(pecas.length > 1 ? "Dê estrelas para pelo menos uma peça." : "Toque nas estrelas para dar a sua nota.");
       return;
     }
     dados.append("avaliacoes", JSON.stringify(avaliacoes));
@@ -359,9 +307,9 @@
       });
       const corpo = await lerJson(res);
       if(!res.ok) throw new Error(corpo.error || "Não foi possível enviar agora. Tente de novo.");
-      el.obrigadoTexto.textContent = "Sua avaliação chegou na loja. Depois que a gente ler, ela aparece no site.";
+      el.obrigadoTexto.textContent = "Sua avaliação chegou. Depois que a loja ler, ela aparece no site.";
       mostrar("obrigado");
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      window.scrollTo({ top: 0, behavior: "auto" });
     }catch(err){
       mostrarErro(err.message || "Não foi possível enviar agora. Tente de novo.");
     }finally{

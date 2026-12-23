@@ -15,259 +15,114 @@
 <link rel="stylesheet" href="css/vendor/bootstrap-icons.subset.css">
 <link rel="stylesheet" href="css/fonts.css">
 <link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/cliente.css">
 </head>
-<body>
+<body class="cliente na-conta">
 
-<header class="simple-header">
-  <div class="container d-flex align-items-center justify-content-between">
-    <a href="index.html" class="plc-brand" aria-label="Arte Canecas — página inicial">
-      <img src="img/logo.svg" alt="Arte Canecas" width="92" height="54">
-    </a>
-    <div id="navAccount" class="d-flex align-items-center gap-2"></div>
-  </div>
+<p class="faixa">10% de desconto no Pix</p>
+<header class="topo">
+  <a class="voltar" href="/" aria-label="Voltar para a loja"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5 8 12l6.5 7"/></svg>Voltar</a>
+  <a class="marca" href="/" aria-label="Arte Canecas, página inicial"><img src="img/logo.svg" alt="Arte Canecas" width="112" height="66"></a>
+  <div class="lados"><div id="navAccount"></div><a class="sacola" href="/?carrinho=1" aria-label="Abrir a sacola"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 8.5h13l1 11.5h-15zM9 8.5V7a3 3 0 0 1 6 0v1.5"/></svg></a></div>
 </header>
 
-<main class="account-main">
-  <div class="container">
-    <div class="orders-wrap mx-auto">
-      <a href="index.html" class="policy-back"><i class="bi bi-arrow-left"></i> Voltar à loja</a>
-      <div class="mb-3">
-        <span class="section-eyebrow"><i class="bi bi-bag-heart"></i> sua conta</span>
-        <h1 class="section-title" style="font-size:1.8rem" id="contaTitulo">Minha conta</h1>
-      </div>
+<main>
+<div class="abas d-none" id="contaAbas" role="tablist" aria-label="Minha conta">
+  <button type="button" class="conta-aba is-ativa" role="tab" id="abaPedidos" aria-controls="painelPedidos" aria-selected="true" data-aba="pedidos">Pedidos</button>
+  <button type="button" class="conta-aba" role="tab" id="abaDados" aria-controls="painelDados" aria-selected="false" tabindex="-1" data-aba="dados">Meus dados</button>
+  <button type="button" class="conta-aba" role="tab" id="abaSeguranca" aria-controls="painelSeguranca" aria-selected="false" tabindex="-1" data-aba="seguranca">Senha e segurança</button>
+</div>
 
-      <div class="conta-abas d-none" id="contaAbas" role="tablist" aria-label="Minha conta">
-        <button type="button" class="conta-aba is-ativa" role="tab" id="abaPedidos" aria-controls="painelPedidos" aria-selected="true" data-aba="pedidos"><i class="bi bi-bag-heart" aria-hidden="true"></i><span class="conta-aba-longo">Meus pedidos</span><span class="conta-aba-curto">Pedidos</span></button>
-        <button type="button" class="conta-aba" role="tab" id="abaDados" aria-controls="painelDados" aria-selected="false" tabindex="-1" data-aba="dados"><i class="bi bi-person" aria-hidden="true"></i><span class="conta-aba-longo">Meus dados</span><span class="conta-aba-curto">Dados</span></button>
-        <button type="button" class="conta-aba" role="tab" id="abaSeguranca" aria-controls="painelSeguranca" aria-selected="false" tabindex="-1" data-aba="seguranca"><i class="bi bi-shield-lock" aria-hidden="true"></i><span>Segurança</span></button>
-      </div>
-
-      <div id="painelPedidos" role="tabpanel" aria-labelledby="abaPedidos">
-      <div id="ordersLoading" class="text-center py-5">
-        <div class="spinner-border" role="status" style="color:var(--blush-600)">
-          <span class="visually-hidden">Carregando pedidos...</span>
-        </div>
-        <p class="section-sub mt-3">Carregando seus pedidos...</p>
-      </div>
-
-      <div id="ordersLoggedOut" class="account-card text-center d-none">
-        <i class="bi bi-lock" style="font-size:2rem; color:var(--blush-600)"></i>
-        <p class="mt-3 mb-3">Faça login para ver o histórico dos seus pedidos.</p>
-        <a href="conta.html" class="btn-blush">Entrar ou criar conta</a>
-      </div>
-
-      <div id="ordersEmpty" class="account-card text-center d-none">
-        <i class="bi bi-bag-heart" style="font-size:2rem; color:var(--blush-300)"></i>
-        <p class="section-sub mt-3 mb-3">Você ainda não fez nenhum pedido.<br>Que tal escolher uma caneca?</p>
-        <a href="index.html#colecoes" class="btn-blush">Ver coleção</a>
-      </div>
-
-      <div id="ordersError" class="account-card text-center d-none">
-        <i class="bi bi-exclamation-triangle" style="font-size:2rem; color:var(--blush-700)"></i>
-        <p class="section-sub mt-3 mb-3">Não foi possível carregar seus pedidos agora.</p>
-        <button type="button" class="btn-outline-blush" id="ordersRetryBtn">Tentar de novo</button>
-      </div>
-
-      <div id="ordersList" class="orders-list d-none"></div>
-
-      </div>
-
-      <div id="painelDados" role="tabpanel" aria-labelledby="abaDados" hidden>
-        <div class="conta-perfil">
-          <span class="conta-avatar" id="perfilAvatar" aria-hidden="true">·</span>
-          <div class="conta-perfil-texto">
-            <p class="conta-perfil-nome" id="perfilCabecalhoNome">Sua conta</p>
-            <p class="conta-perfil-email" id="perfilCabecalhoEmail"></p>
-            <p class="conta-perfil-desde" id="perfilCabecalhoDesde"></p>
-          </div>
-        </div>
-
-        <form class="account-card conta-form" id="perfilForm" novalidate>
-          <div class="conta-form-cabeca">
-            <span class="conta-form-icone" aria-hidden="true"><i class="bi bi-person"></i></span>
-            <div>
-              <h2 class="conta-form-titulo">Dados pessoais</h2>
-              <p class="conta-form-sub">Usados para entregar e avisar sobre os seus pedidos.</p>
-            </div>
-          </div>
-
-          <div class="conta-grade">
-            <div class="conta-campo conta-campo-inteiro">
-              <label class="form-label" for="perfilNome">Nome</label>
-              <div class="conta-input-icone">
-                <i class="bi bi-person" aria-hidden="true"></i>
-                <input type="text" class="form-control" id="perfilNome" autocomplete="name" maxlength="80" required>
-              </div>
-            </div>
-            <div class="conta-campo">
-              <label class="form-label" for="perfilTelefone">WhatsApp</label>
-              <div class="conta-input-icone">
-                <i class="bi bi-whatsapp" aria-hidden="true"></i>
-                <input type="tel" class="form-control" id="perfilTelefone" autocomplete="tel-national" inputmode="numeric" placeholder="(61) 99999-9999" maxlength="15" aria-describedby="perfilTelefoneDica">
-              </div>
-              <span class="conta-dica" id="perfilTelefoneDica">Só para avisos do pedido, sem propaganda.</span>
-            </div>
-            <div class="conta-campo">
-              <label class="form-label" for="perfilNascimento">Data de nascimento <span class="conta-opcional">opcional</span></label>
-              <div class="conta-input-icone">
-                <i class="bi bi-gift" aria-hidden="true"></i>
-                <input type="date" class="form-control" id="perfilNascimento" autocomplete="bday" aria-describedby="perfilNascimentoDica">
-              </div>
-            </div>
-            <p class="conta-callout conta-campo-inteiro" id="perfilNascimentoDica"><i class="bi bi-gift" aria-hidden="true"></i><span>No seu aniversário chega um <strong>cupom de presente</strong> por e-mail.</span></p>
-            <div class="conta-campo conta-campo-inteiro">
-              <span class="form-label d-block" id="perfilCpfRotulo">CPF</span>
-              <div class="conta-fixo-campo" aria-labelledby="perfilCpfRotulo">
-                <i class="bi bi-lock-fill" aria-hidden="true"></i>
-                <span id="perfilCpf">—</span>
-              </div>
-              <span class="conta-dica">Para mudar o CPF, <a href="https://wa.me/5561996927401" target="_blank" rel="noopener noreferrer">fale com a gente pelo WhatsApp</a>.</span>
-            </div>
-          </div>
-
-          <div class="conta-rodape">
-            <p class="conta-msg d-none" id="perfilMsg" role="status"></p>
-            <button type="submit" class="btn-blush" id="perfilSalvar" disabled>Salvar alterações</button>
-          </div>
-        </form>
-
-        <div class="account-card conta-form">
-          <div class="conta-form-cabeca">
-            <span class="conta-form-icone" aria-hidden="true"><i class="bi bi-envelope"></i></span>
-            <div>
-              <h2 class="conta-form-titulo">E-mail de acesso</h2>
-              <p class="conta-form-sub">É com ele que você entra e recebe os avisos.</p>
-            </div>
-          </div>
-          <div class="conta-email-linha">
-            <span class="conta-email-atual" id="emailAtual">—</span>
-            <button type="button" class="btn-outline-blush btn-sm-blush" id="emailAbrir" aria-expanded="false" aria-controls="emailForm"><i class="bi bi-pencil me-1" aria-hidden="true"></i>Alterar</button>
-          </div>
-          <p class="conta-msg d-none" id="emailMsgFora" role="status"></p>
-          <form class="conta-email-form" id="emailForm" novalidate hidden>
-            <div class="conta-grade">
-              <div class="conta-campo">
-                <label class="form-label" for="emailNovo">Novo e-mail</label>
-                <div class="conta-input-icone">
-                  <i class="bi bi-envelope" aria-hidden="true"></i>
-                  <input type="email" class="form-control" id="emailNovo" autocomplete="email" required>
-                </div>
-              </div>
-              <div class="conta-campo">
-                <label class="form-label" for="emailSenha">Sua senha atual</label>
-                <div class="conta-input-icone conta-senha">
-                  <i class="bi bi-key" aria-hidden="true"></i>
-                  <input type="password" class="form-control" id="emailSenha" autocomplete="current-password" required>
-                  <button type="button" class="conta-senha-olho" aria-label="Mostrar senha" aria-pressed="false"><i class="bi bi-eye" aria-hidden="true"></i></button>
-                </div>
-              </div>
-            </div>
-            <div class="conta-rodape">
-              <p class="conta-msg d-none" id="emailMsg" role="status"></p>
-              <button type="button" class="btn-outline-blush" id="emailCancelar">Cancelar</button>
-              <button type="submit" class="btn-blush" id="emailSalvar">Trocar e-mail</button>
-            </div>
-          </form>
-        </div>
-      </div>
-
-      <div id="painelSeguranca" role="tabpanel" aria-labelledby="abaSeguranca" hidden>
-        <form class="account-card conta-form" id="senhaForm" novalidate>
-          <div class="conta-form-cabeca">
-            <span class="conta-form-icone" aria-hidden="true"><i class="bi bi-key"></i></span>
-            <div>
-              <h2 class="conta-form-titulo">Trocar senha</h2>
-              <p class="conta-form-sub">Ao trocar, saímos da sua conta nos outros aparelhos.</p>
-            </div>
-          </div>
-          <div class="conta-grade">
-            <div class="conta-campo conta-campo-inteiro">
-              <label class="form-label" for="senhaAtual">Senha atual</label>
-              <div class="conta-input-icone conta-senha">
-                <i class="bi bi-lock-fill" aria-hidden="true"></i>
-                <input type="password" class="form-control" id="senhaAtual" autocomplete="current-password" required>
-                <button type="button" class="conta-senha-olho" aria-label="Mostrar senha" aria-pressed="false"><i class="bi bi-eye" aria-hidden="true"></i></button>
-              </div>
-            </div>
-            <div class="conta-campo">
-              <label class="form-label" for="senhaNova">Nova senha</label>
-              <div class="conta-input-icone conta-senha">
-                <i class="bi bi-key" aria-hidden="true"></i>
-                <input type="password" class="form-control" id="senhaNova" autocomplete="new-password" minlength="10" maxlength="72" required aria-describedby="senhaNovaDica">
-                <button type="button" class="conta-senha-olho" aria-label="Mostrar senha" aria-pressed="false"><i class="bi bi-eye" aria-hidden="true"></i></button>
-              </div>
-              <span class="conta-dica" id="senhaNovaDica">Pelo menos 10 caracteres, sem datas, nomes ou sequências como 123456.</span>
-            </div>
-            <div class="conta-campo">
-              <label class="form-label" for="senhaConfirma">Repita a nova senha</label>
-              <div class="conta-input-icone conta-senha">
-                <i class="bi bi-key" aria-hidden="true"></i>
-                <input type="password" class="form-control" id="senhaConfirma" autocomplete="new-password" required>
-                <button type="button" class="conta-senha-olho" aria-label="Mostrar senha" aria-pressed="false"><i class="bi bi-eye" aria-hidden="true"></i></button>
-              </div>
-            </div>
-          </div>
-          <div class="conta-rodape">
-            <p class="conta-msg d-none" id="senhaMsg" role="status"></p>
-            <button type="submit" class="btn-blush" id="senhaSalvar">Trocar senha</button>
-          </div>
-        </form>
-
-        <div class="account-card conta-form">
-          <div class="conta-form-cabeca">
-            <span class="conta-form-icone" aria-hidden="true"><i class="bi bi-shield-check"></i></span>
-            <div>
-              <h2 class="conta-form-titulo">Aparelhos conectados</h2>
-              <p class="conta-form-sub">Entrou num computador emprestado e esqueceu de sair? Encerre o acesso nos outros aparelhos — este continua conectado.</p>
-            </div>
-          </div>
-          <ul class="conta-acessos" id="contaAcessos" aria-live="polite"></ul>
-          <div class="conta-rodape">
-            <p class="conta-msg d-none" id="sairOutrosMsg" role="status"></p>
-            <button type="button" class="btn-outline-blush" id="sairOutrosBtn">Sair dos outros aparelhos</button>
-          </div>
-        </div>
-
-        <div id="accountDanger" class="account-card conta-form conta-perigo">
-          <div class="conta-form-cabeca">
-            <span class="conta-form-icone" aria-hidden="true"><i class="bi bi-trash3"></i></span>
-            <div>
-              <h2 class="conta-form-titulo">Excluir minha conta</h2>
-              <p class="conta-form-sub">Seus dados pessoais (login, endereço e telefone) são apagados. O histórico de compras fica anonimizado, só pelo tempo que a lei exige. Não dá para desfazer.</p>
-            </div>
-          </div>
-          <div class="conta-rodape">
-            <button type="button" class="btn-outline-danger" id="deleteAccountBtn"><i class="bi bi-trash3 me-1"></i>Excluir minha conta</button>
-          </div>
-        </div>
-      </div>
-    </div>
+<div id="painelPedidos" role="tabpanel" aria-labelledby="abaPedidos">
+<div id="ordersLoading" class="carregando" role="status"><span class="spinner-border" aria-hidden="true"></span><p>Buscando seus pedidos...</p></div>
+<div id="ordersAviso" class="d-none">
+<div class="salao rosa">
+  <div class="quadro">
+    <picture><source media="(max-width:639px)" srcset="img/prateleira/palco_rosa.webp"><img class="fundo" src="img/prateleira/salao_rosa.webp" alt=""></picture>
+    <span class="peca" aria-hidden="true" style="--x:10.92%;--y:25.04%;--w:49.31%;--xm:14.25%;--ym:22.51%;--wm:86.60%"><img src="img/prateleira/larga-caneca-rosa.webp" alt=""><svg viewBox="0 0 150 130"><path id="arco2" d="M14.00 63.22A31 6.4452624153505385 0 0 0 76.00 63.22" fill="none"/><text style="font-size:25.7px" data-raio="31"><textPath href="#arco2" startOffset="50%">oi!</textPath></text></svg></span>
   </div>
+  <div class="recado d-none" id="ordersLoggedOut">
+    <h1>Entre para ver seus pedidos</h1>
+    <p>Use o mesmo e-mail da compra.</p>
+    <div class="acoes"><a class="botao" href="conta.html">Entrar ou criar conta</a></div>
+  </div>
+  <div class="recado d-none" id="ordersEmpty">
+    <h1>Você ainda não fez nenhum pedido</h1>
+    <p>Quando fizer, ele aparece aqui, do pagamento até a entrega.</p>
+    <div class="acoes"><a class="botao" href="/">Escolher uma caneca</a></div>
+  </div>
+  <div class="recado d-none" id="ordersError">
+    <h1>Não conseguimos abrir seus pedidos</h1>
+    <p>Pode ser a sua internet. Seus pedidos continuam guardados.</p>
+    <div class="acoes"><button type="button" class="botao" id="ordersRetryBtn">Tentar de novo</button></div>
+  </div>
+</div>
+</div>
+<div id="ordersList" class="d-none"></div>
+</div>
+
+<div id="painelDados" class="papelada perfil" role="tabpanel" aria-labelledby="abaDados" hidden>
+  <div class="retrato"><div class="cena palco "><img class="fundo" src="img/prateleira/palco_azul.webp" alt=""><span class="peca" aria-hidden="true" style="--x:14.72%;--y:15.49%;--w:96.22%;--xm:14.72%;--ym:15.49%;--wm:96.22%"><img src="img/prateleira/larga-caneca-azul.webp" alt=""><svg viewBox="0 0 150 130"><path id="arco3" d="M14.00 63.22A31 6.4452624153505385 0 0 0 76.00 63.22" fill="none"/><text style="font-size:25.7px" data-raio="31" data-vivo="perfil"><textPath href="#arco3" startOffset="50%">você</textPath></text></svg></span></div>
+    <h2 id="perfilCabecalhoNome">Sua conta</h2><p id="perfilCabecalhoEmail"></p><p id="perfilCabecalhoDesde"></p>
+  </div>
+  <div class="folhas">
+    <form class="folha" id="perfilForm" novalidate>
+      <div><h2>Seus dados</h2><p>Usamos para entregar e avisar sobre os seus pedidos.</p></div>
+      <div class="campo"><label for="perfilNome">Nome</label><input id="perfilNome" type="text" autocomplete="name" maxlength="80" required></div>
+      <div class="campo"><label for="perfilTelefone">WhatsApp</label><input id="perfilTelefone" type="tel" autocomplete="tel-national" inputmode="numeric" placeholder="(61) 99999-9999" maxlength="15" aria-describedby="perfilTelefoneDica"><small id="perfilTelefoneDica">Só para avisos do pedido, sem propaganda.</small></div>
+      <div class="campo"><label for="perfilNascimento">Data de nascimento (opcional)</label><input id="perfilNascimento" type="date" autocomplete="bday" aria-describedby="perfilNascimentoDica"><small id="perfilNascimentoDica">No seu aniversário chega um cupom de presente por e-mail.</small></div>
+      <div class="campo"><span class="rotulo">CPF</span><span class="fixo" id="perfilCpf">...</span><small>Para mudar o CPF, <a href="https://wa.me/5561996927401" target="_blank" rel="noopener noreferrer">fale com a loja no WhatsApp</a>.</small></div>
+      <div class="rodape-da-folha"><button type="submit" class="botao" id="perfilSalvar" disabled>Salvar</button><p class="conta-msg d-none" id="perfilMsg" role="status"></p></div>
+    </form>
+    <section class="folha">
+      <div><h2>E-mail</h2><p>É com ele que você entra e recebe os avisos.</p></div>
+      <div class="linha-do-email"><b id="emailAtual">...</b><button type="button" class="botao claro" id="emailAbrir" aria-expanded="false" aria-controls="emailForm">Trocar</button></div>
+      <p class="conta-msg d-none" id="emailMsgFora" role="status"></p>
+      <form id="emailForm" novalidate hidden>
+        <div class="campo"><label for="emailNovo">Novo e-mail</label><input id="emailNovo" type="email" autocomplete="email" required></div>
+        <div class="campo"><label for="emailSenha">Sua senha atual</label><div class="password-field"><input type="password" id="emailSenha" autocomplete="current-password" required><button type="button" class="conta-senha-olho" data-target="emailSenha" aria-label="Mostrar senha" aria-pressed="false"><i class="bi bi-eye" aria-hidden="true"></i></button></div></div>
+        <div class="rodape-da-folha"><button type="submit" class="botao" id="emailSalvar">Trocar e-mail</button><button type="button" class="botao claro" id="emailCancelar">Cancelar</button><p class="conta-msg d-none" id="emailMsg" role="status"></p></div>
+      </form>
+      
+    </section>
+  </div>
+</div>
+
+<div id="painelSeguranca" class="papelada perfil" role="tabpanel" aria-labelledby="abaSeguranca" hidden>
+  <div class="retrato"><div class="cena palco "><img class="fundo" src="img/prateleira/palco_salvia.webp" alt=""><span class="peca" aria-hidden="true" style="--x:14.72%;--y:15.49%;--w:96.22%;--xm:14.72%;--ym:15.49%;--wm:96.22%"><img src="img/prateleira/larga-caneca-verde.webp" alt=""><svg viewBox="0 0 150 130"><path id="arco4" d="M14.00 61.86A31 6.4452624153505385 0 0 0 76.00 61.86" fill="none"/><text style="font-size:18.9px" data-raio="31"><textPath href="#arco4" startOffset="50%">só seu</textPath></text></svg></span></div>
+    <h2>Só você entra aqui</h2><p>Senha, aparelhos e exclusão da conta.</p>
+  </div>
+  <div class="folhas">
+    <form class="folha" id="senhaForm" novalidate>
+      <div><h2>Trocar a senha</h2><p>Ao trocar, saímos da sua conta nos outros aparelhos.</p></div>
+      <div class="campo"><label for="senhaAtual">Senha atual</label><div class="password-field"><input type="password" id="senhaAtual" autocomplete="current-password" required><button type="button" class="conta-senha-olho" data-target="senhaAtual" aria-label="Mostrar senha" aria-pressed="false"><i class="bi bi-eye" aria-hidden="true"></i></button></div></div>
+      <div class="campo"><label for="senhaNova">Nova senha</label><div class="password-field"><input type="password" id="senhaNova" autocomplete="new-password" minlength="10" maxlength="72" required aria-describedby="senhaNovaDica"><button type="button" class="conta-senha-olho" data-target="senhaNova" aria-label="Mostrar senha" aria-pressed="false"><i class="bi bi-eye" aria-hidden="true"></i></button></div><small id="senhaNovaDica">Pelo menos 10 letras ou números. Evite datas, nomes e sequências como 123456.</small></div>
+      <div class="campo"><label for="senhaConfirma">Repita a nova senha</label><div class="password-field"><input type="password" id="senhaConfirma" autocomplete="new-password" required><button type="button" class="conta-senha-olho" data-target="senhaConfirma" aria-label="Mostrar senha" aria-pressed="false"><i class="bi bi-eye" aria-hidden="true"></i></button></div></div>
+      <div class="rodape-da-folha"><button type="submit" class="botao" id="senhaSalvar">Trocar a senha</button><p class="conta-msg d-none" id="senhaMsg" role="status"></p></div>
+    </form>
+    <section class="folha">
+      <div><h2>Onde sua conta está aberta</h2><p>Entrou num computador emprestado e esqueceu de sair? Desconecte por aqui.</p></div>
+      <ul class="conta-acessos" id="contaAcessos" aria-live="polite"></ul>
+      <div class="rodape-da-folha"><button type="button" class="botao claro" id="sairOutrosBtn">Sair dos outros aparelhos</button><p class="conta-msg d-none" id="sairOutrosMsg" role="status"></p></div>
+    </section>
+    <section class="folha" id="accountDanger">
+      <div><h2>Excluir minha conta</h2><p>Apagamos seus dados: login, endereço e telefone. As compras ficam sem o seu nome, só pelo tempo que a lei exige. Não dá para desfazer.</p></div>
+      
+      <div class="rodape-da-folha"><button type="button" class="botao perigo" id="deleteAccountBtn">Excluir minha conta</button></div>
+    </section>
+  </div>
+</div>
 </main>
 
-<div class="modal fade" id="deleteAccountModal" tabindex="-1" aria-hidden="true">
-  <div class="modal-dialog modal-dialog-centered">
-    <div class="modal-content" style="border-radius:var(--radius-md); border:none">
-      <div class="modal-header border-0">
-        <h5 class="modal-title font-display">Excluir sua conta</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
-      </div>
-      <form id="deleteAccountForm" novalidate>
-        <div class="modal-body">
-          <p class="section-sub" style="font-size:.9rem">
-            Isto é permanente. Para confirmar, digite sua senha.
-          </p>
-          <label class="form-label" for="deleteAccountPassword" style="font-size:.8rem;font-weight:700">Senha</label>
-          <input type="password" class="form-control" id="deleteAccountPassword" autocomplete="current-password" required>
-          <div class="field-error mt-2" id="deleteAccountError" role="alert"></div>
-        </div>
-        <div class="modal-footer border-0">
-          <button type="button" class="btn-outline-blush" data-bs-dismiss="modal">Cancelar</button>
-          <button type="submit" class="btn-danger-solid" id="deleteAccountConfirm">Excluir permanentemente</button>
-        </div>
-      </form>
-    </div>
-  </div>
+<footer class="rodape"><p>Arte Canecas, Brasília. Dúvida com o pedido? <a href="https://wa.me/5561996927401" target="_blank" rel="noopener noreferrer">Chame no WhatsApp</a></p></footer>
+
+<div class="modal fade" id="deleteAccountModal" tabindex="-1" aria-labelledby="deleteAccountTitulo" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered"><div class="modal-content"><form class="folha" id="deleteAccountForm" novalidate>
+    <div><h2 id="deleteAccountTitulo">Excluir sua conta?</h2><p>Não dá para desfazer. Para confirmar, digite sua senha.</p></div>
+    <div class="campo"><label for="deleteAccountPassword">Senha</label><input type="password" id="deleteAccountPassword" autocomplete="current-password" required></div>
+    <div class="erro" id="deleteAccountError" role="alert"></div>
+    <div class="rodape-da-folha"><button type="button" class="botao claro" data-bs-dismiss="modal">Cancelar</button><button type="submit" class="botao perigo cheio" id="deleteAccountConfirm">Excluir para sempre</button></div>
+  </form></div></div>
 </div>
 
 <script src="js/error-boundary.js" defer></script>
@@ -275,6 +130,9 @@
 <script src="js/vendor/bootstrap.min.js" defer></script>
 <script src="js/auth.js" defer></script>
 <script src="js/pricing.js" defer></script>
+<script src="js/situacao-do-pedido.js" defer></script>
+<script src="js/peca-do-pedido.js" defer></script>
+<script src="js/telas-da-cliente.js" defer></script>
 <script src="js/pedidos.js" defer></script>
 <script src="js/minha-conta.js" defer></script>
 <script src="js/cookie-consent.js" defer></script>

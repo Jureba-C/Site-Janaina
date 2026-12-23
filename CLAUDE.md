@@ -100,14 +100,16 @@ e que nenhum dado da Adriana voltou.
 | Cor do texto, letras, resolução mínima, conferência obrigatória, combinação sem estoque | `js/regras-produto.js` (ver `server/docs/ESTUDIO-E-PEDIDO.md`); telas em `loja/src/componentes/Conferencia.tsx` |
 | Prazo de produção | painel → Produtos (campo "Prazo de produção") |
 | Cupom de boas-vindas | `WELCOME_COUPON_CODE = "BEMVINDA10"` no `server.js` |
-| Cores e fontes | `loja/src/estilos/loja.css` (loja), `css/style.css` (demais páginas), `CORES` em `lib/email.js` |
+| Cores e fontes | `loja/src/estilos/loja.css` (loja), `css/cliente.css` (conta, pedidos, pagamento e avisos), `css/style.css` (peças comuns: aviso de cookies, telas de erro, botão do Google), `CORES` em `lib/email.js` |
+| Telas da cliente fora da loja (entrar, pedidos, acompanhar, avaliar, Pix, pago, recusado, senha, regras, 404, 429) | HTML de cada página + `css/cliente.css` (tudo dentro de `body.cliente`) + `js/telas-da-cliente.js` (lugar da peça na cena, nome na caneca, continuar pagamento, agradecimento). A frase de cada situação do pedido e as etapas: `js/situacao-do-pedido.js`. Desenho aprovado em `docs/superpowers/specs/2026-12-22-telas-da-cliente/`. A resposta em palavras vem primeiro; a cena só acompanha |
+| Imagem 3D da peça de um pedido (painel e telas da cliente) | `<peca-do-pedido>` em `js/peca-do-pedido.js`; com `solta` ela fica sem parede, para pôr em cima de outra cena. A imagem vem de `/api/orders/:ref/itens/:n/cena.html` (só a dona), `/api/avaliar/...` (com o código do link) ou da rota do painel, todas por `mandarCenaDoItem` no `server.js` |
 | Textos da home | `loja/src/paginas/Inicio.tsx` |
 | Peça 3D em qualquer lugar (banner, cartão, produto, carrinho, busca) | `loja/src/componentes/Peca3d.tsx`: `Peca`, `PecaDoProduto`, `CenaPequena`, `CENAS` (medidas de cada parede), `FACES` (onde a arte encosta nas peças planas; nas redondas a conta sai de `modelo/formas.ts`); qual imagem usar em cada produto e cor: `js/pecas-3d.js` |
 | Abas da vitrine da home (Mais pedidas mistura os tipos) | `ABAS_POR_TIPO` e `vitrines()` em `lib/loja-dados.js` |
 | Bolinhas de cor no cartão | `coresDoProduto()` em `lib/loja-dados.js` (grupo de variação `cor` com `hex`) |
 | Nome da cliente em toda a loja (cartões, banner, prateleira, produto) | `loja/src/estado/nome.ts` (fica só no aparelho) e `CampoNome.tsx`; limite em `LIMITE_DO_NOME` (`js/regras-produto.js`) |
 | Presente guiado: o que aparece em cada ocasião | `lib/presentes.js` (ocasião → peças e produtos); visual em `PresenteGuiado.tsx`, lugar do nome em `LUGARES`, animação em `estado/prateleira.ts` |
-| Imagens 3D das peças e das paredes | `scripts/prateleira/cena.html` (parede, luz e acabamento; as peças vêm de `loja/src/modelo/pecas.ts`) e `node scripts/prateleira/gerar.js [larga-chopp ...]`, que grava em `img/prateleira/`: `larga-*` e `mini-*` (peça grande e pequena), `verso-*` (alça do outro lado), `estreita-*` (presente guiado até 899 px) e as paredes (`bannerD_*`, `bannerM_*`, `palco_*`, `cartao_*`, `presente_*`, `trio_*`, `pedidoD_*`, `pedidoM_*`) |
+| Imagens 3D das peças e das paredes | `scripts/prateleira/cena.html` (parede, luz e acabamento; as peças vêm de `loja/src/modelo/pecas.ts`) e `node scripts/prateleira/gerar.js [larga-chopp ...]`, que grava em `img/prateleira/`: `larga-*` e `mini-*` (peça grande e pequena), `verso-*` (alça do outro lado), `estreita-*` (presente guiado até 899 px) e as paredes (`bannerD_*`, `bannerM_*`, `palco_*`, `cartao_*`, `presente_*`, `trio_*`, `pedidoD_*`, `pedidoM_*`, `salao_*` e `mostra_*`, estas duas das telas da cliente) |
 | Flores das cenas (uma para cada tema) | `scripts/prateleira/cena.html`: `CANTEIRO` diz qual flor vai em cada parede (rosa: primavera no banner e ipê amarelo nos produtos; creme: laranjeira; sálvia: cerejeira; azul: ipês amarelo e rosa; caramelo: rosas; presente guiado: rosas e ipê) e `criar` tem o modelo, as cores e as folhas de cada planta. O material delas (`viva`) fica com `envMapIntensity: 0`: o reflexo do estúdio, feito para a louça, estoura a luz das pétalas. Mudou: gerar de novo as paredes, os banners e as `estreita-*` |
 | Objetos 3D do painel, em Ajustes da loja e na tela "Mais" do celular (caminhão, sino, estrela, cupom…) | modelos em `scripts/prateleira/objetos-do-painel.js` (usa os materiais de `modelo/pecas.ts` e a luz de `cena.html`); mudou um: `node scripts/prateleira/gerar.js painel-prazo`, que grava em `img/painel/`. Nome, parede e situação de cada um: `SALAS` e `SITUACOES` em `js/admin-ajustes.js`; na tela "Mais", `admin.html` e `RESUMOS` em `js/admin.js` |
 | Botão "Voltar", ramo com flor que mostra quanto da página já desceu e botão de subir ao topo | `loja/src/componentes/Rolagem.tsx` (`.voltar`, `.galho` e `.subir` em `loja.css`); no celular o ramo fica só na margem, sem encostar na foto |
@@ -152,7 +154,7 @@ Tudo fica em `server/` (é a pasta que a hospedagem usa como raiz). O
 - **Painel** (`admin.html`): visual novo dentro de `.novo` (`css/admin-painel.css`;
   exemplo aprovado em `docs/superpowers/specs/2026-12-22-producao/exemplo.html`).
   Janelas, avisos, chamadas ao servidor e a imagem 3D da peça ficam em
-  `js/admin-janela.js` (`window.ArteJanela`, `<peca-do-pedido>`). Abre na
+  `js/admin-janela.js` (`window.ArteJanela`). Abre na
   **Produção** (`js/admin-producao.js`, `css/admin-producao.css`, etapas e prazo
   em `lib/etapas-pedido.js`, ver `server/docs/PAINEL-PRODUCAO.md`), único lugar
   que compra etiqueta. **Pedidos e Clientes** ficam em `js/admin-pedidos.js`

@@ -7,6 +7,8 @@ conta, as páginas de pagamento, os e-mails, o painel e o servidor.
 
 Partes 2 e 3: feitas na cópia local em 22/12/2026. Resultado em `server/docs/SECURITY-AUDIT.md`. Faltam a compra com as chaves de teste do Mercado Pago, que depende das chaves, e o limite de tentativas atrás da hospedagem.
 
+Parte 4: visual aprovado aplicado em 22/12/2026 nas telas de conta, pedidos, acompanhar, avaliar, pagamento, senha, regras, 404, 429 e manutenção. O arquivo `css/style.css` caiu de 57 KB para 16 KB porque o estilo antigo saiu. Não testado: a verificação antirrobô e o botão do Google de verdade, que dependem das chaves.
+
 ## O que já encontrei
 
 Medi o site no ar uma vez, num celular simulado de 390 px, com internet de

@@ -1,141 +1,86 @@
 (function(){
   "use strict";
 
-  function escapeHTML(str){
-    return String(str).replace(/[&<>"']/g, ch => ({
-      "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
-    }[ch]));
-  }
-
+  const { escapar, pecaSolta, enderecoDaPeca, primeiroNome } = window.ArteCliente;
+  const { situacaoDoPedido, nomesDasPecas } = window.ArteSituacao;
   const formatMoney = window.PLCPricing.formatMoney;
-  function formatDate(ts){
-    return new Date(ts).toLocaleDateString("pt-BR", { day:"2-digit", month:"short", year:"numeric" });
-  }
-
-  const PAYMENT_METHOD_LABELS = { pix: "Pix", card: "Cartão ou boleto" };
-
-  const STATUS_LABELS = {
-    "pendente":    { label:"Pagamento pendente", cls:"order-status-pending" },
-    "em análise":  { label:"Pagamento em análise", cls:"order-status-pending" },
-    "pago":        { label:"Pago", cls:"order-status-paid" },
-    "recusado":    { label:"Pagamento recusado", cls:"order-status-failed" },
-    "cancelado":   { label:"Cancelado", cls:"order-status-failed" },
-    "reembolsado": { label:"Reembolsado", cls:"order-status-failed" },
-    "estornado":   { label:"Estornado", cls:"order-status-failed" },
-  };
 
   const stateLoading = document.getElementById("ordersLoading");
   const stateEmpty = document.getElementById("ordersEmpty");
   const stateError = document.getElementById("ordersError");
   const stateLoggedOut = document.getElementById("ordersLoggedOut");
+  const avisoEl = document.getElementById("ordersAviso");
   const listEl = document.getElementById("ordersList");
   const retryBtn = document.getElementById("ordersRetryBtn");
+  let nome = "";
 
   function showOnly(target){
-    [stateLoading, stateEmpty, stateError, stateLoggedOut, listEl].forEach(node => {
-      if(node) node.classList.toggle("d-none", node !== target);
-    });
+    [stateLoading, stateEmpty, stateError, stateLoggedOut, listEl].forEach(node => node.classList.toggle("d-none", node !== target));
+    avisoEl.classList.toggle("d-none", !avisoEl.contains(target));
   }
 
-  function blocoDeAvaliacao(order){
-    if(!order.avaliarUrl) return "";
-    const url = escapeHTML(order.avaliarUrl);
-    const resumo = order.avaliacao || { produtos: 0, feitas: 0, pendentes: 0, completa: false };
+  const paginaDo = pedido => `acompanhar-pedido.html?pedido=${encodeURIComponent(pedido.reference)}`;
+  const FIOS = '<i class="fio a"></i><i class="fio b"></i><i class="papel"></i><i class="linha"></i><i class="ilhos a"></i><i class="ilhos b"></i>';
 
-    if(order.fulfillmentStatus === "postado"){
-      return `
-        <a href="${url}" class="pedido-avaliar is-chegou">
-          <span class="pedido-avaliar-icone" aria-hidden="true"><i class="bi bi-gift"></i></span>
-          <span class="pedido-avaliar-texto">
-            <strong>Seu pedido já chegou?</strong>
-            <span>Confirme o recebimento e conte o que achou das peças.</span>
-          </span>
-          <span class="pedido-avaliar-acao">Recebi <i class="bi bi-chevron-right" aria-hidden="true"></i></span>
-        </a>`;
-    }
+  function cenaDoPedido(pedido){
+    const i = Math.max(0, pedido.items.findIndex(item => item.temCena));
+    return `<peca-do-pedido aria-hidden="true" data-endereco="${escapar(enderecoDaPeca(pedido.reference, i))}"></peca-do-pedido>`;
+  }
 
-    if(!resumo.completa){
-      const faltam = resumo.produtos - resumo.feitas;
-      const detalhe = resumo.feitas > 0
-        ? `Falta${faltam === 1 ? "" : "m"} ${faltam} ${faltam === 1 ? "peça" : "peças"} para avaliar.`
-        : "Leva um minutinho e ajuda outras clientes a escolher.";
-      return `
-        <a href="${url}" class="pedido-avaliar is-avaliar">
-          <span class="pedido-avaliar-texto">
-            <span class="pedido-avaliar-estrelas" aria-hidden="true">${'<i class="bi bi-star-fill"></i>'.repeat(5)}</span>
-            <strong>Como ficou o seu presente?</strong>
-            <span>${detalhe}</span>
-          </span>
-          <span class="pedido-avaliar-acao">Avaliar <i class="bi bi-chevron-right" aria-hidden="true"></i></span>
-        </a>`;
-    }
-
+  function resumoDoPedido(pedido){
+    const { curto, texto, data, chave } = situacaoDoPedido(pedido);
+    const quando = data ? `${texto} ${data}.` : texto;
     return `
-      <div class="pedido-avaliar is-feita">
-        <span class="pedido-avaliar-icone" aria-hidden="true"><i class="bi bi-check2-circle"></i></span>
-        <span class="pedido-avaliar-texto">
-          <strong>Você avaliou este pedido</strong>
-          <span>${resumo.pendentes > 0 ? "A loja ainda vai ler antes de publicar." : "Obrigada por contar pra gente!"}</span>
-        </span>
-        ${resumo.pendentes > 0 ? `<a href="${url}" class="pedido-avaliar-link">Ajustar</a>` : ""}
+      <h2>${escapar(curto)}</h2>
+      <p>${escapar(nomesDasPecas(pedido.items))}. ${escapar(quando)}</p>
+      ${chave === "pagar" ? `
+      <button type="button" class="botao pagar-pedido" data-reference="${escapar(pedido.reference)}">Pagar ${formatMoney(pedido.total)}</button>
+      <p class="erro" role="alert" hidden></p>
+      <a class="link" href="${paginaDo(pedido)}">Ver o pedido</a>` : `<a class="botao claro" href="${paginaDo(pedido)}">Acompanhar</a>`}`;
+  }
+
+  const LUGARES = { 1: [0.5], 2: [0.355, 0.645], 3: [0.205, 0.5, 0.795] };
+
+  function prateleira(pedidos, titulo){
+    const lugares = LUGARES[pedidos.length];
+    const pecas = pedidos.flatMap((pedido, i) => {
+      const total = Math.min(2, pedido.items.length);
+      return pedido.items.slice(0, 2).map((_, k) => pecaSolta(enderecoDaPeca(pedido.reference, k), {
+        cena: "mostra", em: [lugares[i] + (total === 2 ? (k ? 0.065 : -0.065) : 0), 0.72],
+      }));
+    }).join("");
+    return `
+      <div class="mostra">
+        <img class="fundo" src="img/prateleira/mostra_salvia.webp" alt="">${titulo}${pecas}
+        <div class="fileira ${["", "so-um", "so-dois", ""][pedidos.length]}">${pedidos.map(p => `<article class="placa pendurada pedido${situacaoDoPedido(p).chave === "pagar" ? " acao" : ""}">${FIOS}<div>${resumoDoPedido(p)}</div></article>`).join("")}</div>
       </div>`;
+  }
+
+  function pedidoAntigo(pedido){
+    const { curto, texto, data, chave } = situacaoDoPedido(pedido);
+    const avaliar = chave === "entregue" && pedido.avaliarUrl && !pedido.avaliacao?.completa;
+    const quando = data ? `${texto} ${data}` : chave === "entregue" ? curto : `${curto}. ${texto}`;
+    return `
+      <li>${cenaDoPedido(pedido)}
+        <div><b>${escapar(nomesDasPecas(pedido.items))}</b><span>${escapar(quando)}</span></div>
+        <div class="botoes"><a class="link" href="${paginaDo(pedido)}">Ver o pedido</a>${avaliar ? `<a class="botao claro" href="${escapar(pedido.avaliarUrl)}">Avaliar</a>` : ""}</div>
+      </li>`;
   }
 
   function renderOrders(orders){
     if(!orders.length){ showOnly(stateEmpty); return; }
-    listEl.innerHTML = orders.map(order => {
-      const status = STATUS_LABELS[order.status] || { label: escapeHTML(order.status), cls:"order-status-pending" };
-      const itemsHtml = order.items.map(item => `
-        <li class="d-flex justify-content-between gap-3">
-          <span>${item.qty}x ${escapeHTML(item.name)}</span>
-          <span>${item.unitPrice != null ? formatMoney(item.unitPrice * item.qty) : "—"}</span>
-        </li>
-      `).join("");
-      const shippingLabel = order.shipping?.name ? ` — ${escapeHTML(order.shipping.name)}` : "";
-      return `
-        <div class="order-card">
-          <div class="d-flex align-items-start flex-wrap gap-2 mb-2">
-            <div>
-              <div class="fw-semibold">Pedido #${escapeHTML(order.reference.slice(0, 8))}</div>
-              <div class="small" style="color:var(--ink-soft)">${formatDate(order.createdAt)}</div>
-            </div>
-            <div class="d-flex flex-column align-items-end gap-1 ms-auto">
-              <span class="order-status ${status.cls}">${status.label}</span>
-              ${order.status === "pendente" ? `
-              <button type="button" class="btn btn-outline-blush btn-sm resume-payment-btn" data-reference="${escapeHTML(order.reference)}">
-                Continuar pagamento
-              </button>` : ""}
-              ${order.status === "pago" ? `
-              <a href="acompanhar-pedido.html?pedido=${encodeURIComponent(order.reference)}" class="btn btn-outline-blush btn-sm">
-                Acompanhar pedido
-              </a>` : ""}
-            </div>
-          </div>
-          ${order.status === "pendente" ? `<div class="small text-danger mb-2 resume-payment-error d-none"></div>` : ""}
-          ${blocoDeAvaliacao(order)}
-          <ul class="list-unstyled small mb-2">${itemsHtml}</ul>
-          <div class="d-flex justify-content-between small">
-            <span>Subtotal</span><span>${formatMoney(order.subtotal)}</span>
-          </div>
-          ${order.discount > 0 ? `
-          <div class="d-flex justify-content-between small" style="color:var(--blush-700)">
-            <span>Desconto${order.couponCode ? " (" + escapeHTML(order.couponCode) + ")" : ""}</span>
-            <span>-${formatMoney(order.discount)}</span>
-          </div>` : ""}
-          ${order.pixDiscount > 0 ? `
-          <div class="d-flex justify-content-between small" style="color:var(--blush-700)">
-            <span>Desconto Pix</span><span>-${formatMoney(order.pixDiscount)}</span>
-          </div>` : ""}
-          <div class="d-flex justify-content-between small">
-            <span>Frete${shippingLabel}</span><span>${formatMoney(order.shippingPrice)}</span>
-          </div>
-          <div class="d-flex justify-content-between fw-semibold pt-2 mt-1 border-top" style="border-color:var(--blush-100)!important">
-            <span>Total <span class="fw-normal small" style="color:var(--ink-soft)">· ${escapeHTML(PAYMENT_METHOD_LABELS[order.paymentMethod] || "Cartão ou boleto")}</span></span>
-            <span style="color:var(--blush-700)">${formatMoney(order.total)}</span>
-          </div>
-        </div>
-      `;
-    }).join("");
+    const abertos = orders.filter(p => situacaoDoPedido(p).aberto);
+    const antigos = orders.filter(p => !abertos.includes(p));
+    const titulo = `<h1>Seus pedidos${nome ? `, ${escapar(nome)}` : ""}</h1>`;
+    const grupos = [];
+    for(let i = 0; i < abertos.length; i += 3) grupos.push(abertos.slice(i, i + 3));
+    const todosEntregues = antigos.every(p => situacaoDoPedido(p).chave === "entregue");
+    listEl.innerHTML = `
+      ${abertos.length ? `<div class="estante">
+        ${grupos.map((g, i) => prateleira(g, i ? "" : titulo)).join("")}
+        <div class="gavetas">${titulo}${abertos.map(p => `<article class="gaveta pedido${situacaoDoPedido(p).chave === "pagar" ? " acao" : ""}">${cenaDoPedido(p)}<div>${resumoDoPedido(p)}</div></article>`).join("")}</div>
+      </div>` : ""}
+      ${antigos.length ? `<div class="papelada uma${abertos.length ? "" : " so-lista"}"><section>${abertos.length ? "" : titulo}<h2>${todosEntregues ? "Entregues" : "Pedidos anteriores"}</h2><ul class="pecas">${antigos.map(pedidoAntigo).join("")}</ul></section></div>` : ""}`;
     showOnly(listEl);
   }
 
@@ -156,41 +101,8 @@
   retryBtn?.addEventListener("click", async () => {
     showOnly(stateLoading);
     const user = await PLCAuth.checkSession();
+    nome = primeiroNome(user);
     if(user) loadOrders(); else showOnly(stateLoggedOut);
-  });
-
-  listEl?.addEventListener("click", async (e) => {
-    const btn = e.target.closest(".resume-payment-btn");
-    if(!btn) return;
-    const card = btn.closest(".order-card");
-    const errorEl = card?.querySelector(".resume-payment-error");
-    if(errorEl){ errorEl.classList.add("d-none"); errorEl.textContent = ""; }
-    btn.disabled = true;
-    const original = btn.textContent;
-    btn.textContent = "Preparando...";
-    try{
-      const res = await fetch(`/api/orders/${encodeURIComponent(btn.dataset.reference)}/resume-payment`, {
-        method: "POST",
-      });
-      const data = await res.json().catch(() => ({}));
-      if(!res.ok) throw new Error(data.error || "Não foi possível continuar o pagamento agora.");
-
-      if(data.qrCode){
-        sessionStorage.setItem("plc_pix_pendente", JSON.stringify(data));
-        window.location.href = "pagamento-pix.html";
-        return;
-      }
-      if(!data.init_point) throw new Error("O servidor não devolveu o link de pagamento. Tente novamente.");
-      window.location.href = data.init_point;
-    }catch(err){
-      console.error("Erro ao continuar pagamento:", err);
-      if(errorEl){
-        errorEl.textContent = err.message || "Não foi possível continuar o pagamento agora. Tente novamente.";
-        errorEl.classList.remove("d-none");
-      }
-      btn.disabled = false;
-      btn.textContent = original;
-    }
   });
 
   window.addEventListener("pageshow", (e) => {
@@ -241,6 +153,7 @@
 
   PLCAuth.aoSaberDaSessao(({ user, falhou }) => {
     if(user){
+      nome = primeiroNome(user);
       loadOrders();
       accountDanger?.classList.remove("d-none");
       return;

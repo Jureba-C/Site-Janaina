@@ -162,17 +162,18 @@
   const authShell = document.getElementById("authForms");
   const modeButtons = document.querySelectorAll("[data-auth-mode]");
 
-  const MODE_ORDER = { login: 0, forgot: 0, twofactor: 0, register: 1 };
+  const registerName = document.getElementById("registerName");
+
+  function escreverNaCaneca(){
+    const { escreverNaPeca, primeiroNome } = window.ArteCliente;
+    escreverNaPeca("nome", authShell.dataset.mode === "register" ? primeiroNome({ name: registerName.value }).slice(0, 14) || "seu nome" : "de novo");
+  }
+  registerName?.addEventListener("input", escreverNaCaneca);
 
   function setAuthMode(mode, moveFocus){
     if(!authShell || authShell.dataset.mode === mode) return;
-    authShell.dataset.dir = MODE_ORDER[mode] >= MODE_ORDER[authShell.dataset.mode] ? "forward" : "back";
-
-    authShell.classList.remove("auth-deco-pulse");
-    void authShell.offsetWidth;
-    authShell.classList.add("auth-deco-pulse");
-
     authShell.dataset.mode = mode;
+    escreverNaCaneca();
 
     const tabMode = mode === "forgot" ? "login" : mode;
     modeButtons.forEach((btn) => {
@@ -184,7 +185,7 @@
     if(!moveFocus) return;
 
     const firstFieldId = { login: "loginEmail", register: "registerName", forgot: "forgotEmail", twofactor: "twoFactorCode" }[mode];
-    setTimeout(() => document.getElementById(firstFieldId)?.focus(), 650);
+    document.getElementById(firstFieldId)?.focus();
   }
 
   modeButtons.forEach((btn) => {
@@ -295,7 +296,7 @@
     twoFactorHint.classList.toggle("d-none", method === "email");
     twoFactorEmailHint.classList.toggle("d-none", method !== "email");
     twoFactorCode.value = "";
-    setTimeout(() => twoFactorCode.focus(), 50);
+    twoFactorCode.focus();
   }
 
   function handleExpiredChallenge(message){
@@ -483,11 +484,13 @@
     if(user && authForms && alreadyBox){
       authForms.classList.add("d-none");
       alreadyBox.classList.remove("d-none");
-      document.getElementById("alreadyName").textContent = user.name;
+      const nome = window.ArteCliente.primeiroNome(user);
+      document.getElementById("alreadyName").textContent = nome;
+      window.ArteCliente.escreverNaPeca("nome", nome.slice(0, 14));
       const primaryLink = document.getElementById("alreadyPrimaryLink");
       if(primaryLink && user.isAdmin){
         primaryLink.href = "admin.html";
-        primaryLink.textContent = "Ir para o painel administrativo";
+        primaryLink.textContent = "Abrir o painel da loja";
       }
     }
   });
