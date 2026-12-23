@@ -94,8 +94,8 @@ function emailShell({ titulo, preheader, eyebrow, tituloCartao, corpoHtml }) {
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;">
 
           <tr>
-            <td align="center" class="e-faixa" style="background:${CORES.faixa}; border-radius:24px 24px 0 0; padding:28px 24px 22px;">
-              <img src="cid:${LOGO_CID}" alt="Arte Canecas" width="192" style="display:block; border:0;">
+            <td align="center" style="background:${CORES.faixa}; border-radius:24px 24px 0 0; line-height:0;">
+              <img src="cid:${LOGO_CID}" alt="Arte Canecas" width="480" style="display:block; width:100%; height:auto; border:0; border-radius:24px 24px 0 0; font-family:${FONT_TITULO}; font-size:24px; font-weight:bold; line-height:96px; color:${CORES.destaque}; text-align:center;">
             </td>
           </tr>
 
