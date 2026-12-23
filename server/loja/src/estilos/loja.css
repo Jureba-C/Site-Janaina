@@ -1361,22 +1361,23 @@ svg.galeria-previa { overflow: visible; }
   .banner-trilho, .cena-cartao, .pedido-placa { transition: none; }
   .peca-troca { animation: none; }
 }
-.como { text-align: center; }
-.como-cena { aspect-ratio: 14 / 6.9; margin-top: 26px; border-radius: 28px; container-type: inline-size; }
+.como { --largura-da-cena: min(100%, max(790px, (100svh - 450px) * 3.04)); text-align: center; }
+.como-cena { width: var(--largura-da-cena); aspect-ratio: 14 / 4.6; margin: 22px auto 0; border-radius: 28px; container-type: inline-size; }
 .como-numero { display: grid; place-items: center; border-radius: 50%; color: var(--terracota-forte); font: 800 19px/1 var(--fonte-titulo); }
-.como-cena .como-numero { position: absolute; left: 16.4%; bottom: 6.2%; translate: -50% 50%; width: 36px; height: 36px; background: var(--branco); box-shadow: 0 5px 12px -3px rgba(70, 25, 8, .6), inset 0 0 0 2px #F0D9C6; }
+.como-cena .como-numero { position: absolute; left: 16.4%; bottom: 9.3%; translate: -50% 50%; width: 36px; height: 36px; background: var(--branco); box-shadow: 0 5px 12px -3px rgba(70, 25, 8, .6), inset 0 0 0 2px #F0D9C6; }
 .como-cena .como-numero + .como-numero { left: 50%; }
 .como-cena .como-numero + .como-numero + .como-numero { left: 81.4%; }
 .como-foto { position: absolute; left: 22.6%; top: 18.7%; width: 24.8%; aspect-ratio: 1.09; border-radius: 6%; overflow: hidden; }
 .como-foto > span { position: absolute; left: 1%; top: -5%; width: 129%; aspect-ratio: 150 / 130; }
 .como-foto img, .como-foto svg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; max-width: none; }
-.como-resposta { position: absolute; left: 26.7%; top: 54.5%; width: 25.7%; translate: 0 -42%; color: #fff; font-size: 1.13cqw; font-weight: 600; line-height: 1; white-space: nowrap; }
-.como-passos { list-style: none; margin: 26px 0 32px; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 34px; }
+.como-resposta { position: absolute; left: 26.7%; top: 54.5%; width: 25.7%; translate: 0 -42%; color: #fff; font-size: .96cqw; font-weight: 600; line-height: 1; white-space: nowrap; }
+.como-passos { list-style: none; width: var(--largura-da-cena); margin: 22px auto 28px; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
 .como-passos .como-numero { display: none; }
 .como h2 { text-wrap: balance; }
 .como-passos h3 { font-family: var(--fonte-titulo); font-weight: 700; font-size: 28px; line-height: 1.1; text-wrap: balance; }
 .como-passos p { max-width: 31ch; margin: 7px auto 0; text-wrap: pretty; }
 @media (max-width: 759px) {
+  .como { --largura-da-cena: 100%; }
   .como-cena { aspect-ratio: 6.4 / 3.8; margin-top: 18px; border-radius: 22px; }
   .como-cena .como-numero { left: 14.5%; bottom: 6%; width: 24px; height: 24px; font-size: 13px; }
   .como-cena .como-numero + .como-numero + .como-numero { left: 82%; }

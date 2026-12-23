@@ -78,18 +78,15 @@ function TresPassos({ loja, comecar }: { loja: Loja; comecar: string }) {
     <section className="secao envolve como" id="como-personalizar" aria-labelledby="como-titulo">
       <h2 id="como-titulo">Do seu jeito, em três passos</h2>
       <div className="cena como-cena" aria-hidden="true">
-        <picture>
-          <source media="(max-width: 759px)" srcSet="/img/prateleira/trio_rosa.webp" />
-          <img className="cena-fundo" src="/img/prateleira/salao_rosa.webp" alt="" loading="lazy" decoding="async" />
-        </picture>
-        <Peca peca="caneca-rosa" cena="salao" em={[0.189, 1.42]} noCelular={{ cena: "trio", em: [0.18, 0.84] }} modo="larga" tamanhos="(max-width: 759px) 52vw, 500px"><NomeNaPeca peca="caneca-rosa" nome={nome} /></Peca>
-        <LugarNaCena peca="conferencia" cena="salao" em={[0.5, 1.5]} noCelular={{ cena: "trio", em: [0.5, 0.95] }}>
+        <ParedeAteOFim larga="salao_rosa" estreita="trio_rosa" corte={759} />
+        <Peca peca="caneca-rosa" cena="passos" em={[0.189, 1.2]} noCelular={{ cena: "trio", em: [0.18, 0.84] }} modo="larga" tamanhos="(max-width: 759px) 52vw, 500px"><NomeNaPeca peca="caneca-rosa" nome={nome} /></Peca>
+        <LugarNaCena peca="conferencia" cena="passos" em={[0.5, 1.28]} noCelular={{ cena: "trio", em: [0.5, 0.95] }}>
           <img src="/img/painel/conferencia.webp" alt="" width={560} height={485} loading="lazy" decoding="async" />
           <span className="como-foto"><span><img src="/img/prateleira/mini-caneca-rosa.webp" alt="" width={560} height={485} loading="lazy" decoding="async" /><NomeNaPeca peca="caneca-rosa" nome={nome} /></span></span>
           <b className="como-resposta">Amei<span>, pode fazer</span>!</b>
         </LugarNaCena>
-        <LugarNaCena peca="entrega" cena="salao" em={[0.782, 1.3]} noCelular={{ cena: "trio", em: [0.797, 0.72] }}><img src="/img/painel/prazo.webp" alt="" width={560} height={485} loading="lazy" decoding="async" /></LugarNaCena>
-        <Peca peca="presente" cena="salao" em={[0.914, 0.8]} noCelular={{ cena: "trio", em: [0.925, 0.42] }} />
+        <LugarNaCena peca="entrega" cena="passos" em={[0.782, 1.12]} noCelular={{ cena: "trio", em: [0.797, 0.72] }}><img src="/img/painel/prazo.webp" alt="" width={560} height={485} loading="lazy" decoding="async" /></LugarNaCena>
+        <Peca peca="presente" cena="passos" em={[0.9, 0.7]} noCelular={{ cena: "trio", em: [0.925, 0.42] }} />
         {passos.map((p, i) => <i key={p.titulo} className="como-numero">{i + 1}</i>)}
       </div>
       <ol className="como-passos">

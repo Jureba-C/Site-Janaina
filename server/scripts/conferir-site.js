@@ -180,6 +180,14 @@ async function conferirPagina(contexto, tela, [nome, rota, esperado], problemas)
   }));
   if(medidas.largura > medidas.janela + 1) anotar(`rolagem para o lado (${medidas.largura}px numa tela de ${medidas.janela}px)`);
   if(medidas.janela >= 1200 && CABEM_NA_TELA.includes(nome) && medidas.sobra > 4) anotar(`precisa rolar ${medidas.sobra}px para ver tudo no computador`);
+  if(nome === "inicio" && medidas.janela >= 1200){
+    const falta = await pagina.evaluate(() => {
+      const passos = document.querySelector("#como-personalizar");
+      passos.scrollIntoView({ behavior: "instant" });
+      return Math.round(Math.max(...[...passos.querySelectorAll("p")].map(p => p.getBoundingClientRect().bottom)) - window.innerHeight);
+    });
+    if(falta > 0) anotar(`os três passos passam ${falta}px da tela`);
+  }
   for(const src of medidas.imagens) anotar(`imagem quebrada ${src}`);
   for(const texto of await elementosCobertos(pagina)) anotar(texto);
   if((tela.viewport?.width ?? 1440) < 700 && LOJA_SEM_ROLAGEM_LATERAL.includes(nome)){
