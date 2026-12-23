@@ -294,6 +294,22 @@ const LISTA = [
   acessorio("Cesta de presente", 35, "nenhum", { codigo: "ACE-CES", medida: "12×24×16 cm", peso: 0.3, caixa: { largura: 24, altura: 16, comprimento: 12 } }),
 ];
 
+const DESCRICOES = {
+  "Caneca com tampa e base de silicone": "Caneca branca de 365 ml, com tampa e base de silicone.",
+  "Caneca de polímero": "Caneca de plástico resistente, branca ou colorida.",
+  "Caneca mágica tradicional fosca": "Caneca de 325 ml com acabamento fosco. A arte aparece com o calor da bebida.",
+  "Caneca tigela": "Ideal para comer sopas, sereais, saladas e aquela sua sobremesa favorita. Tem 480 ml.",
+  "Xícara Ipês Brasília": "Xícara de 150 ml da coleção Ipês Brasília.",
+  "Torre de xícaras Ipês": "A preferida dos padrinhos, um presente inesquecível. As xícaras de 150 ml vão empilhadas no suporte de metal.",
+  "Xícara off white empilhável": "Xícara off white de 200 ml, ideal para empilhar.",
+  "Xícara Petit fosca com pires": "Modelo elegante, em cores suaves. Xícara de 90 ml, com pires.",
+  "Garrafa infantil de alumínio com bico automático": "Ideal para escolas, atividades ao ar livre, esportes e brindes personalizados. Garrafa de alumínio de 500 ml, com bico automático.",
+  "Garrafa térmica 900 ml com porta-celular": "Com tampa emborrachada, conserva a bebida em até 48h. Tem 900 ml e porta-celular.",
+  "Garrafa de vidro com difusor para chá": "Garrafa de 300 ml em vidro com parede dupla e difusor para chá.",
+  "Copo térmico com encaixe para carro": "Copo térmico de 750 ml, com tampa e encaixe para carro.",
+  "Ipê Brasília artesanal": "A beleza dos ipês em uma peça que floresce o ano inteiro. Feito artesanalmente de fio náutico, arame metálico e base de madeira envernizada.",
+};
+
 const MOLDE_DA_CATEGORIA = {
   "canecas": "caneca",
   "xicaras-e-kits": "xicara",
@@ -432,7 +448,7 @@ function effectiveProduct(id, overridesMap){
   if(!base) return null;
   const override = overridesMap.get(id);
   if(!override){
-    return comCategoriaPrincipal({ ...base, photoUrl: base.photos[0] || null, description: null, hidden: false });
+    return comCategoriaPrincipal({ ...base, photoUrl: base.photos[0] || null, description: DESCRICOES[base.name] || null, hidden: false });
   }
   const photos = override.photos != null || override.photo_url ? photosFromRow(override) : base.photos;
   const salva = configDaLinha(override);
@@ -443,7 +459,7 @@ function effectiveProduct(id, overridesMap){
     price: override.price != null ? override.price : base.price,
     photos, photoUrl: photos[0] || null,
     badges: override.badges ? JSON.parse(override.badges) : base.badges,
-    description: override.description || null,
+    description: override.description || DESCRICOES[base.name] || null,
     hidden: Boolean(override.hidden),
     soldOut: override.sold_out != null ? Boolean(override.sold_out) : base.soldOut,
     config: salva ? regras.normalizarConfig(salva) : base.config,
@@ -452,6 +468,7 @@ function effectiveProduct(id, overridesMap){
 
 module.exports = {
   CORES_ALCA,
+  DESCRICOES,
   MOLDE_DA_CATEGORIA,
   configPadrao,
   buildPackage,

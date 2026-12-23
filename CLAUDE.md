@@ -98,6 +98,8 @@ e que nenhum dado da Adriana voltou.
 | Pix com desconto e parcelas | `js/pricing.js` → `PAYMENT_RULES` |
 | Regra Pix × cupom, guias de impressão por categoria | painel → Produtos (`regraDeDesconto`, `categoriasComGabarito` em `lib/db.js`) |
 | Cor do texto, letras, resolução mínima, conferência obrigatória, combinação sem estoque | `js/regras-produto.js` (ver `server/docs/ESTUDIO-E-PEDIDO.md`); telas em `loja/src/componentes/Conferencia.tsx` |
+| Sinais que as letras não imprimem (emoji) e texto dentro da margem de segurança | `sinaisQueNaoImprimem` em `js/regras-produto.js`; `larguraDoTexto` em `Arte` (`Previa.tsx`), a mesma conta da prévia, do 3D e do arquivo de produção; `test/texto-na-peca.test.js` |
+| Descrição de fábrica do produto (frases do catálogo dela) | `DESCRICOES` em `lib/catalogo.js`; o que ela escrever no painel vence |
 | Prazo de produção | painel → Produtos (campo "Prazo de produção") |
 | Cupom de boas-vindas | `WELCOME_COUPON_CODE = "BEMVINDA10"` no `server.js` |
 | Cores e fontes | `loja/src/estilos/loja.css` (loja), `css/cliente.css` (conta, pedidos, pagamento e avisos), `css/style.css` (peças comuns: aviso de cookies, telas de erro, botão do Google), `CORES` em `lib/email.js` |
@@ -242,6 +244,7 @@ Tudo fica em `server/` (é a pasta que a hospedagem usa como raiz). O
 - `server/docs/PAINEL-AJUSTES.md` — como usar Vendas do mês e Ajustes da loja.
 - `server/docs/PAINEL-PRODUTOS.md` — como usar Produtos e Estampas no painel.
 - `server/docs/ESTUDIO-E-PEDIDO.md` — cor do texto, resolução, guias, conferência, combinações sem estoque, regra Pix × cupom, pacote de produção e conciliação.
+- `server/docs/PRODUTOS-CONFERIDOS.md` — os 77 produtos comparados com o catálogo, o que foi corrigido e o que falta a Janaina responder.
 - `server/docs/DESEMPENHO.md` — medições, o que deixou o site rápido, o que não funcionou e como refazer as letras.
 - `server/docs/CHECKLIST-DEPLOY.md` — o que conferir antes e depois de publicar.
 - `server/docs/RESPOSTA-A-INCIDENTE.md` — o que fazer se algo der errado.

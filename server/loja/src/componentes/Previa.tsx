@@ -48,7 +48,7 @@ function medirTexto(texto: string, fonte: FonteDaLetra, tamanho: number, medir: 
 function tamanhoQueCabe(texto: string, fonte: FonteDaLetra, base: number, largura: number, medir: boolean): number {
   const medido = medirTexto(texto, fonte, base, medir);
   if (medido <= largura) return base;
-  return Math.max(base * 0.35, (base * largura) / medido);
+  return (base * largura) / medido;
 }
 
 function quebrarLinhas(texto: string, fonte: FonteDaLetra, tamanho: number, largura: number, maxLinhas: number, medir: boolean): string[] {
@@ -132,17 +132,22 @@ export function Arte({ config, escolhas, lado, largura, altura, tinta, urlDaFoto
   const contorno = comContorno ?? Boolean(pers.estampa);
   const traco = (tamanho: number, halo: string | null, fator = 0.22) => halo ? { fill: halo, stroke: halo, strokeWidth: Math.max(3, tamanho * fator), strokeLinejoin: "round" as const } : { fill: tinta };
   const espaco = altura * 0.05;
+  const guias = regras.guiasDaPeca(config, escolhas);
+  const larguraSegura = guias.volta ? largura : ((guias.largura - 2 * guias.seguranca) * (guias.redonda ? 0.92 : 1)) / regras.milimetrosPorUnidade(config, escolhas);
+  const larguraDoTexto = (parte: number) => Math.min(largura * parte, larguraSegura);
 
   if (lado === "verso") {
     const frase = (pers.frase || "").trim() || (campos.frase && exemplos ? "Sua frase aqui" : "");
     if (frase) {
       const base = altura * 0.17 * fonte.escala;
       let tamanho = base;
-      let linhas = quebrarLinhas(frase, fonte, tamanho, largura * 0.92, 3, medir);
+      const cabe = larguraDoTexto(0.92);
+      let linhas = quebrarLinhas(frase, fonte, tamanho, cabe, 3, medir);
       const maisLarga = Math.max(...linhas.map(l => medirTexto(l, fonte, tamanho, medir)));
-      if (maisLarga > largura * 0.92) {
-        tamanho = Math.max(base * 0.45, (tamanho * largura * 0.92) / maisLarga);
-        linhas = quebrarLinhas(frase, fonte, tamanho, largura * 0.92, 3, medir);
+      if (maisLarga > cabe) {
+        tamanho = Math.max(base * 0.45, (tamanho * cabe) / maisLarga);
+        linhas = quebrarLinhas(frase, fonte, tamanho, cabe, 3, medir);
+        tamanho = Math.min(...linhas.map(l => tamanhoQueCabe(l, fonte, tamanho, cabe, medir)));
       }
       if (linhas.length * tamanho * 1.15 > altura * 0.8) tamanho = (altura * 0.8) / (linhas.length * 1.15);
       const alturaTexto = linhas.length * tamanho * 1.15;
@@ -253,12 +258,12 @@ export function Arte({ config, escolhas, lado, largura, altura, tinta, urlDaFoto
     if (nome) {
       const comOutros = partes.length > 0;
       const base = (comOutros ? altura * 0.24 : Math.max(altura * 0.3, Math.min(largura * 0.24, altura * 0.46))) * fonte.escala;
-      let tamanho = tamanhoQueCabe(nome, fonte, base, largura * 0.94, medir);
+      let tamanho = tamanhoQueCabe(nome, fonte, base, larguraDoTexto(0.94), medir);
       let linhas = [nome];
       if (tamanho < base * 0.78 && /\s/.test(nome)) {
-        const quebradas = quebrarLinhas(nome, fonte, base * 0.9, largura * 0.94, 2, medir);
+        const quebradas = quebrarLinhas(nome, fonte, base * 0.9, larguraDoTexto(0.94), 2, medir);
         const maisLarga = Math.max(...quebradas.map(l => medirTexto(l, fonte, base * 0.9, medir)));
-        const emDuas = Math.min(base * 0.9, (base * 0.9 * largura * 0.94) / maisLarga);
+        const emDuas = Math.min(base * 0.9, (base * 0.9 * larguraDoTexto(0.94)) / maisLarga);
         if (emDuas > tamanho * 1.15) { tamanho = emDuas; linhas = quebradas; }
       }
       const entrelinha = fonte.caixa === "uppercase" ? 1.25 : 0.95;
@@ -276,7 +281,7 @@ export function Arte({ config, escolhas, lado, largura, altura, tinta, urlDaFoto
     const data = arte === "foto" ? "" : (pers.data || "").trim();
     if (data) {
       const delicada = FONTES.delicada;
-      const tamanho = tamanhoQueCabe(data, delicada, altura * 0.06, largura * 0.8, medir);
+      const tamanho = tamanhoQueCabe(data, delicada, altura * 0.06, larguraDoTexto(0.8), medir);
       partes.push({ altura: tamanho * 1.2, desenhar: (y, halo) => (
         <text x={0} y={y + tamanho} textAnchor="middle" {...traco(tamanho, halo, 0.5)} fontFamily={delicada.familia} fontWeight={400} fontSize={tamanho} letterSpacing="0.22em">{data.toUpperCase()}</text>
       ) });

@@ -580,6 +580,17 @@
     return Array.from(semEmoji.replace(/\s+/g, " ").trim()).slice(0, LIMITE_DO_NOME).join("").trim();
   }
 
+  function sinaisQueNaoImprimem(valor) {
+    const estranhos = String(valor == null ? "" : valor).normalize("NFC").match(/[^\s\u0020-\u007E\u00A0-\u00FF\u2013\u2014\u2018\u2019\u201C\u201D\u2022\u2026\u20AC\u2122\u200B-\u200F\uFE0F\p{Emoji_Modifier}]/gu);
+    return [...new Set(estranhos || [])];
+  }
+
+  function avisoDeSinais(valor) {
+    const sinais = sinaisQueNaoImprimem(valor);
+    if (!sinais.length) return null;
+    return sinais.length === 1 ? `${sinais[0]} não sai na impressão. Apague para continuar.` : `${sinais.slice(0, 6).join(" ")} não saem na impressão. Apague para continuar.`;
+  }
+
   function primeiraCombinacaoLivre(config) {
     const grupos = config.variacoes || [];
     const procurar = (i, variacoes) => {
@@ -649,9 +660,11 @@
       for (const [id, campo] of Object.entries(pers.campos || {})) {
         if (arteDaPeca === "foto" && (id === "nome" || id === "data")) continue;
         const original = String(bruta[id] == null ? "" : bruta[id]);
-        const valor = texto(original, 2000);
+        const valor = texto(original, 2000).normalize("NFC");
+        const aviso = id === "observacoes" ? null : avisoDeSinais(valor);
         if (valor.length > campo.limite) erros.push(`${campo.rotulo}: até ${campo.limite} caracteres.`);
         else if (campo.obrigatorio && !valor) erros.push(`Preencha: ${campo.rotulo}.`);
+        else if (aviso) erros.push(`${campo.rotulo}: ${aviso}`);
         else if (valor) escolhas.personalizacao[id] = valor;
       }
       if (pers.letras && pers.letras.length) {
@@ -775,7 +788,7 @@
     nomeDaLetra, nomeDaArte, nomeDaCorDoTexto, limparNome, LIMITE_DO_NOME,
     CORES_DO_TEXTO, coresDoTexto, corImpressa, tintaDoTexto, tintaPadrao, tintaClara, contraste,
     areaDaArte, milimetrosPorUnidade, gradeDeFotos, ladoDaFoto, RESOLUCAO, qualidadeDasFotos, guiasDaPeca,
-    combinacaoParada, avisoDaCombinacao, descreverCombinacao, cuidadosDaPeca,
+    sinaisQueNaoImprimem, avisoDeSinais, combinacaoParada, avisoDaCombinacao, descreverCombinacao, cuidadosDaPeca,
     VERSAO_DOS_TERMOS, precisaDeAceite, faltaAceite, faltaAceitarResolucao,
   };
 });

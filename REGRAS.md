@@ -139,3 +139,6 @@ acumuladas"), com a data.
 - 2026-12-22 — Lista é para **bater o olho**: cartão baixo, imagem pequena, uma
   miniatura por item. Nada de imagem grande empurrando a informação para baixo, e
   sempre pensar em pedido com mais de um item.
+- 2026-12-23 — **Tela curta não rola no computador**: entrar, pedidos vazios,
+  pagamento, avisos e senha cabem inteiros na janela. O `npm run conferir`
+  acusa em 1366 × 650, 1440 e 1920 px.

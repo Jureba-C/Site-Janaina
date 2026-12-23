@@ -79,6 +79,7 @@ interface Regras {
   chaveDaLinha(id: number, escolhas: Escolhas): string;
   LIMITE_DO_NOME: number;
   limparNome(valor: string): string;
+  avisoDeSinais(valor: string): string | null;
   nomeDaLetra(id: string): string;
   nomeDaArte(id: string): string;
   voltaDaPeca(molde: Molde): VoltaDaPeca;

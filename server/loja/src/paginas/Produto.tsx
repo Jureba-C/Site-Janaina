@@ -410,18 +410,20 @@ function Galeria({ produto, comGuias, escolhas, lado, setLado, aquecida, setAque
 
 function CampoDeTexto({ id, campo, valor, aoMudar, multilinha = false }: { id: IdCampo; campo: { rotulo: string; limite: number; obrigatorio: boolean }; valor: string; aoMudar: (v: string) => void; multilinha?: boolean }) {
   const passou = valor.length > campo.limite;
+  const sinais = id === "observacoes" ? null : regras.avisoDeSinais(valor);
+  const errado = passou || Boolean(sinais);
   const ajuda = `${id}-ajuda`;
   const exemplos: Record<IdCampo, string> = { nome: "Ex.: Madrinha Lara", frase: "Ex.: obrigada por tanto amor", data: "Ex.: 12.04.2027", observacoes: "Ex.: tirar o fundo da foto, centralizar o nome" };
   return (
     <div className={`campo campo-personalizacao${multilinha ? " campo-largo" : ""}`}>
       <label htmlFor={`pers-${id}`}>{campo.rotulo}{campo.obrigatorio ? <span className="obrigatorio"> (obrigatório)</span> : null}</label>
       {multilinha ? (
-        <textarea id={`pers-${id}`} value={valor} rows={2} placeholder={exemplos[id]} aria-describedby={ajuda} aria-invalid={passou} onChange={e => aoMudar(e.target.value)} />
+        <textarea id={`pers-${id}`} value={valor} rows={2} placeholder={exemplos[id]} aria-describedby={ajuda} aria-invalid={errado} onChange={e => aoMudar(e.target.value)} />
       ) : (
-        <input id={`pers-${id}`} type="text" value={valor} placeholder={exemplos[id]} aria-describedby={ajuda} aria-invalid={passou} onChange={e => aoMudar(e.target.value)} />
+        <input id={`pers-${id}`} type="text" value={valor} placeholder={exemplos[id]} aria-describedby={ajuda} aria-invalid={errado} onChange={e => aoMudar(e.target.value)} />
       )}
-      <span id={ajuda} className={`contador-letras${passou ? " passou" : ""}`} aria-live={passou ? "polite" : "off"}>
-        {passou ? `Passou ${valor.length - campo.limite} ${valor.length - campo.limite === 1 ? "letra" : "letras"} do limite de ${campo.limite}. Encurte um pouquinho.` : `${valor.length} de ${campo.limite} letras`}
+      <span id={ajuda} className={`contador-letras${errado ? " passou" : ""}`} aria-live={errado ? "polite" : "off"}>
+        {passou ? `Passou ${valor.length - campo.limite} ${valor.length - campo.limite === 1 ? "letra" : "letras"} do limite de ${campo.limite}. Encurte um pouquinho.` : sinais ?? `${valor.length} de ${campo.limite} letras`}
       </span>
     </div>
   );

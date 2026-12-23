@@ -211,7 +211,7 @@ export function PecaDoProduto({ nome, rotulo, cena, escala, modo, classe, priori
   const tinta = coresDaPeca(arte.config, arte.escolhas, arte.aquecida).tinta;
   return (
     <Peca peca={peca} cena={cena} em={noCentro(peca, cena, escala ?? (/^torre|coracao/.test(peca) ? 0.8 : ALTAS.test(peca) ? 0.92 : 0.85), verso)} modo={verso ? "verso" : modo} classe={classe} prioridade={prioridade} tamanhos={tamanhos} rotulo={rotulo}>
-      <svg viewBox="0 0 150 130" style={{ mixBlendMode: misturaDaArte(peca, tinta) }} aria-hidden={rotulo ? undefined : true}>
+      <svg viewBox="0 0 150 130" style={{ mixBlendMode: misturaDaArte(peca, tinta), filter: regras.tintaClara(tinta) ? "drop-shadow(0 0 1px rgba(30,26,24,.75)) drop-shadow(0 0 2px rgba(30,26,24,.55))" : undefined }} aria-hidden={rotulo ? undefined : true}>
         <ArteNaPeca peca={peca} {...arte} />
       </svg>
     </Peca>
