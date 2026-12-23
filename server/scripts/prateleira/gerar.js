@@ -12,7 +12,7 @@ const MODELO = path.join(RAIZ, "loja", "src", "modelo");
 const DESTINO = path.join(RAIZ, "img", "prateleira");
 const CENAS = [
   "estreita", "presente_rosa", "trio_azul", "trio_rosa", "trio_creme", "trio_caramelo", "cartao_rosa", "cartao_creme", "mostra_rosa",
-  ...["rosa", "azul", "creme", "caramelo"].flatMap(cor => [`salao_${cor}`, `palco_${cor}`]), "palco_salvia",
+  ...["rosa", "azul", "creme", "caramelo"].flatMap(cor => [`salao_${cor}`, `palco_${cor}`]), "palco_salvia", "entradaD_barro", "entradaM_barro",
   ...["pedidoD", "pedidoM"].flatMap(v => [`${v}_creme`, `${v}_salvia`]),
   ...CENAS_DO_BANNER.map(c => c.nome),
 ];
