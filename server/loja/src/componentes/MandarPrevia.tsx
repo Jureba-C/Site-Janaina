@@ -46,7 +46,7 @@ export function MandarPrevia({ produto, escolhas, lado, estampa, loja }: {
   const cartaz = useRef<SVGSVGElement>(null);
   const medir = useMedirTexto();
   const peca = pecaDoProduto(produto.nome, produto.config, escolhas, true);
-  const verso = Boolean(peca && lado === "verso" && pecasComVerso.includes(peca));
+  const verso = Boolean(peca && lado === "verso" && pecasComVerso.includes(peca.split("~")[0]));
   const anda = 47.85 - 55 - (verso ? -1 : 1) * (100 * eixoDaPeca(peca ?? "") + (/coracao/.test(peca ?? "") ? 9 : 0));
   const nome = escolhas.personalizacao.nome?.trim();
   const legenda = nome ? `feita para ${nome}` : "feita para você";

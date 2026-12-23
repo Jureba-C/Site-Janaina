@@ -1,5 +1,10 @@
 # Painel: Produtos, Estampas, Cupons e Avaliações
 
+Cor de um produto: em Detalhes → Cores, tamanhos e preços, escolha na imagem
+"Muda a cor da alça e do interior" ou "Muda a cor da peça", escreva o nome e
+toque no quadradinho ao lado para escolher a cor. A peça 3D sai nesse tom
+sozinha. O quadradinho começa branco: se não tocar nele, a peça fica branca.
+
 ## Passo a passo para a Janaina
 
 **Produto novo**: Produtos → Novo produto → fotos, nome, preço → Criar produto.

@@ -43,9 +43,10 @@ const ALTAS = /^(garrafa|copo|cerveja|compacta|termica|glitter|bicos|basica|espo
 const ESCURAS = /^(caneca-preta|magica|colher-magica-\w+|xicara-preta)$/;
 
 function lugaresDoNome(peca: string): LugarDoNome[] {
-  return LUGARES[peca] ?? (corposNaTela(peca) ?? []).map(({ cx, cy, raio, queda, altura }) => {
+  const semTom = peca.split("~")[0];
+  return LUGARES[semTom] ?? (corposNaTela(peca) ?? []).map(({ cx, cy, raio, queda, altura }) => {
     const letra = Math.min(26, 9 + raio * 0.54, altura * 0.62), y = cy - queda + letra * 0.2;
-    return { arco: `M${cx - raio} ${y.toFixed(1)}A${raio.toFixed(1)} ${queda.toFixed(1)} 0 0 0 ${cx + raio} ${y.toFixed(1)}`, largura: raio * 1.72, letra, claro: ESCURAS.test(peca) };
+    return { arco: `M${cx - raio} ${y.toFixed(1)}A${raio.toFixed(1)} ${queda.toFixed(1)} 0 0 0 ${cx + raio} ${y.toFixed(1)}`, largura: raio * 1.72, letra, claro: ESCURAS.test(semTom) };
   });
 }
 
@@ -183,7 +184,7 @@ export function ArteNaPeca({ peca, config, escolhas, lado, aquecida, urlDaFoto, 
         }
         const escala = escalaDaArte(l.raio, l.altura, area);
         const raio = l.raio / escala, queda = l.queda / escala, altura = l.altura / escala;
-        const centro = lado === "verso" && pecasComVerso.includes(peca) ? 110 - l.cx : l.cx;
+        const centro = lado === "verso" && pecasComVerso.includes(peca.split("~")[0]) ? 110 - l.cx : l.cx;
         return (
           <g key={k} transform={`translate(${centro} ${l.cy}) scale(${escala.toFixed(4)})`}>
             {estampa ? <EstampaCurva superficie={{ forma: l.contorno, escalaDaForma: 1 / escala, cx: 0, cy: 0, raio, altura, luz: null }} estampa={estampa} medidas={{ ...medidasDaEstampa(estampa, config.molde, lado, raio, altura), queda }} idBase={`${id}-e${k}`} fatias={Math.max(fatias, 24)} /> : null}
@@ -207,7 +208,7 @@ export function PecaDoProduto({ nome, rotulo, cena, escala, modo, classe, priori
 }) {
   const peca = pecaDoProduto(nome, arte.config, arte.escolhas, arte.aquecida);
   if (!peca) return null;
-  const verso = arte.lado === "verso" && pecasComVerso.includes(peca);
+  const verso = arte.lado === "verso" && pecasComVerso.includes(peca.split("~")[0]);
   const tinta = coresDaPeca(arte.config, arte.escolhas, arte.aquecida).tinta;
   return (
     <Peca peca={peca} cena={cena} em={noCentro(peca, cena, escala ?? (/^torre|coracao/.test(peca) ? 0.8 : ALTAS.test(peca) ? 0.92 : 0.85), verso)} modo={verso ? "verso" : modo} classe={classe} prioridade={prioridade} tamanhos={tamanhos} rotulo={rotulo}>

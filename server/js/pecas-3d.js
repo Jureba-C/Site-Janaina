@@ -31,7 +31,10 @@
   };
   const nomeDoTom = (familia, tom) => (familia === "xicara" && tom === "creme" ? "xicara" : `${familia === "petit" ? "xicara" : familia}-${tom}`);
 
+  const COM_COR_EXATA = [...new Set(Object.keys(TONS).map(familia => (familia === "petit" ? "xicara" : familia)))];
+
   const PECAS_3D = [...new Set([
+    ...COM_COR_EXATA.flatMap(familia => [`${familia}-base`, `${familia}-breu`]),
     ...Object.entries(TONS).flatMap(([familia, tons]) => Object.keys(tons).map(tom => nomeDoTom(familia, tom))),
     "caneca-preta", "mini", "perla", "silicone-coracao",
     "magica", "neon", "espelhada", "tigela", "vidro", "vidro-coracao", "vidro-jateado",
@@ -48,7 +51,8 @@
     const cor = rgb(hex);
     const distancia = (outro) => rgb(outro).reduce((s, v, i) => s + (v - cor[i]) ** 2, 0);
     const [tom] = Object.entries(TONS[familia]).reduce((a, b) => (distancia(b[1]) < distancia(a[1]) ? b : a));
-    return nomeDoTom(familia, tom);
+    if (TONS[familia][tom].toLowerCase() === hex.toLowerCase()) return nomeDoTom(familia, tom);
+    return `${nomeDoTom(familia, "base")}~${hex.slice(1).toLowerCase()}`;
   }
 
   function clara(hex) {
@@ -123,5 +127,7 @@
     return null;
   }
 
-  return { PECAS_3D, PECAS_COM_VERSO, pecaEm3d };
+  const semCor = (peca) => peca.split("~")[0];
+
+  return { PECAS_3D, PECAS_COM_VERSO, COM_COR_EXATA, semCor, pecaEm3d };
 });

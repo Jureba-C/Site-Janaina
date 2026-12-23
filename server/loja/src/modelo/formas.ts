@@ -54,7 +54,7 @@ export const FORMAS: Record<string, Corpo[]> = {
   "xicara-expresso": um(copinho(0.225, 0.42, 0.88), 0.08, 0.43, -0.05),
   "xicara-completa": um(copinho(0.245, 0.45, 0.88), 0.08, 0.46, -0.05),
   "xicara-preta": um(copinho(0.225, 0.42, 0.88), 0.08, 0.43, -0.05),
-  ...Object.fromEntries(["marrom", "verde", "rosa"].map(tom => [`xicara-${tom}`, um(copinho(0.25, 0.36, 0.68), 0.12, 0.37, -0.05)])),
+  ...Object.fromEntries(["marrom", "verde", "rosa", "base", "breu"].map(tom => [`xicara-${tom}`, um(copinho(0.25, 0.36, 0.68), 0.12, 0.37, -0.05)])),
   "garrafa": um(swell(0.13, 0.9), 0.05, 0.42),
   "compacta": um(swell(0.15, 0.84), 0.05, 0.39),
   "termica": um(swell(0.13, 0.9), 0.05, 0.42),
@@ -66,7 +66,7 @@ export const FORMAS: Record<string, Corpo[]> = {
   "infantil": um(garrafa(0.17, 0.54, 0.6, 0.15), 0.05, 0.54),
   "bambu": um(garrafa(0.15, 0.56, 0.66, 0.098), 0.05, 0.56),
   "celular": um(garrafa(0.16, 0.62, 0.7, 0.125), 0.05, 0.62),
-  "garrafa-rosa": um(garrafa(0.155, 0.64, 0.75, 0.088), 0.05, 0.64),
+  ...Object.fromEntries(["rosa", "base", "breu"].map(tom => [`garrafa-${tom}`, um(garrafa(0.155, 0.64, 0.75, 0.088), 0.05, 0.64)])),
   "grande": um(garrafa(0.205, 0.6, 0.71, 0.145), 0.05, 0.6),
   "difusor": um([[0, 0], [0.12, 0], [0.14, 0.01], [0.148, 0.035], [0.148, 0.1], [0.148, 0.4], [0.148, 0.67], [0.14, 0.7], [0.12, 0.715]], 0.08, 0.6),
   "termico": um([[0, 0.09], [0.14, 0.09], [0.155, 0.1], [0.16, 0.2], [0.168, 0.33], [0.186, 0.46], [0.205, 0.6], [0.212, 0.72], [0.213, 0.735]], 0.2, 0.7, -0.08),
@@ -75,7 +75,7 @@ export const FORMAS: Record<string, Corpo[]> = {
 
 const NO_CORPO_DA_CANECA = /^(cheia-\w+|magica|(glow|perolada)-\w+|neon|espelhada)$/;
 
-export const corposDaPeca = (peca: string): Corpo[] | undefined => FORMAS[NO_CORPO_DA_CANECA.test(peca) ? "caneca" : peca] ?? FORMAS[peca.split("-").slice(0, 2).join("-")] ?? FORMAS[peca.split("-")[0]];
+export const corposDaPeca = (nome: string): Corpo[] | undefined => { const peca = nome.split("~")[0]; return FORMAS[NO_CORPO_DA_CANECA.test(peca) ? "caneca" : peca] ?? FORMAS[peca.split("-").slice(0, 2).join("-")] ?? FORMAS[peca.split("-")[0]]; };
 
 export const eixoDaPeca = (peca: string): number => corposDaPeca(peca)?.[0].x ?? (peca === "abridor" ? 0.045 : 0);
 

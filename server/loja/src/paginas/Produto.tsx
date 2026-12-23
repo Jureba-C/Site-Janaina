@@ -337,7 +337,7 @@ function Galeria({ produto, comGuias, escolhas, lado, setLado, aquecida, setAque
   if (noPalco && ultimaPeca.current && ultimaPeca.current !== noPalco && !efeito.current) efeito.current = " peca-troca";
   ultimaPeca.current = noPalco;
   useEffect(() => {
-    if (temVerso && noPalco && pecasComVerso.includes(noPalco)) new Image().src = imagemDaPeca("verso", noPalco);
+    if (temVerso && noPalco && pecasComVerso.includes(noPalco.split("~")[0])) new Image().src = imagemDaPeca("verso", noPalco);
   }, [temVerso, noPalco]);
   const pode3d = Boolean(noPalco && corposDaPeca(noPalco)) && config.personalizacao.ativa;
   const modo3d = tresD !== "" && pode3d;

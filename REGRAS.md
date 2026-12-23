@@ -142,3 +142,6 @@ acumuladas"), com a data.
 - 2026-12-23 — **Tela curta não rola no computador**: entrar, pedidos vazios,
   pagamento, avisos e senha cabem inteiros na janela. O `npm run conferir`
   acusa em 1366 × 650, 1440 e 1920 px.
+- 2026-12-23 — Produto novo já sai com as cores no 3D, no tom exato cadastrado,
+  sem gerar imagem à mão. Peça 3D nova que troca de cor precisa das versões
+  `base` e `breu` em `server/img/prateleira/`.

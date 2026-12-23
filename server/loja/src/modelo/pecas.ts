@@ -104,6 +104,8 @@ const DA_COLHER: Record<string, Record<string, string>> = {
 };
 
 let obj = new T.Group();
+let livre: string | null = null;
+const corDe = (tabela: Record<string, string>, tom: string) => livre ?? tabela[tom];
 const add = (g: T.BufferGeometry, m: T.Material | T.Material[], x = 0, y = 0, z = 0, pai: T.Object3D = obj) => {
   const o = new T.Mesh(g, m);
   o.position.set(x, y, z);
@@ -215,27 +217,27 @@ const FAMILIAS: Record<string, Montador> = {
       fita.rotation.x = Math.PI / 2;
       return;
     }
-    const cor = CORES[tom] ? ceramica(CORES[tom]) : branco;
+    const cor = livre ? ceramica(livre) : CORES[tom] ? ceramica(CORES[tom]) : branco;
     caneca(nome, branco, cor, cor);
   },
   coracao(tom, nome) {
-    const cor = ceramica(({ branca: LOUCA, vermelha: "#B8262D", azul: "#2B96C8", lilas: "#AB92CB", amarela: "#EDBB25", preta: PRETO } as Record<string, string>)[tom]);
+    const cor = ceramica(corDe({ branca: LOUCA, vermelha: "#B8262D", azul: "#2B96C8", lilas: "#AB92CB", amarela: "#EDBB25", preta: PRETO }, tom));
     caneca(nome, ceramica(LOUCA), cor, cor, true);
   },
   cheia(tom) {
-    const m = tom === "prata" ? metal(ACO) : ceramica(({ azul: "#8FC4E4", rosa: "#EDB2BC", agua: "#93D6C2", verde: "#79AE93", amarela: "#E6C76C" } as Record<string, string>)[tom], FOSCO);
+    const m = tom === "prata" ? metal(ACO) : ceramica(corDe({ azul: "#8FC4E4", rosa: "#EDB2BC", agua: "#93D6C2", verde: "#79AE93", amarela: "#E6C76C" }, tom), FOSCO);
     louca("caneca", m, tom === "prata" ? m : ceramica(LOUCA));
     alca(ALCA_C, 0.046, 0.027, m, eixo("caneca"));
   },
   magica: () => inteira("caneca", ceramica(PRETO, FOSCO)),
-  glow: tom => inteira("caneca", glitter(({ prata: "#999EA6", dourada: "#9E7236", azul: "#3787B8" } as Record<string, string>)[tom])),
-  perolada: tom => inteira("caneca", ceramica(({ prata: "#8E9297", dourada: "#D09A30", rosa: "#E58BAA" } as Record<string, string>)[tom], { metalness: 0.35, roughness: 0.32, sheen: 0.6, sheenColor: new T.Color("#FFE3EC") })),
+  glow: tom => inteira("caneca", glitter(corDe({ prata: "#999EA6", dourada: "#9E7236", azul: "#3787B8" }, tom))),
+  perolada: tom => inteira("caneca", ceramica(corDe({ prata: "#8E9297", dourada: "#D09A30", rosa: "#E58BAA" }, tom), { metalness: 0.35, roughness: 0.32, sheen: 0.6, sheenColor: new T.Color("#FFE3EC") })),
   neon: () => inteira("caneca", ceramica("#C4F01E", { emissive: "#8FB800", emissiveIntensity: 0.22 })),
   espelhada: () => inteira("caneca", espelho("#D2A548")),
   faixa(tom, nome) {
     const branco = ceramica(LOUCA);
     caneca(nome, branco, branco, branco);
-    add(torno([[0.2885, 0.014], [0.3055, 0.05], [0.3118, 0.1], [0.312, 0.22]]), glitter(({ roxa: "#8F52AB", turquesa: "#29A6A8", dourada: "#B9962F" } as Record<string, string>)[tom]), eixo(nome));
+    add(torno([[0.2885, 0.014], [0.3055, 0.05], [0.3118, 0.1], [0.312, 0.22]]), glitter(corDe({ roxa: "#8F52AB", turquesa: "#29A6A8", dourada: "#B9962F" }, tom)), eixo(nome));
   },
   mini(_tom, nome) {
     const m = ceramica(LOUCA);
@@ -243,7 +245,7 @@ const FAMILIAS: Record<string, Montador> = {
     alca([[0.238, 0.45], [0.31, 0.462], [0.39, 0.435], [0.42, 0.34], [0.395, 0.23], [0.32, 0.17], [0.238, 0.175]], 0.04, 0.024, m, eixo(nome));
   },
   imperial(tom, nome) {
-    const cor = ceramica(CORES[tom]);
+    const cor = ceramica(corDe(CORES, tom));
     louca(nome, ceramica(LOUCA), cor);
     alca([[0.268, 0.625], [0.33, 0.672], [0.41, 0.69], [0.475, 0.655], [0.49, 0.575], [0.455, 0.475], [0.385, 0.375], [0.32, 0.29], [0.268, 0.235]], 0.034, 0.021, cor, eixo(nome));
   },
@@ -267,14 +269,14 @@ const FAMILIAS: Record<string, Montador> = {
     alca([[0.27, 0.62], [0.33, 0.645], [0.42, 0.63], [0.45, 0.555], [0.43, 0.46], [0.36, 0.405], [0.265, 0.4]], 0.036, 0.021, m, x);
   },
   esmaltada(tom, nome) {
-    const m = ceramica(({ verde: "#A2C75C", amarela: "#EBCB63", rosa: "#BC7362" } as Record<string, string>)[tom]), x = eixo(nome);
+    const m = ceramica(corDe({ verde: "#A2C75C", amarela: "#EBCB63", rosa: "#BC7362" }, tom)), x = eixo(nome);
     louca(nome, m, m, 0.02);
     const fita = add(new T.TorusGeometry(0.3435, 0.0072, 12, 130), espelho("#C99A3E"), x, 0.55);
     fita.rotation.x = Math.PI / 2;
     alca([[0.31, 0.41], [0.38, 0.425], [0.46, 0.4], [0.49, 0.315], [0.465, 0.22], [0.39, 0.165], [0.31, 0.17]], 0.04, 0.022, m, x);
   },
   colher(tom, nome) {
-    const cor = ceramica(DA_COLHER[tom === "quente" ? "magica" : tom][nome.split("-")[2]]), x = eixo(nome), fora = tom === "magica" ? ceramica(PRETO, FOSCO) : ceramica(LOUCA);
+    const cor = ceramica(corDe(DA_COLHER[tom === "quente" ? "magica" : tom], nome.split("-")[2])), x = eixo(nome), fora = tom === "magica" ? ceramica(PRETO, FOSCO) : ceramica(LOUCA);
     louca(nome, fora, cor, 0.022, 0.03);
     alca(tom === "reta"
       ? [[0.285, 0.52], [0.36, 0.525], [0.46, 0.5], [0.505, 0.4], [0.47, 0.27], [0.38, 0.215], [0.285, 0.21]]
@@ -282,7 +284,7 @@ const FAMILIAS: Record<string, Montador> = {
     colher(cor, x + 0.395, 0.085, 0.62);
   },
   silicone(tom, nome) {
-    const coracao = tom === "coracao", m = ceramica(LOUCA), borracha = ceramica(({ coracao: "#D98A97", azul: "#35269A", cinza: "#6C727A", turquesa: "#4391A8", preta: PRETO } as Record<string, string>)[tom], { roughness: 0.75, clearcoat: 0.25, clearcoatRoughness: 0.5 }), x = eixo(nome);
+    const coracao = tom === "coracao", m = ceramica(LOUCA), borracha = ceramica(corDe({ coracao: "#D98A97", azul: "#35269A", cinza: "#6C727A", turquesa: "#4391A8", preta: PRETO }, tom), { roughness: 0.75, clearcoat: 0.25, clearcoatRoughness: 0.5 }), x = eixo(nome);
     louca(nome, m, m);
     add(torno([[0, 0], [0.19, 0], [0.222, 0.004], [0.232, 0.02], [0.2665, 0.13], [0.2665, 0.14], [0.262, 0.142]]), borracha, x);
     add(torno([[0.288, 0.7], [0.309, 0.702], [0.312, 0.712], [0.312, 0.742], [0.304, 0.757], [0.26, 0.772], [0.16, 0.784], [0, 0.786]]), borracha, x);
@@ -346,7 +348,7 @@ const FAMILIAS: Record<string, Montador> = {
       alca([[0.312, 0.385], [0.37, 0.402], [0.45, 0.385], [0.48, 0.31], [0.45, 0.235], [0.375, 0.2], [0.3, 0.2]], 0.038, 0.021, m, eixo("xicara"));
       return;
     }
-    const petit = ({ marrom: "#6B4636", verde: "#B4D3BD", rosa: "#EBC3C1" } as Record<string, string>)[tom];
+    const petit = corDe({ marrom: "#6B4636", verde: "#B4D3BD", rosa: "#EBC3C1" }, tom);
     if (petit) { const cor = ceramica(petit, FOSCO), fora = ceramica(LOUCA, FOSCO); xicaraComPires(nome, fora, cor, cor, tom === "marrom" ? cor : fora, 0.41); return; }
     if (tom === "preta") { const m = ceramica(PRETO, { ...FOSCO, clearcoat: 0.7 }); xicaraComPires(nome, m, branco, branco, m, 0.42); return; }
     xicaraComPires(nome, branco, branco, branco, branco, tom === "branca" ? 0.44 : tom === "completa" ? 0.45 : tom === "mini" ? 0.43 : 0.4);
@@ -362,8 +364,8 @@ const FAMILIAS: Record<string, Montador> = {
   },
   torre(tom, nome) { torre(nome, tom === "4" ? 0.5 : 0.78); },
   garrafa(tom, nome) {
-    if (tom === "rosa") {
-      const m = ceramica("#E79CAE", FOSCO);
+    if (tom === "rosa" || livre) {
+      const m = ceramica(livre ?? "#E79CAE", FOSCO);
       casco(nome, m);
       tampa(0.09, 0.768, 0.925, m);
       return;
@@ -371,8 +373,8 @@ const FAMILIAS: Record<string, Montador> = {
     swell(nome, metal(ACO), metal("#C2C5C9"));
   },
   compacta: (_tom, nome) => swell(nome, metal("#A79C90"), metal("#B9B3AB")),
-  termica: (tom, nome) => swell(nome, tom === "branca" ? ceramica(LOUCA) : metal(ACO), metal("#B9BDC1")),
-  glitter: (tom, nome) => swell(nome, glitter(({ dourada: "#D9B25A", rosa: "#DE8FB5", prata: "#C9CBCF" } as Record<string, string>)[tom]), metal("#C2C5C9")),
+  termica: (tom, nome) => swell(nome, livre ? ceramica(livre) : tom === "branca" ? ceramica(LOUCA) : metal(ACO), metal("#B9BDC1")),
+  glitter: (tom, nome) => swell(nome, glitter(corDe({ dourada: "#D9B25A", rosa: "#DE8FB5", prata: "#C9CBCF" }, tom)), metal("#C2C5C9")),
   bicos(_tom, nome) {
     const x = eixo(nome), preto = plastico("#2A2827");
     casco(nome, metal(ACO));
@@ -443,14 +445,14 @@ const FAMILIAS: Record<string, Montador> = {
     add(caixa(0.03, 0.06, 0.075, 0.01), menta, -0.24, 0.032, 0, braco);
   },
   grande(tom, nome) {
-    const m = tom === "branca" ? ceramica(LOUCA) : ceramica("#EDB3B4", FOSCO), borracha = plastico(tom === "branca" ? "#E4E2DE" : "#E7A3A8");
+    const m = livre ? ceramica(livre) : tom === "branca" ? ceramica(LOUCA) : ceramica("#EDB3B4", FOSCO), borracha = plastico(livre ?? (tom === "branca" ? "#E4E2DE" : "#E7A3A8"));
     casco(nome, m);
     tampa(0.152, 0.718, 0.81, borracha);
     add(torno([[0, 0.805], [0.085, 0.805], [0.08, 0.86], [0.07, 0.875], [0, 0.878]]), borracha);
     fio([[0.075, 0.845, 0], [0.16, 0.865, 0], [0.225, 0.83, 0], [0.235, 0.74, 0], [0.205, 0.67, 0]], 0.02, borracha);
   },
   difusor(tom, nome) {
-    const cor = ceramica(({ azul: "#2F4F86", dourado: "#C39A4B", verde: "#2F5D4C" } as Record<string, string>)[tom], { metalness: 0.45, roughness: 0.3 }), aco = metal("#A9AEB3");
+    const cor = ceramica(corDe({ azul: "#2F4F86", dourado: "#C39A4B", verde: "#2F5D4C" }, tom), { metalness: 0.45, roughness: 0.3 }), aco = metal("#A9AEB3");
     casco(nome, vidro(0.16)).castShadow = false;
     add(torno([[0, 0.05], [0.1, 0.05], [0.12, 0.065], [0.124, 0.1], [0.124, 0.64], [0.118, 0.69]]), vidro(0.14)).castShadow = false;
     add(torno([[0, 0.004], [0.115, 0.004], [0.135, 0.014], [0.141, 0.035], [0.12, 0.05], [0, 0.05]]), vidro(0.5));
@@ -620,8 +622,11 @@ function argolas(g: T.Group, m: T.Material, x: number, y: number) {
 
 export function montarPeca(nome: string): T.Group {
   obj = new T.Group();
-  const [familia, tom = ""] = nome.split("-");
-  FAMILIAS[familia](tom, nome);
+  const [peca, hex] = nome.split("~");
+  const [familia, tom = ""] = peca.split("-");
+  livre = hex ? `#${hex}` : /-breu$/.test(peca) ? "#141414" : /-base$/.test(peca) ? LOUCA : null;
+  FAMILIAS[familia](tom, peca);
+  livre = null;
   return obj;
 }
 

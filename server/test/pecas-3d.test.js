@@ -10,7 +10,9 @@ const catalogo = require("../lib/catalogo.js");
 const lojaDados = require("../lib/loja-dados.js");
 const { montarDocumento } = require("../lib/loja-ssr.js");
 const regras = require("../js/regras-produto.js");
-const { PECAS_3D, PECAS_COM_VERSO, pecaEm3d } = require("../js/pecas-3d.js");
+const { PECAS_3D, PECAS_COM_VERSO, COM_COR_EXATA, semCor, pecaEm3d } = require("../js/pecas-3d.js");
+const sharp = require("sharp");
+const { imagemNaCor, pedidoValido } = require("../lib/cor-exata.js");
 
 after(() => {
   for(const s of ["", "-wal", "-shm"]){ try { fs.unlinkSync(TMP_DB + s); } catch {} }
@@ -39,7 +41,7 @@ test("todo produto vira a peça dele em qualquer cor, modelo ou temperatura", ()
         corAlca: cor?.onde === "alca" ? cor.hex : config.corAlca,
       });
       if(config.molde === "nenhum" || SEM_FOTO_REAL.includes(name)) assert.equal(nome, null, name);
-      else assert.ok(PECAS_3D.includes(nome), `${name}: ${nome}`);
+      else assert.ok(PECAS_3D.includes(semCor(nome)), `${name}: ${nome}`);
     }
   }
 });
@@ -83,4 +85,23 @@ test("a caneca com colher só mostra as cores que existem em cada base", () => {
 
 test("alça preta não vira a caneca toda preta", () => {
   assert.equal(peca("Caneca", "caneca", "#FFFFFF", "#1E1E1E"), "caneca-alcapreta");
+});
+
+test("cor nova cadastrada no painel pinta a peça no tom exato", async () => {
+  const nome = peca("Caneca", "caneca", "#FFFFFF", "#7A4DFF");
+  assert.equal(nome, "caneca-base~7a4dff");
+  const imagem = await imagemNaCor(`mini-${nome}.webp`);
+  const { data } = await sharp(imagem).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  let parecidos = 0;
+  for(let i = 0; i < data.length; i += 4) if(data[i + 3] > 250 && Math.abs(data[i] - 122) < 14 && Math.abs(data[i + 1] - 77) < 14 && Math.abs(data[i + 2] - 255) < 14) parecidos++;
+  assert.ok(parecidos > 800, `só ${parecidos} pontos na cor escolhida`);
+});
+
+test("toda família de cor tem as imagens que pintam o tom exato", () => {
+  const pasta = path.join(__dirname, "..", "img", "prateleira");
+  assert.deepEqual(COM_COR_EXATA.flatMap(f => ["base", "breu"].map(t => `mini-${f}-${t}.webp`)).filter(n => !fs.existsSync(path.join(pasta, n))), []);
+});
+
+test("só monta imagem colorida de peça que existe", () => {
+  for(const ruim of ["larga-nada-base~ff0000.webp", "larga-caneca-base~zz0000.webp", "larga-../caneca-base~ff0000.webp", "cartao_rosa~ff0000.webp"]) assert.equal(pedidoValido(ruim), null, ruim);
 });

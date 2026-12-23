@@ -27,6 +27,7 @@ const rateLimit = require("express-rate-limit");
 const qrcode = require("qrcode");
 const { MercadoPagoConfig, Preference, Payment } = require("mercadopago");
 const db = require("./lib/db");
+const { imagemNaCor } = require("./lib/cor-exata.js");
 const precompress = require("./lib/precompress");
 const spreadsheetExport = require("./lib/export-spreadsheet");
 const auth = require("./lib/auth");
@@ -760,6 +761,16 @@ app.use((req, res, next) => {
   res.setHeader("Content-Type", "text/html; charset=utf-8");
   res.setHeader("Cache-Control", "no-cache");
   return res.send(html);
+});
+
+app.get("/img/prateleira/:arquivo", async (req, res, next) => {
+  if(!req.params.arquivo.includes("~")) return next();
+  try{
+    const imagem = await imagemNaCor(req.params.arquivo);
+    if(!imagem) return res.sendStatus(404);
+    res.setHeader("Cache-Control", "public, max-age=86400, stale-while-revalidate=2592000");
+    res.type("image/webp").send(imagem);
+  } catch(erro){ next(erro); }
 });
 
 app.use(precompress.criarPrecompressor(SITE_ROOT, { revalidarSempre: REVALIDATE_ALWAYS }));
