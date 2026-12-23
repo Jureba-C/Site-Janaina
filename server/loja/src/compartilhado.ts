@@ -101,6 +101,8 @@ interface Regras {
   qualidadeDasFotos(config: ConfigProduto, escolhas: Escolhas): QualidadeDaFoto[];
   guiasDaPeca(config: ConfigProduto, escolhas: Escolhas): GuiasDaPeca;
   combinacaoParada(config: ConfigProduto, escolhas: Escolhas): CombinacaoParada | null;
+  opcaoExiste(config: ConfigProduto, variacoes: Record<string, string>, grupo: ConfigProduto["variacoes"][number], opcao: { id: string }): boolean;
+  trocarVariacao(config: ConfigProduto, variacoes: Record<string, string>, idDoGrupo: string, idDaOpcao: string): Record<string, string>;
   avisoDaCombinacao(config: ConfigProduto, combinacao: CombinacaoParada): string;
   cuidadosDaPeca(nome: string, config: ConfigProduto, escolhas: Escolhas): { avisos: { icone: NomeIcone; rotulo: string }[]; texto: string };
   VERSAO_DOS_TERMOS: string;

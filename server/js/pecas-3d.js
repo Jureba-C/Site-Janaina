@@ -7,8 +7,17 @@
   const TONS = {
     caneca: {
       branca: "#FFFFFF", rosa: "#F2A7BE", azul: "#1E78C8", clara: "#6EC6EA", marinho: "#1F2E6B", vermelha: "#D7262E", laranja: "#F07A22",
-      vinho: "#6E1F2E", preta: "#1E1E1E", amarela: "#F6CF2E", verde: "#1E7A3E", limao: "#9ACD32", dourada: "#C9A24B", roxa: "#6B3F8F",
+      vinho: "#6E1F2E", alcapreta: "#1E1E1E", amarela: "#F6CF2E", verde: "#1E7A3E", limao: "#9ACD32", dourada: "#C9A24B", roxa: "#6B3F8F", magenta: "#A8328F",
     },
+    coracao: { branca: "#FFFFFF", vermelha: "#C4242C", azul: "#2A9FD6", lilas: "#B79CD9", amarela: "#F6CF2E", preta: "#1E1E1E" },
+    "colher-conica": { laranja: "#EE7623", amarela: "#EFCB45", vinho: "#A31F3A", azul: "#1F4A8C", preta: "#1E1E1E" },
+    "colher-reta": { azul: "#1F8DB8", amarela: "#EFCB45", verde: "#7FC07F", laranja: "#EE7623", vermelha: "#D3202F", rosa: "#DE8DB4" },
+    "colher-magica": { laranja: "#F58A1F", verde: "#5BB52A", azul: "#1D49B0", vermelha: "#D0141E", rosa: "#EC86AC", amarela: "#F8C81E" },
+    "colher-quente": { laranja: "#F58A1F", verde: "#5BB52A", azul: "#1D49B0", vermelha: "#D0141E", rosa: "#EC86AC", amarela: "#F8C81E" },
+    silicone: { azul: "#33239A", cinza: "#6F757D", turquesa: "#4597AE", preta: "#1E1E1E" },
+    glow: { prata: "#C4C8CC", dourada: "#B98A45", azul: "#3E93C6" },
+    faixa: { roxa: "#9A5BB5", turquesa: "#2DB3B5", dourada: "#C2A03C" },
+    perolada: { prata: "#B9BCC0", dourada: "#E2B450", rosa: "#E9A3BB" },
     cheia: { verde: "#7FB59A", amarela: "#EFD27A", rosa: "#ECBCC0", azul: "#A9CFE6", agua: "#A8DCCB", prata: "#C9CDD2" },
     imperial: { verde: "#1E7A3E", vermelha: "#D7262E", azul: "#1E78C8", amarela: "#F6CF2E" },
     esmaltada: { verde: "#A9CB66", amarela: "#EFD27A", rosa: "#C07C6B" },
@@ -24,14 +33,14 @@
 
   const PECAS_3D = [...new Set([
     ...Object.entries(TONS).flatMap(([familia, tons]) => Object.keys(tons).map(tom => nomeDoTom(familia, tom))),
-    "caneca-coracao", "mini", "perla", "colher-conica", "colher-reta", "colher-magica", "silicone-comum", "silicone-coracao",
-    "magica", "glow", "faixa", "perolada", "neon", "espelhada", "tigela", "vidro", "vidro-coracao", "vidro-jateado",
+    "caneca-preta", "mini", "perla", "silicone-coracao",
+    "magica", "neon", "espelhada", "tigela", "vidro", "vidro-coracao", "vidro-jateado",
     "xicara-ipe", "xicara-mini", "xicara-expresso", "xicara-completa", "torre", "torre-4",
     "mason", "copo", "copo-transparente", "chopp", "cerveja", "cerveja-transparente", "whisky",
     "bicos", "basica", "esportiva", "mosquetao", "compacta", "infantil", "bambu", "celular", "termico", "inox",
     "azulejo", "botton", "abridor", "chaveiro", "mdf", "presente", "buque", "ipe-amarelo", "ipe-rosa",
   ])];
-  const PECAS_COM_VERSO = PECAS_3D.filter(p => /^(caneca|cheia|imperial|esmaltada|mini|perla|colher|silicone|magica|glow|faixa|perolada|neon|espelhada|tigela|xicara|torre|vidro|mason|chopp|termico|inox)/.test(p));
+  const PECAS_COM_VERSO = PECAS_3D.filter(p => /^(caneca|coracao|cheia|imperial|esmaltada|mini|perla|colher|silicone|magica|glow|faixa|perolada|neon|espelhada|tigela|xicara|torre|vidro|mason|chopp|termico|inox)/.test(p));
 
   const rgb = (hex) => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
 
@@ -56,13 +65,12 @@
       imperial: ({ alca }) => tomMaisProximo("imperial", alca),
       "perla-quadrada": () => "perla",
       esmaltada: ({ peca }) => tomMaisProximo("esmaltada", peca),
-      colher: ({ modelo, fria }) => (fria ? "colher-magica" : modelo === "reta" ? "colher-reta" : "colher-conica"),
-      silicone: ({ modelo }) => (modelo === "coracao" ? "silicone-coracao" : "silicone-comum"),
-      coracao: () => "caneca-coracao",
-      polimero: ({ modelo }) => (modelo === "colorida" ? "caneca-azul" : "caneca-branca"),
-      glow: () => "glow",
-      faixa: () => "faixa",
-      perolada: () => "perolada",
+      colher: ({ modelo, alca, magica, fria }) => tomMaisProximo(fria ? "colher-magica" : magica ? "colher-quente" : modelo === "reta" ? "colher-reta" : "colher-conica", alca),
+      silicone: ({ modelo, alca }) => (modelo === "coracao" ? "silicone-coracao" : tomMaisProximo("silicone", alca)),
+      coracao: ({ alca }) => tomMaisProximo("coracao", alca),
+      glow: ({ peca }) => tomMaisProximo("glow", peca),
+      faixa: ({ alca }) => tomMaisProximo("faixa", alca),
+      perolada: ({ peca }) => tomMaisProximo("perolada", peca),
       neon: () => "neon",
       espelhada: () => "espelhada",
       tigela: () => "tigela",
@@ -99,7 +107,7 @@
     const peca = corPeca || "#FFFFFF";
     const alca = corAlca || peca;
     const doFormato = FORMATOS[molde]?.[formato];
-    if (doFormato) return doFormato({ peca, alca, modelo, fria: magica && escura(peca) });
+    if (doFormato) return doFormato({ peca, alca, modelo, magica, fria: magica && escura(peca) });
     if (molde === "caneca") {
       if (escura(peca)) return magica ? "magica" : "caneca-preta";
       if (!clara(peca)) return tomMaisProximo("cheia", peca);

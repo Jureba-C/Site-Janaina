@@ -98,7 +98,7 @@
       <div class="grupo-de-opcoes" data-combinacao>
         ${config.variacoes.filter(g => g.id).map(g => escolha(esc(g.nome), `data-comb-grupo="${esc(g.id)}"`, [["", "Qualquer"], ...g.opcoes.filter(o => o.id).map(o => [o.id, o.nome])], c.variacoes[g.id] || "")).join("")}
         ${adicionais.map(a => marca(`Com ${esc(a.nome)}`, `data-comb-adicional="${esc(a.id)}"`, c.adicionais.includes(a.id))).join("")}
-        ${escolha("Situação", "data-comb-situacao", [["esgotado", "Esgotado"], ["pausado", "Pausado"]], c.situacao)}
+        ${escolha("Situação", "data-comb-situacao", [["esgotado", "Esgotado"], ["pausado", "Pausado"], ["nao-existe", "Não existe (some da loja)"]], c.situacao)}
         <button type="button" class="leve" data-acao="tirar-combinacao">Tirar esta combinação</button>
       </div>`;
   }

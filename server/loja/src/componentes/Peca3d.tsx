@@ -40,7 +40,7 @@ const LUGARES: Record<string, LugarDoNome[]> = {
   "ipe-rosa": [],
 };
 const ALTAS = /^(garrafa|copo|cerveja|compacta|termica|glitter|bicos|basica|esportiva|mosquetao|infantil|bambu|celular|grande|difusor|termico)/;
-const ESCURAS = /^(caneca-preta|magica|colher-magica|xicara-preta)$/;
+const ESCURAS = /^(caneca-preta|magica|colher-magica-\w+|xicara-preta)$/;
 
 function lugaresDoNome(peca: string): LugarDoNome[] {
   return LUGARES[peca] ?? (corposNaTela(peca) ?? []).map(({ cx, cy, raio, queda, altura }) => {

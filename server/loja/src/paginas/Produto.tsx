@@ -835,11 +835,11 @@ export function Produto({ pagina, loja }: { pagina: PaginaProduto; loja: Loja })
               <fieldset key={grupo.id} className="grupo-escolha">
                 <legend>{grupo.nome}: <span>{escolhida?.nome}</span></legend>
                 <div className={comCor ? "cores" : "chips"}>
-                  {grupo.opcoes.map(o => {
+                  {grupo.opcoes.filter(o => regras.opcaoExiste(config, escolhas.variacoes, grupo, o)).map(o => {
                     const ativo = escolhas.variacoes[grupo.id] === o.id;
-                    const semEstoque = o.esgotado || Boolean(regras.combinacaoParada(config, { variacoes: { ...escolhas.variacoes, [grupo.id]: o.id }, adicionais: [], personalizacao: {} }));
+                    const semEstoque = o.esgotado || Boolean(regras.combinacaoParada(config, { variacoes: regras.trocarVariacao(config, escolhas.variacoes, grupo.id, o.id), adicionais: [], personalizacao: {} }));
                     const rotulo = `${o.nome}${o.preco ? ` (${o.preco > 0 ? "+" : ""}${dinheiro(o.preco)})` : ""}${semEstoque ? ", esgotado" : ""}`;
-                    const aoEscolher = () => setEscolhas(e => comCorQueAparece(config, { ...e, variacoes: { ...e.variacoes, [grupo.id]: o.id } }));
+                    const aoEscolher = () => setEscolhas(e => comCorQueAparece(config, { ...e, variacoes: regras.trocarVariacao(config, e.variacoes, grupo.id, o.id) }));
                     return comCor ? (
                       <button key={o.id} type="button" className={`cor${ativo ? " ativo" : ""}${semEstoque ? " parada" : ""}`} aria-pressed={ativo} aria-label={rotulo} title={rotulo} disabled={o.esgotado} onClick={aoEscolher}>
                         <span style={{ background: o.hex }} />

@@ -362,7 +362,7 @@
     const vistas = new Set();
     const saida = [];
     for (const bruta of lista.slice(0, 200)) {
-      const c = { variacoes: {}, adicionais: [], situacao: bruta && bruta.situacao === "pausado" ? "pausado" : "esgotado" };
+      const c = { variacoes: {}, adicionais: [], situacao: bruta && ["pausado", "nao-existe"].includes(bruta.situacao) ? bruta.situacao : "esgotado" };
       for (const grupo of variacoes) {
         const id = bruta && bruta.variacoes ? bruta.variacoes[grupo.id] : null;
         if (grupo.opcoes.some(o => o.id === id)) c.variacoes[grupo.id] = id;
@@ -392,7 +392,7 @@
   }
 
   function avisoDaCombinacao(config, combinacao) {
-    return `${descreverCombinacao(config, combinacao)}: ${combinacao.situacao === "pausado" ? "em pausa no momento" : "esgotado no momento"}.`;
+    return `${descreverCombinacao(config, combinacao)}: ${{ pausado: "em pausa no momento", "nao-existe": "essa combinação não existe" }[combinacao.situacao] || "esgotado no momento"}.`;
   }
 
   function normalizarFaixas(lista) {
@@ -606,6 +606,20 @@
     return procurar(0, {});
   }
 
+  function opcaoExiste(config, variacoes, grupo, opcao) {
+    const anteriores = config.variacoes.slice(0, config.variacoes.indexOf(grupo)).map(g => [g.id, variacoes[g.id]]);
+    return combinacaoParada(config, { variacoes: { ...Object.fromEntries(anteriores), [grupo.id]: opcao.id } })?.situacao !== "nao-existe";
+  }
+
+  function trocarVariacao(config, variacoes, idDoGrupo, idDaOpcao) {
+    const novas = { ...variacoes, [idDoGrupo]: idDaOpcao };
+    for (const grupo of config.variacoes) {
+      const existentes = grupo.opcoes.filter(o => opcaoExiste(config, novas, grupo, o));
+      if (existentes.length && !existentes.some(o => o.id === novas[grupo.id])) novas[grupo.id] = (existentes.find(o => !o.esgotado) || existentes[0]).id;
+    }
+    return novas;
+  }
+
   function escolhasPadrao(produto) {
     const config = produto.config || {};
     const variacoes = {};
@@ -788,7 +802,7 @@
     nomeDaLetra, nomeDaArte, nomeDaCorDoTexto, limparNome, LIMITE_DO_NOME,
     CORES_DO_TEXTO, coresDoTexto, corImpressa, tintaDoTexto, tintaPadrao, tintaClara, contraste,
     areaDaArte, milimetrosPorUnidade, gradeDeFotos, ladoDaFoto, RESOLUCAO, qualidadeDasFotos, guiasDaPeca,
-    sinaisQueNaoImprimem, avisoDeSinais, combinacaoParada, avisoDaCombinacao, descreverCombinacao, cuidadosDaPeca,
+    sinaisQueNaoImprimem, avisoDeSinais, combinacaoParada, opcaoExiste, trocarVariacao, avisoDaCombinacao, descreverCombinacao, cuidadosDaPeca,
     VERSAO_DOS_TERMOS, precisaDeAceite, faltaAceite, faltaAceitarResolucao,
   };
 });

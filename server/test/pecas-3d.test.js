@@ -9,6 +9,7 @@ process.env.DB_PATH = TMP_DB;
 const catalogo = require("../lib/catalogo.js");
 const lojaDados = require("../lib/loja-dados.js");
 const { montarDocumento } = require("../lib/loja-ssr.js");
+const regras = require("../js/regras-produto.js");
 const { PECAS_3D, PECAS_COM_VERSO, pecaEm3d } = require("../js/pecas-3d.js");
 
 after(() => {
@@ -68,4 +69,18 @@ test("a cor e o modelo escolhidos levam à peça certa", () => {
   assert.deepEqual(modelos, ["vidro", "vidro-coracao", "vidro-jateado"]);
   const kits = produto(33).config.variacoes.find(g => g.id === "modelo").opcoes.map(o => pecaEm3d({ nome: "Kit", molde: "xicara", formato: "kit", corPeca: "#FFFFFF", modelo: o.id }));
   assert.equal(new Set(kits).size, kits.length);
+});
+
+test("a caneca com colher só mostra as cores que existem em cada base", () => {
+  const { config } = produto(10);
+  const cor = config.variacoes.find(g => g.id === "cor");
+  const daBase = modelo => cor.opcoes.filter(o => regras.opcaoExiste(config, { modelo }, cor, o)).map(o => o.id);
+  assert.deepEqual(daBase("conica"), ["laranja", "amarelo", "vermelho-escuro", "azul-escuro", "preto"]);
+  assert.deepEqual(daBase("reta"), ["laranja", "amarelo", "azul", "verde-claro", "vermelho", "rosa"]);
+  assert.deepEqual(regras.trocarVariacao(config, { modelo: "conica", cor: "preto" }, "modelo", "reta"), { modelo: "reta", cor: "laranja" });
+  assert.deepEqual(regras.trocarVariacao(config, { modelo: "conica", cor: "amarelo" }, "modelo", "reta"), { modelo: "reta", cor: "amarelo" });
+});
+
+test("alça preta não vira a caneca toda preta", () => {
+  assert.equal(peca("Caneca", "caneca", "#FFFFFF", "#1E1E1E"), "caneca-alcapreta");
 });

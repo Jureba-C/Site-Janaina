@@ -29,7 +29,7 @@ const um = (perfil: Ponto[], de: number, ate: number, x = 0): Corpo[] => [{ x, p
 
 export const FORMAS: Record<string, Corpo[]> = {
   "caneca": um(reto(0.31, 0.74), 0.04, 0.715, -0.1),
-  "caneca-coracao": um(reto(0.31, 0.74), 0.04, 0.715, -0.12),
+  "coracao": um(reto(0.31, 0.74), 0.04, 0.715, -0.12),
   "caneca-dourada": um(reto(0.31, 0.84), 0.04, 0.8, -0.1),
   "mini": um(reto(0.255, 0.55), 0.04, 0.525, -0.08),
   "imperial": um(reto(0.285, 0.78), 0.04, 0.755, -0.1),
@@ -73,9 +73,9 @@ export const FORMAS: Record<string, Corpo[]> = {
   "inox": um(reto(0.265, 0.56), 0.04, 0.53, 0.02),
 };
 
-const NO_CORPO_DA_CANECA = /^(cheia-\w+|magica|glow|perolada|neon|espelhada)$/;
+const NO_CORPO_DA_CANECA = /^(cheia-\w+|magica|(glow|perolada)-\w+|neon|espelhada)$/;
 
-export const corposDaPeca = (peca: string): Corpo[] | undefined => FORMAS[NO_CORPO_DA_CANECA.test(peca) ? "caneca" : peca] ?? FORMAS[peca.split("-")[0]];
+export const corposDaPeca = (peca: string): Corpo[] | undefined => FORMAS[NO_CORPO_DA_CANECA.test(peca) ? "caneca" : peca] ?? FORMAS[peca.split("-").slice(0, 2).join("-")] ?? FORMAS[peca.split("-")[0]];
 
 export const eixoDaPeca = (peca: string): number => corposDaPeca(peca)?.[0].x ?? (peca === "abridor" ? 0.045 : 0);
 

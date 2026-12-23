@@ -21,12 +21,12 @@ const PECAS_DO_BANNER = {
   caramelo: [
     { peca: "buque", larga: [0.525, 0.98, -0.6], estreita: [0.165, 0.62, -0.5] },
     { peca: "presente", larga: [0.56, 0.86, 0.1], estreita: [0.19, 0.53, 0.1] },
-    { peca: "caneca-coracao", larga: [0.688, 0.88, 0.1], estreita: [0.47, 0.58, 0.1] },
+    { peca: "coracao-vermelha", larga: [0.688, 0.88, 0.1], estreita: [0.47, 0.58, 0.1] },
   ],
 };
 
 const DA_FRENTE = PECAS_DO_BANNER.rosa.at(-1).peca;
-const OUTRAS_CORES = PECAS_3D.filter(p => p.startsWith("caneca-") && ![DA_FRENTE, "caneca-coracao"].includes(p));
+const OUTRAS_CORES = PECAS_3D.filter(p => p.startsWith("caneca-") && ![DA_FRENTE, "caneca-preta", "caneca-magenta"].includes(p));
 
 const CENAS_DO_BANNER = [["bannerD", "larga"], ["bannerM", "estreita"]].flatMap(([vista, lugar]) =>
   Object.entries(PECAS_DO_BANNER).flatMap(([parede, pecas]) =>

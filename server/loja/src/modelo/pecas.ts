@@ -95,7 +95,12 @@ const bambu = () => new T.MeshStandardMaterial({ map: umaVez("bambu", () => made
 
 const LOUCA = "#EDEAE6", PRETO = "#24211F", ACO = "#D5D8DB";
 const CORES: Record<string, string> = {
-  rosa: "#DE7F9E", azul: "#2272BC", amarela: "#EDBB25", verde: "#2B7A4B", vermelha: "#C2302D", clara: "#5DB4DA", marinho: "#25336E", laranja: "#E0701F", roxa: "#66408A", vinho: "#7A2438", limao: "#93BE34",
+  rosa: "#DE7F9E", azul: "#2272BC", amarela: "#EDBB25", verde: "#2B7A4B", vermelha: "#C2302D", clara: "#5DB4DA", marinho: "#25336E", laranja: "#E0701F", roxa: "#66408A", vinho: "#7A2438", limao: "#93BE34", alcapreta: PRETO, magenta: "#98308A",
+};
+const DA_COLHER: Record<string, Record<string, string>> = {
+  conica: { laranja: "#E0701F", amarela: "#E3BC3E", vinho: "#94203A", azul: "#214B8A", preta: PRETO },
+  reta: { azul: "#2187B0", amarela: "#E3BC3E", verde: "#79B67A", laranja: "#E0701F", vermelha: "#C2242F", rosa: "#D184A9" },
+  magica: { laranja: "#E77F1D", verde: "#56A82A", azul: "#1E48A6", vermelha: "#C01820", rosa: "#DE7FA3", amarela: "#EDBB25" },
 };
 
 let obj = new T.Group();
@@ -150,8 +155,8 @@ const colher = (m: T.Material, x: number, y: number, comprimento: number) => {
   g.position.set(x, y, 0.012);
   g.rotation.z = -0.07;
   obj.add(g);
-  fio([[0, 0, 0], [0, comprimento * 0.5, 0], [0, comprimento, 0]], 0.0125, m, 0, 0, 0, false, g);
-  const concha = add(new T.SphereGeometry(0.062, 40, 28), m, 0, comprimento + 0.06, 0, g);
+  fio([[0, 0, 0], [0, comprimento * 0.5, 0], [0, comprimento, 0]], 0.015, m, 0, 0, 0, false, g);
+  const concha = add(new T.SphereGeometry(0.078, 40, 28), m, 0, comprimento + 0.07, 0, g);
   concha.scale.set(0.82, 1.28, 0.36);
 };
 const pires = (r: number, m: T.Material, x: number) => add(torno([[0, 0.012], [r * 0.44, 0.012], [r * 0.47, 0], [r * 0.56, 0.004], [r * 0.8, 0.034], [r * 0.98, 0.06], [r, 0.068], [r * 0.98, 0.073], [r * 0.79, 0.053], [r * 0.56, 0.026], [r * 0.48, 0.022], [0, 0.022]]), m, x);
@@ -210,8 +215,12 @@ const FAMILIAS: Record<string, Montador> = {
       fita.rotation.x = Math.PI / 2;
       return;
     }
-    const cor = tom === "coracao" ? ceramica(CORES.rosa) : CORES[tom] ? ceramica(CORES[tom]) : branco;
-    caneca(nome, branco, tom === "coracao" ? branco : cor, cor, tom === "coracao");
+    const cor = CORES[tom] ? ceramica(CORES[tom]) : branco;
+    caneca(nome, branco, cor, cor);
+  },
+  coracao(tom, nome) {
+    const cor = ceramica(({ branca: LOUCA, vermelha: "#B8262D", azul: "#2B96C8", lilas: "#AB92CB", amarela: "#EDBB25", preta: PRETO } as Record<string, string>)[tom]);
+    caneca(nome, ceramica(LOUCA), cor, cor, true);
   },
   cheia(tom) {
     const m = tom === "prata" ? metal(ACO) : ceramica(({ azul: "#8FC4E4", rosa: "#EDB2BC", agua: "#93D6C2", verde: "#79AE93", amarela: "#E6C76C" } as Record<string, string>)[tom], FOSCO);
@@ -219,14 +228,14 @@ const FAMILIAS: Record<string, Montador> = {
     alca(ALCA_C, 0.046, 0.027, m, eixo("caneca"));
   },
   magica: () => inteira("caneca", ceramica(PRETO, FOSCO)),
-  glow: () => inteira("caneca", glitter("#B9BDC4")),
-  perolada: () => inteira("caneca", ceramica("#E58BAA", { metalness: 0.35, roughness: 0.32, sheen: 0.6, sheenColor: new T.Color("#FFE3EC") })),
+  glow: tom => inteira("caneca", glitter(({ prata: "#999EA6", dourada: "#9E7236", azul: "#3787B8" } as Record<string, string>)[tom])),
+  perolada: tom => inteira("caneca", ceramica(({ prata: "#8E9297", dourada: "#D09A30", rosa: "#E58BAA" } as Record<string, string>)[tom], { metalness: 0.35, roughness: 0.32, sheen: 0.6, sheenColor: new T.Color("#FFE3EC") })),
   neon: () => inteira("caneca", ceramica("#C4F01E", { emissive: "#8FB800", emissiveIntensity: 0.22 })),
   espelhada: () => inteira("caneca", espelho("#D2A548")),
-  faixa(_tom, nome) {
+  faixa(tom, nome) {
     const branco = ceramica(LOUCA);
     caneca(nome, branco, branco, branco);
-    add(torno([[0.2885, 0.014], [0.3055, 0.05], [0.3118, 0.1], [0.312, 0.22]]), glitter("#CFA544"), eixo(nome));
+    add(torno([[0.2885, 0.014], [0.3055, 0.05], [0.3118, 0.1], [0.312, 0.22]]), glitter(({ roxa: "#8F52AB", turquesa: "#29A6A8", dourada: "#B9962F" } as Record<string, string>)[tom]), eixo(nome));
   },
   mini(_tom, nome) {
     const m = ceramica(LOUCA);
@@ -265,15 +274,15 @@ const FAMILIAS: Record<string, Montador> = {
     alca([[0.31, 0.41], [0.38, 0.425], [0.46, 0.4], [0.49, 0.315], [0.465, 0.22], [0.39, 0.165], [0.31, 0.17]], 0.04, 0.022, m, x);
   },
   colher(tom, nome) {
-    const cor = ceramica(tom === "reta" ? CORES.azul : tom === "magica" ? CORES.verde : CORES.laranja), x = eixo(nome), fora = tom === "magica" ? ceramica(PRETO, FOSCO) : ceramica(LOUCA);
+    const cor = ceramica(DA_COLHER[tom === "quente" ? "magica" : tom][nome.split("-")[2]]), x = eixo(nome), fora = tom === "magica" ? ceramica(PRETO, FOSCO) : ceramica(LOUCA);
     louca(nome, fora, cor, 0.022, 0.03);
     alca(tom === "reta"
       ? [[0.285, 0.52], [0.36, 0.525], [0.46, 0.5], [0.505, 0.4], [0.47, 0.27], [0.38, 0.215], [0.285, 0.21]]
-      : [[0.285, 0.575], [0.36, 0.595], [0.455, 0.565], [0.5, 0.45], [0.47, 0.3], [0.38, 0.2], [0.27, 0.17]], 0.036, 0.022, tom === "magica" ? fora : cor, x);
+      : [[0.285, 0.575], [0.36, 0.595], [0.455, 0.565], [0.5, 0.45], [0.47, 0.3], [0.38, 0.2], [0.27, 0.17]], 0.036, 0.022, /magica|quente/.test(tom) ? fora : cor, x);
     colher(cor, x + 0.395, 0.085, 0.62);
   },
   silicone(tom, nome) {
-    const coracao = tom === "coracao", m = ceramica(LOUCA), borracha = ceramica(coracao ? "#D98A97" : "#C5313C", { roughness: 0.75, clearcoat: 0.25, clearcoatRoughness: 0.5 }), x = eixo(nome);
+    const coracao = tom === "coracao", m = ceramica(LOUCA), borracha = ceramica(({ coracao: "#D98A97", azul: "#35269A", cinza: "#6C727A", turquesa: "#4391A8", preta: PRETO } as Record<string, string>)[tom], { roughness: 0.75, clearcoat: 0.25, clearcoatRoughness: 0.5 }), x = eixo(nome);
     louca(nome, m, m);
     add(torno([[0, 0], [0.19, 0], [0.222, 0.004], [0.232, 0.02], [0.2665, 0.13], [0.2665, 0.14], [0.262, 0.142]]), borracha, x);
     add(torno([[0.288, 0.7], [0.309, 0.702], [0.312, 0.712], [0.312, 0.742], [0.304, 0.757], [0.26, 0.772], [0.16, 0.784], [0, 0.786]]), borracha, x);

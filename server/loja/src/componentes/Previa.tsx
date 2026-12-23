@@ -85,13 +85,14 @@ export interface Cores {
 export function coresDaPeca(config: ConfigProduto, escolhas: Escolhas, aquecida: boolean): Cores {
   let peca = config.corPeca || "#FFFFFF";
   let alca = config.corAlca || peca;
+  let alcaEscolhida: string | null = null;
   for (const grupo of config.variacoes) {
     const opcao = grupo.opcoes.find(o => o.id === escolhas.variacoes[grupo.id]);
     if (!opcao?.hex) continue;
-    if (grupo.previa === "alca") alca = opcao.hex;
+    if (grupo.previa === "alca") alca = alcaEscolhida = opcao.hex;
     if (grupo.previa === "peca") { peca = opcao.hex; if (!config.corAlca) alca = opcao.hex; }
   }
-  if (config.magica && aquecida) { peca = "#FFFFFF"; alca = config.corAlca && config.corAlca !== config.corPeca ? config.corAlca : "#FFFFFF"; }
+  if (config.magica && aquecida) { peca = "#FFFFFF"; alca = alcaEscolhida ?? (config.corAlca && config.corAlca !== config.corPeca ? config.corAlca : "#FFFFFF"); }
   const tinta = config.magica && !aquecida ? regras.tintaPadrao(peca) : regras.tintaDoTexto(config, escolhas);
   return { peca, alca, interior: alca, tinta };
 }

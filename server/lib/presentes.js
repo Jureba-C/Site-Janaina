@@ -1,5 +1,5 @@
 const PECAS = [
-  "caneca-rosa", "caneca-azul", "caneca-amarela", "caneca-branca", "caneca-preta", "caneca-coracao",
+  "caneca-rosa", "caneca-azul", "caneca-amarela", "caneca-branca", "caneca-preta", "coracao-vermelha",
   "xicara", "xicara-branca", "xicara-marrom", "torre", "azulejo",
   "garrafa-inox", "garrafa-rosa", "copo", "chopp", "botton",
 ];
@@ -10,7 +10,7 @@ const PRODUTO_DA_PECA = {
   "caneca-azul": { id: 2, cor: "azul" },
   "caneca-amarela": { id: 2, cor: "amarelo" },
   "caneca-preta": { id: 3 },
-  "caneca-coracao": { id: 13 },
+  "coracao-vermelha": { id: 13 },
   "copo": { id: 25 },
   "chopp": { id: 27 },
   "torre": { id: 31 },
@@ -31,7 +31,7 @@ const OCASIOES = [
   { slug: "professores", nome: "Professora", para: "para a professora", exemplo: "Professora", pecas: ["garrafa-rosa", "caneca-azul", "botton"] },
   { slug: "empresas", nome: "Empresa", para: "para a empresa", exemplo: "Sua marca", pecas: ["botton", "caneca-branca", "garrafa-inox"] },
   { slug: "aniversario", nome: "Aniversário", para: "para o aniversário", exemplo: "Parabéns", pecas: ["azulejo", "caneca-amarela", "copo"] },
-  { slug: "namorados", nome: "Namorados", para: "para o seu amor", exemplo: "Meu amor", pecas: ["caneca-coracao", "azulejo", "copo"] },
+  { slug: "namorados", nome: "Namorados", para: "para o seu amor", exemplo: "Meu amor", pecas: ["coracao-vermelha", "azulejo", "copo"] },
 ];
 
 const IDEIAS_POR_OCASIAO = 3;

@@ -36,7 +36,7 @@ export interface ConfigPersonalizacao {
 export interface CombinacaoParada {
   variacoes: Record<string, string>;
   adicionais: string[];
-  situacao: "esgotado" | "pausado";
+  situacao: "esgotado" | "pausado" | "nao-existe";
 }
 
 export interface AreaMolde {

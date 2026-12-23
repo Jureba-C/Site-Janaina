@@ -100,7 +100,7 @@ test("o preço vem do servidor: variação, adicional e faixa de quantidade", as
 
 test("personalização inválida é recusada pelo servidor", async () => {
   const longo = { id: 2, qty: 1, escolhas: { variacoes: { cor: "rosa" }, adicionais: [], personalizacao: { nome: "x".repeat(30) } } };
-  const esgotada = { id: SILICONE, qty: 1, escolhas: { variacoes: { modelo: "coracao" }, adicionais: [], personalizacao: {} } };
+  const esgotada = { id: SILICONE, qty: 1, escolhas: { variacoes: { modelo: "coracao", cor: "cinza" }, adicionais: [], personalizacao: {} } };
   const corInventada = { id: 2, qty: 1, escolhas: { variacoes: { cor: "dourado-neon" }, adicionais: [], personalizacao: {} } };
   const fotoForjada = { id: 2, qty: 1, escolhas: { variacoes: { cor: "rosa" }, adicionais: [], personalizacao: { arte: "fotos", fotos: [{ id: crypto.randomUUID(), chave: "a".repeat(32), x: 0, y: 0, zoom: 1 }] } } };
   const quantidade = { id: BOTTON, qty: 1, escolhas: { variacoes: {}, adicionais: [], personalizacao: {} } };
