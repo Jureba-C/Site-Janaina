@@ -1137,6 +1137,9 @@ svg.galeria-previa { overflow: visible; }
 }
 .pr-anima .pr-balanco,.pr-anima .pr-peca { will-change: transform; }
 .pr-espera .pr-peca { opacity: 0; }
+.pr-anima .pr-peca { transform-origin: 50% 82%; }
+.pr-petala { position: absolute; z-index: 3; top: 0; width: 13px; height: 17px; border-radius: 80% 10% 70% 40%; background: linear-gradient(140deg,#F9A3B4,#C9285A); pointer-events: none; opacity: 0; }
+.pr-petala-ipe { background: linear-gradient(140deg,#FFE36B,#E3A412); }
 @media (max-width: 1100px) {
   .pr-placa strong { font-size: 16px; }
   .pr-placa em { font-size: 22px; }

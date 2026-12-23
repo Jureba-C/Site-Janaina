@@ -1,8 +1,43 @@
+import { soltarFaiscas } from "../componentes/efeitos/efeitos";
 import { movimentoReduzido } from "./revelar";
 
 const REPOUSO = [-1, 0.5, 1.1];
 const LIMITE = 7;
 const ESPERA_DA_IMAGEM = 1500;
+const PETALAS = 14;
+const SAIDA = 190;
+
+const cenas = (raiz: HTMLElement) => [...raiz.querySelectorAll<HTMLElement>(".pr-peca, .pr-cabo")];
+
+export function voltarPrateleira(raiz: HTMLElement) {
+  cenas(raiz).forEach(el => el.getAnimations().forEach(a => a.id === "saida" && a.cancel()));
+}
+
+export function sairPrateleira(raiz: HTMLElement): Promise<unknown> {
+  if (movimentoReduzido()) return Promise.resolve();
+  cenas(raiz).forEach(el => el.animate(
+    [{ transform: "translateY(0)", opacity: 1 }, { transform: "translateY(-26px)", opacity: 0 }],
+    { id: "saida", duration: SAIDA, easing: "cubic-bezier(.4,0,1,1)", fill: "forwards" }));
+  return new Promise(pronto => setTimeout(pronto, SAIDA));
+}
+
+function choverPetalas(raiz: HTMLElement) {
+  const { offsetWidth: largura, offsetHeight: altura } = raiz;
+  for (let i = 0; i < PETALAS; i++) {
+    const petala = document.createElement("i");
+    petala.className = i % 3 ? "pr-petala" : "pr-petala pr-petala-ipe";
+    petala.setAttribute("aria-hidden", "true");
+    petala.style.left = `${4 + ((i * 37) % 92)}%`;
+    raiz.append(petala);
+    const vento = (i % 2 ? 1 : -1) * Math.min(70, largura * 0.08);
+    petala.animate(
+      [0, 0.33, 0.66, 1].map((t, k) => ({
+        transform: `translate(${(k % 2 ? vento : -vento / 3).toFixed(0)}px, ${(t * altura * 0.82).toFixed(0)}px) rotate(${(i * 47 + k * 110) % 360}deg) rotateX(${k * 70}deg)`,
+        opacity: k === 0 || k === 3 ? 0 : 0.95,
+      })),
+      { duration: 1900 + (i % 5) * 260, delay: (i % 7) * 120, easing: "linear", fill: "backwards" }).onfinish = () => petala.remove();
+  }
+}
 
 export function decodificar(imagens: HTMLImageElement[]): Promise<unknown> {
   return Promise.race([
@@ -58,9 +93,19 @@ export function animarPrateleira(raiz: HTMLElement, jaNaTela: boolean): () => vo
     if (fim.signal.aborted) return;
     entrou = true;
     raiz.classList.remove("pr-espera");
-    pecas.forEach((el, i) => el.animate(
-      [{ transform: "translateY(-46px)", opacity: 0 }, { transform: "translateY(-41px)", opacity: 1, offset: 0.16 }, { transform: "translateY(0)", opacity: 1, offset: 0.55, easing: "ease-out" }, { transform: "translateY(-7px)", offset: 0.75, easing: "ease-in" }, { transform: "translateY(0)" }],
-      { duration: 620, delay: i * 130, easing: "cubic-bezier(.5,0,.9,.6)", fill: "backwards" }));
+    raiz.querySelector(".pr-titulo")?.animate(
+      [{ clipPath: "inset(-30% 100% -30% 0)" }, { clipPath: "inset(-30% 0 -30% 0)" }],
+      { duration: 700, easing: "cubic-bezier(.4,0,.2,1)" });
+    pecas.forEach((el, i) => {
+      el.animate(
+        [{ transform: "translateY(-70px) scale(.94,1.06)", opacity: 0 }, { transform: "translateY(-50px) scale(.96,1.04)", opacity: 1, offset: 0.2 }, { transform: "translateY(0) scale(1.07,.92)", opacity: 1, offset: 0.55 }, { transform: "translateY(-10px) scale(.97,1.03)", offset: 0.74 }, { transform: "translateY(0) scale(1.02,.98)", offset: 0.9 }, { transform: "translateY(0) scale(1)" }],
+        { duration: 700, delay: 120 + i * 150, easing: "ease-in-out", fill: "backwards" });
+      setTimeout(() => {
+        const caixa = el.getBoundingClientRect();
+        if (!fim.signal.aborted && visivel) soltarFaiscas({ clientX: caixa.left + caixa.width / 2, clientY: caixa.top + caixa.height * 0.22, currentTarget: null }, "#C4622D");
+      }, 505 + i * 150);
+    });
+    choverPetalas(raiz);
     placas.forEach(p => setTimeout(() => { p.solta = true; p.va = [26, -20, 24][p.i]; acordar(); }, 460 + p.i * 150));
     acordar();
   }
@@ -83,5 +128,6 @@ export function animarPrateleira(raiz: HTMLElement, jaNaTela: boolean): () => vo
     naTela.disconnect();
     gatilho.disconnect();
     raiz.classList.remove("pr-anima", "pr-espera");
+    raiz.querySelectorAll(".pr-petala").forEach(el => el.remove());
   };
 }

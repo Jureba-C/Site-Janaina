@@ -1,7 +1,7 @@
 import { useDeferredValue, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { dinheiro, linkWhatsApp } from "../compartilhado";
 import { useNome } from "../estado/nome";
-import { animarPrateleira, decodificar } from "../estado/prateleira";
+import { animarPrateleira, decodificar, sairPrateleira, voltarPrateleira } from "../estado/prateleira";
 import type { Loja, Ocasiao } from "../tipos";
 import { recorteCirculo } from "./Enfeites";
 import { Icone } from "./Icone";
@@ -49,8 +49,14 @@ export function PresenteGuiado({ ocasioes, loja }: { ocasioes: Ocasiao[]; loja: 
   const escolher = async (ocasiao: Ocasiao) => {
     pedida.current = ocasiao.slug;
     setEscolhida(ocasiao.slug);
+    if (ocasiao.slug === mostrada) {
+      if (cenario.current) voltarPrateleira(cenario.current);
+      return;
+    }
     const modo = window.matchMedia("(max-width: 899px)").matches ? "estreita" : "larga";
     await decodificar(ocasiao.ideias.map(ideia => Object.assign(new Image(), { src: imagemDaPeca(modo, ideia.peca) })));
+    if (pedida.current !== ocasiao.slug) return;
+    if (cenario.current) await sairPrateleira(cenario.current);
     if (pedida.current !== ocasiao.slug) return;
     trocou.current = true;
     setMostrada(ocasiao.slug);
