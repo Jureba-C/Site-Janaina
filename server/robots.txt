@@ -1,18 +1,4 @@
 User-agent: *
-Allow: /$
-Allow: /index.html
-Allow: /politica.html
-Allow: /produto/
-Allow: /categoria/
-Allow: /llms.txt
-Disallow: /admin.html
-Disallow: /conta.html
-Disallow: /pedidos.html
-Disallow: /redefinir-senha.html
-Disallow: /pagamento-sucesso.html
-Disallow: /pagamento-erro.html
-Disallow: /pagamento-pendente.html
-Disallow: /pagamento-pix.html
 Allow: /api/products/photos/
 Disallow: /api/
 

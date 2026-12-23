@@ -88,7 +88,7 @@
   function telaDasMensagens(){
     return `<div class="estreito"><h1 tabindex="-1">Mensagens</h1><p class="estado">Chegam pelo formulário de contato da loja. Depois de responder, apague para ela sair da lista.</p>
       <ul>${mensagens.map(m => {
-        const zap = aj.whatsappUrl(m.telefone, "Olá! Recebemos a sua mensagem na Arte Canecas.");
+        const zap = aj.whatsappUrl(m.telefone, `Olá, ${String(m.nome).trim().split(" ")[0]}! Aqui é a Janaina, da Arte Canecas 💛 Recebi a sua mensagem pelo site e já te respondo por aqui.`);
         return `<li class="fala" data-mensagem="${m.id}"><div><h2 class="de-quem">${esc(m.nome)}</h2><blockquote>${esc(m.mensagem)}</blockquote><small>${[m.ocasiao, m.telefone, quando(m.createdAt)].filter(Boolean).map(esc).join(", ")}</small>
           <div class="junto esq">${zap ? `<a class="pri curto zap" href="${esc(zap)}" target="_blank" rel="noopener noreferrer">${ic("bi-whatsapp")}Responder</a>` : ""}<button type="button" class="leve" data-a="apagarmensagem">Apagar</button></div></div></li>`;
       }).join("") || `<li class="nada">Nenhuma mensagem por enquanto.</li>`}</ul></div>`;

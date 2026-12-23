@@ -4,7 +4,7 @@
   const { escapar, pecasNoSalao, enderecoDaPeca } = window.ArteCliente;
   const { situacaoDoPedido, passosDoPedido, porExtenso, quantasPecas } = window.ArteSituacao;
   const { formatMoney } = window.PLCPricing;
-  const WHATSAPP = "https://wa.me/5561996927401";
+  const WHATSAPP = "https://api.whatsapp.com/send?phone=5561996927401";
 
   const el = id => document.getElementById(id);
   const stateLoading = el("trackLoading");
@@ -97,7 +97,7 @@
     const [titulo, texto] = AJUDA[chave] || ["Ficou com dúvida?", "Fale com a loja que a gente resolve."];
     el("trackAjudaTitulo").textContent = titulo;
     el("trackAjudaTexto").textContent = texto;
-    el("trackAjudaLink").href = `${WHATSAPP}?text=${encodeURIComponent(`Oi! É sobre o pedido ${order.reference.slice(0, 8)}.`)}`;
+    el("trackAjudaLink").href = `${WHATSAPP}&text=${encodeURIComponent(`Oi! É sobre o pedido ${order.reference.slice(0, 8)}.`)}`;
 
     const porTexto = new Map();
     for(const item of order.items){

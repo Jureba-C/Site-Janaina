@@ -32,10 +32,10 @@ const REQUIRED = ["SMTP_HOST", "SMTP_PORT", "SMTP_USER", "SMTP_PASS"];
   try {
     await sendEmail({
       to,
-      subject: "🎀 Teste de configuração de e-mail",
+      subject: "💛 Teste de configuração de e-mail",
       text: "Se você está lendo isto, o SMTP do site está configurado corretamente.",
       html: '<div style="font-family:Arial,Helvetica,sans-serif;color:#3a2230">'
-          + '<h2 style="color:#c05480">🎀 Deu certo!</h2>'
+          + '<h2 style="color:#c05480">💛 Deu certo!</h2>'
           + "<p>Se você está lendo isto, o SMTP do site está configurado corretamente.</p>"
           + "<p>Os avisos de pedido pago e os links de redefinição de senha já vão chegar normalmente.</p>"
           + "</div>",

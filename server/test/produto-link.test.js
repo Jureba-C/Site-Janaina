@@ -165,3 +165,19 @@ test("a busca acha pelo nome sem acento e sugere pelo /api/busca", async () => {
   assert.equal(sugestoes.produtos.length, 3);
   assert.ok(sugestoes.produtos.every(p => /garrafa|copo|caneca inox/i.test(p.nome)));
 });
+
+test("produto sem foto manda a peça 3D para o Google, e a categoria usa a primeira peça", async () => {
+  const produto = blocosLd(await (await fetch(`${ORIGIN}/produto/2-caneca-alca-e-dentro-colorida`)).text()).find(b => b["@type"] === "Product");
+  assert.match(produto.image[0], /\/img\/link\/2\.jpg\?v=/);
+  assert.match(await (await fetch(`${ORIGIN}/categoria/canecas`)).text(), /og:image" content="[^"]*\/img\/link\//);
+});
+
+test("robots.txt e llms.txt saem como texto e sem CNPJ provisório, e a conta fica fora do Google", async () => {
+  const robots = await fetch(`${ORIGIN}/robots.txt`);
+  assert.match(robots.headers.get("content-type"), /text\/plain/);
+  assert.match(await robots.text(), /Sitemap: https:\/\/[^\s]+\/sitemap\.xml/);
+  const llms = await fetch(`${ORIGIN}/llms.txt`);
+  assert.equal(llms.status, 200);
+  assert.doesNotMatch(await llms.text(), /0{2}\.0{3}\.0{3}\/0{4}/);
+  for(const pagina of ["conta.html", "pedidos.html"]) assert.match(await (await fetch(`${ORIGIN}/${pagina}`)).text(), /name="robots" content="noindex/);
+});

@@ -8,7 +8,7 @@ function formatOrderMessage({ externalReference, items, address, total, paidAt }
   const deliveryLine = deliveryLineFor(address);
 
   return [
-    "🎀 *Novo pedido pago!*",
+    "💛 *Novo pedido pago!*",
     `Pedido: ${externalReference}`,
     `Data/hora: ${formatOrderDateTime(paidAt)}`,
     "",

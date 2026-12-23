@@ -18,6 +18,12 @@ function arquivosDoSite() {
   return saida;
 }
 
+test("todo link de WhatsApp da loja abre com a mensagem pronta", () => {
+  const semTexto = fs.readdirSync(RAIZ).filter(f => f.endsWith(".html") && f !== "admin.html")
+    .flatMap(f => (fs.readFileSync(path.join(RAIZ, f), "utf8").match(/https:\/\/(?:wa\.me|api\.whatsapp\.com)[^"]*/g) || []).filter(l => !/send\?phone=\d+&amp;text=./.test(l)).map(l => `${f}: ${l}`));
+  assert.deepEqual(semTexto, []);
+});
+
 test("nenhum link do wa.me carrega texto pronto", () => {
   const culpados = [];
   for (const arquivo of arquivosDoSite()) {

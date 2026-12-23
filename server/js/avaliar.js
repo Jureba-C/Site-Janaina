@@ -133,7 +133,7 @@
         <h1>O que você achou?</h1>
         <p class="quando">${nome}${feita ? ". Você já avaliou e ainda pode mudar." : ""}</p>
         <div class="estrelas" role="radiogroup" aria-label="Sua nota para ${nome}">${[1, 2, 3, 4, 5].map(n => `<button type="button" role="radio" data-nota="${n}" aria-checked="false" aria-label="${n} ${n === 1 ? "estrela" : "estrelas"}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6 6.5.9-4.7 4.6 1.1 6.5L12 17.5l-5.8 3.1 1.1-6.5L2.6 9.5l6.5-.9z"/></svg></button>`).join("")}</div>
-        <p class="socorro" hidden>Sentimos muito. <a class="link" href="https://wa.me/5561996927401" target="_blank" rel="noopener noreferrer">Fale com a loja</a> que a gente resolve.</p>
+        <p class="socorro" hidden>Sentimos muito. <a class="link" href="https://api.whatsapp.com/send?phone=5561996927401&amp;text=Ol%C3%A1%21%20Recebi%20meu%20pedido%20e%20preciso%20de%20ajuda." target="_blank" rel="noopener noreferrer">Fale com a loja</a> que a gente resolve.</p>
         <div class="fichas" role="group" aria-label="Sugestões para o comentário">${SUGESTOES.map(t => `<button type="button" data-texto="${t}">${t}</button>`).join("")}</div>
         <textarea id="comentario-${id}" rows="2" maxlength="${MAX_COMENTARIO}" aria-label="Comentário sobre ${nome}" placeholder="Quer contar mais? (opcional)">${escapar(feita?.comment || "")}</textarea>
         <div class="foto-escolhida" id="previa-${id}" hidden>

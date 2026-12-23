@@ -121,7 +121,7 @@ function emailShell({ titulo, preheader, eyebrow, tituloCartao, corpoHtml }) {
             <td align="center" class="e-apoio" style="font-family:${FONT_CORPO}; color:${CORES.apoio}; font-size:12px; line-height:1.7; padding:22px 24px 0;">
               Arte Canecas — presentes que marcam, personalizados com carinho em Brasília/DF.<br>
               Dúvidas? Responda este e-mail ou fale pelo
-              <a href="https://wa.me/5561996927401" class="e-destaque" style="color:${CORES.destaque}; text-decoration:none;">WhatsApp</a>.
+              <a href="https://api.whatsapp.com/send?phone=5561996927401&amp;text=Ol%C3%A1%21%20Recebi%20um%20e-mail%20da%20Arte%20Canecas%20e%20tenho%20uma%20d%C3%BAvida." class="e-destaque" style="color:${CORES.destaque}; text-decoration:none;">WhatsApp</a>.
             </td>
           </tr>
 

@@ -89,8 +89,8 @@
   function mensagemDoPedido(p){
     const nome = primeiroNome(quemE(p));
     return aj.whatsappUrl(telefoneDe(p), situacao(p) === "falta"
-      ? `Olá, ${nome}! Vi que você começou uma compra (${p.items.map(i => i.name).join(", ")}) aqui na Arte Canecas e queria saber se posso ajudar a finalizar 💗`
-      : `Olá, ${nome}! Aqui é a Janaina, da Arte Canecas. Estou falando sobre o seu pedido #${p.reference.slice(0, 8).toUpperCase()}.`);
+      ? `Olá, ${nome}! Aqui é a Janaina, da Arte Canecas 💛 Vi que você começou uma compra no site (${p.items.map(i => i.name).join(", ")}). Posso ajudar a finalizar?`
+      : `Olá, ${nome}! Aqui é a Janaina, da Arte Canecas 💛 Estou falando sobre o seu pedido #${p.reference.slice(0, 8).toUpperCase()}.`);
   }
 
   function itemDoPedido(p, item, i){
@@ -188,11 +188,11 @@
   }
 
   function telaDaCliente(c){
-    const nome = c.nome.includes("@") ? "" : ` ${primeiroNome(c.nome)}`;
+    const nome = c.nome.includes("@") ? "" : `, ${primeiroNome(c.nome)}`;
     const zap = aj.whatsappUrl(c.telefone, parouDe(c)
-      ? `Olá${nome}! Vi que você começou uma compra aqui na Arte Canecas e queria saber se posso ajudar a finalizar 💗`
-      : c.paidOrders ? `Olá${nome}! Aqui é a Janaina, da Arte Canecas. Tudo bem?`
-      : `Oi${nome}! Aqui é da Arte Canecas. Vi que você se cadastrou na loja e queria saber se posso ajudar a escolher um presente ✿`);
+      ? `Olá${nome}! Aqui é a Janaina, da Arte Canecas 💛 Vi que você começou uma compra no site. Posso ajudar a finalizar?`
+      : c.paidOrders ? `Olá${nome}! Aqui é a Janaina, da Arte Canecas 💛 Tudo bem?`
+      : `Olá${nome}! Aqui é a Janaina, da Arte Canecas 💛 Vi que você se cadastrou na loja. Posso ajudar a escolher um presente?`);
     const deles = c.orders.map(o => pedidos.find(p => p.reference === o.reference)).filter(Boolean);
     return `<div class="volta"><button type="button" class="leve" data-a="voltar">${ic("bi-arrow-left")}Voltar</button></div>
       <div class="estreito"><h1 tabindex="-1">${esc(c.nome)}</h1><p class="estado">${esc(resumoDaCliente(c))}${c.paidOrders ? `. Comprou ${dinheiro(c.totalSpent)} no total` : ""}</p>

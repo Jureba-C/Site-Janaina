@@ -121,6 +121,8 @@ e que nenhum dado da Adriana voltou.
 | Botão "Voltar", ramo com flor que mostra quanto da página já desceu e botão de subir ao topo | `loja/src/componentes/Rolagem.tsx` (`.voltar`, `.galho` e `.subir` em `loja.css`); no celular o ramo fica só na margem, sem encostar na foto |
 | "Editar" no carrinho (abre o produto com tudo o que ela escolheu e salva no lugar da peça antiga) | `marcarEdicao`, `linhaEmEdicao` e `adicionar` em `loja/src/estado/carrinho.ts`; a chave fica na aba, nunca no endereço |
 | Botão "Mandar a prévia" (imagem 1080 × 1920 feita no aparelho) | `loja/src/componentes/MandarPrevia.tsx` |
+| Título e descrição de categoria e produto no Google | `lib/textos-do-google.js` (só diz nome, frase ou foto quando a peça aceita); `robots.txt` e `llms.txt` saem com o domínio certo por rota no `server.js` |
+| Mensagem pronta do WhatsApp | loja: `linkWhatsApp` em `loja/src/compartilhado.ts`; demais telas: direto no HTML (`test/whatsapp-link.test.js` acusa link sem mensagem); painel: `js/admin.js`, `js/admin-pedidos.js`, `js/admin-producao.js` e `js/admin-ajustes.js` |
 | Fotos que faltam tirar | `server/docs/FOTOS-PARA-FAZER.md`; print provisório não aparece em produto (`fotosDaLoja` em `lib/loja-dados.js`), só no banner |
 | Política de trocas/privacidade | `politica.html` (itens `[a confirmar]`) |
 

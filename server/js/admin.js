@@ -244,7 +244,7 @@
     const link = `${location.origin}/acompanhar-pedido.html?pedido=${encodeURIComponent(order.reference)}`;
     const oQueSaiu = descricaoDoPedido(order);
     const msg = [
-      `Olá${primeiroNome ? ", " + primeiroNome : ""}! 🎀`,
+      `Olá${primeiroNome ? ", " + primeiroNome : ""}! Aqui é a Janaina, da Arte Canecas 💛`,
       "",
       oQueSaiu
         ? `Seu pedido ${oQueSaiu} foi postado e já está a caminho.`
@@ -255,9 +255,6 @@
       link,
       "",
       "Fico à disposição por aqui para o que precisar.",
-      "",
-      "🎀 *Arte Canecas*",
-      "Presentes personalizados em Brasília",
     ].join("\n");
     return whatsappUrl(order.customer?.telefone, msg);
   }

@@ -161,7 +161,6 @@ export function parcelas(valor: number): string {
   return `${plano.count}x de ${dinheiro(plano.value)}${plano.interestFree ? " sem juros" : ""}`;
 }
 
-export function linkWhatsApp(numero: string, texto?: string): string {
-  if (!texto) return `https://wa.me/${numero}`;
+export function linkWhatsApp(numero: string, texto = "Olá! Vim pelo site e queria uma ajuda."): string {
   return `https://api.whatsapp.com/send?phone=${numero}&text=${encodeURIComponent(texto)}`;
 }

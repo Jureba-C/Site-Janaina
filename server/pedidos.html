@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Minha conta — Arte Canecas</title>
 <meta name="description" content="Seus pedidos, dados e segurança da conta na Arte Canecas.">
+<meta name="robots" content="noindex, nofollow">
 
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' https: data:; connect-src 'self' https://viacep.com.br; object-src 'none'; form-action 'self'">
 <link rel="icon" href="favicon.ico" sizes="32x32">
@@ -70,7 +71,7 @@
       <div class="campo"><label for="perfilNome">Nome</label><input id="perfilNome" type="text" autocomplete="name" maxlength="80" required></div>
       <div class="campo"><label for="perfilTelefone">WhatsApp</label><input id="perfilTelefone" type="tel" autocomplete="tel-national" inputmode="numeric" placeholder="(61) 99999-9999" maxlength="15" aria-describedby="perfilTelefoneDica"><small id="perfilTelefoneDica">Só para avisos do pedido, sem propaganda.</small></div>
       <div class="campo"><label for="perfilNascimento">Data de nascimento (opcional)</label><input id="perfilNascimento" type="date" autocomplete="bday" aria-describedby="perfilNascimentoDica"><small id="perfilNascimentoDica">No seu aniversário chega um cupom de presente por e-mail.</small></div>
-      <div class="campo"><span class="rotulo">CPF</span><span class="fixo" id="perfilCpf">...</span><small>Para mudar o CPF, <a href="https://wa.me/5561996927401" target="_blank" rel="noopener noreferrer">fale com a loja no WhatsApp</a>.</small></div>
+      <div class="campo"><span class="rotulo">CPF</span><span class="fixo" id="perfilCpf">...</span><small>Para mudar o CPF, <a href="https://api.whatsapp.com/send?phone=5561996927401&amp;text=Ol%C3%A1%21%20Preciso%20de%20ajuda%20com%20um%20pedido." target="_blank" rel="noopener noreferrer">fale com a loja no WhatsApp</a>.</small></div>
       <div class="rodape-da-folha"><button type="submit" class="botao" id="perfilSalvar" disabled>Salvar</button><p class="conta-msg d-none" id="perfilMsg" role="status"></p></div>
     </form>
     <section class="folha">
@@ -113,7 +114,7 @@
 </div>
 </main>
 
-<footer class="rodape"><p>Arte Canecas, Brasília. Dúvida com o pedido? <a href="https://wa.me/5561996927401" target="_blank" rel="noopener noreferrer">Chame no WhatsApp</a></p></footer>
+<footer class="rodape"><p>Arte Canecas, Brasília. Dúvida com o pedido? <a href="https://api.whatsapp.com/send?phone=5561996927401&amp;text=Ol%C3%A1%21%20Preciso%20de%20ajuda%20com%20um%20pedido." target="_blank" rel="noopener noreferrer">Chame no WhatsApp</a></p></footer>
 
 <div class="modal fade" id="deleteAccountModal" tabindex="-1" aria-labelledby="deleteAccountTitulo" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered"><div class="modal-content"><form class="folha" id="deleteAccountForm" novalidate>

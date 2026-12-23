@@ -48,6 +48,7 @@ const { meFetch, rastreioDoPedido, rastreioDoEnvio, explicarErro } = require("./
 const pricing = require("./js/pricing.js");
 const produtoUrl = require("./js/produto-url.js");
 const lojaDados = require("./lib/loja-dados.js");
+const textosDoGoogle = require("./lib/textos-do-google.js");
 const lojaSsr = require("./lib/loja-ssr.js");
 const producao = require("./lib/producao.js");
 const etapas = require("./lib/etapas-pedido.js");
@@ -567,6 +568,14 @@ app.get("/sitemap.xml", (req, res) => {
   res.send(sitemapXml());
 });
 
+app.get(["/robots.txt", "/llms.txt"], (req, res) => {
+  const texto = fs.readFileSync(path.join(__dirname, req.path), "utf8")
+    .replaceAll(DOMINIO_DA_MARCA, SITE_URL)
+    .replace(/^.*\b0{2}\.0{3}\.0{3}\/0{4}-0{2}.*\n/m, "");
+  res.setHeader("Cache-Control", "no-cache");
+  res.type("text/plain").send(texto);
+});
+
 function invalidarPaginasDaLoja(){
   CACHE_SITEMAP = null;
 }
@@ -644,17 +653,16 @@ app.get("/categoria/:slug", (req, res) => {
   if(!dados) return sendNotFound(req, res);
   const { categoria, filtros, pagina, produtos } = dados.pagina;
   const filtrada = Boolean(filtros.outra || filtros.preco || filtros.ordem !== "destaque");
-  const titulo = categoria.grupo === "ocasiao"
-    ? `Presentes personalizados para ${categoria.nome} — Arte Canecas`
-    : `${categoria.nome} com nome, frase ou foto — Arte Canecas`;
+  const { titulo, descricao } = textosDoGoogle.textosDaCategoria({ categoria, total: dados.pagina.total, produtos });
+  const comFoto = produtos.find(p => p.foto);
   return enviarPaginaDaLoja(res, () => ({
     dados,
     meta: {
       titulo: pagina > 1 ? `${titulo} · página ${pagina}` : titulo,
-      descricao: `${categoria.nome}: ${dados.pagina.total} ${dados.pagina.total === 1 ? "peça personalizada" : "peças personalizadas"} com nome, frase ou fotos, feitas em Brasília pela Arte Canecas. Pix com desconto e envio para todo o Brasil.`,
+      descricao,
       canonico: `${SITE_URL}/categoria/${categoria.slug}${pagina > 1 && !filtrada ? `?pagina=${pagina}` : ""}`,
       indexar: !filtrada && dados.pagina.total > 0,
-      imagem: imagemAbsoluta(produtos.find(p => p.foto)?.foto),
+      imagem: comFoto || !produtos.length ? imagemAbsoluta(comFoto?.foto) : imagemDeCompartilhar(produtos[0].id, { fotos: [] }),
       jsonLd: [
         trilhaLd([{ nome: "Início", caminho: "/" }, { nome: categoria.nome, caminho: `/categoria/${categoria.slug}` }]),
         { "@context": "https://schema.org", "@type": "ItemList", name: categoria.nome, itemListElement: produtos.map((p, i) => ({ "@type": "ListItem", position: i + 1, url: `${SITE_URL}${p.endereco}`, name: p.nome })) },
@@ -723,7 +731,8 @@ function enviarProduto(req, res, prefixo){
   if(!dados) return sendNotFound(req, res);
   const p = dados.pagina.produto;
   const cats = p.categoriaPrincipal ? [{ nome: p.categoriaPrincipal.nome, caminho: `/categoria/${p.categoriaPrincipal.slug}` }] : [];
-  const descricao = p.descricao || `${p.nome}${p.medida ? ` (${p.medida})` : ""} personalizada com nome, frase ou fotos pela Arte Canecas, em Brasília. Veja a prévia da arte antes de comprar.`;
+  const descricao = textosDoGoogle.descricaoDoProduto(p);
+  const imagem = imagemDeCompartilhar(id, p);
   const ofertas = {
     "@type": "Offer",
     price: p.precoMinimo.toFixed(2),
@@ -740,7 +749,7 @@ function enviarProduto(req, res, prefixo){
     name: p.nome,
     description: descricao,
     url: SITE_URL + canonico,
-    image: p.fotos.length ? p.fotos.map(imagemAbsoluta) : undefined,
+    image: p.fotos.length ? p.fotos.map(imagemAbsoluta) : imagem === OG_IMAGEM_PADRAO ? undefined : [imagem],
     brand: { "@type": "Brand", name: "Arte Canecas" },
     ...(p.config.codigo ? { sku: p.config.codigo } : {}),
     category: p.categoriaPrincipal?.nome,
@@ -755,7 +764,7 @@ function enviarProduto(req, res, prefixo){
       canonico: SITE_URL + canonico,
       ogTipo: "product",
       produto: { preco: p.precoMinimo.toFixed(2), esgotado: p.esgotado },
-      imagem: imagemDeCompartilhar(id, p),
+      imagem,
       jsonLd: [produtoLd, { "@context": "https://schema.org", ...politicaTroca }, trilhaLd([{ nome: "Início", caminho: "/" }, ...cats, { nome: p.nome, caminho: canonico }])],
     },
   }));
@@ -3232,9 +3241,9 @@ app.post("/api/admin/aviso-de-venda/testar", auth.requireAdmin, auth.requireAdmi
     const quando = new Date().toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" });
     await email.sendEmail({
       to: destino,
-      subject: "🎀 Teste: é assim que você vai saber de uma venda",
+      subject: "💛 Teste: é assim que você vai saber de uma venda",
       text: `Se você está lendo isto, o aviso de venda do site está funcionando.\n\nTeste pedido pelo painel em ${quando}.`,
-      html: `<p>Se você está lendo isto, o aviso de venda do site está funcionando. 🎀</p><p>Teste pedido pelo painel em ${quando}.</p>`,
+      html: `<p>Se você está lendo isto, o aviso de venda do site está funcionando. 💛</p><p>Teste pedido pelo painel em ${quando}.</p>`,
     });
     res.json({ ok: true, para: destino });
   } catch (err) {

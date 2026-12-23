@@ -506,7 +506,7 @@ export function Carrinho({ loja }: { loja: Loja }) {
               <p className="dica">{noPix.ficouDeFora === "pix" ? "O cupom e o desconto do Pix não somam: no Pix vale o cupom." : "O cupom e o desconto do Pix não somam: no Pix vale o desconto do Pix, que é maior, e o cupom fica guardado para outra compra."}</p>
             ) : null}
             {!temErroNasLinhas && temPendencia ? <p className="mensagem-erro" role="alert">Marque a conferência no item acima para continuar.</p> : null}
-            {erroGeral ? <p className="mensagem-erro" role="alert">{erroGeral} <a href={linkWhatsApp(loja.whatsapp)} target="_blank" rel="noopener noreferrer">Finalizar pelo WhatsApp</a></p> : null}
+            {erroGeral ? <p className="mensagem-erro" role="alert">{erroGeral} <a href={linkWhatsApp(loja.whatsapp, ["Olá! Tentei finalizar pelo site e não consegui. Meu carrinho:", ...linhas.map(l => `${l.qty}× ${l.nome}`)].join("\n"))} target="_blank" rel="noopener noreferrer">Finalizar pelo WhatsApp</a></p> : null}
             {temErroNasLinhas ? <p className="mensagem-erro" role="alert">Ajuste o item marcado acima para continuar.</p> : null}
             {passo === 1 ? (
               <button key="continuar" type="button" className="botao botao-cheio botao-bloco botao-grande" disabled={temErroNasLinhas || temPendencia} onClick={() => { if (!frete) { setFreteMsg("Calcule o frete e escolha a entrega para continuar."); document.getElementById("cep-carrinho")?.focus(); return; } setPasso(2); }}>

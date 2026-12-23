@@ -946,7 +946,7 @@ export function Produto({ pagina, loja }: { pagina: PaginaProduto; loja: Loja })
         <div className="sobre-grade">
           <div className="cartao-texto">
             <h3>{config.molde === "caneca" ? "A caneca" : "A peça"}</h3>
-            <p>{produto.descricao || `${produto.nome}${produto.medida ? `, ${produto.medida}` : ""}. Peça personalizada pela Janaina, em Brasília.`}</p>
+            <p>{produto.descricao || `${produto.nome}${produto.medida ? `, ${produto.medida}` : ""}. ${config.personalizacao.ativa ? "Peça personalizada pela Janaina, em Brasília." : "Enviada de Brasília pela Janaina."}`}</p>
           </div>
           <div className="cartao-texto">
             <h3>Como personalizar</h3>
