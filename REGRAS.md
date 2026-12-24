@@ -177,3 +177,5 @@ acumuladas"), com a data.
 - 2026-12-24 — **Banner, fita e plaquinha combinam**: mesma flor 3D no galho, no cordão da fita e dos dois
   lados da plaquinha, trocando juntas. Um galho tem uma flor só (nada de ipê rosa no amarelo), pétala não cai em
   cima de palavra e nada passa por cima do banner.
+- 2026-12-24 — **Nada chapado entre as cenas 3D**: abas, faixas, cartão de e-mail e rodapé levam peça, parede ou flor
+  3D como o resto do site. Nada de botão preto, quadro solto em fundo liso ou etiquetas brancas no rodapé.

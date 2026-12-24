@@ -12,12 +12,3 @@ export function Florzinha({ tamanho = 24, cor = "currentColor", traco = 1.2, mio
 export function Logo({ compacto = false }: { compacto?: boolean }) {
   return <img className={`logo${compacto ? " logo-compacto" : ""}`} src="/img/logo.svg" alt="Arte Canecas" width={compacto ? 112 : 190} height={compacto ? 66 : 112} />;
 }
-
-export function Onda({ cor = "var(--terracota-rodape)" }: { cor?: string }) {
-  const trechos = Array.from({ length: 23 }, (_, i) => `T ${(i + 2) * 60} 20`).join(" ");
-  return (
-    <svg className="onda" viewBox="0 0 1440 40" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-      <path d={`M0 40V20 Q 30 0 60 20 ${trechos} V40z`} fill={cor} />
-    </svg>
-  );
-}

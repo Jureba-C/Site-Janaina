@@ -11,18 +11,25 @@ import { borrao } from "../estado/borrao";
 import { useNome } from "../estado/nome";
 import type { Loja, PaginaInicio } from "../tipos";
 
+const PECA_DA_ABA: Record<string, string> = {
+  "mais-pedidas": "coracao-vermelha", "canecas": "caneca-rosa", "garrafas-e-termicos": "garrafa-rosa", "xicaras-e-kits": "xicara-rosa", "vidros-e-copos": "chopp", "botons": "botton",
+};
+
 function Vitrine({ pagina }: { pagina: PaginaInicio }) {
   const vitrines = pagina.vitrines.filter(v => v.produtos.length > 0);
   const [aba, setAba] = useState(vitrines[0]?.id ?? "");
   const atual = vitrines.find(v => v.id === aba) ?? vitrines[0];
   if (!atual) return null;
   return (
-    <section className="secao envolve" aria-labelledby="mais-pedidas">
+    <section className="secao envolve vitrine" aria-labelledby="mais-pedidas">
       <div className="secao-topo secao-topo-lado">
-        <h2 id="mais-pedidas">{atual.id === "mais-pedidas" ? "Mais pedidas" : `${atual.nome} em destaque`}</h2>
+        <h2 id="mais-pedidas">{atual.nome}</h2>
         <div role="tablist" aria-label="Vitrines" className="abas">
           {vitrines.map(v => (
-            <button key={v.id} type="button" role="tab" id={`aba-${v.id}`} aria-selected={v.id === atual.id} aria-controls="vitrine-painel" className={v.id === atual.id ? "ativa" : undefined} onClick={() => setAba(v.id)}>{v.nome}</button>
+            <button key={v.id} type="button" role="tab" id={`aba-${v.id}`} aria-selected={v.id === atual.id} aria-controls="vitrine-painel" className={v.id === atual.id ? "ativa" : undefined} onClick={() => setAba(v.id)}>
+              <img src={`/img/prateleira/fita-${PECA_DA_ABA[v.id]}.webp`} alt="" width={240} height={208} decoding="async" style={borrao(`mini-${PECA_DA_ABA[v.id]}`)} />
+              <span>{v.nome}</span>
+            </button>
           ))}
         </div>
       </div>
@@ -80,8 +87,8 @@ const PEDIDOS: { titulo: string; texto: string; exemplo: string; mensagem: strin
 
 function PedidosEmQuantidade({ loja }: { loja: Loja }) {
   return (
-    <section className="secao envolve pedidos" aria-label="Pedidos em quantidade">
-      {PEDIDOS.map(p => (
+    <section className="pedidos" aria-label="Pedidos em quantidade">
+      {PEDIDOS.map((p, n) => (
         <a key={p.titulo} className="pedido" href={linkWhatsApp(loja.whatsapp, p.mensagem)} target="_blank" rel="noopener noreferrer">
           <ParedeAteOFim larga={`pedidoD_${p.parede}`} estreita={`pedidoM_${p.parede}`} corte={759} />
           <span className="pedido-cena">
@@ -95,6 +102,8 @@ function PedidosEmQuantidade({ loja }: { loja: Loja }) {
             <span className="pedido-texto">{p.texto}</span>
             <span className="botao botao-whatsapp"><Icone nome="whatsapp" tamanho={20} />Pedir orçamento</span>
           </span>
+          <BordaRasgada className="faixa-borda" semente={37 + n} />
+          <BordaRasgada className="faixa-borda faixa-borda-fim" semente={43 + n} />
         </a>
       ))}
     </section>
@@ -150,33 +159,37 @@ export function Inicio({ pagina, loja }: { pagina: PaginaInicio; loja: Loja }) {
       <TresPassos loja={loja} comecar={pagina.canecaDoBanner?.produto.endereco ?? "/categoria/canecas"} />
 
       <section className="faixa-ipes" aria-labelledby="ipes">
+        <div className="ipes-parede" aria-hidden="true">
+          <ParedeAteOFim larga="paredeD_azul" estreita="muralM_azul" corte={759} />
+          <div className="ipes-cena">
+            <Peca peca="ipe-amarelo" cena="bannerD" em={[0.68, 0.92, 0.05]} noCelular={{ cena: "muralM", em: [0.37, 0.88] }} modo="larga" tamanhos="(max-width: 759px) 85vw, 520px" />
+            <Peca peca="ipe-rosa" cena="bannerD" em={[0.825, 0.7, -0.2]} noCelular={{ cena: "muralM", em: [0.74, 0.68] }} modo="larga" tamanhos="(max-width: 759px) 66vw, 420px" />
+          </div>
+        </div>
         <BordaRasgada className="faixa-borda" semente={17} />
-        <div className="envolve faixa-ipes-grade">
+        <div className="envolve">
           <div className="faixa-ipes-texto">
-            <p className="sobretitulo">Coleção</p>
             <h2 id="ipes">Ipês Brasília</h2>
             <p className="cursiva">brasiliense de coração</p>
-            <p className="faixa-ipes-apoio">A beleza dos ipês em uma peça que floresce o ano inteiro: xícaras com line art da cidade e ipês feitos à mão, em fio náutico e base de madeira.</p>
-            <a className="botao botao-escuro botao-grande" href="/categoria/ipes-brasilia">Ver a coleção</a>
+            <p className="faixa-ipes-apoio">Ipês feitos à mão, em fio náutico e base de madeira, e xícaras com a cidade desenhada em traço fino.</p>
+            <a className="botao botao-cheio botao-grande" href="/categoria/ipes-brasilia">Ver a coleção</a>
           </div>
-          <a className="cena cena-ipes" href="/categoria/ipes-brasilia" aria-label="Ver os ipês rosa e amarelo da coleção">
-            <img className="cena-fundo" src="/img/prateleira/trio_azul.webp" alt="" loading="lazy" decoding="async" style={borrao("trio_azul")} />
-            <Peca peca="ipe-rosa" cena="trio" em={[0.3, 0.98]} modo="larga" tamanhos="(max-width: 759px) 60vw, 430px" />
-            <Peca peca="ipe-amarelo" cena="trio" em={[0.64, 1.14]} modo="larga" tamanhos="(max-width: 759px) 66vw, 500px" />
-          </a>
         </div>
+        <BordaRasgada className="faixa-borda faixa-borda-fim" semente={23} />
       </section>
 
       <PedidosEmQuantidade loja={loja} />
 
       <section className="secao envolve instagram" aria-labelledby="insta">
-        <div className="secao-topo">
-          <p className="cursiva sobre-titulo">bastidores e novidades</p>
+        <div className="insta-placa pr-placa">
+          {["galho-antes", "galho-depois"].map(lado => <img key={lado} className={lado} src="/img/prateleira/galho_salvia.webp" alt="" width={420} height={285} loading="lazy" decoding="async" style={borrao("galho_salvia")} />)}
+          <i className="pedido-corda" /><i className="pedido-corda" /><i className="pr-papel" /><i className="pr-linha" />
+          <p className="cursiva">bastidores e novidades</p>
           <h2 id="insta">@{loja.instagram}</h2>
+          <a className="botao botao-cheio" href={`https://www.instagram.com/${loja.instagram}`} target="_blank" rel="noopener noreferrer">
+            <Icone nome="instagram" tamanho={20} />Seguir no Instagram
+          </a>
         </div>
-        <a className="botao botao-vazado botao-grande" href={`https://www.instagram.com/${loja.instagram}`} target="_blank" rel="noopener noreferrer">
-          <Icone nome="instagram" tamanho={20} />Seguir no Instagram
-        </a>
       </section>
     </>
   );

@@ -31,6 +31,7 @@ export function Rolagem() {
       el.style.setProperty("--desceu", desceu.toFixed(4));
       el.dataset.vale = String(resto > window.innerHeight * 0.5);
       el.dataset.longe = String(window.scrollY > window.innerHeight * 0.8);
+      el.dataset.rodape = String((document.querySelector(".rodape-fundo")?.getBoundingClientRect().top ?? Infinity) < window.innerHeight * 0.75);
       const andou = window.scrollY - antes;
       if (Math.abs(andou) > 8 || window.scrollY <= 0) {
         document.documentElement.dataset.descendo = String(andou > 0 && window.scrollY > 40);

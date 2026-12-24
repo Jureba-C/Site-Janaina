@@ -1,8 +1,9 @@
 import { useState, type ReactNode } from "react";
 import { linkWhatsApp } from "../compartilhado";
+import { borrao } from "../estado/borrao";
 import type { Loja } from "../tipos";
 import { Icone } from "./Icone";
-import { Onda } from "./Marca";
+import { BordaRasgada } from "./Enfeites";
 import { Novidades } from "./Novidades";
 
 function Grupo({ titulo, rotulo, children }: { titulo: string; rotulo?: string; children: ReactNode }) {
@@ -18,12 +19,15 @@ export function Rodape({ loja }: { loja: Loja }) {
   const { pixDiscountPercent, interestFreeInstallments } = loja.regrasPagamento;
   return (
     <footer className="rodape">
-      <Onda />
+      <div className="rodape-novidades"><Novidades /></div>
       <div className="rodape-fundo">
-        <div className="rodape-novidades"><Novidades /></div>
+        <BordaRasgada className="rodape-borda" semente={31} />
         <div className="rodape-grade">
           <div className="rodape-marca">
-            <p className="rodape-logo"><span>arte</span><span>Canecas</span></p>
+            <p className="rodape-logo">
+              {["galho-antes", "galho-depois"].map(lado => <img key={lado} className={lado} src="/img/prateleira/galho_rosa.webp" alt="" width={420} height={285} loading="lazy" decoding="async" style={borrao("galho_rosa")} />)}
+              <span>arte</span><span>Canecas</span>
+            </p>
             <p>Transformando sentimentos em presentes.<br />{loja.cidade}</p>
           </div>
           <Grupo titulo="Loja" rotulo="Loja">
@@ -48,10 +52,8 @@ export function Rodape({ loja }: { loja: Loja }) {
         </div>
         <div className="rodape-base">
           <div className="rodape-pagamentos">
-            <span>Pix com {pixDiscountPercent}% de desconto</span>
-            <span>Cartão em até {interestFreeInstallments}x sem juros</span>
-            <span>Boleto</span>
-            <span className="rodape-seguro"><Icone nome="cadeado" tamanho={16} />Compra segura · Mercado Pago</span>
+            <p>Pix com {pixDiscountPercent}% de desconto, cartão em até {interestFreeInstallments}x sem juros ou boleto</p>
+            <p className="rodape-seguro"><Icone nome="cadeado" tamanho={16} />Compra segura pelo Mercado Pago</p>
           </div>
           <span>{loja.nome}{loja.cnpj ? ` · CNPJ ${loja.cnpj}` : ""} · © {new Date().getFullYear()}</span>
         </div>
