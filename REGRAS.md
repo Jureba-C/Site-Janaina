@@ -152,6 +152,8 @@ acumuladas"), com a data.
   canecas à direita. A polaroid fica só no computador.
 - 2026-12-24 — **Sem faixa de vantagens abaixo do banner** (muda a regra de 2026-12-22): ela
   repetia a barra do topo, que já fala de Pix, entrega, retirada e valor especial.
+- 2026-12-24 — **Presente guiado com parede creme**: rosa igual à do banner, logo acima, parecia
+  repetido. Cenas vizinhas não usam a mesma cor de parede.
 - 2026-12-24 — **Internet lenta ou sem internet não pode quebrar o site**: a peça aparece borrada
   enquanto a imagem não chega, o que falhou volta sozinho e a tela diz o que houve.
   `npm run conferir -- produto rede` testa isso.

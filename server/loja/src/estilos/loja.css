@@ -1072,10 +1072,10 @@ svg.galeria-previa { overflow: visible; }
   .vitrine-trilho .cartao-produto:nth-child(n+7) { display: none; }
 }
 
-.pr { position: relative; overflow-x: clip; margin-top: 34px; border-radius: 28px; text-align: center; container-type: inline-size; background: #EFC4BA; }
+.pr { position: relative; overflow-x: clip; margin-top: 34px; border-radius: 28px; text-align: center; container-type: inline-size; background: #F1E1CB; }
 .pr-fundo { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; }
 .pr-fundo img { display: block; width: 100%; height: auto; }
-.pr::before { content: ""; position: absolute; top: -13px; left: var(--ponta,50%); transition: left .35s cubic-bezier(.2,.8,.2,1); width: 28px; height: 28px; translate: -50% 0; rotate: 45deg; background: #E2B5AB; border-radius: 5px; clip-path: polygon(0 0,100% 0,0 100%); }
+.pr::before { content: ""; position: absolute; top: -13px; left: var(--ponta,50%); transition: left .35s cubic-bezier(.2,.8,.2,1); width: 28px; height: 28px; translate: -50% 0; rotate: 45deg; background: #E2CFB4; border-radius: 5px; clip-path: polygon(0 0,100% 0,0 100%); }
 .pr-titulo { position: absolute; z-index: 1; top: 7cqw; left: 0; right: 0; margin: 0; font-size: 50px; line-height: 1.1; color: #8A3D12; }
 .pr-grade { display: grid; grid-template-columns: repeat(var(--ideias),minmax(0,1fr)); width: calc(21.347cqw * var(--ideias)); margin: 0 auto; }
 .pr-item { display: grid; position: relative; grid-template-rows: 33cqw 1fr; color: #323230; text-decoration: none; }

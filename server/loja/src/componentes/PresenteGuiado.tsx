@@ -81,7 +81,7 @@ export function PresenteGuiado({ ocasioes, loja }: { ocasioes: Ocasiao[]; loja: 
         ))}
       </ul>
       <div className="pr" ref={cenario}>
-        <div className="pr-fundo"><ParedeAteOFim larga="presente_rosa" estreita="estreita" /></div>
+        <div className="pr-fundo"><ParedeAteOFim larga="presente_creme" estreita="estreita_creme" /></div>
         <p className="pr-titulo cursiva" aria-live="polite" style={{ ["--letras" as string]: atual.para.length }}>{atual.para}</p>
         <div className="pr-grade" key={atual.slug} style={{ ["--ideias" as string]: atual.ideias.length }}>
           {atual.ideias.map(({ peca, cor, produto }) => (

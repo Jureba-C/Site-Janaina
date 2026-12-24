@@ -59,6 +59,6 @@ test("cor esgotada não aparece na prateleira", () => {
 
 test("toda peça tem a imagem do computador e a do celular", () => {
   const pasta = path.join(__dirname, "..", "img", "prateleira");
-  const nomes = ["presente_rosa", "estreita", ...["larga", "estreita"].flatMap(m => PECAS.map(p => `${m}-${p}`))];
+  const nomes = ["presente_creme", "estreita_creme", ...["larga", "estreita"].flatMap(m => PECAS.map(p => `${m}-${p}`))];
   assert.deepEqual(nomes.filter(n => !fs.existsSync(path.join(pasta, `${n}.webp`))), []);
 });
