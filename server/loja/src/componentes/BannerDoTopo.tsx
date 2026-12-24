@@ -31,15 +31,15 @@ function CenaDoSlide({ slide, nome, primeira, perto, pecaDaFrente }: { slide: Fo
     if (corPedida === cor) return;
     let atual = true;
     const imagem = new Image();
-    imagem.src = `/img/prateleira/${window.matchMedia("(max-width: 599px)").matches ? "bannerM" : "bannerD"}_${slide.parede}${corPedida}.webp`;
+    imagem.src = `/img/prateleira/${window.matchMedia("(max-width: 599px)").matches ? "bannerC" : "bannerD"}_${slide.parede}${corPedida}.webp`;
     void imagem.decode().catch(() => {}).then(() => { if (atual) setCor(corPedida); });
     return () => { atual = false; };
   }, [corPedida]);
   return (
     <>
       <picture>
-        <source media="(max-width: 599px)" srcSet={`/img/prateleira/bannerM_${slide.parede}${cor}.webp`} />
-        <img className="cena-fundo" src={`/img/prateleira/bannerD_${slide.parede}${cor}.webp`} alt="" fetchPriority={primeira ? "high" : undefined} loading={perto ? "eager" : "lazy"} decoding="async" data-corte={599} style={borrao(`bannerD_${slide.parede}${cor}`, `bannerM_${slide.parede}${cor}`)} />
+        <source media="(max-width: 599px)" srcSet={`/img/prateleira/bannerC_${slide.parede}${cor}.webp`} />
+        <img className="cena-fundo" src={`/img/prateleira/bannerD_${slide.parede}${cor}.webp`} alt="" fetchPriority={primeira ? "high" : undefined} loading={perto ? "eager" : "lazy"} decoding="async" data-corte={599} style={borrao(`bannerD_${slide.parede}${cor}`, `bannerC_${slide.parede}${cor}`)} />
       </picture>
       <figure className="banner-foto" aria-hidden="true">
         <i />
@@ -48,7 +48,7 @@ function CenaDoSlide({ slide, nome, primeira, perto, pecaDaFrente }: { slide: Fo
       </figure>
       {texto ? slide.pecas.map(({ peca, larga, estreita }, i) => {
         const mostrada = i === ultima && pecaDaFrente ? pecaDaFrente : peca;
-        return <LugarNaCena key={i} peca={mostrada} cena="bannerD" em={larga} noCelular={{ cena: "bannerM", em: estreita }}><NomeNaPeca peca={mostrada} nome={texto} /></LugarNaCena>;
+        return <LugarNaCena key={i} peca={mostrada} cena="bannerD" em={larga} noCelular={{ cena: "bannerC", em: estreita }}><NomeNaPeca peca={mostrada} nome={texto} /></LugarNaCena>;
       }) : null}
     </>
   );

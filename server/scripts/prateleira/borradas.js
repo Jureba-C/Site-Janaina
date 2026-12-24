@@ -8,7 +8,7 @@ const DESTINO = path.join(RAIZ, "loja", "src", "modelo", "borradas.json");
 
 const nomesDasBorradas = () => fs.readdirSync(ORIGEM).filter(f => f.endsWith(".webp") && !/^(larga|verso)-/.test(f)).map(f => f.slice(0, -5)).sort();
 
-const larguraDoBorrao = nome => (/^(banner[DM]|salao|presente|mostra)/.test(nome) ? 56 : 32);
+const larguraDoBorrao = nome => (/^(banner[DC]|salao|presente|mostra)/.test(nome) ? 56 : 32);
 
 async function gerarBorradas(){
   const borradas = {};

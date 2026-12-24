@@ -66,7 +66,7 @@ test("todo banner tem a cena pronta no celular e no computador, em todas as core
   const existe = (nome) => fs.existsSync(path.join(__dirname, "..", "img", "prateleira", `${nome}.webp`));
   assert.deepEqual(CENAS_DO_BANNER.filter(c => !existe(c.nome)).map(c => c.nome), []);
   for(const d of inicio().destaques){
-    assert.ok(existe(`bannerD_${d.parede}`) && existe(`bannerM_${d.parede}`), d.parede);
+    assert.ok(existe(`bannerD_${d.parede}`) && existe(`bannerC_${d.parede}`), d.parede);
     for(const { peca } of d.pecas) assert.ok(PECAS_3D.includes(peca), peca);
   }
 });

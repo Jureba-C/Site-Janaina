@@ -148,6 +148,8 @@ acumuladas"), com a data.
 - 2026-12-23 — Na página do produto, **nada entre a foto e a personalização além do
   necessário**: foto, preço, cor e já o nome. O aviso de prévia ilustrativa e as guias
   de corte ficam depois da personalização (muda a regra de 2026-12-22 sobre a faixa).
+- 2026-12-24 — **No celular, banner e vantagens compactos como no computador**: texto e cor à
+  esquerda, canecas à direita, vantagens numa faixa só. A polaroid fica só no computador.
 - 2026-12-24 — **Internet lenta ou sem internet não pode quebrar o site**: a peça aparece borrada
   enquanto a imagem não chega, o que falhou volta sozinho e a tela diz o que houve.
   `npm run conferir -- produto rede` testa isso.

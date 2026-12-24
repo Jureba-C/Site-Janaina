@@ -49,7 +49,7 @@ test("só o cenário do primeiro banner vem adiantado, com um para o celular e o
   const adiantadas = destaque.match(/<img[^>]*fetchpriority="high"[^>]*>/gi) || [];
   assert.equal(adiantadas.length, 1);
   assert.match(adiantadas[0], /prateleira\/bannerD_rosa\.webp/);
-  assert.match(destaque, /<source media="\(max-width: 599px\)" srcSet="\/img\/prateleira\/bannerM_rosa\.webp"/);
+  assert.match(destaque, /<source media="\(max-width: 599px\)" srcSet="\/img\/prateleira\/bannerC_rosa\.webp"/);
   assert.equal((destaque.match(/class="banner-slide/g) || []).length, 5, "cinco slides no banner do topo");
   assert.ok((destaque.match(/loading="lazy"/g) || []).length >= 1);
 });
