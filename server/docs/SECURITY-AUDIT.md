@@ -377,3 +377,25 @@ Mudanças no pagamento:
 - `pagamento-sucesso.html` consulta o pedido e só diz "confirmado" quando ele
   está pago. O carrinho só é esvaziado quando o pedido existe na conta.
 - `pagamento-pix.html` acompanha por 65 minutos, porque o código vale 60.
+
+## Auditoria de 24/12/2026
+
+Feita numa cópia local, com banco separado, dados fictícios e serviços
+externos desligados. No site publicado, só leitura.
+
+| Gravidade | Achado | Causa | Correção |
+|---|---|---|---|
+| Alta | Duas imagens de link (`/img/link/:id.jpg`) ao mesmo tempo, com cor cadastrada no painel, travavam a fila de imagens até o servidor reiniciar. Nenhuma cliente conseguia mais enviar foto | `imagem-do-link.js` ocupava uma vaga e pedia, dentro dela, outra vaga da mesma fila (`cor-exata.js`) | cada módulo tem a própria fila (`criarFila`), e o envio de fotos ficou com a dele |
+| Média | Qualquer pessoa podia pedir pinturas em cores inventadas (`~rrggbb`) sem limite e ocupar o servidor | o limite geral pula `/img` | `pinturaLimiter`: 240 por minuto por IP nas duas rotas |
+| Média | `/api/newsletter` mandava o cupom a cada pedido, para qualquer e-mail: dava para encher a caixa de alguém em nome da loja | sem controle por endereço | um envio por dia para cada e-mail (`reservarCupomDeBoasVindas`; se o envio falha, volta a valer) e 20 pedidos por 15 minutos por IP, somados com `/api/contact` (`mensagensLimiter`) |
+
+Testes em `test/seguranca-abuso.test.js`.
+
+Conferido sem achar falha: preço, cupom e frete recalculados no servidor;
+assinatura, repetição e valor do webhook; pedido e foto de outra cliente;
+texto malicioso em todos os campos da cliente, em telas da loja, da conta e do
+painel e nos e-mails; consultas ao banco; arquivos internos no site
+publicado; segredos no código e no histórico; `npm audit`.
+
+Aceito por enquanto: a chave da rotina automática ainda vale pela URL
+(`?token=`), marcada como antiga. Usar sempre o cabeçalho `Authorization`.

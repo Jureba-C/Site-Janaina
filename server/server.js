@@ -362,6 +362,10 @@ app.use("/api", (req, res, next) => (ROTA_DE_FOTO.test(req.path) ? fotosLimiter(
 
 const strictLimiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 100, handler: sendTooManyRequests });
 
+const mensagensLimiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 20, handler: sendTooManyRequests });
+
+const pinturaLimiter = rateLimit({ windowMs: 60 * 1000, max: 240, handler: sendTooManyRequests });
+
 const freteLimiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 60, handler: sendTooManyRequests });
 
 const avaliacaoLimiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 30, handler: sendTooManyRequests });
@@ -707,7 +711,7 @@ function imagemDeCompartilhar(id, p){
   return cena ? `${SITE_URL}/img/link/${id}.jpg?v=${crypto.createHash("sha256").update(JSON.stringify(cena)).digest("hex").slice(0, 8)}` : OG_IMAGEM_PADRAO;
 }
 
-app.get("/img/link/:id.jpg", async (req, res, next) => {
+app.get("/img/link/:id.jpg", pinturaLimiter, async (req, res, next) => {
   const id = Number(req.params.id);
   const produto = Number.isInteger(id) && productExists(id) ? effectiveProduct(id, getProductOverridesMap()) : null;
   if(!produto || produto.hidden) return res.sendStatus(404);
@@ -795,8 +799,7 @@ app.use((req, res, next) => {
   return res.send(html);
 });
 
-app.get("/img/prateleira/:arquivo", async (req, res, next) => {
-  if(!req.params.arquivo.includes("~")) return next();
+app.get("/img/prateleira/:arquivo", (req, res, next) => (req.params.arquivo.includes("~") ? pinturaLimiter(req, res, next) : next("route")), async (req, res, next) => {
   try{
     const imagem = await imagemNaCor(req.params.arquivo);
     if(!imagem) return res.sendStatus(404);
@@ -2241,7 +2244,7 @@ app.post("/api/webhook", async (req, res) => {
 
 const WELCOME_COUPON_CODE = "BEMVINDA10";
 
-app.post("/api/newsletter", strictLimiter, async (req, res) => {
+app.post("/api/newsletter", mensagensLimiter, async (req, res) => {
   const emailAddress = auth.normalizeEmail(req.body?.email);
   if(!auth.isValidEmail(emailAddress)){
     return res.status(400).json({ error: "E-mail inválido." });
@@ -2253,6 +2256,10 @@ app.post("/api/newsletter", strictLimiter, async (req, res) => {
   if(!coupon){
     console.warn(`Cupom de boas-vindas ${WELCOME_COUPON_CODE} não existe — inscrição salva sem cupom.`);
     return res.json({ ok: true, coupon: null });
+  }
+
+  if(!db.reservarCupomDeBoasVindas(emailAddress)){
+    return res.json({ ok: true, coupon: coupon.code, percentOff: coupon.percent_off, emailed: true });
   }
 
   let emailed = false;
@@ -2268,6 +2275,7 @@ app.post("/api/newsletter", strictLimiter, async (req, res) => {
     });
     emailed = true;
   } catch (err) {
+    db.soltarCupomDeBoasVindas(emailAddress);
     console.error("Falha ao enviar o cupom de boas-vindas por e-mail:", registro.resumoDeErro(err));
   }
 
@@ -2320,7 +2328,7 @@ function handleNewsletterUnsubscribe(req, res) {
 app.get("/api/newsletter/unsubscribe", handleNewsletterUnsubscribe);
 app.post("/api/newsletter/unsubscribe", handleNewsletterUnsubscribe);
 
-app.post("/api/contact", strictLimiter, async (req, res) => {
+app.post("/api/contact", mensagensLimiter, async (req, res) => {
   const texto = (campo, limite) => (typeof req.body?.[campo] === "string" ? req.body[campo].trim().slice(0, limite) : "");
   const nome = texto("nome", 120);
   const telefone = texto("telefone", 30);

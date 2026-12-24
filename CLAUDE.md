@@ -124,8 +124,9 @@ e que nenhum dado da Adriana voltou.
 | Flores das cenas (uma para cada tema) | `scripts/prateleira/cena.html`: `CANTEIRO` diz qual flor vai em cada parede (rosa: primavera no banner e ipê amarelo nos produtos; creme: laranjeira; sálvia: cerejeira; azul: ipês amarelo e rosa; caramelo: rosas; presente guiado: rosas e ipê) e `criar` tem o modelo, as cores e as folhas de cada planta. O material delas (`viva`) fica com `envMapIntensity: 0`: o reflexo do estúdio, feito para a louça, estoura a luz das pétalas. Mudou: gerar de novo as paredes, os banners e as `estreita-*` |
 | Internet lenta ou sem internet | `js/rede.js` (aviso no topo, pede de novo imagem e estilo que falharam, liga o `sw.js`), `sw.js` (guarda no aparelho só páginas da loja, imagens, estilos e programas; nunca conta, pedido, pagamento ou painel), `sem-internet.html` (diz "O site não respondeu" quando a internet dela funciona; mudou a tela, trocar o número de `BASE` no `sw.js`) e as peças borradas em `loja/src/modelo/borradas.json`. Ver "Internet ruim" em `server/docs/DESEMPENHO.md` |
 | Objetos 3D do painel, em Ajustes da loja e na tela "Mais" do celular (caminhão, sino, estrela, cupom…) | modelos em `scripts/prateleira/objetos-do-painel.js` (usa os materiais de `modelo/pecas.ts` e a luz de `cena.html`); mudou um: `node scripts/prateleira/gerar.js painel-prazo`, que grava em `img/painel/`. Nome, parede e situação de cada um: `SALAS` e `SITUACOES` em `js/admin-ajustes.js`; na tela "Mais", `admin.html` e `RESUMOS` em `js/admin.js` |
-| Botão "Voltar", ramo com flor que mostra quanto da página já desceu e botão de subir ao topo | `loja/src/componentes/Rolagem.tsx` (`.voltar`, `.galho` e `.subir` em `loja.css`); no celular o ramo fica só na margem, sem encostar na foto |
+| Botão "Voltar", ramo com flor que mostra quanto da página já desceu e botão de subir ao topo | `loja/src/componentes/Rolagem.tsx` (`.voltar`, `.galho` e `.subir` em `loja.css`); no celular o ramo fica só na margem, sem encostar na foto; ali o botão de subir e o do WhatsApp somem ao descer e voltam ao subir (`data-descendo` no `html`), para não cobrir preço nem botão |
 | "Editar" no carrinho (abre o produto com tudo o que ela escolheu e salva no lugar da peça antiga) | `marcarEdicao`, `linhaEmEdicao` e `adicionar` em `loja/src/estado/carrinho.ts`; a chave fica na aba, nunca no endereço |
+| Espaço da sacola no celular | o rodapé mostra só o total e o botão; subtotal, desconto e entrega ficam no "Resumo", dentro da rolagem (`partesDoTotal` em `Carrinho.tsx`). Com tela baixa (teclado aberto ou celular deitado, até 480 px de altura) o rodapé vira uma linha só |
 | Botão "Mandar a prévia" (imagem 1080 × 1920 feita no aparelho) | `loja/src/componentes/MandarPrevia.tsx` |
 | Título e descrição de categoria e produto no Google | `lib/textos-do-google.js` (só diz nome, frase ou foto quando a peça aceita); `robots.txt` e `llms.txt` saem com o domínio certo por rota no `server.js` |
 | Mensagem pronta do WhatsApp | loja: `linkWhatsApp` em `loja/src/compartilhado.ts`; demais telas: direto no HTML (`test/whatsapp-link.test.js` acusa link sem mensagem); painel: `js/admin.js`, `js/admin-pedidos.js`, `js/admin-producao.js` e `js/admin-ajustes.js` |
@@ -240,7 +241,8 @@ Tudo fica em `server/` (é a pasta que a hospedagem usa como raiz). O
     gravação e entrar em `CAMPOS_CIFRADOS` no `lib/db.js`);
   - IP e produção: `lib/ambiente.js` (`TRUST_PROXY`); senhas em
     `lib/senhas.js`; endereço em `lib/endereco.js`; fotos em
-    `lib/fila-de-imagens.js`; backup em `lib/backup-remoto.js`; registro sem
+    `lib/fila-de-imagens.js` (cada módulo que pinta cria a própria fila com
+    `criarFila`; nunca pedir vaga dentro de uma tarefa da mesma fila, trava); backup em `lib/backup-remoto.js`; registro sem
     dado pessoal em `lib/registro.js` (usar `resumoDeErro`, nunca o erro cru).
 
 ## Documentos

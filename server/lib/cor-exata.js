@@ -2,7 +2,9 @@ const fs = require("node:fs/promises");
 const path = require("node:path");
 const sharp = require("sharp");
 const { PECAS_3D, COM_COR_EXATA } = require("../js/pecas-3d.js");
-const { comVaga } = require("./fila-de-imagens.js");
+const { criarFila } = require("./fila-de-imagens.js");
+
+const { comVaga } = criarFila({ esperando: 60 });
 
 const PASTA = path.join(__dirname, "..", "img", "prateleira");
 const PEDIDO = /^(larga|mini|verso|bannerD_rosa|bannerC_rosa)([-_])([a-z0-9-]+?)-base~([0-9a-f]{6})\.webp$/;

@@ -3,7 +3,9 @@ const sharp = require("sharp");
 const lojaSsr = require("./loja-ssr.js");
 const regras = require("../js/regras-produto.js");
 const { imagemNaCor } = require("./cor-exata.js");
-const { comVaga } = require("./fila-de-imagens.js");
+const { criarFila } = require("./fila-de-imagens.js");
+
+const { comVaga } = criarFila({ esperando: 60 });
 
 const PASTA = path.join(__dirname, "..", "img", "prateleira");
 const LARGURA = 1200;

@@ -234,6 +234,7 @@ ensureColumn("users", "saved_address_json", "TEXT");
 ensureColumn("newsletter_subscribers", "unsubscribe_token", "TEXT");
 ensureColumn("newsletter_subscribers", "unsubscribed_at", "INTEGER");
 ensureColumn("newsletter_subscribers", "opt_in_at", "INTEGER");
+ensureColumn("newsletter_subscribers", "cupom_enviado_em", "INTEGER");
 db.exec(`UPDATE newsletter_subscribers SET opt_in_at = created_at WHERE opt_in_at IS NULL`);
 
 ensureColumn("users", "totp_secret", "TEXT");
@@ -1549,6 +1550,17 @@ function addNewsletterSubscriber(email) {
   stmtMarcaOptIn.run(agora, email);
 }
 
+const stmtReservaCupomDeBoasVindas = db.prepare(
+  `UPDATE newsletter_subscribers SET cupom_enviado_em = ? WHERE email = ? AND (cupom_enviado_em IS NULL OR cupom_enviado_em < ?)`
+);
+const stmtSoltaCupomDeBoasVindas = db.prepare(`UPDATE newsletter_subscribers SET cupom_enviado_em = NULL WHERE email = ?`);
+function reservarCupomDeBoasVindas(email, agora = Date.now()) {
+  return stmtReservaCupomDeBoasVindas.run(agora, email, agora - 24 * 60 * 60 * 1000).changes === 1;
+}
+function soltarCupomDeBoasVindas(email) {
+  stmtSoltaCupomDeBoasVindas.run(email);
+}
+
 function garantirTokenDeContato(email) {
   stmtInsertContato.run(email, Date.now());
   return getOrCreateUnsubscribeToken(email);
@@ -2564,6 +2576,8 @@ module.exports = {
   insertCustomCategory,
   updateCustomCategoryLabel,
   deleteCustomCategory,
+  reservarCupomDeBoasVindas,
+  soltarCupomDeBoasVindas,
   addNewsletterSubscriber,
   listNewsletterSubscribers,
   getOrCreateUnsubscribeToken,
