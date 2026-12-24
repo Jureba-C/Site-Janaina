@@ -98,3 +98,21 @@ test("internet travada ou servidor com erro usa a página já vista", async () =
   const comErro = guardaDoAparelho({ paginas: { [endereco]: new Response("antiga") }, buscar: async () => new Response("erro", { status: 502 }) });
   assert.equal(await (await comErro.pedir("/")).text(), "antiga");
 });
+
+test("a tela de sem internet só abre a página quando a conexão funciona de verdade", async () => {
+  const ouvintes = {}, tentativas = [null, 502, 200];
+  let abriu = 0;
+  const abrir = (pathname, onLine) => vm.runInNewContext(fs.readFileSync(path.join(RAIZ, "js", "sem-internet.js"), "utf8"), {
+    location: { pathname, href: `https://loja.test${pathname}`, reload: () => abriu++ }, navigator: { onLine }, clearTimeout,
+    setTimeout: f => setTimeout(f, 1), document: { getElementById: () => ({ addEventListener(){} }) }, addEventListener: (n, f) => { ouvintes[n] = f; },
+    fetch: async () => { const status = tentativas.shift(); if(!status) throw new TypeError("Failed to fetch"); return { status }; },
+  });
+  abrir("/sem-internet.html", true);
+  assert.equal(tentativas.length, 3);
+  abrir("/politica.html", false);
+  assert.equal(tentativas.length, 3);
+  ouvintes.online();
+  await new Promise(pronto => setTimeout(pronto, 50));
+  assert.equal(tentativas.length, 0);
+  assert.equal(abriu, 1);
+});

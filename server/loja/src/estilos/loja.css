@@ -310,7 +310,6 @@ main:focus { outline: none; }
 @keyframes aparece { from { opacity: 0; } to { opacity: 1; } }
 .fita { position: absolute; top: -12px; left: 50%; width: 84px; height: 24px; margin-left: -42px; rotate: -5deg; z-index: 1; }
 
-.vantagens { margin-top: 28px; }
 
 .secao { margin-top: 80px; }
 .secao-topo { text-align: center; }
@@ -955,15 +954,6 @@ svg.galeria-previa { position: absolute; left: 50%; top: 84px; width: 380px; hei
 }
 @media (max-width: 359px) { .botao-comprar svg { display: none; } .botao-comprar { padding: 0 10px; } }
 
-.vantagens ul { list-style: none; margin: 0; padding: 18px 8px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); background: var(--papel-2); border-radius: 18px; border: 1px solid var(--borda); }
-.vantagens li { display: flex; align-items: center; justify-content: center; padding: 6px 12px; position: relative; }
-.vantagens li + li::before { content: ""; position: absolute; left: 0; top: 14%; bottom: 14%; width: 1px; background: rgba(110, 60, 30, 0.22); }
-.vantagem-link { display: flex; align-items: center; gap: 14px; color: var(--tinta); text-decoration: none; line-height: 1.25; }
-.vantagem-icone { flex: none; display: grid; place-items: center; color: #9A6A3C; }
-.vantagem-texto strong { display: block; font-weight: 700; font-size: 16px; color: #8A5A2E; }
-.vantagem-texto small { display: block; font-size: 14px; color: var(--tinta-media); }
-.vantagem-curta { display: none; }
-a.vantagem-link:hover .vantagem-texto strong { color: var(--terracota-forte); text-decoration: underline; text-underline-offset: 3px; }
 .secao-topo .sobre-titulo { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; }
 .secao-topo-lado .sobre-titulo { justify-content: flex-start; }
 
@@ -974,24 +964,6 @@ a.vantagem-link:hover .vantagem-texto strong { color: var(--terracota-forte); te
 
 .faixa-ipes { position: relative; }
 .faixa-borda { position: absolute; left: 0; top: -1px; width: 100%; height: 26px; display: block; pointer-events: none; }
-
-@media (max-width: 1000px) {
-  .vantagens ul { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 8px; }
-  .vantagens li:nth-child(odd)::before { display: none; }
-}
-
-@media (max-width: 760px) {
-  .vantagens { margin-top: 14px; }
-  .vantagens ul { padding: 12px 0; row-gap: 12px; border-radius: 16px; }
-  .vantagens li { justify-content: flex-start; padding: 0 6px 0 clamp(8px, 10vw - 22px, 28px); }
-  .vantagem-link { gap: 10px; }
-  .vantagem-icone { color: var(--terracota-forte); }
-  .vantagem-icone svg { width: 24px; height: 24px; }
-  .vantagem-texto strong { font-size: clamp(13px, 3.6vw, 13.5px); }
-  .vantagem-texto small { font-size: 12.5px; }
-  .vantagem-longa { display: none; }
-  .vantagem-curta { display: inline; }
-}
 
 
 @media (prefers-reduced-motion: reduce) { .demo3d-legenda span, .demo3d-nome { animation: none; } }
@@ -1016,8 +988,8 @@ svg.galeria-previa { overflow: visible; }
   .estudio-galeria .estudio-ramo-esq { width: 14%; }
   svg.galeria-previa { width: 270px; height: 285px; margin-left: -135px; top: 66px; }
 }
-.vantagens + .secao { margin-top: 56px; }
-@media (max-width: 640px) { .vantagens + .secao { margin-top: 36px; } }
+.banner + .secao { margin-top: 48px; }
+@media (max-width: 640px) { .banner + .secao { margin-top: 30px; } }
 
 .banner-selo text { font-family: var(--fonte-texto, inherit); }
 .banner-selo .selo-giro { transform-origin: 60px 60px; animation: selo-gira 28s linear infinite; }
@@ -1097,7 +1069,6 @@ svg.galeria-previa { overflow: visible; }
 
 .nome-no-titulo { display: inline-block; font-size: 1.15em; font-weight: 400; line-height: 1; letter-spacing: 0; color: var(--terracota-forte); }
 @media (max-width: 640px) {
-  .vantagens { margin-top: 14px; }
   .vitrine-trilho .cartao-produto:nth-child(n+7) { display: none; }
 }
 

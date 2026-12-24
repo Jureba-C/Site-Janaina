@@ -51,7 +51,7 @@ que este arquivo.
 2. Cabeçalho: busca (esq.), logo (centro), atendimento WhatsApp, entrar, carrinho.
 3. Menu de categorias com submenu (computador) e gaveta + chips roláveis (celular).
 4. Banner com cenário em 3D (5 slides: parede, prateleira, peças com o nome, polaroid e selo).
-5. Faixa de vantagens (4 itens).
+5. (sem faixa de vantagens: entrega, Pix, retirada e valor especial ficam na barra do topo)
 6. "Para quem é o presente?": ocasiões e prateleira 3D com o nome.
 7. Vitrine com abas (Mais pedidas, Novidades, Casamento, Coleção Brasília).
 8. "Veja como fica antes de comprar" (chamada para a prévia).

@@ -10,37 +10,6 @@ import { borrao } from "../estado/borrao";
 import { useNome } from "../estado/nome";
 import type { Loja, PaginaInicio } from "../tipos";
 
-function Vantagens({ loja }: { loja: Loja }) {
-  const itens = [
-    { t: "Valor especial", s: "a partir de 10 unidades", tc: "Valor especial", sc: "10+ unidades", icone: "caixas" as const, href: linkWhatsApp(loja.whatsapp, "Olá! Quero saber o valor para 10 unidades ou mais.") },
-    { t: "Enviamos para todo o Brasil", s: loja.retirada ? "ou retire na Asa Norte" : "pelo Melhor Envio", tc: "Todo o Brasil", sc: loja.retirada ? "ou retirada" : "por envio", icone: "caminhao" as const },
-    { t: "Parcelamos em até 3x", s: `ou ${loja.regrasPagamento.pixDiscountPercent}% de desconto no Pix`, tc: "Até 3x", sc: "sem juros", icone: "cartao" as const },
-    { t: "Dúvida com o pedido?", s: "chame no WhatsApp", tc: "Dúvidas?", sc: "WhatsApp", icone: "whatsapp" as const, href: linkWhatsApp(loja.whatsapp, "Olá! Tenho uma dúvida sobre o meu pedido.") },
-  ];
-  return (
-    <section className="vantagens envolve" aria-label="Vantagens">
-      <ul>
-        {itens.map(v => {
-          const miolo = (
-            <>
-              <span className="vantagem-icone"><Icone nome={v.icone} tamanho={34} traco={1.4} /></span>
-              <span className="vantagem-texto">
-                <strong><span className="vantagem-longa">{v.t}</span><span className="vantagem-curta">{v.tc}</span></strong>
-                <small><span className="vantagem-longa">{v.s}</span><span className="vantagem-curta">{v.sc}</span></small>
-              </span>
-            </>
-          );
-          return (
-            <li key={v.t}>
-              {v.href ? <a className="vantagem-link" href={v.href} target="_blank" rel="noopener noreferrer">{miolo}</a> : <span className="vantagem-link">{miolo}</span>}
-            </li>
-          );
-        })}
-      </ul>
-    </section>
-  );
-}
-
 function Vitrine({ pagina }: { pagina: PaginaInicio }) {
   const vitrines = pagina.vitrines.filter(v => v.produtos.length > 0);
   const [aba, setAba] = useState(vitrines[0]?.id ?? "");
@@ -169,7 +138,6 @@ export function Inicio({ pagina, loja }: { pagina: PaginaInicio; loja: Loja }) {
   return (
     <>
       <BannerDoTopo pagina={pagina} />
-      <Vantagens loja={loja} />
 
       <PresenteGuiado ocasioes={pagina.ocasioes} loja={loja} />
 

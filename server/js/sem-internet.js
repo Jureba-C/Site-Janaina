@@ -2,6 +2,18 @@
   "use strict";
 
   const recarregar = () => location.reload();
+  let relogio;
+
+  async function abrirQuandoVoltar(){
+    clearTimeout(relogio);
+    const resposta = await fetch(location.href, { method: "HEAD", cache: "no-store" }).catch(() => null);
+    if(resposta && resposta.status < 500) return recarregar();
+    clearTimeout(relogio);
+    relogio = setTimeout(abrirQuandoVoltar, 2000);
+  }
+
   document.getElementById("tentar").addEventListener("click", recarregar);
-  addEventListener("online", recarregar);
+  if(location.pathname === "/sem-internet.html") return;
+  addEventListener("online", abrirQuandoVoltar);
+  if(navigator.onLine) abrirQuandoVoltar();
 })();

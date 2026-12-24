@@ -45,7 +45,7 @@ test("a home usa as fotos fixas da loja no topo", async () => {
 
 test("só o cenário do primeiro banner vem adiantado, com um para o celular e outro para o computador", async () => {
   const home = await (await fetch(ORIGIN + "/")).text();
-  const destaque = home.slice(home.indexOf('class="banner'), home.indexOf('class="vantagens'));
+  const destaque = home.slice(home.indexOf('class="banner'), home.indexOf('id="momentos"'));
   const adiantadas = destaque.match(/<img[^>]*fetchpriority="high"[^>]*>/gi) || [];
   assert.equal(adiantadas.length, 1);
   assert.match(adiantadas[0], /prateleira\/bannerD_rosa\.webp/);
