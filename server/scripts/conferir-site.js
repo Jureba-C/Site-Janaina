@@ -243,8 +243,12 @@ async function conferirPagina(contexto, tela, [nome, rota, esperado], problemas)
   pagina.on("response", r => {
     if(!respostaEsperada(r.url(), r.status(), r.url() === ORIGEM + rota ? esperado : null)) anotar(`${r.status()} em ${r.url().replace(ORIGEM, "")}`);
   });
+  let capturando = false;
+  const daCaptura = new WeakSet();
+  pagina.on("request", req => { if(capturando) daCaptura.add(req); });
   pagina.on("requestfailed", req => {
-    if(req.url().startsWith(ORIGEM)) anotar(`falhou ${req.url().replace(ORIGEM, "")}`);
+    if(daCaptura.has(req) && req.failure()?.errorText === "net::ERR_ABORTED") return;
+    if(req.url().startsWith(ORIGEM)) anotar(`falhou ${req.url().replace(ORIGEM, "")} (${req.failure()?.errorText})`);
   });
   await pagina.addInitScript(() => {
     window.pulo = 0;
@@ -292,6 +296,7 @@ async function conferirPagina(contexto, tela, [nome, rota, esperado], problemas)
   }
   if(!tela.semCaptura){
     fs.mkdirSync(path.join(SAIDA, tela.nome), { recursive: true });
+    capturando = true;
     await pagina.screenshot({ path: path.join(SAIDA, tela.nome, `${nome}.png`), fullPage: true });
   }
   await pagina.close();
@@ -626,7 +631,8 @@ async function conferirPainel(navegador, tela, parte, loja, problemas){
   let vencido = false;
   const anotar = (texto) => problemas.push(`[${nomeDaTela}] painel, ${lugar}: ${texto}`);
   pagina.on("pageerror", erro => anotar(`erro de JavaScript — ${erro.message}`));
-  pagina.on("console", msg => { if(msg.type() === "error" && !msg.text().startsWith("Failed to load resource")) anotar(`console — ${msg.text()}`); });
+  const buscaCortada = texto => lugar === "sem internet" && texto === "An unknown error occurred when fetching the script.";
+  pagina.on("console", msg => { if(msg.type() === "error" && !msg.text().startsWith("Failed to load resource") && !buscaCortada(msg.text())) anotar(`console — ${msg.text()}`); });
   pagina.on("response", r => { if(r.status() >= 400 && !(vencido && r.status() === 401)) anotar(`${r.status()} em ${r.url().replace(loja.origem, "")}`); });
   fs.mkdirSync(path.join(SAIDA, nomeDaTela), { recursive: true });
 
@@ -855,10 +861,8 @@ async function principal(){
       }
     };
     const doPainel = loja ? TELAS.flatMap(tela => ["abas", "fichas", "ajustes", "producao", ...(TELAS_DO_DIA.includes(tela.nome) ? ["quedas", "dia"] : [])].map(parte => [tela, parte])) : [];
-    await Promise.all([
-      ...[0, 1, 2].map(async () => { while(fila.length) await conferirTela(fila.shift()); }),
-      ...[0, 1, 2, 3].map(async () => { while(doPainel.length) await conferirPainel(navegador, ...doPainel.shift(), loja, problemas); }),
-    ]);
+    await Promise.all([0, 1, 2].map(async () => { while(fila.length) await conferirTela(fila.shift()); }));
+    await Promise.all([0, 1, 2, 3].map(async () => { while(doPainel.length) await conferirPainel(navegador, ...doPainel.shift(), loja, problemas); }));
     if(!somente.length){
       const semCaptura = [...TELAS_SEM_CAPTURA];
       const conferirSemCaptura = async (tela) => {

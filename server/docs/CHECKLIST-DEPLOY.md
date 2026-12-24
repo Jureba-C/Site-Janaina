@@ -37,3 +37,15 @@ Nada vai para o ar sem o Caio dizer "pode subir". Antes disso:
 
 As mudanças no banco só acrescentam colunas e tabelas, então voltar para o
 deploy anterior é seguro. Na Hostinger: subir a versão anterior da branch.
+
+## Avisos que o `npm run conferir` ignora de propósito
+
+- Imagem que o navegador começou a pedir **durante a foto da página inteira** e
+  ele mesmo cancelou (`net::ERR_ABORTED`): para tirar a foto, o tablet de
+  768 px vale por um instante como celular e pede as imagens de celular.
+  Imagem que falha em qualquer outro momento continua acusada.
+- `An unknown error occurred when fetching the script`, só no passo "sem
+  internet" do painel, em que o teste corta a internet.
+
+A loja é conferida antes do painel. Tudo ao mesmo tempo sobrecarrega o
+computador, e os cliques passam do tempo sem haver defeito no site.

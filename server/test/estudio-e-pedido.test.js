@@ -27,6 +27,7 @@ const PRODUTO_SALVO = 3;
 const ENDERECO = { nome: "Ana Lima", telefone: "61999990000", cpf: "11144477735", rua: "Rua das Flores", numero: "100", bairro: "Centro", cidade: "Brasília", uf: "DF" };
 
 const pagamentos = new Map();
+let segurarCancelamento = null;
 let mp;
 let child;
 let admin;
@@ -96,7 +97,8 @@ before(async () => {
   const antiga = configDe(PRODUTO_SALVO);
   antiga.personalizacao.letras = ["cursiva", "classica", "delicada"];
   db.upsertProductOverride(PRODUTO_SALVO, { name: catalogo.PRODUCTS[PRODUTO_SALVO].name, config: antiga });
-  mp = http.createServer((req, res) => {
+  mp = http.createServer(async (req, res) => {
+    if(req.method === "PUT" && segurarCancelamento) await segurarCancelamento();
     const url = new URL(req.url, "http://mp");
     const responder = (dados) => { res.writeHead(200, { "Content-Type": "application/json" }); res.end(JSON.stringify(dados)); };
     if(url.pathname === "/v1/payments/search"){
@@ -294,8 +296,17 @@ test("continuar o pagamento: dois cliques geram um Pix só", async () => {
   const feito = await chamar("POST", "/api/create-pix-payment", compra(escolhas), cliente);
   assert.equal(feito.status, 200);
   const caminho = `/api/orders/${feito.dados.reference}/resume-payment`;
-  const juntos = await Promise.all([chamar("POST", caminho, {}, cliente), chamar("POST", caminho, {}, cliente)]);
-  assert.deepEqual(juntos.map(r => r.status).sort(), [200, 409]);
+  let soltar;
+  const solto = new Promise(r => { soltar = r; });
+  const chegou = new Promise(r => { segurarCancelamento = () => { r(); return solto; }; });
+  const primeiro = chamar("POST", caminho, {}, cliente);
+  await chegou;
+  const segundo = chamar("POST", caminho, {}, cliente);
+  const respondeu = await Promise.race([segundo, new Promise(r => setTimeout(r, 3000, null))]);
+  segurarCancelamento = null;
+  soltar();
+  assert.equal(respondeu?.status, 409);
+  assert.equal((await primeiro).status, 200);
   assert.equal((await chamar("POST", caminho, {}, cliente)).status, 200);
 });
 
