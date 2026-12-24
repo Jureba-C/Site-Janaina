@@ -23,7 +23,7 @@ export function Rolagem() {
   useEffect(() => {
     const el = lugar.current;
     if (!el) return;
-    let quadro = 0;
+    let quadro = 0, antes = window.scrollY;
     const medir = () => {
       quadro = 0;
       const resto = document.documentElement.scrollHeight - window.innerHeight;
@@ -31,6 +31,11 @@ export function Rolagem() {
       el.style.setProperty("--desceu", desceu.toFixed(4));
       el.dataset.vale = String(resto > window.innerHeight * 0.5);
       el.dataset.longe = String(window.scrollY > window.innerHeight * 0.8);
+      const andou = window.scrollY - antes;
+      if (Math.abs(andou) > 8 || window.scrollY <= 0) {
+        document.documentElement.dataset.descendo = String(andou > 0 && window.scrollY > 40);
+        antes = window.scrollY;
+      }
     };
     const pedir = () => { quadro ||= requestAnimationFrame(medir); };
     const observador = new ResizeObserver(pedir);

@@ -130,6 +130,8 @@ function LinhaDoCarrinho({ linha }: { linha: LinhaCarrinho }) {
   );
 }
 
+const mostrarOpcoes = (lista: HTMLDivElement | null) => lista?.scrollIntoView({ block: "nearest" });
+
 export function Carrinho({ loja }: { loja: Loja }) {
   const { linhas, aberto, aviso } = useCarrinho();
   const { usuario, conferida } = useSessao();
@@ -268,6 +270,15 @@ export function Carrinho({ loja }: { loja: Loja }) {
   const temErroNasLinhas = linhas.some(l => l.erro);
   const temPendencia = linhas.some(l => faltaConferir(l) || l.faltaAceitarResolucao);
 
+  const partesDoTotal = (
+    <>
+      <div><dt>Subtotal</dt><dd>{dinheiro(sub)}</dd></div>
+      {conta.descontoCupom > 0 ? <div className="desconto"><dt>Cupom {cupom?.code} ({cupom?.percentOff}%)</dt><dd>-{dinheiro(conta.descontoCupom)}</dd></div> : null}
+      {conta.descontoPix > 0 ? <div className="desconto"><dt>Desconto Pix ({loja.regrasPagamento.pixDiscountPercent}%)</dt><dd>-{dinheiro(conta.descontoPix)}</dd></div> : null}
+      {frete ? <div><dt>Entrega</dt><dd>{frete.price > 0 ? dinheiro(frete.price) : "Grátis"}</dd></div> : null}
+    </>
+  );
+
   async function calcular() {
     if (cep.replace(/\D/g, "").length !== 8) { setFreteMsg("Digite o CEP com 8 números."); return; }
     setCalculando(true);
@@ -399,7 +410,7 @@ export function Carrinho({ loja }: { loja: Loja }) {
             <a className="botao botao-cheio" href="/categoria/canecas" onClick={() => carrinho.fechar()}>Ver as canecas</a>
           </Vazio>
         ) : passo === 1 ? (
-          <div className="carrinho-rolagem">
+          <div key="itens" className="carrinho-rolagem">
             {aviso ? <p className="aviso-quantidade" role="alert">{aviso}</p> : null}
             <ul className="linhas">{linhas.map(l => <LinhaDoCarrinho key={l.chave} linha={l} />)}</ul>
             {itens >= regras.QTD_CONDICAO_ESPECIAL ? <p className="aviso-quantidade">{regras.QTD_CONDICAO_ESPECIAL} unidades ou mais? <a href={linkWhatsApp(loja.whatsapp, `Olá! Quero fazer um pedido de ${itens} unidades.`)} target="_blank" rel="noopener noreferrer">Fale com a {loja.responsavel}</a> sobre condições especiais.</p> : null}
@@ -413,7 +424,7 @@ export function Carrinho({ loja }: { loja: Loja }) {
               </div>
               <p className="dica" aria-live="polite">{freteMsg}</p>
               {opcoes.length ? (
-                <div className="opcoes-entrega" role="radiogroup" aria-label="Opções de entrega">
+                <div className="opcoes-entrega" role="radiogroup" aria-label="Opções de entrega" ref={mostrarOpcoes}>
                   {opcoes.map(o => (
                     <label key={String(o.service_id)} className={`opcao-entrega${frete?.service_id === o.service_id ? " escolhida" : ""}`}>
                       <input type="radio" name="frete" checked={frete?.service_id === o.service_id} onChange={() => setFrete(o)} />
@@ -438,7 +449,7 @@ export function Carrinho({ loja }: { loja: Loja }) {
             </section>
           </div>
         ) : (
-          <div className="carrinho-rolagem">
+          <div key="entrega" className="carrinho-rolagem">
             {frete ? (
               <p className="entrega-escolhida"><Icone nome={frete.retirada ? "local" : "caminhao"} tamanho={20} /><span><strong>{frete.name}</strong><PrazoDaEntrega opcao={frete} /></span><strong>{frete.price > 0 ? dinheiro(frete.price) : "Grátis"}</strong></p>
             ) : null}
@@ -453,7 +464,7 @@ export function Carrinho({ loja }: { loja: Loja }) {
                 {campoDeEndereco("rua", "Rua", { autoComplete: "address-line1" })}
                 {campoDeEndereco("numero", "Número")}
                 {campoDeEndereco("complemento", "Complemento", { autoComplete: "address-line2", placeholder: "Apto, bloco, casa" })}
-                {campoDeEndereco("bairro", "Bairro")}
+                {campoDeEndereco("bairro", "Bairro", { autoComplete: "address-level3" })}
                 {campoDeEndereco("cidade", "Cidade", { autoComplete: "address-level2" })}
                 <div className="campo campo-endereco campo-uf">
                   <label htmlFor="end-uf">Estado</label>
@@ -482,6 +493,10 @@ export function Carrinho({ loja }: { loja: Loja }) {
                 </label>
               </div>
             </section>
+            <section className="carrinho-secao" aria-labelledby="resumo-titulo">
+              <h3 id="resumo-titulo">Resumo</h3>
+              <dl className="totais">{partesDoTotal}</dl>
+            </section>
             {!usuario && conferida ? <p className="aviso-quantidade"><Icone nome="pessoa" tamanho={18} /> Para finalizar, entre na sua conta ou crie uma em 1 minuto. Seu carrinho e o endereço ficam guardados.</p> : null}
           </div>
         )}
@@ -495,11 +510,8 @@ export function Carrinho({ loja }: { loja: Loja }) {
               </p>
             ) : null}
             <dl className="totais">
-              <div><dt>Subtotal</dt><dd>{dinheiro(sub)}</dd></div>
-              {conta.descontoCupom > 0 ? <div className="desconto"><dt>Cupom {cupom?.code} ({cupom?.percentOff}%)</dt><dd>-{dinheiro(conta.descontoCupom)}</dd></div> : null}
-              {conta.descontoPix > 0 ? <div className="desconto"><dt>Desconto Pix ({loja.regrasPagamento.pixDiscountPercent}%)</dt><dd>-{dinheiro(conta.descontoPix)}</dd></div> : null}
-              {frete ? <div><dt>Entrega</dt><dd>{frete.price > 0 ? dinheiro(frete.price) : "Grátis"}</dd></div> : null}
-              <div className="total"><dt>Total</dt><dd>{dinheiro(total)}</dd></div>
+              {passo === 1 && total !== sub ? partesDoTotal : null}
+              <div className="total"><dt>Total{passo === 2 ? <small>{conta.descontoPix > 0 ? "com entrega e desconto do Pix" : "com entrega"}</small> : null}</dt><dd>{dinheiro(total)}</dd></div>
             </dl>
             {passo === 1 ? <p className="dica">ou {dinheiro(noPix.total + valorFrete)} no Pix · {parcelas(noCartao.total + valorFrete)}</p> : null}
             {cupom && noPix.ficouDeFora && (passo === 1 || pagamento === "pix") ? (
@@ -509,8 +521,8 @@ export function Carrinho({ loja }: { loja: Loja }) {
             {erroGeral ? <p className="mensagem-erro" role="alert">{erroGeral} <a href={linkWhatsApp(loja.whatsapp, ["Olá! Tentei finalizar pelo site e não consegui. Meu carrinho:", ...linhas.map(l => `${l.qty}× ${l.nome}`)].join("\n"))} target="_blank" rel="noopener noreferrer">Finalizar pelo WhatsApp</a></p> : null}
             {temErroNasLinhas ? <p className="mensagem-erro" role="alert">Ajuste o item marcado acima para continuar.</p> : null}
             {passo === 1 ? (
-              <button key="continuar" type="button" className="botao botao-cheio botao-bloco botao-grande" disabled={temErroNasLinhas || temPendencia} onClick={() => { if (!frete) { setFreteMsg("Calcule o frete e escolha a entrega para continuar."); document.getElementById("cep-carrinho")?.focus(); return; } setPasso(2); }}>
-                {frete ? "Continuar" : <><Icone nome="caminhao" tamanho={20} />Calcule o frete para continuar</>}
+              <button key="continuar" type="button" className="botao botao-cheio botao-bloco botao-grande" disabled={temErroNasLinhas || temPendencia} onClick={() => { if (frete) { setPasso(2); return; } setFreteMsg(opcoes.length ? "Escolha a entrega:" : "Calcule o frete e escolha a entrega para continuar."); (document.querySelector<HTMLElement>(".opcoes-entrega input") ?? document.getElementById("cep-carrinho"))?.focus(); }}>
+                {frete ? "Continuar" : <><Icone nome="caminhao" tamanho={20} />{opcoes.length ? "Escolha a entrega" : "Calcule o frete"}</>}
               </button>
             ) : (
               <button key="pagar" type="button" className="botao botao-cheio botao-bloco botao-grande" onClick={finalizar} disabled={enviando}>

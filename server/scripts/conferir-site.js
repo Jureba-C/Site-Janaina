@@ -340,6 +340,19 @@ async function conferirCarrinho(contexto, tela, problemas){
     const nomes = await pagina.evaluate(() => JSON.parse(localStorage.getItem("arte_carrinho_v1") || "[]").map(l => l.escolhas.personalizacao.nome).join("|"));
     if(nomes !== "Outro") anotar(`Editar deixou o carrinho com «${nomes}»`);
   }
+  if(itens === 1){
+    await pagina.locator("#cep-carrinho").fill("70297400");
+    await pagina.locator("dialog.carrinho").getByRole("button", { name: "Calcular" }).click();
+    const entrega = pagina.locator(".opcoes-entrega input").last();
+    if(await entrega.waitFor({ timeout: 15000 }).then(() => true, () => false)){
+      await entrega.check();
+      await pagina.locator(".carrinho-rodape").getByRole("button", { name: "Continuar" }).click();
+      await pagina.locator("#end-nome").waitFor({ timeout: 3000 }).catch(() => anotar("a etapa de entrega não abriu"));
+      const desceu = await pagina.evaluate(() => document.querySelector(".carrinho-rolagem").scrollTop);
+      if(desceu > 0) anotar(`a etapa de entrega abriu rolada ${desceu} px para baixo`);
+      await pagina.screenshot({ path: path.join(SAIDA, tela.nome, "carrinho-entrega.png") });
+    } else anotar("nenhuma entrega apareceu para o CEP");
+  }
   await pagina.close();
 }
 
@@ -374,6 +387,13 @@ async function conferirInteracoes(contexto, tela, rotaProduto, rotaMagica, probl
   const coracao = pagina.locator(".botao-favorito").first();
   if(await coracao.count() && await clicar(pagina, coracao, anotar, "coração de favorito")){
     if((await coracao.getAttribute("aria-pressed")) !== "true") anotar("o coração não marcou o favorito");
+  }
+  if(celular){
+    for(const [y, some] of [[600, true], [1200, true], [1000, false]]){
+      await pagina.evaluate(ate => window.scrollTo({ top: ate, behavior: "instant" }), y);
+      await pagina.waitForTimeout(400);
+      if((await pagina.locator(".whatsapp-flutuante").evaluate(e => getComputedStyle(e).visibility === "hidden")) !== some) anotar(`o botão do WhatsApp ${some ? "não saiu da frente ao descer" : "não voltou ao subir"}`);
+    }
   }
   await pagina.evaluate(() => window.scrollTo(0, 0));
   if(celular){

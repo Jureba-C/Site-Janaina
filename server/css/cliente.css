@@ -496,3 +496,4 @@
 .cliente img[alt=""][data-falhou]{content:url("data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7")}
 @media (max-width:639px){.cliente img[style*="--borrao-m"]{--borrao:var(--borrao-m)!important}}
 @media(min-width:640px) and (orientation:landscape){.cliente:has(main>.parede:only-child) main{flex:none}.cliente:has(main>.parede:only-child) .rodape{flex:1 0 auto;display:grid;align-content:center}}
+@media(max-width:639px) and (min-aspect-ratio:12/25){.cliente .salao.parede{--sobe:20vw}}
