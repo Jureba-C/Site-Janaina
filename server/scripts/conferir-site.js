@@ -463,6 +463,17 @@ async function conferirBanner(navegador, tela, problemas){
   await contexto.addInitScript(() => localStorage.setItem("plc_cookie_consent", "seen"));
   const pagina = await contexto.newPage();
   pagina.on("pageerror", erro => anotar(`erro de JavaScript — ${erro.message}`));
+  const segurar = async (rota) => { await new Promise(pronto => setTimeout(pronto, 1500)); await rota.continue().catch(() => {}); };
+  await pagina.route("**/js/loja/parte-*.js", segurar);
+  await pagina.goto(ORIGEM + "/", { waitUntil: "domcontentloaded" });
+  await pagina.locator("#nome-do-banner").fill("Lia");
+  await pagina.locator('.banner-cores input[aria-label="Verde"]').evaluate(e => { e.checked = true; });
+  await pagina.locator(".banner-nome .banner-botao").click();
+  await pagina.waitForURL("**/produto/**", { waitUntil: "networkidle" });
+  if((await pagina.locator("#pers-nome").inputValue()) !== "Lia") anotar("quem clicou antes de a página terminar de abrir perdeu o nome");
+  if(!(await pagina.locator('.cor[aria-pressed="true"][aria-label="Verde"]').count())) anotar("quem clicou antes de a página terminar de abrir perdeu a cor");
+  await pagina.unroute("**/js/loja/parte-*.js", segurar);
+  await pagina.evaluate(() => localStorage.removeItem("arte_nome_v1"));
   await pagina.goto(ORIGEM + "/", { waitUntil: "networkidle" });
   const nasPecas = () => pagina.locator(".banner-nome .nome-na-peca").allTextContents();
   if((await nasPecas()).join("|") !== "Seu nome|Seu nome") anotar("sem nome, as canecas não mostram «Seu nome»");

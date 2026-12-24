@@ -100,7 +100,20 @@
     registro.active?.postMessage({ guardar: [location.href, ...new Set(arquivos)] });
   }
 
+  function levarNome(){
+    const campo = document.querySelector(".campo-nome input");
+    if(campo?.value) try{ localStorage.setItem("arte_nome_v1", campo.value); }catch{}
+  }
+
+  function levarCor(evento){
+    const link = evento.target.closest?.(".banner-nome .banner-botao");
+    const cor = link?.parentElement.querySelector('[name="cor-do-banner"]:checked');
+    if(cor) link.search = `?cor=${encodeURIComponent(cor.value)}`;
+  }
+
   vigiar(document);
+  addEventListener("pagehide", levarNome);
+  addEventListener("click", levarCor, { capture: true });
   addEventListener("online", voltou);
   addEventListener("offline", atualizarBarra);
   const comecar = () => { conferir(document); atualizarBarra(); };
