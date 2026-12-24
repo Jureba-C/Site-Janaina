@@ -1,5 +1,6 @@
 import { useDeferredValue, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { dinheiro, linkWhatsApp } from "../compartilhado";
+import { borrao } from "../estado/borrao";
 import { useNome } from "../estado/nome";
 import { animarPrateleira, decodificar, sairPrateleira, voltarPrateleira } from "../estado/prateleira";
 import type { Loja, Ocasiao } from "../tipos";
@@ -88,7 +89,7 @@ export function PresenteGuiado({ ocasioes, loja }: { ocasioes: Ocasiao[]; loja: 
               <span className="pr-peca">
                 <picture>
                   <source media="(max-width: 899px)" srcSet={imagemDaPeca("estreita", peca)} />
-                  <img src={imagemDaPeca("larga", peca)} alt="" width={789} height={684} loading="lazy" decoding="async" />
+                  <img src={imagemDaPeca("larga", peca)} alt="" width={789} height={684} loading="lazy" decoding="async" data-corte={899} style={borrao(`mini-${peca}`, `estreita-${peca}`)} />
                 </picture>
                 <NomeNaPeca peca={peca} nome={nome || atual.exemplo} />
               </span>

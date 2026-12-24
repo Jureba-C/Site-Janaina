@@ -68,6 +68,15 @@ Sem testar: trocar as imagens para AVIF ou comprimir mais, pelo risco com cópia
 
 `npm run conferir` acusa tela que pula mais de 0,1, imagem baixada sem aparecer nas telas da cliente e arquivo completo de letras baixado sem precisar. `test/desempenho.test.js` confere as páginas guardadas e os caracteres das letras. O `conferir` não mede tempo nem peso, porque o tempo varia de um computador para outro.
 
+## Internet ruim
+
+- **Peça borrada na hora.** Cada peça e parede tem uma miniatura de 32 ou 56 px dentro da própria página (`--borrao`), então a caneca aparece junto com o texto. Quando a imagem chega, o borrão some. As miniaturas ficam em `loja/src/modelo/borradas.json` e são refeitas pelo `scripts/prateleira/gerar.js`; à mão: `node scripts/prateleira/borradas.js`.
+- **O que falhou volta sozinho.** `js/rede.js` pede de novo a imagem ou o estilo depois de 2, 5, 12 e 30 segundos, e na hora em que a internet volta. O programa da loja também tenta de novo (`entrada-cliente.tsx`). Se nem assim vier, aparece "A página não carregou inteira" com o botão Recarregar.
+- **Sem internet.** `sw.js` guarda no aparelho as páginas da loja já abertas, com as imagens. Com internet, a página sempre vem nova; a guardada só entra se a conexão cair, passar de 10 segundos ou o servidor der erro. O preço é conferido de novo no carrinho. Página nunca aberta mostra `sem-internet.html`.
+- **O que nunca é guardado:** conta, pedidos, pagamento, painel e qualquer `/api/`, menos as fotos dos produtos e as estampas.
+- **Mudou `sw.js` de um jeito que não combina com o que está guardado:** troque o número no nome das gavetas (`paginas-1` vira `paginas-2`), e o aparelho apaga as antigas. Para desligar de vez, publique um `sw.js` que só apague as gavetas e chame `self.registration.unregister()`; apagar o arquivo não basta.
+- O navegador de dentro do Instagram no iPhone pode não aceitar o `sw.js`. Lá continuam valendo a peça borrada, as novas tentativas e o aviso.
+
 ## Refazer as letras
 
 Trocou uma letra, refaça o `-pt` a partir do `-latin` com o fonttools:

@@ -9,13 +9,23 @@ import { Voltar } from "../componentes/Rolagem";
 function Favoritos() {
   const { favoritos } = useFavoritos();
   const [produtos, setProdutos] = useState<ProdutoResumo[] | null>(null);
+  const [falhou, setFalhou] = useState(false);
+  const [vez, setVez] = useState(0);
+  useEffect(() => {
+    if (!falhou) return;
+    const tentar = () => setVez(v => v + 1);
+    addEventListener("online", tentar);
+    return () => removeEventListener("online", tentar);
+  }, [falhou]);
   useEffect(() => {
     if (!favoritos.length) { setProdutos([]); return; }
+    setFalhou(false);
     fetch(`/api/busca?ids=${favoritos.join(",")}`)
-      .then(r => (r.ok ? r.json() : { produtos: [] }))
+      .then(r => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
       .then(d => setProdutos(d.produtos || []))
-      .catch(() => setProdutos([]));
-  }, [favoritos]);
+      .catch(() => setFalhou(true));
+  }, [favoritos, vez]);
+  if (falhou && !produtos) return <div className="vazio"><p>Seus favoritos estão guardados, mas não deu para carregar agora. Confira a internet.</p><button type="button" className="botao botao-escuro" onClick={() => setVez(vez + 1)}>Tentar de novo</button></div>;
   if (produtos === null) return <p className="lista-contagem">Carregando seus favoritos…</p>;
   if (!produtos.length) return <div className="vazio"><CenaVazia /><p>Você ainda não favoritou nada. Toque no coração de um produto para guardar aqui.</p></div>;
   return <div className="grade-produtos">{produtos.map(p => <CartaoProduto key={p.id} produto={p} />)}</div>;

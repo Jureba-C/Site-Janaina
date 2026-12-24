@@ -7,6 +7,8 @@ const { PECAS } = require("../../lib/presentes.js");
 const { CENAS_DO_BANNER } = require("../../lib/cenas-do-banner.js");
 const { PECAS_3D, PECAS_COM_VERSO } = require("../../js/pecas-3d.js");
 
+const { gerarBorradas } = require("./borradas.js");
+
 const RAIZ = path.join(__dirname, "..", "..");
 const MODELO = path.join(RAIZ, "loja", "src", "modelo");
 const DESTINO = path.join(RAIZ, "img", "prateleira");
@@ -56,4 +58,5 @@ async function gerar(navegador, nome){
   } finally {
     await navegador.close();
   }
+  await gerarBorradas();
 })().catch(erro => { console.error(erro.message); process.exit(1); });

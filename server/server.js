@@ -50,6 +50,7 @@ const produtoUrl = require("./js/produto-url.js");
 const lojaDados = require("./lib/loja-dados.js");
 const textosDoGoogle = require("./lib/textos-do-google.js");
 const lojaSsr = require("./lib/loja-ssr.js");
+const { comBorrao } = require("./lib/borrao-no-html.js");
 const producao = require("./lib/producao.js");
 const etapas = require("./lib/etapas-pedido.js");
 const pacoteDeProducao = require("./lib/pacote-de-producao.js");
@@ -401,7 +402,7 @@ const PUBLIC_TOP_LEVEL = new Set([
   "redefinir-senha.html", "politica.html", "404.html", "429.html", "css", "js", "img",
   "manutencao.html",
   "robots.txt", "sitemap.xml", "favicon.ico", "apple-touch-icon.png",
-  "llms.txt",
+  "llms.txt", "sw.js", "sem-internet.html",
   "laco", "produto", "categoria", "busca",
 ]);
 function sendNotFound(req, res){
@@ -409,7 +410,7 @@ function sendNotFound(req, res){
     return res.status(404).json({ error: "Rota não encontrada." });
   }
   if ((req.method === "GET" || req.method === "HEAD") && req.accepts("html")) {
-    return res.status(404).sendFile(path.join(SITE_ROOT, "404.html"), { dotfiles: "allow" });
+    return res.status(404).type("html").send(htmlVersionado(path.join(SITE_ROOT, "404.html")));
   }
   return res.status(404).send("Não encontrado.");
 }
@@ -419,7 +420,7 @@ function sendTooManyRequests(req, res){
     return res.status(429).json({ error: "Muitas requisições. Aguarde um instante e tente novamente." });
   }
   if ((req.method === "GET" || req.method === "HEAD") && req.accepts("html")) {
-    return res.status(429).sendFile(path.join(SITE_ROOT, "429.html"), { dotfiles: "allow" });
+    return res.status(429).type("html").send(htmlVersionado(path.join(SITE_ROOT, "429.html")));
   }
   return res.status(429).send("Muitas requisições. Aguarde um instante e tente novamente.");
 }
@@ -509,13 +510,14 @@ function htmlVersionado(absoluto){
     .replace(REF_SRCSET, (inteiro, lista) =>
       `srcset="${lista.replace(CAMINHO_NO_SRCSET, versionar)}"`);
 
+  const pronto = comBorrao(html);
   CACHE_HTML.set(absoluto, {
     assinatura,
     refs,
     assets: assinaturaDosAssets(refs),
-    html,
+    html: pronto,
   });
-  return html;
+  return pronto;
 }
 
 function escaparHtml(valor){

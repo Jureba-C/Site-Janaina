@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sem internet — Arte Canecas</title>
+<meta name="description" content="Você está sem internet.">
+<meta name="robots" content="noindex, nofollow">
+
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' https: data:; connect-src 'self' https://viacep.com.br; object-src 'none'; form-action 'self'">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+
+<link rel="preload" href="/css/fonts/fraunces-500-800-pt.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/css/fonts/josefin-300-700-pt.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/css/fonts/allura-400-pt.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/vendor/bootstrap.purged.css">
+<link rel="stylesheet" href="/css/vendor/bootstrap-icons.subset.css">
+<link rel="stylesheet" href="/css/fonts.css">
+<link rel="stylesheet" href="/css/style.css">
+<link rel="stylesheet" href="/css/cliente.css">
+</head>
+<body class="cliente">
+
+<header class="topo">
+  <a class="voltar" href="/" aria-label="Voltar para a loja"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5 8 12l6.5 7"/></svg>Voltar</a>
+  <a class="marca" href="/" aria-label="Arte Canecas, página inicial"><img src="/img/logo.svg" alt="Arte Canecas" width="112" height="66"></a>
+  <div class="lados"><div id="navAccount"></div><a class="sacola" href="/?carrinho=1" aria-label="Abrir a sacola"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 8.5h13l1 11.5h-15zM9 8.5V7a3 3 0 0 1 6 0v1.5"/></svg></a></div>
+</header>
+
+<main>
+<div class="salao azul">
+  <div class="quadro">
+    <picture><source media="(max-width:639px)" srcset="/img/prateleira/palco_azul.webp"><img fetchpriority="high" class="fundo" src="/img/prateleira/salao_azul.webp" alt=""></picture>
+    <span class="peca" aria-hidden="true" style="--x:9.40%;--y:23.23%;--w:50.72%;--xm:14.25%;--ym:22.51%;--wm:86.60%"><img src="/img/prateleira/larga-caneca-azul.webp" alt=""><svg viewBox="0 0 150 130"><path id="arco1" d="M14.00 63.22A31 6.4452624153505385 0 0 0 76.00 63.22" fill="none"/><text style="font-size:19px" data-raio="31"><textPath href="#arco1" startOffset="50%">Já volto</textPath></text></svg></span>
+  </div>
+  <div class="recado">
+    <h1>Você está sem internet</h1>
+    <p>Seu carrinho continua guardado neste aparelho. Quando a internet voltar, a página abre sozinha.</p>
+    <div class="acoes"><button type="button" class="botao" id="tentar">Tentar de novo</button><a class="botao claro" href="/">Ver as canecas</a></div>
+  </div>
+</div>
+</main>
+
+<footer class="rodape"><p>Arte Canecas, Brasília. Dúvida com o pedido? <a href="https://api.whatsapp.com/send?phone=5561996927401&amp;text=Ol%C3%A1%21%20Vim%20pelo%20site%20e%20queria%20uma%20ajuda." target="_blank" rel="noopener noreferrer">Chame no WhatsApp</a></p></footer>
+
+<script src="/js/sem-internet.js" defer></script>
+</body>
+</html>

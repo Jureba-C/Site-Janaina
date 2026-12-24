@@ -6,6 +6,7 @@ const { larguraDoTexto } = require("./texto-em-curvas.js");
 const RAIZ = path.join(__dirname, "..");
 const MANIFESTO = path.join(RAIZ, "js", "loja", "manifesto.json");
 const PACOTE_SSR = path.join(RAIZ, "loja-ssr", "entrada-servidor.cjs");
+const REDE = path.join(RAIZ, "js", "rede.js");
 const ENTRADA = "src/entrada-cliente.tsx";
 
 let cacheManifesto = null;
@@ -29,6 +30,13 @@ function arquivosDoCliente(){
   const valor = { js: `/js/loja/${entrada.file}`, css: [...folhas].map(c => `/js/loja/${c}`) };
   cacheManifesto = { sig, valor };
   return valor;
+}
+
+let cacheRede = null;
+function scriptDaRede(){
+  const sig = assinatura(REDE);
+  if(cacheRede?.sig !== sig) cacheRede = { sig, valor: `/js/rede.js?v=${crypto.createHash("sha256").update(fs.readFileSync(REDE)).digest("hex").slice(0, 8)}` };
+  return cacheRede.valor;
 }
 
 function renderizador(){
@@ -96,6 +104,7 @@ ${(meta.produto ? [
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="/css/fonts/fraunces-500-800-pt.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/css/fonts/josefin-300-700-pt.woff2" as="font" type="font/woff2" crossorigin>
+<script src="${scriptDaRede()}" async></script>
 ${css.map(href => `<link rel="stylesheet" href="${href}">`).join("\n")}
 ${jsonLd}
 </head>

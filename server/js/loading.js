@@ -68,13 +68,17 @@
     if(emVoo === 0) cancelar();
   }
 
+  function emPortugues(erro){
+    throw erro instanceof TypeError ? new TypeError("Sem internet agora. Confira a conexão e tente de novo.", { cause: erro }) : erro;
+  }
+
   var fetchOriginal = window.fetch;
   window.fetch = function(entrada, opcoes){
     var url = (entrada && entrada.url) || entrada || "";
     if(ehDeFundo(url)) return fetchOriginal.apply(this, arguments);
     comecou();
 
-    return fetchOriginal.apply(this, arguments).finally(terminou);
+    return fetchOriginal.apply(this, arguments).catch(emPortugues).finally(terminou);
   };
 
   window.addEventListener("pageshow", cancelar);

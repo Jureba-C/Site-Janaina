@@ -1,5 +1,6 @@
 import { useId, type CSSProperties, type ReactNode } from "react";
 import { pecaEm3d, pecasComVerso, regras } from "../compartilhado";
+import { borrao } from "../estado/borrao";
 import { useNome } from "../estado/nome";
 import { Arte, ArteCurva, EstampaCurva, PecaSvg, coresDaPeca, geometria, medidasDaEstampa, type PropsPeca } from "./Previa";
 import type { ConfigProduto, Escolhas } from "../tipos";
@@ -115,7 +116,7 @@ export function Peca({ modo = "mini", tamanhos, prioridade = false, children, ..
   const conjunto = modo === "larga" ? `${imagemDaPeca("mini", peca)} 560w, ${imagemDaPeca("larga", peca)} 789w` : undefined;
   return (
     <LugarNaCena {...lugar}>
-      <img src={imagemDaPeca(modo, peca)} srcSet={conjunto} sizes={conjunto ? tamanhos : undefined} alt="" width={789} height={684} loading={prioridade ? "eager" : "lazy"} decoding="async" />
+      <img src={imagemDaPeca(modo, peca)} srcSet={conjunto} sizes={conjunto ? tamanhos : undefined} alt="" width={789} height={684} loading={prioridade ? "eager" : "lazy"} decoding="async" style={modo === "verso" ? undefined : borrao(`mini-${peca}`)} />
       {children}
     </LugarNaCena>
   );
@@ -225,7 +226,7 @@ export function CenaPequena({ parede = "rosa", nome, prioridade = false, ...arte
   }
   return (
     <span className="cena cena-cartao">
-      <img className="cena-fundo" src={`/img/prateleira/cartao_${parede}.webp`} alt="" width={638} height={605} fetchPriority={prioridade ? "high" : undefined} loading={prioridade ? "eager" : "lazy"} decoding="async" />
+      <img className="cena-fundo" src={`/img/prateleira/cartao_${parede}.webp`} alt="" width={638} height={605} fetchPriority={prioridade ? "high" : undefined} loading={prioridade ? "eager" : "lazy"} decoding="async" style={borrao(`cartao_${parede}`)} />
       <PecaDoProduto nome={nome} cena="cartao" prioridade={prioridade} {...arte} />
     </span>
   );
@@ -235,7 +236,7 @@ export function CenaVazia() {
   const nome = useNome() || "Seu nome";
   return (
     <span className="cena cena-cartao cena-vazia" aria-hidden="true">
-      <img className="cena-fundo" src="/img/prateleira/cartao_rosa.webp" alt="" width={638} height={605} loading="lazy" decoding="async" />
+      <img className="cena-fundo" src="/img/prateleira/cartao_rosa.webp" alt="" width={638} height={605} loading="lazy" decoding="async" style={borrao("cartao_rosa")} />
       <Peca peca="caneca-rosa" cena="cartao" em={noCentro("caneca-rosa", "cartao", 0.85)}><NomeNaPeca peca="caneca-rosa" nome={nome} /></Peca>
     </span>
   );
@@ -247,7 +248,7 @@ export function ParedeAteOFim({ larga, estreita, corte = 899 }: { larga: string;
       {["cena-comeco", "cena-fim"].map(classe => (
         <picture key={classe} className={classe}>
           <source media={`(max-width: ${corte}px)`} srcSet={`/img/prateleira/${estreita}.webp`} />
-          <img src={`/img/prateleira/${larga}.webp`} alt="" loading="lazy" decoding="async" />
+          <img src={`/img/prateleira/${larga}.webp`} alt="" loading="lazy" decoding="async" data-corte={corte} style={borrao(larga, estreita)} />
         </picture>
       ))}
     </>

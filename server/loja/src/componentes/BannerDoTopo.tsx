@@ -1,5 +1,6 @@
 import { useDeferredValue, useEffect, useId, useRef, useState } from "react";
 import { pecaEm3d } from "../compartilhado";
+import { borrao } from "../estado/borrao";
 import { useNome } from "../estado/nome";
 import type { CanecaDoBanner, FotoDestaque, PaginaInicio } from "../tipos";
 import { CampoNome } from "./CampoNome";
@@ -38,7 +39,7 @@ function CenaDoSlide({ slide, nome, primeira, perto, pecaDaFrente }: { slide: Fo
     <>
       <picture>
         <source media="(max-width: 599px)" srcSet={`/img/prateleira/bannerM_${slide.parede}${cor}.webp`} />
-        <img className="cena-fundo" src={`/img/prateleira/bannerD_${slide.parede}${cor}.webp`} alt="" fetchPriority={primeira ? "high" : undefined} loading={perto ? "eager" : "lazy"} decoding="async" />
+        <img className="cena-fundo" src={`/img/prateleira/bannerD_${slide.parede}${cor}.webp`} alt="" fetchPriority={primeira ? "high" : undefined} loading={perto ? "eager" : "lazy"} decoding="async" data-corte={599} style={borrao(`bannerD_${slide.parede}${cor}`, `bannerM_${slide.parede}${cor}`)} />
       </picture>
       <figure className="banner-foto" aria-hidden="true">
         <i />

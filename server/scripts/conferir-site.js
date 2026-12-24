@@ -81,6 +81,98 @@ async function subirServidor(){
   }
 }
 
+async function conferirRede(navegador, tela, rotaProduto, problemas){
+  const { nome: nomeDaTela, ...opcoes } = tela;
+  const anotar = texto => problemas.push(`[${nomeDaTela}] internet ruim: ${texto}`);
+  const abrir = async (extra = {}) => {
+    const contexto = await navegador.newContext({ ...opcoes, reducedMotion: "reduce", locale: "pt-BR", ...extra });
+    await contexto.addInitScript(() => { try{ localStorage.setItem("plc_cookie_consent", "seen"); }catch{} });
+    const pagina = await contexto.newPage();
+    pagina.on("pageerror", erro => anotar(`erro de JavaScript: ${erro.message}`));
+    return { contexto, pagina };
+  };
+  const pecas = pagina => pagina.evaluate(() => [...document.querySelectorAll('img[src*="/img/prateleira/"]')].filter(i => {
+    const r = i.getBoundingClientRect();
+    return r.width && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth;
+  }).map(i => ({ src: i.getAttribute("src"), chegou: i.complete && i.naturalWidth > 0, borrao: getComputedStyle(i).backgroundImage.startsWith("url("), icone: "falhou" in i.dataset && !getComputedStyle(i).content.startsWith("url(") })));
+  const montou = pagina => pagina.evaluate(() => Object.keys(document.querySelector("#loja") || {}).some(k => k.startsWith("__reactContainer")));
+
+  await Promise.all([
+    ...[["inicio", "/"], ["produto", rotaProduto], ["pedidos", "/pagina-que-nao-existe"]].map(async ([nome, rota]) => {
+      const { contexto, pagina } = await abrir({ serviceWorkers: "block" });
+      await pagina.route("**/img/prateleira/**", r => r.abort());
+      await pagina.goto(ORIGEM + rota, { waitUntil: "load" });
+      await pagina.waitForTimeout(800);
+      const sem = await pecas(pagina);
+      if(!sem.length) anotar(`${nome}: nenhuma peça para conferir`);
+      for(const p of sem){
+        if(!p.borrao) anotar(`${nome}: sem a imagem borrada de ${p.src}`);
+        if(p.icone) anotar(`${nome}: ícone de imagem quebrada em ${p.src}`);
+      }
+      await pagina.screenshot({ path: path.join(SAIDA, `${nomeDaTela}-rede-sem-imagens-${nome}.png`) });
+      await pagina.unroute("**/img/prateleira/**");
+      await pagina.waitForFunction(() => !document.querySelector("img[data-falhou]"), null, { timeout: 9000 }).catch(() => anotar(`${nome}: as imagens que falharam não voltaram sozinhas`));
+      if((await pecas(pagina)).some(p => p.chegou && p.borrao)) anotar(`${nome}: o borrão continua atrás da imagem pronta`);
+      await contexto.close();
+    }),
+    (async () => {
+      const { contexto, pagina } = await abrir({ serviceWorkers: "block" });
+      let pedidos = 0;
+      await pagina.route("**/js/loja/parte-*.js", r => (pedidos++ ? r.continue() : r.abort()));
+      await pagina.goto(ORIGEM + rotaProduto, { waitUntil: "load" });
+      await pagina.waitForTimeout(5000);
+      if(!(await montou(pagina))) anotar("o programa da loja falhou uma vez e não tentou de novo");
+      await contexto.setOffline(true);
+      if(!(await pagina.locator(".aviso-rede").isVisible().catch(() => false))) anotar("não avisou que a internet caiu");
+      const botao3d = pagina.locator(".galeria-3d");
+      if(await botao3d.count()){
+        await botao3d.click();
+        await pagina.waitForTimeout(800);
+        if(!(await pagina.locator("h1").count())) anotar("abrir o 3D sem internet derrubou a página");
+        else if(!(await pagina.locator(".galeria-nota[role=status]").count())) anotar("o 3D sem internet não explicou o que houve");
+      }
+      const antes = await pagina.locator(".galeria-palco .peca3d > img").getAttribute("src");
+      await pagina.evaluate(() => document.querySelector("button.cor[aria-pressed=false], button.cor[aria-checked=false]")?.click());
+      await pagina.waitForTimeout(400);
+      if(antes === await pagina.locator(".galeria-palco .peca3d > img").getAttribute("src")) anotar("a cor não trocou sem internet");
+      for(const p of await pecas(pagina)) if(!p.chegou && !p.borrao) anotar(`trocar a cor sem internet deixou ${p.src} vazia`);
+      await pagina.screenshot({ path: path.join(SAIDA, `${nomeDaTela}-rede-caiu.png`) });
+      await contexto.setOffline(false);
+      await pagina.waitForFunction(() => !document.querySelector(".aviso-rede") && !document.querySelector("img[data-falhou]"), null, { timeout: 5000 }).catch(() => anotar("a página não se recuperou quando a internet voltou"));
+      await contexto.close();
+    })(),
+    (async () => {
+      const { contexto, pagina } = await abrir();
+      await pagina.goto(ORIGEM + rotaProduto, { waitUntil: "load" });
+      const guardou = () => pagina.evaluate(async () => {
+        if(!navigator.serviceWorker.controller) return false;
+        return (await Promise.all(["/sem-internet.html", location.pathname, "/img/prateleira/palco_rosa.webp"].map(alvo => caches.match(alvo)))).every(Boolean);
+      });
+      const prazo = Date.now() + 20000;
+      while(!(await guardou()) && Date.now() < prazo) await pagina.waitForTimeout(300);
+      if(!(await guardou())) anotar("a visita não ficou guardada no aparelho");
+      await pagina.waitForTimeout(1500);
+      await contexto.setOffline(true);
+      await pagina.reload({ waitUntil: "load" }).catch(() => anotar("recarregar sem internet não abriu a página já vista"));
+      await pagina.waitForTimeout(1200);
+      const vistas = await pecas(pagina);
+      if(!vistas.length || vistas.some(p => !p.chegou)) anotar("a página já vista abriu sem as peças quando faltou internet");
+      if(!(await montou(pagina))) anotar("a página já vista abriu sem funcionar quando faltou internet");
+      await pagina.screenshot({ path: path.join(SAIDA, `${nomeDaTela}-rede-guardada.png`) });
+      await pagina.goto(`${ORIGEM}/politica.html`, { waitUntil: "load" }).catch(() => {});
+      if((await pagina.locator("h1").textContent().catch(() => "")) !== "Você está sem internet") anotar("página nova sem internet não mostrou a tela de sem internet");
+      await pagina.waitForTimeout(400);
+      if((await pecas(pagina)).some(p => !p.chegou)) anotar("a tela de sem internet abriu sem a caneca");
+      await pagina.screenshot({ path: path.join(SAIDA, `${nomeDaTela}-rede-sem-internet.png`) });
+      await contexto.setOffline(false);
+      await pagina.waitForFunction(() => document.querySelector("h1")?.textContent !== "Você está sem internet", null, { timeout: 6000 }).catch(() => anotar("a tela de sem internet não abriu a página quando a internet voltou"));
+      const guardado = await pagina.evaluate(async () => "caches" in window && (await Promise.all((await caches.keys()).map(async n => (await (await caches.open(n)).keys()).map(r => new URL(r.url).pathname)))).flat());
+      for(const rota of guardado || []) if(/^\/api\/(?!products\/photos\/|estampas\/)|admin\.html|pedidos\.html|conta\.html|acompanhar/.test(rota)) anotar(`guardou no aparelho o que não devia: ${rota}`);
+      await contexto.close();
+    })(),
+  ]);
+}
+
 async function rolarAteOFim(pagina){
   await pagina.evaluate(async () => {
     for(let y = 0; y < document.body.scrollHeight; y += 500){
@@ -366,7 +458,7 @@ async function conferirInteracoes(contexto, tela, rotaProduto, rotaMagica, probl
 
 async function conferirBanner(navegador, tela, problemas){
   const { nome: nomeDaTela, ...opcoes } = tela;
-  const contexto = await navegador.newContext({ ...opcoes, reducedMotion: "reduce", locale: "pt-BR" });
+  const contexto = await navegador.newContext({ ...opcoes, reducedMotion: "reduce", locale: "pt-BR", serviceWorkers: "block" });
   const anotar = (texto) => problemas.push(`[${nomeDaTela}] banner: ${texto}`);
   await contexto.addInitScript(() => localStorage.setItem("plc_cookie_consent", "seen"));
   const pagina = await contexto.newPage();
@@ -395,7 +487,7 @@ async function conferirBanner(navegador, tela, problemas){
 async function conferirNome(navegador, tela, rotaProduto, problemas){
   const { nome: nomeDaTela, ...opcoes } = tela;
   for(const bloqueado of [false, true]){
-    const contexto = await navegador.newContext({ ...opcoes, reducedMotion: "reduce", locale: "pt-BR" });
+    const contexto = await navegador.newContext({ ...opcoes, reducedMotion: "reduce", locale: "pt-BR", serviceWorkers: "block" });
     const anotar = (texto) => problemas.push(`[${nomeDaTela}] nome${bloqueado ? " sem armazenamento" : ""}: ${texto}`);
     await contexto.addInitScript((bloquear) => {
       if(bloquear) Object.defineProperty(window, "localStorage", { get(){ throw new DOMException("bloqueado", "SecurityError"); } });
@@ -444,7 +536,7 @@ async function conferirPrevia(navegador, tela, rotaProduto, problemas){
   const { nome: nomeDaTela, ...opcoes } = tela;
   const nomeUsado = "Quitéria";
   for(const compartilha of [true, false]){
-    const contexto = await navegador.newContext({ ...opcoes, reducedMotion: "reduce", locale: "pt-BR" });
+    const contexto = await navegador.newContext({ ...opcoes, reducedMotion: "reduce", locale: "pt-BR", serviceWorkers: "block" });
     const anotar = (texto) => problemas.push(`[${nomeDaTela}] mandar a prévia${compartilha ? "" : " sem compartilhar"}: ${texto}`);
     await contexto.addInitScript(({ pode, nome }) => {
       localStorage.setItem("plc_cookie_consent", "seen");
@@ -688,6 +780,8 @@ async function principal(){
   const produto = paginas.find(([nome]) => nome === "produto");
   if(produto && lista[0]) produto[1] = caminhoDoProduto(lista[0].id, lista[0].name);
   else if(produto) paginas.splice(paginas.indexOf(produto), 1);
+  const colorido = lista.find(p => p.config?.variacoes?.some(v => v.id === "cor")) || lista[0];
+  const rotaColorida = colorido && caminhoDoProduto(colorido.id, colorido.name);
   const magico = lista.find(p => p.config?.magica);
   const rotaMagica = magico ? caminhoDoProduto(magico.id, magico.name) : null;
   const navegador = await playwright.chromium.launch();
@@ -700,7 +794,7 @@ async function principal(){
     }catch{}
   };
   const abrirContexto = async (qual, opcoes) => {
-    const contexto = await qual.newContext({ ...opcoes, reducedMotion: "reduce", locale: "pt-BR" });
+    const contexto = await qual.newContext({ ...opcoes, reducedMotion: "reduce", locale: "pt-BR", serviceWorkers: "block" });
     await contexto.addInitScript(semAvisos);
     return contexto;
   };
@@ -719,6 +813,7 @@ async function principal(){
       if(!somente.length || somente.includes("carrinho")) await conferirCarrinho(contexto, tela, problemas);
       if(!somente.length || somente.includes("interacoes")) await interagir(opcoes, tela);
       await contexto.close();
+      if(produto?.[1] && (!somente.length || somente.includes("rede")) && ["celular-390", "computador-1440"].includes(tela.nome)) await conferirRede(navegador, tela, rotaColorida, problemas);
       if(!somente.length || somente.includes("nome")) {
         await conferirNome(navegador, tela, produto?.[1], problemas);
         await conferirBanner(navegador, tela, problemas);

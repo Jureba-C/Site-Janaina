@@ -455,3 +455,9 @@
   .ficha .auth-google{margin-top:0}.ficha .auth-google-ou{margin-bottom:4px}
 }
 @media(prefers-reduced-motion:reduce){.painel,.convite,.ficha .troca::before{transition:none}.ficha .auth-pane>*,.caindo i,.ficha[data-mode="register"] .caindo i{animation:none}}
+
+.cliente img[style*="--borrao"]{background:var(--borrao) center/100% 100% no-repeat}
+.cliente img.fundo[style*="--borrao"]{background-size:cover}
+.cliente img[data-pronta]{background:none!important}
+.cliente img[alt=""][data-falhou]{content:url("data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7")}
+@media (max-width:639px){.cliente img[style*="--borrao-m"]{--borrao:var(--borrao-m)!important}}

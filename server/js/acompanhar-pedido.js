@@ -150,8 +150,8 @@
 
   el("trackRetryBtn").addEventListener("click", async () => {
     showOnly(stateLoading);
-    const user = await PLCAuth.checkSession();
-    if(user) loadOrder(); else showOnly(stateLoggedOut);
+    PLCAuth.checkSession();
+    await loadOrder();
   });
 
   loadOrder();

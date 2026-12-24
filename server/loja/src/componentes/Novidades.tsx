@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react";
+import { motivoDaFalha } from "../estado/conexao";
 
 export function Novidades() {
   const [email, setEmail] = useState("");
@@ -22,7 +23,7 @@ export function Novidades() {
         : "Pronto! Você vai receber as novidades por e-mail.");
     } catch (e) {
       setEstado("erro");
-      setMensagem(e instanceof Error ? e.message : "Não deu para cadastrar agora.");
+      setMensagem(motivoDaFalha(e, "Não deu para cadastrar agora."));
     }
   }
 

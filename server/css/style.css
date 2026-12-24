@@ -367,3 +367,6 @@ body.app-loading-lock{ overflow:hidden; }
 .auth-turnstile { display: flex; justify-content: center; margin: 4px 0 12px; min-height: 0; }
 
 h1[tabindex="-1"]:focus{ outline:none; }
+
+.aviso-rede { position: sticky; top: 0; z-index: 60; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 14px; min-height: 36px; padding: 6px 16px; background: #323230; color: #FFFCF8; font: 600 14.5px/1.3 "Josefin Sans", system-ui, sans-serif; text-align: center; }
+.aviso-rede button { min-height: 44px; padding: 0 18px; border: 0; border-radius: 99px; background: #FFFCF8; color: #323230; font: inherit; cursor: pointer; }

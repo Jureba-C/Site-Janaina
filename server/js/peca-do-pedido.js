@@ -15,6 +15,9 @@
     :host([solta]) .cena { overflow: visible; }
     :host([solta]) .cena-fundo { display: none; }
     @media (max-width: 639px) { :host([solta]) { left: var(--xm, var(--x)); top: var(--ym, var(--y)); width: var(--wm, var(--w)); } }
+    img[style*="--borrao"] { background: var(--borrao) center / 100% 100% no-repeat; }
+    img[data-pronta] { background: none !important; }
+    img[data-falhou] { content: url("data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"); }
     .ilustracao-peca, .foto { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   </style>`;
   const PRESENTE = '<span class="cena cena-cartao"><span class="peca3d" style="--x:7.6%;--y:9.3%;--w:115.6%"><img src="/img/prateleira/mini-presente.webp" alt=""></span></span>';
@@ -29,7 +32,10 @@
       return `/api/admin/pedidos/${encodeURIComponent(ref)}/itens/${item}/cena.html?cena=${cena}&lado=${lado}`;
     }
     connectedCallback(){
-      if(!this.shadowRoot) this.attachShadow({ mode: "open" }).innerHTML = ESTILO_DA_CENA;
+      if(!this.shadowRoot) {
+        this.attachShadow({ mode: "open" }).innerHTML = ESTILO_DA_CENA;
+        window.ArteRede?.vigiar(this.shadowRoot);
+      }
       const pronta = cenas.get(this.endereco);
       if(typeof pronta === "string") this.pintar(pronta);
       else aoAparecer.observe(this);
@@ -54,8 +60,9 @@
         const html = await cenas.get(endereco);
         cenas.set(endereco, html);
         this.pintar(html);
-      } catch {
+      } catch(erro) {
         cenas.delete(endereco);
+        if(erro instanceof TypeError) addEventListener("online", () => this.carregar(), { once: true });
         if(this.hasAttribute("solta")) this.pintar("");
         else if(this.dataset.foto) this.pintar(`<img class="foto" src="${escapar(this.dataset.foto)}" alt="">`);
       }

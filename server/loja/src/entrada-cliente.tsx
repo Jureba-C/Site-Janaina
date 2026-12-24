@@ -1,5 +1,9 @@
 import "./estilos/loja.css";
 
+declare global {
+  interface Window { ArteRede?: { vigiar: (raiz: ParentNode) => void; incompleta: () => void } }
+}
+
 const EVENTOS_DE_PRESSA = ["pointerdown", "keydown", "touchstart", "focusin"] as const;
 let cliquePendente: HTMLElement | null = null;
 
@@ -24,14 +28,29 @@ function quandoForPreciso(): Promise<void> {
   return Promise.race([depoisDaPintura, comPressa]);
 }
 
+const ESPERAS = [1500, 4000, 10000, 20000];
+
+async function comNovasTentativas<T>(carregar: () => Promise<T>): Promise<T> {
+  for (const espera of ESPERAS) {
+    try { return await carregar(); } catch {
+      await new Promise<void>(pronto => {
+        if (navigator.onLine) setTimeout(pronto, espera);
+        else addEventListener("online", () => pronto(), { once: true });
+      });
+    }
+  }
+  return carregar();
+}
+
 addEventListener("click", guardarClique, { capture: true });
 
 quandoForPreciso()
-  .then(() => import("./iniciar"))
+  .then(() => comNovasTentativas(() => import("./iniciar")))
   .then(m => {
     m.iniciar();
     removeEventListener("click", guardarClique, { capture: true });
     const alvo = cliquePendente;
     cliquePendente = null;
     if (alvo?.isConnected) setTimeout(() => alvo.click(), 0);
-  });
+  })
+  .catch(() => window.ArteRede?.incompleta());

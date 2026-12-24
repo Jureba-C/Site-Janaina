@@ -79,7 +79,7 @@
     showOnly(stateLoading);
     const user = await PLCAuth.checkSession();
     nome = primeiroNome(user);
-    if(user) loadOrders(); else showOnly(stateLoggedOut);
+    loadOrders();
   });
 
   window.addEventListener("pageshow", (e) => {

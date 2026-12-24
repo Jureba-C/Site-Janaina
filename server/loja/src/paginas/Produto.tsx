@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useRef, useState, type ChangeEvent, type PointerEvent as EventoPonteiro } from "react";
+import { Component, Suspense, lazy, useEffect, useRef, useState, type ChangeEvent, type PointerEvent as EventoPonteiro, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { dinheiro, escolhasPadrao, geradorDeEstampa, linkWhatsApp, parcelas, pecasComVerso, precoNoPix, precoUnitario, regras, resumoDasEscolhas, validarEscolhas } from "../compartilhado";
 import { CartaoProduto } from "../componentes/CartaoProduto";
@@ -13,6 +13,7 @@ import { CalculoDeFrete } from "../componentes/CalculoDeFrete";
 import { AvisoDeResolucao, CaixaDeAceite, Cuidados, Gabarito } from "../componentes/Conferencia";
 import { ParedeDoEstudio } from "../componentes/Estudio";
 import { corposDaPeca } from "../modelo/formas";
+import { borrao } from "../estado/borrao";
 import { carrinho } from "../estado/carrinho";
 import { nomeGuardado } from "../estado/nome";
 import { enviarFoto, urlDaFotoEnviada, lembrarFotoLocal } from "../estado/fotos";
@@ -30,7 +31,22 @@ interface RiscoAceito {
   aceitar: (ids: string[], sim: boolean) => void;
 }
 
-const Previa3D = lazy(() => import("../componentes/Previa3D"));
+const prepararPrevia3D = () => lazy(() => import("../componentes/Previa3D"));
+let Previa3D = prepararPrevia3D();
+
+class Tentar3D extends Component<{ children: ReactNode; aoFalhar: () => void }, { quebrou: boolean }> {
+  state = { quebrou: false };
+  static getDerivedStateFromError() {
+    return { quebrou: true };
+  }
+  componentDidCatch() {
+    Previa3D = prepararPrevia3D();
+    this.props.aoFalhar();
+  }
+  render() {
+    return this.state.quebrou ? null : this.props.children;
+  }
+}
 
 const ICONES_DOS_EXTRAS: Record<string, NomeIcone> = {
   "Tampa de bambu para caneca": "tampa",
@@ -319,6 +335,7 @@ function Galeria({ produto, escolhas, lado, setLado, aquecida, setAquecida, foto
 }) {
   const [vista, setVista] = useState(-1);
   const [tresD, setTresD] = useState<"" | "abrindo" | "aberto">("");
+  const [falhou3d, setFalhou3d] = useState(false);
   const anterior = useRef({ lado, aquecida });
   const efeito = useRef("");
   const ultimaPeca = useRef<string | null>(null);
@@ -352,11 +369,11 @@ function Galeria({ produto, escolhas, lado, setLado, aquecida, setAquecida, foto
           </div>
         ) : (
           <>
-            {noPalco ? <img className="cena-fundo" src="/img/prateleira/palco_rosa.webp" alt="" fetchPriority="high" /> : <ParedeDoEstudio className="estudio-galeria" />}
+            {noPalco ? <img className="cena-fundo" src="/img/prateleira/palco_rosa.webp" alt="" fetchPriority="high" style={borrao("palco_rosa")} /> : <ParedeDoEstudio className="estudio-galeria" />}
             {modo3d && noPalco ? (
-              <Suspense fallback={<p className="previa-3d-aviso" role="status">Preparando o 3D…</p>}>
+              <Tentar3D aoFalhar={() => { setTresD(""); setFalhou3d(true); }}><Suspense fallback={<p className="previa-3d-aviso" role="status">Preparando o 3D…</p>}>
                 <Previa3D peca={noPalco} config={config} escolhas={escolhas} lado={lado} estampa={estampa} aquecida={aquecida} rotulo={`${descricao}, em 3D`} aoAbrir={() => setTresD(atual => (atual ? "aberto" : ""))} />
-              </Suspense>
+              </Suspense></Tentar3D>
             ) : null}
             {tresD === "aberto" && modo3d ? null : noPalco ? (
               <PecaDoProduto key={`${lado}-${aquecida}-${noPalco}`} nome={produto.nome} rotulo={descricao} cena="palco" escala={1.02} modo="larga" classe={`galeria-previa${efeito.current}`} prioridade tamanhos="(max-width: 900px) 100vw, 620px"
@@ -384,10 +401,11 @@ function Galeria({ produto, escolhas, lado, setLado, aquecida, setAquecida, foto
             </button>
           ) : null}
           {pode3d ? (
-            <button type="button" className="botao botao-escuro galeria-3d" onClick={() => setTresD(modo3d ? "" : "abrindo")}>
+            <button type="button" className="botao botao-escuro galeria-3d" onClick={() => { setFalhou3d(false); setTresD(modo3d ? "" : "abrindo"); }}>
               <Icone nome="girar" tamanho={18} />{modo3d ? "Sair do 3D" : "Ver em 3D"}
             </button>
           ) : null}
+          {falhou3d && !modo3d ? <p className="galeria-nota" role="status">O 3D não carregou. Confira a internet e toque de novo.</p> : null}
           {modo3d ? <p className="galeria-nota">Arraste a peça para girar.</p> : null}
         </div>
       ) : null}

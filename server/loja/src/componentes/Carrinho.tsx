@@ -1,6 +1,7 @@
 import { Component, useEffect, useRef, useState, type ReactNode } from "react";
 import { dinheiro, linkWhatsApp, parcelas, precos, regras } from "../compartilhado";
 import { carrinho, subtotal, totalDeItens, useCarrinho, type LinhaCarrinho } from "../estado/carrinho";
+import { motivoDaFalha } from "../estado/conexao";
 import { sessaoAtual, useSessao } from "../estado/sessao";
 import { urlDaFotoEnviada } from "../estado/fotos";
 import type { Loja } from "../tipos";
@@ -311,7 +312,7 @@ export function Carrinho({ loja }: { loja: Loja }) {
       setCupomMsg(`Cupom ${dados.code} aplicado: ${dados.percentOff}% de desconto.`);
     } catch (e) {
       setCupom(null);
-      setCupomMsg(e instanceof Error ? e.message : "Cupom inválido.");
+      setCupomMsg(motivoDaFalha(e, "Cupom inválido."));
     }
   }
 
@@ -364,7 +365,7 @@ export function Carrinho({ loja }: { loja: Loja }) {
       if (!dados.init_point) throw new Error("O link de pagamento não veio. Tente de novo.");
       window.location.href = dados.init_point;
     } catch (e) {
-      setErroGeral(e instanceof Error ? e.message : "Não deu para abrir o pagamento agora.");
+      setErroGeral(e instanceof TypeError ? "A internet caiu antes da resposta. Antes de tentar de novo, veja em Meus pedidos se o pedido já entrou." : motivoDaFalha(e, "Não deu para abrir o pagamento agora."));
       setEnviando(false);
     }
   }

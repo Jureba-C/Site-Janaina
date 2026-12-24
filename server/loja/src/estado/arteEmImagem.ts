@@ -45,6 +45,7 @@ function dataUriDe(url: string): Promise<string> {
       if (!r.ok) throw new Error(`não carregou ${url}`);
       return r.blob();
     }).then(lerComoDataUri);
+    pedido.catch(() => dataUris.delete(url));
     dataUris.set(url, pedido);
   }
   return pedido;
@@ -56,6 +57,7 @@ function cssDasFontes(): Promise<string> {
       const uri = await dataUriDe(f.arquivo);
       return `@font-face{font-family:"${f.familia}";font-style:${f.estilo};font-weight:${f.peso};src:url(${uri}) format("woff2");}`;
     })).then(regras => regras.join(""));
+    fontesEmbutidas.catch(() => { fontesEmbutidas = null; });
   }
   return fontesEmbutidas;
 }

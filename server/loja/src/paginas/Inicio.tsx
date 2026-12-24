@@ -6,6 +6,7 @@ import { BordaRasgada } from "../componentes/Enfeites";
 import { Icone } from "../componentes/Icone";
 import { PresenteGuiado } from "../componentes/PresenteGuiado";
 import { LugarNaCena, NomeNaPeca, ParedeAteOFim, Peca, type Posicao } from "../componentes/Peca3d";
+import { borrao } from "../estado/borrao";
 import { useNome } from "../estado/nome";
 import type { Loja, PaginaInicio } from "../tipos";
 
@@ -82,7 +83,7 @@ function TresPassos({ loja, comecar }: { loja: Loja; comecar: string }) {
         <Peca peca="caneca-rosa" cena="passos" em={[0.189, 1.2]} noCelular={{ cena: "trio", em: [0.18, 0.84] }} modo="larga" tamanhos="(max-width: 759px) 52vw, 500px"><NomeNaPeca peca="caneca-rosa" nome={nome} /></Peca>
         <LugarNaCena peca="conferencia" cena="passos" em={[0.5, 1.28]} noCelular={{ cena: "trio", em: [0.5, 0.95] }}>
           <img src="/img/painel/conferencia.webp" alt="" width={560} height={485} loading="lazy" decoding="async" />
-          <span className="como-foto"><span><img src="/img/prateleira/mini-caneca-rosa.webp" alt="" width={560} height={485} loading="lazy" decoding="async" /><NomeNaPeca peca="caneca-rosa" nome={nome} /></span></span>
+          <span className="como-foto"><span><img src="/img/prateleira/mini-caneca-rosa.webp" alt="" width={560} height={485} loading="lazy" decoding="async" style={borrao("mini-caneca-rosa")} /><NomeNaPeca peca="caneca-rosa" nome={nome} /></span></span>
           <b className="como-resposta">Amei<span>, pode fazer</span>!</b>
         </LugarNaCena>
         <LugarNaCena peca="entrega" cena="passos" em={[0.782, 1.12]} noCelular={{ cena: "trio", em: [0.797, 0.72] }}><img src="/img/painel/prazo.webp" alt="" width={560} height={485} loading="lazy" decoding="async" /></LugarNaCena>
@@ -189,7 +190,7 @@ export function Inicio({ pagina, loja }: { pagina: PaginaInicio; loja: Loja }) {
             <a className="botao botao-escuro botao-grande" href="/categoria/ipes-brasilia">Ver a coleção</a>
           </div>
           <a className="cena cena-ipes" href="/categoria/ipes-brasilia" aria-label="Ver os ipês rosa e amarelo da coleção">
-            <img className="cena-fundo" src="/img/prateleira/trio_azul.webp" alt="" loading="lazy" decoding="async" />
+            <img className="cena-fundo" src="/img/prateleira/trio_azul.webp" alt="" loading="lazy" decoding="async" style={borrao("trio_azul")} />
             <Peca peca="ipe-rosa" cena="trio" em={[0.3, 0.98]} modo="larga" tamanhos="(max-width: 759px) 60vw, 430px" />
             <Peca peca="ipe-amarelo" cena="trio" em={[0.64, 1.14]} modo="larga" tamanhos="(max-width: 759px) 66vw, 500px" />
           </a>

@@ -3,7 +3,11 @@ import { App } from "./App";
 import { regras } from "./compartilhado";
 import { Arte, PecaSvg, coresDaPeca, usarMedidorDoServidor, type Lado, type MedidorDeTexto } from "./componentes/Previa";
 import { CenaPequena, PecaDoProduto, pecaDoProduto } from "./componentes/Peca3d";
+import { borrao, usarBorradas } from "./estado/borrao";
+import borradas from "./modelo/borradas.json";
 import type { ConfigProduto, DadosDaPagina, Escolhas, EstampaPublica, FotoEnviada } from "./tipos";
+
+usarBorradas(borradas as unknown as Parameters<typeof usarBorradas>[0]);
 
 export function renderizarPagina(dados: DadosDaPagina): string {
   return renderToString(<App dados={dados} />);
@@ -44,7 +48,7 @@ export function renderizarCenaDaPeca({ nome, cena, config, escolhas, lado, fotos
   const noPalco = cena === "palco" && pecaDoProduto(nome, config, escolhas, true);
   return comMedidor(medidor, () => renderToStaticMarkup(noPalco ? (
     <span className="cena cena-palco">
-      <img className="cena-fundo" src="/img/prateleira/palco_rosa.webp" alt="" />
+      <img className="cena-fundo" src="/img/prateleira/palco_rosa.webp" alt="" style={borrao("palco_rosa")} />
       <PecaDoProduto cena="palco" modo="larga" tamanhos="(max-width: 700px) 100vw, 50vw" {...arte} />
     </span>
   ) : <CenaPequena {...arte} />));

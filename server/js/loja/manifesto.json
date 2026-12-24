@@ -1,6 +1,6 @@
 {
   "src/componentes/Previa3D.tsx": {
-    "file": "parte-Dz1qcULR.js",
+    "file": "parte-YJaxdmbe.js",
     "name": "Previa3D",
     "src": "src/componentes/Previa3D.tsx",
     "isDynamicEntry": true,
@@ -9,7 +9,7 @@
     ]
   },
   "src/entrada-cliente.tsx": {
-    "file": "loja-CG7vuB01.js",
+    "file": "loja-BzfYdca9.js",
     "name": "entrada-cliente",
     "src": "src/entrada-cliente.tsx",
     "isEntry": true,
@@ -18,7 +18,7 @@
     ]
   },
   "src/iniciar.tsx": {
-    "file": "parte-DBXUG-qs.js",
+    "file": "parte-BWTSpAdA.js",
     "name": "iniciar",
     "src": "src/iniciar.tsx",
     "isDynamicEntry": true,
@@ -26,11 +26,18 @@
       "src/entrada-cliente.tsx"
     ],
     "dynamicImports": [
-      "src/componentes/Previa3D.tsx"
+      "src/componentes/Previa3D.tsx",
+      "src/modelo/borradas.json"
     ]
   },
+  "src/modelo/borradas.json": {
+    "file": "parte-VgnqyCn1.js",
+    "name": "borradas",
+    "src": "src/modelo/borradas.json",
+    "isDynamicEntry": true
+  },
   "style.css": {
-    "file": "style-DtDU-dpC.css",
+    "file": "style-CPNhZ9Sn.css",
     "src": "style.css"
   }
 }
