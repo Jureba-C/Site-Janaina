@@ -2,6 +2,7 @@ import { useDeferredValue, useState } from "react";
 import { linkWhatsApp } from "../compartilhado";
 import { CartaoProduto } from "../componentes/CartaoProduto";
 import { BannerDoTopo } from "../componentes/BannerDoTopo";
+import { Desfile } from "../componentes/Desfile";
 import { BordaRasgada } from "../componentes/Enfeites";
 import { Icone } from "../componentes/Icone";
 import { PresenteGuiado } from "../componentes/PresenteGuiado";
@@ -13,13 +14,12 @@ import type { Loja, PaginaInicio } from "../tipos";
 function Vitrine({ pagina }: { pagina: PaginaInicio }) {
   const vitrines = pagina.vitrines.filter(v => v.produtos.length > 0);
   const [aba, setAba] = useState(vitrines[0]?.id ?? "");
-  const nome = useNome();
   const atual = vitrines.find(v => v.id === aba) ?? vitrines[0];
   if (!atual) return null;
   return (
     <section className="secao envolve" aria-labelledby="mais-pedidas">
       <div className="secao-topo secao-topo-lado">
-        <h2 id="mais-pedidas">{atual.id === "mais-pedidas" ? "Mais pedidas" : `${atual.nome} em destaque`}{nome ? <> com o nome <span className="cursiva nome-no-titulo">{nome}</span></> : null}</h2>
+        <h2 id="mais-pedidas">{atual.id === "mais-pedidas" ? "Mais pedidas" : `${atual.nome} em destaque`}</h2>
         <div role="tablist" aria-label="Vitrines" className="abas">
           {vitrines.map(v => (
             <button key={v.id} type="button" role="tab" id={`aba-${v.id}`} aria-selected={v.id === atual.id} aria-controls="vitrine-painel" className={v.id === atual.id ? "ativa" : undefined} onClick={() => setAba(v.id)}>{v.nome}</button>
@@ -139,9 +139,11 @@ export function Inicio({ pagina, loja }: { pagina: PaginaInicio; loja: Loja }) {
     <>
       <BannerDoTopo pagina={pagina} />
 
-      <PresenteGuiado ocasioes={pagina.ocasioes} loja={loja} />
+      <Desfile />
 
       <Vitrine pagina={pagina} />
+
+      <PresenteGuiado ocasioes={pagina.ocasioes} loja={loja} />
 
       <Avaliacoes pagina={pagina} />
 

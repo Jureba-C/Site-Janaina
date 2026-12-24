@@ -21,7 +21,10 @@ const CENAS = [
 const LARGURA_DA_MINI = 560;
 const OBJETOS_DO_PAINEL = ["prazo", "categorias", "depoimentos", "novidades", "mensagens", "avisos", "copia", "seguranca", "estampas", "clientes", "avaliacoes", "cupons", "vendas", "ajustes", "conferencia"];
 
+const miniaturaDaFita = peca => sharp(path.join(DESTINO, `mini-${peca}.webp`)).resize(240).webp({ quality: 80, alphaQuality: 88 }).toFile(path.join(DESTINO, `fita-${peca}.webp`));
+
 async function gerar(navegador, nome){
+  if(nome.startsWith("fita-")) return miniaturaDaFita(nome.slice("fita-".length));
   const pagina = await navegador.newPage({ viewport: { width: 800, height: 600 } });
   const erros = [];
   const objeto = nome.startsWith("painel-") && nome.slice("painel-".length);
@@ -45,6 +48,7 @@ async function gerar(navegador, nome){
   if(objeto) await sharp(png).resize(LARGURA_DA_MINI).webp({ quality: 84, alphaQuality: 92 }).toFile(path.join(RAIZ, "img", "painel", `${objeto}.webp`));
   else await sharp(png).webp({ quality: 82, alphaQuality: 92 }).toFile(path.join(DESTINO, `${nome}.webp`));
   if(nome.startsWith("larga-")) await sharp(png).resize(LARGURA_DA_MINI).webp({ quality: 80, alphaQuality: 90 }).toFile(path.join(DESTINO, `${nome.replace("larga-", "mini-")}.webp`));
+  if(nome.startsWith("larga-") && fs.existsSync(path.join(DESTINO, `${nome.replace("larga-", "fita-")}.webp`))) await miniaturaDaFita(nome.replace("larga-", ""));
   console.log(nome);
 }
 

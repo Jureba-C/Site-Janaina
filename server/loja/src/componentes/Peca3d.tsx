@@ -35,6 +35,7 @@ interface LugarDoNome { arco?: string; posicao?: string; largura: number; letra:
 const LUGARES: Record<string, LugarDoNome[]> = {
   "azulejo": [{ posicao: "translate(55 57) skewY(3.9) scale(.95 .98)", largura: 54, letra: 25 }],
   "botton": [{ posicao: "translate(55 71)", largura: 50, letra: 24 }],
+  "chaveiro": [{ posicao: "translate(55 75)", largura: 38, letra: 20 }],
   "presente": [],
   "buque": [],
   "ipe-amarelo": [],

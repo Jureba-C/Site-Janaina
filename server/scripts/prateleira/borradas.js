@@ -6,7 +6,7 @@ const RAIZ = path.join(__dirname, "..", "..");
 const ORIGEM = path.join(RAIZ, "img", "prateleira");
 const DESTINO = path.join(RAIZ, "loja", "src", "modelo", "borradas.json");
 
-const nomesDasBorradas = () => fs.readdirSync(ORIGEM).filter(f => f.endsWith(".webp") && !/^(larga|verso)-/.test(f)).map(f => f.slice(0, -5)).sort();
+const nomesDasBorradas = () => fs.readdirSync(ORIGEM).filter(f => f.endsWith(".webp") && !/^(larga|verso|fita)-/.test(f)).map(f => f.slice(0, -5)).sort();
 
 const larguraDoBorrao = nome => (/^(banner[DC]|salao|presente|mostra)/.test(nome) ? 56 : 32);
 

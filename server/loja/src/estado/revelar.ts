@@ -1,7 +1,6 @@
 import { useEffect } from "react";
 
 const ALVOS = [
-  ".vantagens ul",
   ".secao-topo",
   ".polaroid-tipo",
   ".momentos li",

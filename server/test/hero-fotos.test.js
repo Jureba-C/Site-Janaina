@@ -45,7 +45,7 @@ test("a home usa as fotos fixas da loja no topo", async () => {
 
 test("só o cenário do primeiro banner vem adiantado, com um para o celular e outro para o computador", async () => {
   const home = await (await fetch(ORIGIN + "/")).text();
-  const destaque = home.slice(home.indexOf('class="banner'), home.indexOf('id="momentos"'));
+  const destaque = home.slice(home.indexOf('class="banner'), home.indexOf('class="desfile"'));
   const adiantadas = destaque.match(/<img[^>]*fetchpriority="high"[^>]*>/gi) || [];
   assert.equal(adiantadas.length, 1);
   assert.match(adiantadas[0], /prateleira\/bannerD_rosa\.webp/);
@@ -60,4 +60,12 @@ test("os três passos chegam prontos do servidor, com o nome de exemplo na canec
   assert.ok(secao.length > 0, "os três passos sumiram da home");
   assert.equal((secao.match(/>Marina</g) || []).length, 2);
   assert.equal((secao.match(/<h3>/g) || []).length, 3);
+});
+
+test("a fita da página inicial mostra todos os tipos de produto e toda peça dela tem imagem", async () => {
+  const home = await (await fetch(ORIGIN + "/")).text();
+  const fita = home.slice(home.indexOf('class="desfile"'), home.indexOf('id="mais-pedidas"'));
+  const pecas = [...new Set([...fita.matchAll(/prateleira\/fita-([\w-]+)\.webp/g)].map(m => m[1]))];
+  for(const tipo of ["caneca", "garrafa", "xicara", "copo", "chopp", "azulejo", "botton", "chaveiro", "ipe", "buque", "presente"]) assert.ok(pecas.some(p => p.startsWith(tipo)), tipo);
+  for(const peca of pecas) assert.equal((await fetch(`${ORIGIN}/img/prateleira/fita-${peca}.webp`)).status, 200, peca);
 });

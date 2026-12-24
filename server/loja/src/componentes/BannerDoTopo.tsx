@@ -48,7 +48,7 @@ function CenaDoSlide({ slide, nome, primeira, perto, pecaDaFrente }: { slide: Fo
       </figure>
       {texto ? slide.pecas.map(({ peca, larga, estreita }, i) => {
         const mostrada = i === ultima && pecaDaFrente ? pecaDaFrente : peca;
-        return <LugarNaCena key={i} peca={mostrada} cena="bannerD" em={larga} noCelular={{ cena: "bannerC", em: estreita }}><NomeNaPeca peca={mostrada} nome={texto} /></LugarNaCena>;
+        return <LugarNaCena key={i} peca={mostrada} cena="bannerD" em={larga ?? estreita} noCelular={{ cena: "bannerC", em: estreita }} classe={larga ? undefined : "so-no-celular"}><NomeNaPeca peca={mostrada} nome={texto} /></LugarNaCena>;
       }) : null}
     </>
   );

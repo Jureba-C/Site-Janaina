@@ -470,7 +470,7 @@ async function conferirBanner(navegador, tela, problemas){
   await pagina.locator('.banner-cores input[aria-label="Verde"]').evaluate(e => e.click());
   if((await nasPecas()).join("|") !== "Lara|Lara") anotar("as canecas do banner não acompanharam o nome");
   if(!(await pagina.locator('.banner-nome [data-peca="caneca-verde"]').count())) anotar("a caneca do banner não acompanhou a cor");
-  if(!(await pagina.locator("#mais-pedidas").textContent()).includes("com o nome Lara")) anotar("o título da vitrine não acompanhou o nome");
+  if(!(await pagina.locator("#vitrine-painel").textContent()).includes("Lara")) anotar("as peças da vitrine não acompanharam o nome");
   if(opcoes.viewport.width === 360){
     const fim = await pagina.locator(".banner-cores").evaluate(e => e.getBoundingClientRect().bottom + scrollY);
     if(fim > 640) anotar(`as cores terminam em ${Math.round(fim)} px e não cabem em 360 × 640`);
