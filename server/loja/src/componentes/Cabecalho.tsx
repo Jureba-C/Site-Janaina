@@ -246,6 +246,7 @@ export function Cabecalho({ loja, caminho, termo }: { loja: Loja; caminho: strin
               <Icone nome="pessoa" tamanho={26} traco={1.6} />
               <span>{usuario ? `Olá, ${usuario.primeiroNome}!` : "Olá!"}<strong>{usuario ? "Minha conta" : "Entrar ou cadastrar"}</strong></span>
             </a>
+            <a className="botao-icone so-celular" href={usuario ? "/pedidos.html" : "/conta.html"} aria-label={usuario ? "Minha conta" : "Entrar ou cadastrar"}><Icone nome="pessoa" /></a>
             <button type="button" className="botao-carrinho" onClick={() => carrinho.abrir()} aria-label={`Carrinho, ${itens} ${itens === 1 ? "item" : "itens"}`}>
               <Icone nome="sacola" tamanho={24} />
               {itens > 0 ? <span key={itens} className={`contador${pulou ? " pula" : ""}`} aria-hidden="true">{itens}</span> : null}

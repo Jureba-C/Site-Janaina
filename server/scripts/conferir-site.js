@@ -475,6 +475,7 @@ async function conferirBanner(navegador, tela, problemas){
   await pagina.unroute("**/js/loja/parte-*.js", segurar);
   await pagina.evaluate(() => localStorage.removeItem("arte_nome_v1"));
   await pagina.goto(ORIGEM + "/", { waitUntil: "networkidle" });
+  if(!(await pagina.locator('.cabecalho-grade a[href="/conta.html"]:visible').count())) anotar("o topo não mostra o botão de entrar na conta");
   const nasPecas = () => pagina.locator(".banner-nome .nome-na-peca").allTextContents();
   if((await nasPecas()).join("|") !== "Seu nome|Seu nome") anotar("sem nome, as canecas não mostram «Seu nome»");
   await pagina.locator("#nome-do-banner").fill("Lara");
