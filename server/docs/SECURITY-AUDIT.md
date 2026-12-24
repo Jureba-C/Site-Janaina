@@ -405,3 +405,8 @@ Limite de cadastro: subiu de 5 para 60 tentativas por hora para cada IP
 operadoras de celular põem várias clientes no mesmo IP e a tentativa com erro
 (senha fraca, CPF errado) também conta. Quem segura robô nessa tela é o
 Turnstile, que precisa estar com as chaves na hospedagem.
+
+Limite de entrar na conta: subiu de 10 para 60 tentativas por 15 minutos para
+cada IP (`loginLimiter`, senha e Google), a pedido do Caio e pelo mesmo motivo.
+As travas por conta não mudaram (`checkLoginLockout` e `contaEmEspera`), e o
+código do autenticador, a troca de senha e o painel seguem em 10.
