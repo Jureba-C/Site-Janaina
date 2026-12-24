@@ -179,3 +179,5 @@ acumuladas"), com a data.
   cima de palavra e nada passa por cima do banner.
 - 2026-12-24 — **Nada chapado entre as cenas 3D**: abas, faixas, cartão de e-mail e rodapé levam peça, parede ou flor
   3D como o resto do site. Nada de botão preto, quadro solto em fundo liso ou etiquetas brancas no rodapé.
+- 2026-12-24 — **Link mandado tem banner bonito e próprio**: a loja, cada categoria e cada produto com a sua imagem, no
+  estilo da prateleira 3D. Sem preço na imagem, porque o WhatsApp guarda a antiga e o preço ficaria errado.

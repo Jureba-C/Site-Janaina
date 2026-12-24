@@ -29,6 +29,7 @@ const { MercadoPagoConfig, Preference, Payment } = require("mercadopago");
 const db = require("./lib/db");
 const { imagemNaCor } = require("./lib/cor-exata.js");
 const { imagemDoLink, cenaDoProduto, miniaturaParaEmail } = require("./lib/imagem-do-link.js");
+const { cenaDoCartao, versaoDoCartao, cartaoDoLink } = require("./lib/cartao-do-link.js");
 const precompress = require("./lib/precompress");
 const spreadsheetExport = require("./lib/export-spreadsheet");
 const auth = require("./lib/auth");
@@ -535,7 +536,7 @@ function comVersao(rel){
   return v ? `${rel}?v=${v}` : rel;
 }
 
-const OG_IMAGEM_PADRAO = `${SITE_URL}/img/og-loja.jpg`;
+const OG_IMAGEM_PADRAO = `${SITE_URL}/img/og-loja.jpg?v=${crypto.createHash("sha256").update(fs.readFileSync(path.join(__dirname, "img", "og-loja.jpg"))).digest("hex").slice(0, 8)}`;
 
 let CACHE_SITEMAP = null;
 
@@ -660,7 +661,6 @@ app.get("/categoria/:slug", (req, res) => {
   const { categoria, filtros, pagina, produtos } = dados.pagina;
   const filtrada = Boolean(filtros.outra || filtros.preco || filtros.ordem !== "destaque");
   const { titulo, descricao } = textosDoGoogle.textosDaCategoria({ categoria, total: dados.pagina.total, produtos });
-  const comFoto = produtos.find(p => p.foto);
   return enviarPaginaDaLoja(res, () => ({
     dados,
     meta: {
@@ -668,7 +668,7 @@ app.get("/categoria/:slug", (req, res) => {
       descricao,
       canonico: `${SITE_URL}/categoria/${categoria.slug}${pagina > 1 && !filtrada ? `?pagina=${pagina}` : ""}`,
       indexar: !filtrada && dados.pagina.total > 0,
-      imagem: comFoto || !produtos.length ? imagemAbsoluta(comFoto?.foto) : imagemDeCompartilhar(produtos[0].id, { fotos: [] }),
+      imagem: produtos.length ? cartaoDeCompartilhar(produtos[0].id, categoria) : OG_IMAGEM_PADRAO,
       jsonLd: [
         trilhaLd([{ nome: "Início", caminho: "/" }, { nome: categoria.nome, caminho: `/categoria/${categoria.slug}` }]),
         { "@context": "https://schema.org", "@type": "ItemList", name: categoria.nome, itemListElement: produtos.map((p, i) => ({ "@type": "ListItem", position: i + 1, url: `${SITE_URL}${p.endereco}`, name: p.nome })) },
@@ -710,6 +710,37 @@ function imagemDeCompartilhar(id, p){
   const cena = produto.config && cenaDoProduto(produto);
   return cena ? `${SITE_URL}/img/link/${id}.jpg?v=${crypto.createHash("sha256").update(JSON.stringify(cena)).digest("hex").slice(0, 8)}` : OG_IMAGEM_PADRAO;
 }
+
+function cenaDeCompartilhar(id, categoria){
+  const produto = effectiveProduct(id, getProductOverridesMap());
+  if(!produto?.config || produto.hidden) return null;
+  const foto = /^\/api\/products\/photos\/([^/?]+)$/.exec(produto.photos?.[0] || "")?.[1];
+  return cenaDoCartao({ id, nome: produto.name, config: produto.config, foto: foto ? { id: foto } : null, titulo: categoria?.nome });
+}
+
+function cartaoDeCompartilhar(id, categoria){
+  const cena = cenaDeCompartilhar(id, categoria);
+  if(!cena) return OG_IMAGEM_PADRAO;
+  return `${SITE_URL}/img/cartao/${categoria ? `${categoria.slug}/` : ""}${id}.jpg?v=${versaoDoCartao(cena)}`;
+}
+
+app.get(["/img/cartao/:id.jpg", "/img/cartao/:slug/:id.jpg"], pinturaLimiter, async (req, res, next) => {
+  const id = Number(req.params.id);
+  const categoria = req.params.slug ? getAllCategories().find(c => c.slug === req.params.slug) : undefined;
+  if(!Number.isInteger(id) || !productExists(id) || (req.params.slug && !categoria)) return res.sendStatus(404);
+  try{
+    const cena = cenaDeCompartilhar(id, categoria);
+    if(!cena) return res.sendStatus(404);
+    if(cena.foto){
+      const foto = db.getProductPhoto(cena.foto.id);
+      if(!foto) return res.sendStatus(404);
+      cena.foto.dados = Buffer.from(foto.data);
+    }
+    const imagem = await cartaoDoLink(cena);
+    res.setHeader("Cache-Control", "public, max-age=86400, stale-while-revalidate=2592000");
+    res.type("image/jpeg").send(imagem);
+  } catch(erro){ next(erro); }
+});
 
 app.get("/img/link/:id.jpg", pinturaLimiter, async (req, res, next) => {
   const id = Number(req.params.id);
@@ -770,7 +801,7 @@ function enviarProduto(req, res, prefixo){
       canonico: SITE_URL + canonico,
       ogTipo: "product",
       produto: { preco: p.precoMinimo.toFixed(2), esgotado: p.esgotado },
-      imagem,
+      imagem: cartaoDeCompartilhar(id),
       jsonLd: [produtoLd, { "@context": "https://schema.org", ...politicaTroca }, trilhaLd([{ nome: "Início", caminho: "/" }, ...cats, { nome: p.nome, caminho: canonico }])],
     },
   }));

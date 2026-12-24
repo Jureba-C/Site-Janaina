@@ -169,7 +169,13 @@ test("a busca acha pelo nome sem acento e sugere pelo /api/busca", async () => {
 test("produto sem foto manda a peça 3D para o Google, e a categoria usa a primeira peça", async () => {
   const produto = blocosLd(await (await fetch(`${ORIGIN}/produto/2-caneca-alca-e-dentro-colorida`)).text()).find(b => b["@type"] === "Product");
   assert.match(produto.image[0], /\/img\/link\/2\.jpg\?v=/);
-  assert.match(await (await fetch(`${ORIGIN}/categoria/canecas`)).text(), /og:image" content="[^"]*\/img\/link\//);
+  for(const rota of ["/categoria/canecas", "/produto/1-caneca-porcelana-branca"]){
+    const endereco = /og:image" content="([^"]*\/img\/cartao\/[^"]*)"/.exec(await (await fetch(`${ORIGIN}${rota}`)).text())?.[1];
+    const { pathname, search } = new URL(endereco);
+    const imagem = await fetch(`${ORIGIN}${pathname}${search}`);
+    assert.deepEqual([imagem.status, imagem.headers.get("content-type")], [200, "image/jpeg"]);
+  }
+  for(const rota of ["/img/cartao/999999.jpg", "/img/cartao/inventada/1.jpg"]) assert.equal((await fetch(`${ORIGIN}${rota}`)).status, 404);
 });
 
 test("robots.txt e llms.txt saem como texto e sem CNPJ provisório, e a conta fica fora do Google", async () => {

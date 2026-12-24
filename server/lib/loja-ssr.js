@@ -93,6 +93,9 @@ ${meta.indexar === false ? '<meta name="robots" content="noindex, follow">' : ""
 <meta property="og:title" content="${escapar(meta.titulo)}">
 <meta property="og:description" content="${escapar(meta.descricao)}">
 <meta property="og:image" content="${escapar(meta.imagem)}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="${escapar(meta.titulo)}">
 ${(meta.produto ? [
     `<meta property="product:price:amount" content="${escapar(meta.produto.preco)}">`,
     `<meta property="product:price:currency" content="BRL">`,
