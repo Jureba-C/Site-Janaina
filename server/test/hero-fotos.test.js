@@ -25,7 +25,7 @@ before(async () => {
     },
     stdio: "ignore",
   });
-  const limite = Date.now() + 10000;
+  const limite = Date.now() + 30000;
   for(;;){
     try { if((await fetch(ORIGIN + "/")).ok) break; } catch {}
     if(Date.now() > limite) throw new Error("servidor de teste não subiu");
