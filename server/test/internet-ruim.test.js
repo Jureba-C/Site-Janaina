@@ -45,7 +45,7 @@ test("todas as telas com programa carregam o cuidado da internet", () => {
 
 function guardaDoAparelho({ paginas = {}, buscar }){
   const ouvintes = {};
-  const gavetas = new Map([["paginas-1", new Map(Object.entries(paginas))], ["base-1", new Map([["/sem-internet.html", new Response("sem internet")]])]]);
+  const gavetas = new Map([["paginas-1", new Map(Object.entries(paginas))], ["base-2", new Map([["/sem-internet.html", new Response("sem internet")]])]]);
   const abrir = nome => {
     if(!gavetas.has(nome)) gavetas.set(nome, new Map());
     const g = gavetas.get(nome);
@@ -115,4 +115,17 @@ test("a tela de sem internet só abre a página quando a conexão funciona de ve
   await new Promise(pronto => setTimeout(pronto, 50));
   assert.equal(tentativas.length, 0);
   assert.equal(abriu, 1);
+});
+
+test("com internet e o site fora do ar, a tela não culpa a internet da cliente", () => {
+  const abrir = onLine => {
+    const partes = { tentar: { addEventListener(){} }, titulo: { textContent: "Você está sem internet" }, explicacao: { textContent: "" } };
+    vm.runInNewContext(fs.readFileSync(path.join(RAIZ, "js", "sem-internet.js"), "utf8"), {
+      location: { pathname: "/", href: "https://loja.test/", reload(){} }, navigator: { onLine }, clearTimeout, setTimeout(){},
+      document: { getElementById: id => partes[id] }, addEventListener(){}, fetch: async () => ({ status: 502 }),
+    });
+    return partes.titulo.textContent;
+  };
+  assert.equal(abrir(false), "Você está sem internet");
+  assert.equal(abrir(true), "O site não respondeu");
 });

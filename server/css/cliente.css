@@ -456,6 +456,24 @@
 }
 @media(prefers-reduced-motion:reduce){.painel,.convite,.ficha .troca::before{transition:none}.ficha .auth-pane>*,.caindo i,.ficha[data-mode="register"] .caindo i{animation:none}}
 
+.cliente.aviso{display:flex;flex-direction:column;min-height:100svh;--sobe:9vw}
+.cliente.aviso .topo{width:100%}
+.cliente.aviso main{flex:1;display:grid}
+@media(min-width:640px) and (max-width:1199px) and (orientation:portrait){.cliente.aviso{--sobe:21.5vw}}
+@media(max-width:639px),(max-width:1199px) and (orientation:portrait){
+  .cliente.aviso .salao{display:grid;align-content:start;background:#F2CBC0}
+  .cliente.aviso .salao.creme{background:#F6E1C9}
+  .cliente.aviso .quadro{position:absolute;inset:calc(var(--sobe)*-1) 0 auto;translate:none;margin:0;aspect-ratio:983/1920}
+  .cliente.aviso .quadro .peca{left:24%;top:9.1%;width:70%;scale:none}
+  .cliente.aviso .recado{position:relative;inset:auto;width:auto;margin-top:calc(98vw - var(--sobe));padding:0 26px 28px;background:none;justify-items:center;text-align:center;gap:14px}
+  .cliente.aviso .recado h1{font-size:clamp(30px,8.6vw,54px);text-wrap:balance}
+  .cliente.aviso .recado p{max-width:32em;text-wrap:balance}
+  .cliente.aviso .recado .acoes{max-width:520px}
+  .cliente.aviso .rodape{padding:6px 20px}
+  .cliente.aviso .rodape p{margin:0;font-size:16px}
+  .cliente.aviso .rodape span{display:none}
+}
+
 .cliente img[style*="--borrao"]{background:var(--borrao) center/100% 100% no-repeat}
 .cliente img.fundo[style*="--borrao"]{background-size:cover}
 .cliente img[data-pronta]{background:none!important}

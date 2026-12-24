@@ -21,7 +21,7 @@
 <link rel="stylesheet" href="/css/style.css">
 <link rel="stylesheet" href="/css/cliente.css">
 </head>
-<body class="cliente">
+<body class="cliente aviso">
 
 <header class="topo">
   <a class="voltar" href="/" aria-label="Voltar para a loja"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5 8 12l6.5 7"/></svg>Voltar</a>
@@ -30,20 +30,20 @@
 </header>
 
 <main>
-<div class="salao azul">
+<div class="salao rosa">
   <div class="quadro">
-    <picture><source media="(max-width:639px)" srcset="/img/prateleira/palco_azul.webp"><img fetchpriority="high" class="fundo" src="/img/prateleira/salao_azul.webp" alt=""></picture>
-    <span class="peca" aria-hidden="true" style="--x:9.40%;--y:23.23%;--w:50.72%;--xm:14.25%;--ym:22.51%;--wm:86.60%"><img src="/img/prateleira/larga-caneca-azul.webp" alt=""><svg viewBox="0 0 150 130"><path id="arco1" d="M14.00 63.22A31 6.4452624153505385 0 0 0 76.00 63.22" fill="none"/><text style="font-size:19px" data-raio="31"><textPath href="#arco1" startOffset="50%">Já volto</textPath></text></svg></span>
+    <picture><source media="(max-width:639px),(max-width:1199px) and (orientation:portrait)" srcset="/img/prateleira/pedidoM_rosa.webp"><img fetchpriority="high" class="fundo" src="/img/prateleira/salao_rosa.webp" alt=""></picture>
+    <span class="peca" aria-hidden="true" style="--x:9.40%;--y:23.23%;--w:50.72%;--xm:14.25%;--ym:22.51%;--wm:86.60%"><img src="/img/prateleira/larga-caneca-amarela.webp" alt=""><svg viewBox="0 0 150 130"><path id="arco1" d="M14.00 63.22A31 6.4452624153505385 0 0 0 76.00 63.22" fill="none"/><text style="font-size:19px" data-raio="31"><textPath href="#arco1" startOffset="50%">Já volto</textPath></text></svg></span>
   </div>
   <div class="recado">
-    <h1>Você está sem internet</h1>
-    <p>Seu carrinho continua guardado neste aparelho. Quando a internet voltar, a página abre sozinha.</p>
+    <h1 id="titulo">Você está sem internet</h1>
+    <p id="explicacao">Seu carrinho continua guardado neste aparelho. Quando a internet voltar, a página abre sozinha.</p>
     <div class="acoes"><button type="button" class="botao" id="tentar">Tentar de novo</button><a class="botao claro" href="/">Ver as canecas</a></div>
   </div>
 </div>
 </main>
 
-<footer class="rodape"><p>Arte Canecas, Brasília. Dúvida com o pedido? <a href="https://api.whatsapp.com/send?phone=5561996927401&amp;text=Ol%C3%A1%21%20Vim%20pelo%20site%20e%20queria%20uma%20ajuda." target="_blank" rel="noopener noreferrer">Chame no WhatsApp</a></p></footer>
+<footer class="rodape"><p><span>Arte Canecas, Brasília. </span>Dúvida com o pedido? <a href="https://api.whatsapp.com/send?phone=5561996927401&amp;text=Ol%C3%A1%21%20Vim%20pelo%20site%20e%20queria%20uma%20ajuda." target="_blank" rel="noopener noreferrer">Chame no WhatsApp</a></p></footer>
 
 <script src="/js/sem-internet.js" defer></script>
 </body>

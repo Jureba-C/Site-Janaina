@@ -15,5 +15,8 @@
   document.getElementById("tentar").addEventListener("click", recarregar);
   if(location.pathname === "/sem-internet.html") return;
   addEventListener("online", abrirQuandoVoltar);
-  if(navigator.onLine) abrirQuandoVoltar();
+  if(!navigator.onLine) return;
+  document.getElementById("titulo").textContent = "O site não respondeu";
+  document.getElementById("explicacao").textContent = "Seu carrinho continua guardado neste aparelho. Quando o site voltar, a página abre sozinha.";
+  abrirQuandoVoltar();
 })();
