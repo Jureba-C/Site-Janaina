@@ -64,7 +64,13 @@ test("a busca acha masculino, feminino, singular e plural da mesma palavra", () 
 test("cada aba da vitrine tem a sua peça 3D na prateleira", () => {
   const { pagina } = dados.paginaInicio();
   const raiz = path.join(__dirname, "..");
-  const mapa = fs.readFileSync(path.join(raiz, "loja/src/paginas/Inicio.tsx"), "utf8").match(/PECA_DA_ABA[^{]*\{([^}]*)\}/)[1];
-  const pecas = Object.fromEntries([...mapa.matchAll(/"([\w-]+)": "([\w-]+)"/g)].map(([, aba, peca]) => [aba, peca]));
+  const mapa = fs.readFileSync(path.join(raiz, "loja/src/paginas/Inicio.tsx"), "utf8").match(/PECA_DA_ABA[^=]*= \{([\s\S]*?)\n\};/)[1];
+  const pecas = Object.fromEntries([...mapa.matchAll(/"([\w-]+)": \{ peca: "([\w-]+)"/g)].map(([, aba, peca]) => [aba, peca]));
   for(const { id } of pagina.vitrines) assert.ok(fs.existsSync(path.join(raiz, `img/prateleira/fita-${pecas[id]}.webp`)), id);
+});
+
+test("o realce azul do Android ao tocar fica desligado em todas as páginas", () => {
+  const raiz = path.join(__dirname, "..");
+  for(const folha of ["css/style.css", "loja/src/estilos/loja.css"]) assert.match(fs.readFileSync(path.join(raiz, folha), "utf8"), /html\s*\{\s*-webkit-tap-highlight-color:\s*transparent/);
+  for(const pagina of fs.readdirSync(raiz).filter(f => f.endsWith(".html"))) assert.match(fs.readFileSync(path.join(raiz, pagina), "utf8"), /css\/style\.css/, pagina);
 });

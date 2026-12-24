@@ -181,3 +181,4 @@ acumuladas"), com a data.
   3D como o resto do site. Nada de botão preto, quadro solto em fundo liso ou etiquetas brancas no rodapé.
 - 2026-12-24 — **Link mandado tem banner bonito e próprio**: a loja, cada categoria e cada produto com a sua imagem, no
   estilo da prateleira 3D. Sem preço na imagem, porque o WhatsApp guarda a antiga e o preço ficaria errado.
+- 2026-12-24 — **Nada de azul do navegador ao tocar**: nenhum realce ou borda azul em botão, aba ou link.

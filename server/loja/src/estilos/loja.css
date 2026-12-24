@@ -138,6 +138,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 h1, h2, h3 { margin: 0; }
 p { margin: 0; }
 
+html { -webkit-tap-highlight-color: transparent; }
+:where(a, button, label, summary):active { opacity: .82; }
 :focus-visible { outline: 3px solid var(--terracota-forte); outline-offset: 3px; border-radius: 6px; }
 
 .visualmente-oculto {
@@ -1457,14 +1459,24 @@ img[alt=""][data-falhou] { content: url("data:image/gif;base64,R0lGODlhAQABAIAAA
   .como .botao-grande { width: 100%; justify-content: center; }
 }
 
-.abas { --peca: 78px; position: relative; display: flex; gap: 26px; padding: 0 14px; }
-.abas::before { content: ""; position: absolute; left: 0; right: 0; top: calc(var(--peca) * .867 - 11px); height: 12px; border-radius: 2px; background: url(/img/prateleira/paredeC_rosa.webp) 50% 78% / 100% auto #9A5A2C; box-shadow: 0 9px 9px -5px rgba(90, 40, 20, .45); }
-.abas button { position: relative; display: grid; align-content: start; justify-items: center; gap: 17px; min-width: 60px; padding: 0; border: 0; background: none; color: var(--tinta); font-family: inherit; font-weight: 600; font-size: 15px; line-height: 21px; white-space: nowrap; cursor: pointer; }
-.abas img { width: var(--peca); max-width: none; height: auto; margin-bottom: -7px; transform-origin: 40% 92%; transition: scale .35s cubic-bezier(.2, .8, .2, 1.3); }
-.abas button:hover img { scale: 1.1; }
-.abas .ativa img { scale: 1.28; }
-.abas span { border-bottom: 2.5px solid transparent; transition: color .2s, border-color .2s; }
-.abas .ativa span { color: var(--terracota-forte); border-color: var(--terracota-forte); }
+.abas { --peca: 124px; --tabua: 30px; position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); width: min(660px, 58%); padding: 0 10px; overflow-x: clip; }
+.abas::before { content: ""; position: absolute; left: 0; right: 0; top: calc(var(--peca) * .7); height: var(--tabua); border-radius: 2px; background: url(/img/tabua.webp) 0 0 / 100% 100% #9A5A2C; box-shadow: 0 14px 14px -8px rgba(90, 40, 20, .42); }
+.abas button { position: relative; display: grid; align-content: start; justify-items: center; padding: 0 0 4px; border: 0; background: none; color: var(--tinta); font-family: inherit; font-weight: 600; font-size: 16px; line-height: 22px; white-space: nowrap; cursor: pointer; }
+.abas i { position: relative; width: 100%; height: calc(var(--peca) * .7 + var(--tabua) + 12px); }
+.abas img { position: absolute; left: 50%; top: calc(var(--peca) * .7 + var(--tabua) * .4); width: calc(var(--peca) * var(--tamanho)); max-width: none; height: auto; translate: calc(var(--meio) * -100%) calc(var(--base) * -100%); transform-origin: calc(var(--meio) * 100%) calc(var(--base) * 100%); transition: scale .35s cubic-bezier(.2, .8, .2, 1.3); }
+.abas .ativa img { scale: 1.09; }
+@media (hover: hover) { .abas button:hover img { scale: 1.09; } }
+.abas button:active img { scale: .96; }
+.abas span { padding: 3px 10px; border: 1.5px solid transparent; border-radius: 4px; transition: color .2s, background-color .2s, border-color .2s; }
+.abas .ativa span { color: var(--terracota-forte); background: #FFFAF0; border-color: #CD8A56; box-shadow: 0 5px 9px -5px rgba(90, 40, 20, .5); }
+
+@media (max-width: 1099px) {
+  .vitrine .secao-topo { display: block; text-align: center; }
+  .abas { --peca: clamp(64px, 20.5vw, 132px); --tabua: clamp(18px, 5.6vw, 30px); grid-auto-columns: auto; justify-content: space-between; width: min(660px, 100%); margin: 8px auto 0; padding: 0 clamp(0px, 4vw - 14px, 14px); }
+  .abas button { font-size: clamp(10.3px, 3.3vw, 16px); }
+  .abas i { height: calc(var(--peca) * .7 + var(--tabua) + 8px); }
+  .abas span { padding-inline: clamp(2px, 1vw, 10px); }
+}
 
 .faixa-ipes { position: relative; margin-top: 110px; overflow: hidden; background: #C3CDCF; }
 .ipes-parede, .ipes-cena { position: absolute; right: 0; bottom: 0; width: max(100%, 1135px); aspect-ratio: 11.2 / 3.75; }
@@ -1530,13 +1542,6 @@ img[alt=""][data-falhou] { content: url("data:image/gif;base64,R0lGODlhAQABAIAAA
 }
 
 @media (max-width: 640px) {
-  .vitrine .secao-topo { display: block; text-align: center; }
-  .abas { --peca: clamp(48px, 15vw, 64px); justify-content: space-between; gap: 0; margin-top: 12px; padding: 0 6px; }
-  .abas button { min-width: 44px; font-size: clamp(11px, 3.55vw, 14.5px); line-height: 17px; }
-  .abas button:first-child span { width: min-content; white-space: normal; }
-  .abas img { margin-inline: -8px; }
-  .abas .ativa img { scale: 1.18; }
-  .abas button:first-child img { translate: 4px 0; }
   .insta-placa.pr-placa { padding: 22px 20px 20px; }
   .insta-placa img { width: 112px; }
   .insta-placa .galho-antes { right: calc(100% - 44px); }

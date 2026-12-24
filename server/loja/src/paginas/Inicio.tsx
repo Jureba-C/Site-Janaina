@@ -1,4 +1,4 @@
-import { useDeferredValue, useState } from "react";
+import { useDeferredValue, useState, type CSSProperties } from "react";
 import { linkWhatsApp } from "../compartilhado";
 import { CartaoProduto } from "../componentes/CartaoProduto";
 import { BannerDoTopo } from "../componentes/BannerDoTopo";
@@ -11,8 +11,13 @@ import { borrao } from "../estado/borrao";
 import { useNome } from "../estado/nome";
 import type { Loja, PaginaInicio } from "../tipos";
 
-const PECA_DA_ABA: Record<string, string> = {
-  "mais-pedidas": "coracao-vermelha", "canecas": "caneca-rosa", "garrafas-e-termicos": "garrafa-rosa", "xicaras-e-kits": "xicara-rosa", "vidros-e-copos": "chopp", "botons": "botton",
+const PECA_DA_ABA: Record<string, { peca: string; tamanho: number; meio: number; base: number; rotulo?: string }> = {
+  "mais-pedidas": { peca: "coracao-vermelha", tamanho: 0.86, meio: 0.412, base: 0.772, rotulo: "Destaques" },
+  "canecas": { peca: "caneca-rosa", tamanho: 0.96, meio: 0.378, base: 0.772 },
+  "garrafas-e-termicos": { peca: "garrafa-rosa", tamanho: 0.98, meio: 0.366, base: 0.75 },
+  "xicaras-e-kits": { peca: "xicara-rosa", tamanho: 1.16, meio: 0.335, base: 0.765 },
+  "vidros-e-copos": { peca: "chopp", tamanho: 0.96, meio: 0.378, base: 0.762 },
+  "botons": { peca: "botton", tamanho: 1.06, meio: 0.366, base: 0.732 },
 };
 
 function Vitrine({ pagina }: { pagina: PaginaInicio }) {
@@ -25,12 +30,15 @@ function Vitrine({ pagina }: { pagina: PaginaInicio }) {
       <div className="secao-topo secao-topo-lado">
         <h2 id="mais-pedidas">{atual.nome}</h2>
         <div role="tablist" aria-label="Vitrines" className="abas">
-          {vitrines.map(v => (
-            <button key={v.id} type="button" role="tab" id={`aba-${v.id}`} aria-selected={v.id === atual.id} aria-controls="vitrine-painel" className={v.id === atual.id ? "ativa" : undefined} onClick={() => setAba(v.id)}>
-              <img src={`/img/prateleira/fita-${PECA_DA_ABA[v.id]}.webp`} alt="" width={240} height={208} decoding="async" style={borrao(`mini-${PECA_DA_ABA[v.id]}`)} />
-              <span>{v.nome}</span>
-            </button>
-          ))}
+          {vitrines.map(v => {
+            const { peca, tamanho, meio, base, rotulo } = PECA_DA_ABA[v.id];
+            return (
+              <button key={v.id} type="button" role="tab" id={`aba-${v.id}`} aria-selected={v.id === atual.id} aria-controls="vitrine-painel" className={v.id === atual.id ? "ativa" : undefined} onClick={() => setAba(v.id)}>
+                <i><img src={`/img/prateleira/fita-${peca}.webp`} srcSet={`/img/prateleira/fita-${peca}.webp 240w, /img/prateleira/mini-${peca}.webp 560w`} sizes={`${Math.round(124 * tamanho)}px`} alt="" width={240} height={208} decoding="async" style={{ ...borrao(`mini-${peca}`), "--tamanho": tamanho, "--meio": meio, "--base": base } as CSSProperties} /></i>
+                <span>{rotulo ?? v.nome}</span>
+              </button>
+            );
+          })}
         </div>
       </div>
       <div className="grade-produtos vitrine-trilho" role="tabpanel" id="vitrine-painel" aria-labelledby={`aba-${atual.id}`}>
