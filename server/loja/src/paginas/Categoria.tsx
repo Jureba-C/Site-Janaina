@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { FaixaDoNome } from "../componentes/CampoNome";
-import { CenaVazia } from "../componentes/Peca3d";
+import { Vazio } from "../componentes/Peca3d";
 import { CartaoProduto } from "../componentes/CartaoProduto";
 import { Icone } from "../componentes/Icone";
 import type { PaginaCategoria } from "../tipos";
@@ -105,11 +105,10 @@ export function Categoria({ pagina }: { pagina: PaginaCategoria }) {
           {pagina.produtos.map((p, i) => <CartaoProduto key={p.id} produto={p} prioridade={i < 2} />)}
         </div>
       ) : (
-        <div className="vazio">
-          <CenaVazia />
-          <p>Nenhum produto com esses filtros.</p>
-          <a className="botao botao-vazado" href={`/categoria/${categoria.slug}`}>Limpar filtros</a>
-        </div>
+        <Vazio titulo="Nada com esses filtros">
+          <p>Tire um filtro ou veja a categoria inteira.</p>
+          <a className="botao botao-cheio" href={`/categoria/${categoria.slug}`}>Limpar filtros</a>
+        </Vazio>
       )}
       {pagina.paginas > 1 ? (
         <nav className="paginacao" aria-label="Páginas">

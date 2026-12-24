@@ -295,7 +295,7 @@ if (MAINTENANCE_MODE) {
   }
   console.warn("⚠️  MAINTENANCE_MODE ligado — o site está servindo manutencao.html para todo mundo.");
   app.use((req, res, next) => {
-    if (req.path === "/api/webhook") return next();
+    if (req.path === "/api/webhook" || /^\/(css|img)\//.test(req.path)) return next();
 
     res.status(503);
     res.set("Retry-After", "900");

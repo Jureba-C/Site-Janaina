@@ -271,6 +271,8 @@ async function conferirPagina(contexto, tela, [nome, rota, esperado], problemas)
     imagens: [...document.images].filter(i => i.complete && i.getAttribute("src") && i.naturalWidth === 0).map(i => i.getAttribute("src")),
   }));
   if(medidas.largura > medidas.janela + 1) anotar(`rolagem para o lado (${medidas.largura}px numa tela de ${medidas.janela}px)`);
+  const rodape = await pagina.evaluate(() => { const r = document.querySelector("body.cliente .rodape")?.getBoundingClientRect(); return r ? Math.round(innerHeight - r.bottom) : 0; });
+  if(rodape > 1) anotar(`rodapé solto no meio da tela, com ${rodape} px vazios embaixo`);
   if(medidas.janela >= 1200 && CABEM_NA_TELA.includes(nome) && medidas.sobra > 4) anotar(`precisa rolar ${medidas.sobra}px para ver tudo no computador`);
   if(nome === "inicio" && medidas.janela >= 1200){
     const falta = await pagina.evaluate(() => {

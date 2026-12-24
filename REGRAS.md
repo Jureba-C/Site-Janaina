@@ -168,3 +168,5 @@ acumuladas"), com a data.
   `npm run conferir -- produto rede` testa isso.
 - 2026-12-23 — A página de entrar e criar conta **não leva canecas**: segue o formato
   do site da Adriana (painel colorido com as flores e o formulário ao lado).
+- 2026-12-24 — **Tela de um recado só, no celular, é uma parede inteira**: caneca na prateleira, texto
+  embaixo na mesma parede e rodapé no fim da tela. Nada de rodapé no meio com vazio embaixo.

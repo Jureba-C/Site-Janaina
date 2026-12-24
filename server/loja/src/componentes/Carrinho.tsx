@@ -9,7 +9,7 @@ import { PrazoDaEntrega, cotarFrete, mascararCep, type OpcaoDeFrete } from "./Ca
 import { CaixaDeAceite } from "./Conferencia";
 import { Foto } from "./Foto";
 import { Icone } from "./Icone";
-import { CenaPequena, CenaVazia } from "./Peca3d";
+import { CenaPequena, Vazio } from "./Peca3d";
 
 const CHAVE_ENDERECO = "plc_endereco_digitado";
 const UFS = ["AC", "AL", "AP", "AM", "BA", "CE", "DF", "ES", "GO", "MA", "MT", "MS", "MG", "PA", "PB", "PR", "PE", "PI", "RJ", "RN", "RS", "RO", "RR", "SC", "SP", "SE", "TO"];
@@ -394,11 +394,10 @@ export function Carrinho({ loja }: { loja: Loja }) {
         </div>
 
         {!linhas.length ? (
-          <div className="carrinho-vazio">
-            <CenaVazia />
-            <p>Seu carrinho está vazio.</p>
+          <Vazio titulo="Seu carrinho está vazio" parede="rosa" estreito>
+            <p>Escolha uma peça, escreva o nome e ela aparece aqui.</p>
             <a className="botao botao-cheio" href="/categoria/canecas" onClick={() => carrinho.fechar()}>Ver as canecas</a>
-          </div>
+          </Vazio>
         ) : passo === 1 ? (
           <div className="carrinho-rolagem">
             {aviso ? <p className="aviso-quantidade" role="alert">{aviso}</p> : null}

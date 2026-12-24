@@ -6,46 +6,40 @@
 <title>Voltamos já — Arte Canecas</title>
 <meta name="description" content="A loja está passando por uma atualização rápida. Voltamos em instantes.">
 <meta name="robots" content="noindex, nofollow">
-<meta name="referrer" content="strict-origin-when-cross-origin">
 
 <meta http-equiv="refresh" content="30">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 
-<style>
-  *{ box-sizing:border-box; }
-  body{ margin:0; min-height:100vh; display:grid; place-content:center; justify-items:center; gap:18px; padding:32px 20px; background:#F6E1DE; color:#323230; font:400 18px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; text-align:center; }
-  svg.caneca{ width:min(300px, 70vw); height:auto; overflow:visible; }
-  h1{ margin:0; font:700 clamp(32px, 7vw, 52px)/1.08 Georgia, "Times New Roman", serif; text-wrap:balance; }
-  p{ margin:0; max-width:42ch; color:#5E4636; text-wrap:pretty; }
-  a{ display:inline-flex; align-items:center; justify-content:center; min-height:50px; padding:4px 26px; border-radius:99px; background:#9E4A18; color:#FFFCF8; font-weight:600; text-decoration:none; }
-  a:hover{ background:#7E3A12; }
-  a:focus-visible{ outline:3px solid #2F6B4F; outline-offset:3px; }
-  .fumaca path{ fill:none; stroke:#fff; stroke-width:7; stroke-linecap:round; opacity:.8; }
-  @media (prefers-reduced-motion: no-preference){
-    .fumaca path{ opacity:0; animation:sobe 4.5s ease-in-out infinite; }
-    .fumaca path + path{ animation-delay:1.9s; }
-    @keyframes sobe{ 0%{ opacity:0; transform:translateY(12px); } 40%{ opacity:.9; } 100%{ opacity:0; transform:translateY(-16px); } }
-  }
-</style>
+<link rel="stylesheet" href="/css/vendor/bootstrap.purged.css">
+<link rel="stylesheet" href="/css/vendor/bootstrap-icons.subset.css">
+<link rel="stylesheet" href="/css/fonts.css">
+<link rel="stylesheet" href="/css/style.css">
+<link rel="stylesheet" href="/css/cliente.css">
 </head>
-<body>
+<body class="cliente">
 
-  <svg class="caneca" viewBox="0 0 240 220" aria-hidden="true" focusable="false">
-    <defs>
-      <linearGradient id="louca" x1="0" x2="1"><stop offset="0" stop-color="#EFE5DA"/><stop offset=".3" stop-color="#FFFFFF"/><stop offset=".75" stop-color="#FBF5EE"/><stop offset="1" stop-color="#DCCBBB"/></linearGradient>
-      <linearGradient id="alca" x1="0" x2="1"><stop offset="0" stop-color="#D98FA8"/><stop offset="1" stop-color="#F2A7BE"/></linearGradient>
-    </defs>
-    <ellipse cx="112" cy="206" rx="92" ry="9" fill="#C98F84" opacity=".45"/>
-    <path d="M164 92c52-12 60 72-4 70" fill="none" stroke="url(#alca)" stroke-width="15" stroke-linecap="round"/>
-    <path d="M42 70h128l-7 122q-1 13-15 13H64q-14 0-15-13z" fill="url(#louca)"/>
-    <ellipse cx="106" cy="70" rx="64" ry="12" fill="#F2A7BE"/>
-    <ellipse cx="106" cy="73" rx="55" ry="8" fill="#6B3A20"/>
-    <g class="fumaca"><path d="M90 58c-8-12 8-18 1-32"/><path d="M118 58c-8-12 8-18 1-32"/></g>
-    <text x="106" y="148" text-anchor="middle" font-family="Snell Roundhand, Segoe Script, Georgia, serif" font-style="italic" font-size="38" fill="#3A2A22">já volto</text>
-  </svg>
+<header class="topo">
+  <span></span>
+  <span class="marca"><img src="/img/logo.svg" alt="Arte Canecas" width="112" height="66"></span>
+  <span></span>
+</header>
 
-  <h1>A loja volta em alguns minutos</h1>
-  <p>Estamos fazendo uma atualização. Sua sacola e seus pedidos continuam guardados, e esta página abre sozinha quando terminar.</p>
-  <a href="https://api.whatsapp.com/send?phone=5561996927401&amp;text=Ol%C3%A1%21%20Vim%20pelo%20site%20e%20queria%20uma%20ajuda." target="_blank" rel="noopener noreferrer">Falar com a loja no WhatsApp</a>
+<main>
+<div class="salao parede rosa">
+  <div class="quadro">
+    <picture><source media="(max-width:639px),(max-width:1199px) and (orientation:portrait)" srcset="/img/prateleira/muralM_rosa.webp"><img fetchpriority="high" class="fundo" src="/img/prateleira/salao_rosa.webp" alt=""></picture>
+    <span class="peca" aria-hidden="true" style="--x:10.92%;--y:25.04%;--w:49.31%;--xm:14.25%;--ym:22.51%;--wm:86.60%"><img src="/img/prateleira/larga-caneca-rosa.webp" alt=""><svg viewBox="0 0 150 130"><path id="arco13" d="M14.00 61.92A31 6.4452624153505385 0 0 0 76.00 61.92" fill="none"/><text style="font-size:19.2px" data-raio="31"><textPath href="#arco13" startOffset="50%">já volto</textPath></text></svg></span>
+  </div>
+  <div class="recado">
+    <h1>A loja volta em alguns minutos</h1>
+    <p>Estamos fazendo uma atualização. Sua sacola e seus pedidos continuam guardados, e esta página abre sozinha quando terminar.</p>
+    <div class="acoes"><a class="botao" href="https://api.whatsapp.com/send?phone=5561996927401&amp;text=Ol%C3%A1%21%20Vim%20pelo%20site%20e%20queria%20uma%20ajuda." target="_blank" rel="noopener noreferrer">Falar com a loja no WhatsApp</a></div>
+  </div>
+</div>
+</main>
 
+<footer class="rodape"><p>Arte Canecas, Brasília</p></footer>
 </body>
 </html>

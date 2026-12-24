@@ -459,8 +459,32 @@ main:focus { outline: none; }
 }
 .campo textarea { padding: 12px 14px; min-height: 96px; resize: vertical; }
 .campo select { padding-right: 36px; }
-.vazio { margin-top: 40px; padding: 48px 24px; text-align: center; border: 1.5px dashed var(--borda-forte); border-radius: 28px; display: flex; flex-direction: column; align-items: center; gap: 14px; color: var(--tinta-suave); }
-.vazio svg { color: var(--terracota-forte); }
+.vazio { position: relative; overflow: hidden; margin: 24px calc(50% - 50vw) 0; container-type: inline-size; background: #F5DEC4; }
+.vazio-rosa { background: #F5CABB; }
+.vazio-cena { position: absolute; inset: -9vw 0 auto; aspect-ratio: 4.1 / 9.6; }
+.vazio .peca3d { left: var(--xm); top: var(--ym); width: var(--wm); }
+.vazio-texto { position: relative; display: grid; justify-items: center; align-content: start; gap: 14px; margin-top: calc(90cqw - 9vw); min-height: 300px; padding: 0 44px 44px; text-align: center; color: var(--tinta-suave); }
+.vazio-texto h2 { font-family: var(--fonte-titulo); font-variation-settings: "SOFT" 100; font-weight: 700; font-size: clamp(28px, 8.4cqw, 40px); line-height: 1.08; color: var(--tinta); text-wrap: balance; }
+.vazio-texto p { max-width: 30em; text-wrap: balance; }
+.vazio-texto .botao { width: 100%; max-width: 420px; }
+.vazio-ideias { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.vazio-ideias a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 99px; background: var(--branco); color: var(--terracota-forte); font-weight: 600; text-decoration: none; }
+.vazio-estreito { flex: 1; margin: 0; }
+.vazio-estreito .vazio-cena { top: 0; }
+.vazio-estreito .vazio-texto { margin-top: 90cqw; }
+@media (max-width: 759px) {
+  .pagina-lista:has(.vazio) { padding-bottom: 0; }
+  body:has(.pagina-lista .vazio) .whatsapp-flutuante { display: none; }
+  body:has(.pagina-lista .vazio) .rodape { margin-top: 0; }
+}
+@media (min-width: 760px) {
+  .vazio:not(.vazio-estreito) { display: grid; align-items: center; min-height: clamp(340px, 34vw, 440px); margin-inline: 0; border-radius: 28px; }
+  .vazio:not(.vazio-estreito) .vazio-cena { inset: auto 0 0; aspect-ratio: 14 / 6.9; }
+  .vazio:not(.vazio-estreito) .peca3d { left: var(--x); top: var(--y); width: var(--w); }
+  .vazio:not(.vazio-estreito) .vazio-texto { justify-items: start; min-height: 0; width: 42%; margin: 0 0 0 52%; padding: 24px 0 56px; text-align: left; }
+  .vazio:not(.vazio-estreito) .vazio-texto .botao { width: auto; }
+  .vazio:not(.vazio-estreito) .vazio-ideias { justify-content: flex-start; }
+}
 .paginacao { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-top: 40px; }
 .paginacao a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 18px; border-radius: 999px; border: 1.5px solid var(--terracota-forte); text-decoration: none; font-weight: 600; }
 
@@ -764,8 +788,6 @@ svg.galeria-previa { position: absolute; left: 50%; top: 84px; width: 380px; hei
 .carrinho-topo { display: flex; align-items: center; gap: 8px; padding: 14px 16px; border-bottom: 1px solid var(--borda); }
 .carrinho-topo h2 { flex: 1; font-family: var(--fonte-titulo); font-variation-settings: "SOFT" 100; font-weight: 700; font-size: 24px; }
 .carrinho-rolagem { flex: 1; overflow-y: auto; padding: 8px 18px 18px; }
-.carrinho-vazio { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; color: var(--tinta-suave); padding: 24px; }
-.carrinho-vazio svg { color: var(--terracota-forte); }
 .linhas { list-style: none; margin: 0; padding: 0; }
 .linha { display: flex; gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--borda); }
 .linha.com-erro { background: #FBEDEA; margin: 0 -18px; padding: 14px 18px; }
@@ -1318,7 +1340,6 @@ img[alt=""][data-falhou] { content: url("data:image/gif;base64,R0lGODlhAQABAIAAA
 .busca-miniatura, .linha-foto { position: relative; }
 .busca-miniatura .cena-cartao, .linha-foto .cena-cartao { position: absolute; left: 50%; top: 0; width: auto; height: 100%; translate: -50% 0; }
 .busca-miniatura .cena-cartao > *, .busca-miniatura .cena-cartao svg { object-fit: cover; }
-.cena-vazia { flex: none; width: 240px; border-radius: 22px; }
 .mini-previa .cena-cartao { width: 100%; border-radius: 13px; }
 .mini-previa .cena-cartao svg { width: 100%; height: 100%; }
 .arte-amostra { overflow: hidden; }

@@ -7,7 +7,7 @@ import type { ConfigProduto, Escolhas } from "../tipos";
 import { corposNaTela, eixoDaPeca, escalaDaArte, type CorpoNaTela } from "../modelo/formas";
 
 export const CENAS = {
-  bannerD: [11.2, 3.75, 3.25], bannerC: [3.8, 2.95, 2.02], pedidoD: [6.6, 7.6, 2.72], pedidoM: [4.1, 8, 2.72],
+  bannerD: [11.2, 3.75, 3.25], bannerC: [3.8, 2.95, 2.02], pedidoD: [6.6, 7.6, 2.72], pedidoM: [4.1, 8, 2.72], muralM: [4.1, 9.6, 2.72],
   trio: [6.4, 3.8, 3.3], cartao: [2.9, 2.75, 2.38], palco: [4.1, 3.56, 3.05], salao: [14, 6.9, 6.1], passos: [14, 4.6, 3.8],
 } as const;
 
@@ -233,13 +233,24 @@ export function CenaPequena({ parede = "rosa", nome, prioridade = false, ...arte
   );
 }
 
-export function CenaVazia() {
+export function Vazio({ titulo, parede = "creme", estreito = false, children }: { titulo: string; parede?: "creme" | "rosa"; estreito?: boolean; children: ReactNode }) {
   const nome = useNome() || "Seu nome";
+  const peca = parede === "creme" ? "caneca-rosa" : "caneca-branca";
+  const mural = `/img/prateleira/muralM_${parede}.webp`;
   return (
-    <span className="cena cena-cartao cena-vazia" aria-hidden="true">
-      <img className="cena-fundo" src="/img/prateleira/cartao_rosa.webp" alt="" width={638} height={605} loading="lazy" decoding="async" style={borrao("cartao_rosa")} />
-      <Peca peca="caneca-rosa" cena="cartao" em={noCentro("caneca-rosa", "cartao", 0.85)}><NomeNaPeca peca="caneca-rosa" nome={nome} /></Peca>
-    </span>
+    <section className={`vazio vazio-${parede}${estreito ? " vazio-estreito" : ""}`}>
+      <span className="vazio-cena" aria-hidden="true">
+        <picture>
+          {estreito ? null : <source media="(min-width: 760px)" srcSet={`/img/prateleira/salao_${parede}.webp`} />}
+          <img className="cena-fundo" src={mural} alt="" decoding="async" loading={estreito ? "lazy" : undefined} style={borrao(`muralM_${parede}`)} />
+        </picture>
+        <Peca modo="larga" tamanhos="400px" peca={peca} cena="salao" em={[0.29, 1.4]} noCelular={{ cena: "muralM", em: noCentro(peca, "muralM", 0.73) }}><NomeNaPeca peca={peca} nome={nome} /></Peca>
+      </span>
+      <div className="vazio-texto">
+        <h2>{titulo}</h2>
+        {children}
+      </div>
+    </section>
   );
 }
 

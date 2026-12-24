@@ -45,7 +45,7 @@ test("todas as telas com programa carregam o cuidado da internet", () => {
 
 function guardaDoAparelho({ paginas = {}, buscar }){
   const ouvintes = {};
-  const gavetas = new Map([["paginas-1", new Map(Object.entries(paginas))], ["base-2", new Map([["/sem-internet.html", new Response("sem internet")]])]]);
+  const gavetas = new Map([["paginas-1", new Map(Object.entries(paginas))], ["base-3", new Map([["/sem-internet.html", new Response("sem internet")]])]]);
   const abrir = nome => {
     if(!gavetas.has(nome)) gavetas.set(nome, new Map());
     const g = gavetas.get(nome);

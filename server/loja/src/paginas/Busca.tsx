@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { FaixaDoNome } from "../componentes/CampoNome";
-import { CenaVazia } from "../componentes/Peca3d";
+import { Vazio } from "../componentes/Peca3d";
 import { CartaoProduto } from "../componentes/CartaoProduto";
 import { useFavoritos } from "../estado/favoritos";
 import type { PaginaBusca, ProdutoResumo } from "../tipos";
@@ -25,9 +25,9 @@ function Favoritos() {
       .then(d => setProdutos(d.produtos || []))
       .catch(() => setFalhou(true));
   }, [favoritos, vez]);
-  if (falhou && !produtos) return <div className="vazio"><p>Seus favoritos estão guardados, mas não deu para carregar agora. Confira a internet.</p><button type="button" className="botao botao-escuro" onClick={() => setVez(vez + 1)}>Tentar de novo</button></div>;
+  if (falhou && !produtos) return <Vazio titulo="Não deu para carregar"><p>Seus favoritos continuam guardados. Confira a internet.</p><button type="button" className="botao botao-cheio" onClick={() => setVez(vez + 1)}>Tentar de novo</button></Vazio>;
   if (produtos === null) return <p className="lista-contagem">Carregando seus favoritos…</p>;
-  if (!produtos.length) return <div className="vazio"><CenaVazia /><p>Você ainda não favoritou nada. Toque no coração de um produto para guardar aqui.</p></div>;
+  if (!produtos.length) return <Vazio titulo="Nenhum favorito ainda"><p>Toque no coração de um produto para guardar aqui.</p><a className="botao botao-cheio" href="/busca">Ver os produtos</a></Vazio>;
   return <div className="grade-produtos">{produtos.map(p => <CartaoProduto key={p.id} produto={p} />)}</div>;
 }
 
@@ -38,7 +38,7 @@ export function Busca({ pagina }: { pagina: PaginaBusca }) {
       <div className="topo-da-pagina">
         <Voltar para="/" />
         <nav className="trilha" aria-label="Você está em">
-          <a href="/">Início</a><span aria-hidden="true">›</span><span aria-current="page">{pagina.termo ? "Busca" : "Todos os produtos"}</span>
+          <a href="/">Início</a><span aria-hidden="true">›</span><span aria-current="page">{favoritos ? "Favoritos" : pagina.termo ? "Busca" : "Todos os produtos"}</span>
         </nav>
       </div>
       <div className="lista-topo">
@@ -55,11 +55,11 @@ export function Busca({ pagina }: { pagina: PaginaBusca }) {
           {pagina.produtos.map((p, i) => <CartaoProduto key={p.id} produto={p} prioridade={i < 2} />)}
         </div>
       ) : (
-        <div className="vazio">
-          <CenaVazia />
-          <p>Não achamos nada com “{pagina.termo}”. Tente outra palavra, como “caneca”, “xícara” ou “garrafa”.</p>
-          <a className="botao botao-vazado" href="/busca">Ver todos os produtos</a>
-        </div>
+        <Vazio titulo="Não achamos nada">
+          <p>Tente outra palavra ou comece por aqui:</p>
+          <p className="vazio-ideias">{["Caneca", "Xícara", "Garrafa"].map(ideia => <a key={ideia} href={`/busca?q=${encodeURIComponent(ideia.toLowerCase())}`}>{ideia}</a>)}</p>
+          <a className="botao botao-cheio" href="/busca">Ver todos os produtos</a>
+        </Vazio>
       )}
     </div>
   );

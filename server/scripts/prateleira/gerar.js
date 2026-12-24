@@ -15,7 +15,7 @@ const DESTINO = path.join(RAIZ, "img", "prateleira");
 const CENAS = [
   "estreita_creme", "presente_creme", "trio_azul", "trio_rosa", "trio_creme", "trio_caramelo", "cartao_rosa", "cartao_creme", "mostra_rosa",
   ...["rosa", "azul", "creme", "caramelo"].flatMap(cor => [`salao_${cor}`, `palco_${cor}`]), "palco_salvia", "entradaD_barro", "entradaM_barro",
-  ...["pedidoD", "pedidoM"].flatMap(v => [`${v}_creme`, `${v}_salvia`]), "pedidoM_rosa",
+  ...["pedidoD", "pedidoM"].flatMap(v => [`${v}_creme`, `${v}_salvia`]), ...["rosa", "creme", "caramelo", "azul"].map(cor => `muralM_${cor}`),
   ...CENAS_DO_BANNER.map(c => c.nome),
 ];
 const LARGURA_DA_MINI = 560;
