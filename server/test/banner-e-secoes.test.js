@@ -8,7 +8,7 @@ const TMP_DB = path.join(os.tmpdir(), `plc-banner-${process.pid}-${Date.now()}.d
 process.env.DB_PATH = TMP_DB;
 const catalogo = require("../lib/catalogo.js");
 const dados = require("../lib/loja-dados.js");
-const { CENAS_DO_BANNER } = require("../lib/cenas-do-banner.js");
+const { PAREDES_DO_BANNER } = require("../lib/cenas-do-banner.js");
 const { PECAS_3D } = require("../js/pecas-3d.js");
 
 const original = catalogo.effectiveProduct;
@@ -62,12 +62,23 @@ test("a foto da loja troca o print no quadrinho do banner", () => {
   assert.equal(ipes().src, "/api/products/photos/9");
 });
 
-test("todo banner tem a cena pronta no celular e no computador, em todas as cores de alça", () => {
+test("todo banner tem a parede e as peças prontas no celular e no computador", () => {
   const existe = (nome) => fs.existsSync(path.join(__dirname, "..", "img", "prateleira", `${nome}.webp`));
-  assert.deepEqual(CENAS_DO_BANNER.filter(c => !existe(c.nome)).map(c => c.nome), []);
+  assert.deepEqual(PAREDES_DO_BANNER.filter(nome => !existe(nome)), []);
   for(const d of inicio().destaques){
-    assert.ok(existe(`bannerD_${d.parede}`) && existe(`bannerC_${d.parede}`), d.parede);
-    for(const { peca } of d.pecas) assert.ok(PECAS_3D.includes(peca), peca);
+    assert.ok(existe(`paredeD_${d.parede}`) && existe(`paredeC_${d.parede}`), d.parede);
+    for(const { peca } of d.pecas) assert.ok(PECAS_3D.includes(peca) && existe(`mini-${peca}`) && existe(`larga-${peca}`), peca);
+  }
+});
+
+test("a fita tem um papel para a cor de parede de cada banner", () => {
+  const loja = path.join(__dirname, "..", "loja", "src");
+  const fita = fs.readFileSync(path.join(loja, "componentes", "Desfile.tsx"), "utf8");
+  const estilo = fs.readFileSync(path.join(loja, "estilos", "loja.css"), "utf8");
+  for(const { parede } of inicio().destaques){
+    assert.ok(fita.includes(`"${parede}"`), parede);
+    assert.ok(estilo.includes(`.papel-${parede} {`) && estilo.includes(`.banner[data-parede="${parede}"] ~ .desfile .desfile-papel.papel-${parede}`), parede);
+    assert.ok(estilo.includes(`.banner[data-parede="${parede}"] ~ .desfile :is(.desfile-galhos, .desfile-flores).papel-${parede}`) && ["galho", "flor"].every(n => fs.existsSync(path.join(__dirname, "..", "img", "prateleira", `${n}_${parede}.webp`))), `galho ${parede}`);
   }
 });
 

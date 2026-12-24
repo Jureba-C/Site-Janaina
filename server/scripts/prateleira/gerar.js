@@ -4,7 +4,7 @@ const { stripTypeScriptTypes } = require("node:module");
 const playwright = require("playwright");
 const sharp = require("sharp");
 const { PECAS } = require("../../lib/presentes.js");
-const { CENAS_DO_BANNER } = require("../../lib/cenas-do-banner.js");
+const { PAREDES_DO_BANNER } = require("../../lib/cenas-do-banner.js");
 const { PECAS_3D, PECAS_COM_VERSO } = require("../../js/pecas-3d.js");
 
 const { gerarBorradas } = require("./borradas.js");
@@ -16,7 +16,7 @@ const CENAS = [
   "estreita_creme", "presente_creme", "trio_azul", "trio_rosa", "trio_creme", "trio_caramelo", "cartao_rosa", "cartao_creme", "mostra_rosa",
   ...["rosa", "azul", "creme", "caramelo"].flatMap(cor => [`salao_${cor}`, `palco_${cor}`]), "palco_salvia", "entradaD_barro", "entradaM_barro",
   ...["pedidoD", "pedidoM"].flatMap(v => [`${v}_creme`, `${v}_salvia`]), ...["rosa", "creme", "caramelo", "azul"].map(cor => `muralM_${cor}`),
-  ...CENAS_DO_BANNER.map(c => c.nome),
+  ...PAREDES_DO_BANNER, ...["rosa", "creme", "salvia", "azul", "caramelo"].flatMap(cor => [`galho_${cor}`, `flor_${cor}`]),
 ];
 const LARGURA_DA_MINI = 560;
 const OBJETOS_DO_PAINEL = ["prazo", "categorias", "depoimentos", "novidades", "mensagens", "avisos", "copia", "seguranca", "estampas", "clientes", "avaliacoes", "cupons", "vendas", "ajustes", "conferencia"];
@@ -39,13 +39,15 @@ async function gerar(navegador, nome){
     const arquivo = caminho.startsWith("/three/") ? path.join(RAIZ, "node_modules", caminho) : path.join(__dirname, "cena.html");
     rota.fulfill({ body: fs.readFileSync(arquivo), contentType: arquivo.endsWith(".js") ? "text/javascript" : "text/html" });
   });
-  const banner = CENAS_DO_BANNER.find(c => c.nome === nome);
-  await pagina.goto(`http://cena.local/#${banner ? `${nome}::${banner.pecas.map(p => p.join(",")).join(";")}` : objeto ? `larga:${objeto}` : nome.replace("-", ":")}`);
+  const parede = PAREDES_DO_BANNER.includes(nome) && nome.replace("parede", "banner");
+  await pagina.goto(`http://cena.local/#${parede ? `${parede}::vazia` : objeto ? `larga:${objeto}` : /^(galho|flor)_/.test(nome) ? `${nome}:solto` : nome.replace("-", ":")}`);
   await pagina.waitForFunction("window.pronto", null, { timeout: 90000 }).catch(() => { throw new Error(`${nome}: ${erros.join("; ") || "a cena não terminou"}`); });
   const imagem = await pagina.evaluate("saida.toDataURL('image/png')");
   await pagina.close();
   const png = Buffer.from(imagem.split(",")[1], "base64");
   if(objeto) await sharp(png).resize(LARGURA_DA_MINI).webp({ quality: 84, alphaQuality: 92 }).toFile(path.join(RAIZ, "img", "painel", `${objeto}.webp`));
+  else if(nome.startsWith("flor_")) await sharp(await sharp(png).trim().resize(56, 56, { fit: "contain", background: "#0000" }).png().toBuffer()).extend({ top: 24, bottom: 24, left: 164, right: 164, background: "#0000" }).webp({ quality: 82, alphaQuality: 90 }).toFile(path.join(DESTINO, `${nome}.webp`));
+  else if(nome.startsWith("galho_")) await sharp(png).resize(420).webp({ quality: 80, alphaQuality: 90 }).toFile(path.join(DESTINO, `${nome}.webp`));
   else await sharp(png).webp({ quality: 82, alphaQuality: 92 }).toFile(path.join(DESTINO, `${nome}.webp`));
   if(nome.startsWith("larga-")) await sharp(png).resize(LARGURA_DA_MINI).webp({ quality: 80, alphaQuality: 90 }).toFile(path.join(DESTINO, `${nome.replace("larga-", "mini-")}.webp`));
   if(nome.startsWith("larga-") && fs.existsSync(path.join(DESTINO, `${nome.replace("larga-", "fita-")}.webp`))) await miniaturaDaFita(nome.replace("larga-", ""));

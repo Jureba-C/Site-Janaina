@@ -170,3 +170,10 @@ acumuladas"), com a data.
   do site da Adriana (painel colorido com as flores e o formulário ao lado).
 - 2026-12-24 — **Tela de um recado só, no celular, é uma parede inteira**: caneca na prateleira, texto
   embaixo na mesma parede e rodapé no fim da tela. Nada de rodapé no meio com vazio embaixo.
+- 2026-12-24 — **Troca dos banners suave e natural**: prateleira parada, peças deslizando para o lado e
+  cor da parede mudando aos poucos. Nada de emenda entre um banner e outro.
+- 2026-12-24 — **A fita muda de cor junto com o banner** (muda a regra do fundo sempre rosa claro): papel num
+  tom claro da parede e florzinhas da mesma flor, no mesmo ritmo da troca.
+- 2026-12-24 — **Banner, fita e plaquinha combinam**: mesma flor 3D no galho, no cordão da fita e dos dois
+  lados da plaquinha, trocando juntas. Um galho tem uma flor só (nada de ipê rosa no amarelo), pétala não cai em
+  cima de palavra e nada passa por cima do banner.

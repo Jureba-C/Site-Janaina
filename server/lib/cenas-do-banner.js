@@ -1,5 +1,3 @@
-const { PECAS_3D } = require("../js/pecas-3d.js");
-
 const PECAS_DO_BANNER = {
   rosa: [
     { peca: "caneca-amarela", larga: [0.555, 0.8, -0.35], estreita: [0.53, 0.37, -0.3] },
@@ -29,14 +27,6 @@ const PECAS_DO_BANNER = {
   ],
 };
 
-const DA_FRENTE = PECAS_DO_BANNER.rosa.at(-1).peca;
-const OUTRAS_CORES = PECAS_3D.filter(p => p.startsWith("caneca-") && ![DA_FRENTE, "caneca-preta", "caneca-magenta"].includes(p));
+const PAREDES_DO_BANNER = ["paredeD", "paredeC"].flatMap(vista => Object.keys(PECAS_DO_BANNER).map(cor => `${vista}_${cor}`));
 
-const CENAS_DO_BANNER = [["bannerD", "larga"], ["bannerC", "estreita"]].flatMap(([vista, lugar]) =>
-  Object.entries(PECAS_DO_BANNER).flatMap(([parede, pecas]) =>
-    [null, ...(parede === "rosa" ? OUTRAS_CORES : [])].map(cor => ({
-      nome: [vista, parede, cor].filter(Boolean).join("_"),
-      pecas: pecas.filter(p => p[lugar]).map((p, i, visiveis) => [cor && i === visiveis.length - 1 ? cor : p.peca, ...p[lugar]]),
-    }))));
-
-module.exports = { PECAS_DO_BANNER, CENAS_DO_BANNER };
+module.exports = { PECAS_DO_BANNER, PAREDES_DO_BANNER };

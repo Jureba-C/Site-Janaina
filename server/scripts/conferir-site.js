@@ -388,6 +388,8 @@ async function conferirInteracoes(contexto, tela, rotaProduto, rotaMagica, probl
   const ponto = pagina.locator(".banner-pontos button").nth(1);
   if(await ponto.count() && await clicar(pagina, ponto, anotar, "bolinha do banner")){
     if((await ponto.getAttribute("aria-current")) !== "true") anotar("a bolinha do banner não trocou o slide");
+    const visiveis = await pagina.locator(".banner-slide").evaluateAll(l => l.filter(e => e.checkVisibility({ visibilityProperty: true })).length);
+    if(visiveis !== 1) anotar(`depois da troca, ${visiveis} banners ficaram à mostra`);
   }
   const coracao = pagina.locator(".botao-favorito").first();
   if(await coracao.count() && await clicar(pagina, coracao, anotar, "coração de favorito")){

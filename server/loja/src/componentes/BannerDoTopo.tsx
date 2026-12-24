@@ -7,7 +7,7 @@ import { CampoNome } from "./CampoNome";
 import { Foto } from "./Foto";
 import { Icone } from "./Icone";
 import { Florzinha } from "./Marca";
-import { LugarNaCena, NomeNaPeca } from "./Peca3d";
+import { NomeNaPeca, Peca } from "./Peca3d";
 
 function SeloFeitoAMao() {
   const id = `selo-${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
@@ -22,34 +22,26 @@ function SeloFeitoAMao() {
   );
 }
 
-function CenaDoSlide({ slide, nome, primeira, perto, pecaDaFrente }: { slide: FotoDestaque; nome: string; primeira: boolean; perto: boolean; pecaDaFrente?: string }) {
+function CenaDoSlide({ slide, nome, primeira, pecaDaFrente }: { slide: FotoDestaque; nome: string; primeira: boolean; pecaDaFrente?: string }) {
   const texto = nome || slide.exemplo;
   const ultima = slide.pecas.length - 1;
-  const corPedida = pecaDaFrente && pecaDaFrente !== slide.pecas[ultima].peca ? `_${pecaDaFrente}` : "";
-  const [cor, setCor] = useState(corPedida);
-  useEffect(() => {
-    if (corPedida === cor) return;
-    let atual = true;
-    const imagem = new Image();
-    imagem.src = `/img/prateleira/${window.matchMedia("(max-width: 599px)").matches ? "bannerC" : "bannerD"}_${slide.parede}${corPedida}.webp`;
-    void imagem.decode().catch(() => {}).then(() => { if (atual) setCor(corPedida); });
-    return () => { atual = false; };
-  }, [corPedida]);
   return (
     <>
-      <picture>
-        <source media="(max-width: 599px)" srcSet={`/img/prateleira/bannerC_${slide.parede}${cor}.webp`} />
-        <img className="cena-fundo" src={`/img/prateleira/bannerD_${slide.parede}${cor}.webp`} alt="" fetchPriority={primeira ? "high" : undefined} loading={perto ? "eager" : "lazy"} decoding="async" data-corte={599} style={borrao(`bannerD_${slide.parede}${cor}`, `bannerC_${slide.parede}${cor}`)} />
-      </picture>
+      <div className="banner-pecas">
+        {slide.pecas.map(({ peca, larga, estreita }, i) => {
+          const mostrada = i === ultima && pecaDaFrente ? pecaDaFrente : peca;
+          return (
+            <Peca key={i} modo="larga" tamanhos="(max-width: 599px) 60vw, 37vw" prioridade={primeira} peca={mostrada} cena="bannerD" em={larga ?? estreita} noCelular={{ cena: "bannerC", em: estreita }} classe={larga ? undefined : "so-no-celular"}>
+              {texto ? <NomeNaPeca peca={mostrada} nome={texto} /> : null}
+            </Peca>
+          );
+        })}
+      </div>
       <figure className="banner-foto" aria-hidden="true">
         <i />
         <Foto src={slide.src} alt="" sizes="(max-width: 599px) 24vw, 160px" largura={198} altura={220} />
         <figcaption className="cursiva">{slide.legenda}</figcaption>
       </figure>
-      {texto ? slide.pecas.map(({ peca, larga, estreita }, i) => {
-        const mostrada = i === ultima && pecaDaFrente ? pecaDaFrente : peca;
-        return <LugarNaCena key={i} peca={mostrada} cena="bannerD" em={larga ?? estreita} noCelular={{ cena: "bannerC", em: estreita }} classe={larga ? undefined : "so-no-celular"}><NomeNaPeca peca={mostrada} nome={texto} /></LugarNaCena>;
-      }) : null}
     </>
   );
 }
@@ -85,10 +77,18 @@ export function BannerDoTopo({ pagina }: { pagina: PaginaInicio }) {
   const nome = useDeferredValue(useNome());
   const [idDaCor, setIdDaCor] = useState(caneca?.cores[0]?.id ?? "");
   const total = slides.length;
-  const [atual, setAtual] = useState(0);
+  const [{ atual, saindo, sentido }, setTroca] = useState<{ atual: number; saindo: number | null; sentido: 1 | -1 }>({ atual: 0, saindo: null, sentido: 1 });
   const [carregar, setCarregar] = useState(false);
   const [pausado, setPausado] = useState(false);
   const [parado, setParado] = useState(false);
+  const ir = (i: number) => setTroca(t => {
+    const novo = (i + total) % total;
+    return novo === t.atual ? t : { atual: novo, saindo: t.atual, sentido: i > t.atual ? 1 : -1 };
+  });
+  const situacao = (i: number) => {
+    const perto = i === 0 || (carregar && [0, 1, total - 1].includes((i - atual + total) % total));
+    return `${perto ? " perto" : ""}${i === atual ? " ativo" : ""}${i === atual && saindo !== null ? " entrando" : ""}${i === saindo ? " saindo" : ""}`;
+  };
   const inicioDoToque = useRef<number | null>(null);
   useEffect(() => {
     const relogio = setTimeout(() => setCarregar(true), 1500);
@@ -97,14 +97,14 @@ export function BannerDoTopo({ pagina }: { pagina: PaginaInicio }) {
   useEffect(() => {
     if (parado || pausado || total < 2 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const relogio = setInterval(() => {
-      if (!document.hidden) setAtual(i => (i + 1) % total);
+      if (!document.hidden) ir(atual + 1);
     }, atual === 0 && caneca ? 10000 : 5000);
     return () => clearInterval(relogio);
   }, [parado, pausado, total, atual, caneca]);
-  const ir = (i: number) => setAtual((i + total) % total);
   return (
     <section
       className="banner"
+      data-parede={slides[atual]?.parede}
       aria-roledescription="carrossel"
       aria-label="Destaques da loja"
       onMouseEnter={() => setPausado(true)}
@@ -120,16 +120,24 @@ export function BannerDoTopo({ pagina }: { pagina: PaginaInicio }) {
     >
       <h1 className="visualmente-oculto">Arte Canecas: presentes que marcam, feitos à mão em Brasília</h1>
       <div className="banner-vista">
-        <div className="banner-trilho" style={{ transform: `translateX(-${atual * 100}%)` }}>
+        <div className="banner-paredes" aria-hidden="true">
+          {slides.map((s, i) => (
+            <picture key={s.link} className={`banner-parede${situacao(i)}`} onAnimationEnd={() => setTroca(t => (t.atual === i ? { ...t, saindo: null } : t))}>
+              <source media="(max-width: 599px)" srcSet={`/img/prateleira/paredeC_${s.parede}.webp`} />
+              <img className="cena-fundo" src={`/img/prateleira/paredeD_${s.parede}.webp`} alt="" fetchPriority={i === 0 ? "high" : undefined} loading={i === 0 ? "eager" : "lazy"} decoding="async" data-corte={599} style={borrao(`paredeD_${s.parede}`, `paredeC_${s.parede}`)} />
+            </picture>
+          ))}
+        </div>
+        <div className="banner-trilho" data-sentido={sentido}>
           {slides.map((s, i) => (
             <article
               key={s.link}
-              className={`banner-slide${i === atual ? " ativo" : ""}${i === 0 && caneca ? " banner-nome" : ""}`}
+              className={`banner-slide${situacao(i)}${i === 0 && caneca ? " banner-nome" : ""}`}
               aria-roledescription="slide"
               aria-label={`${i + 1} de ${total}`}
               inert={i !== atual}
             >
-              <CenaDoSlide slide={s} nome={nome} primeira={i === 0} perto={i === 0 || (carregar && [0, 1, total - 1].includes((i - atual + total) % total))} pecaDaFrente={i === 0 ? canecaDaCor(caneca, idDaCor) : undefined} />
+              <CenaDoSlide slide={s} nome={nome} primeira={i === 0} pecaDaFrente={i === 0 ? canecaDaCor(caneca, idDaCor) : undefined} />
               <div className="banner-texto">
                 <h2 className="banner-titulo">{s.titulo}</h2>
                 <p className="cursiva banner-frase">{s.frase}</p>

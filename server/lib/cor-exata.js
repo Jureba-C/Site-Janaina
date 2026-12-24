@@ -7,7 +7,7 @@ const { criarFila } = require("./fila-de-imagens.js");
 const { comVaga } = criarFila({ esperando: 60 });
 
 const PASTA = path.join(__dirname, "..", "img", "prateleira");
-const PEDIDO = /^(larga|mini|verso|bannerD_rosa|bannerC_rosa)([-_])([a-z0-9-]+?)-base~([0-9a-f]{6})\.webp$/;
+const PEDIDO = /^(larga|mini|verso)(-)([a-z0-9-]+?)-base~([0-9a-f]{6})\.webp$/;
 const GUARDADAS = 300;
 const BRANCO_ILUMINADO = 232;
 const memoria = new Map();

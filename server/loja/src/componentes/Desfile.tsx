@@ -14,6 +14,7 @@ const FILA: [string, string][] = [
 ];
 const FRASES = ["para a mãe", "para o pai", "para a vó", "para a profe", "para o amor", "para a madrinha", "para o amigo", "para você"];
 const PETALAS = [12, 38, 63, 88];
+const PAPEIS = ["rosa", "creme", "salvia", "azul", "caramelo"];
 
 export function Desfile() {
   const faixa = useRef<HTMLElement>(null);
@@ -46,34 +47,34 @@ export function Desfile() {
 
   return (
     <section className="desfile" ref={faixa} aria-label="Escolha a sua">
-      <BordaRasgada className="desfile-topo" semente={29} cor="#F8E3DF" />
+      <div className="desfile-papeis" aria-hidden="true">
+        <BordaRasgada className="desfile-topo desfile-sombra" semente={29} cor="#EBD3C2" />
+        {PAPEIS.map(p => <div key={p} className={`desfile-papel papel-${p}`}><BordaRasgada className="desfile-topo" semente={29} cor="currentColor" /></div>)}
+      </div>
       <div className="desfile-janela" aria-hidden="true">
         <div className="desfile-trilho desfile-frases">
           {[0, 1].map(volta => <p key={volta}>{FRASES.map(f => <span key={f}>{f}<Florzinha tamanho={14} traco={1.8} /></span>)}</p>)}
         </div>
         {PETALAS.map((x, i) => <i key={x} className="desfile-petala" style={{ left: `${x}%`, "--i": i } as CSSProperties} />)}
         <div className="desfile-trilho desfile-pecas">
+          {PAPEIS.map(p => <i key={p} className={`desfile-flores papel-${p}`} style={{ backgroundImage: `url(/img/prateleira/flor_${p}.webp)` }} />)}
           {[0, 1].flatMap(volta => FILA.map(([peca, nome], i) => (
             <span key={`${volta}-${peca}`} className="desfile-lugar" style={{ "--i": i } as CSSProperties}>
               <span className="desfile-peca">
                 <img src={`/img/prateleira/fita-${peca}.webp`} alt="" width={240} height={208} loading="lazy" decoding="async" style={borrao(`mini-${peca}`)} />
                 {nome ? <NomeNaPeca peca={peca} nome={nome} /> : null}
               </span>
-              <svg className="desfile-pingente" viewBox="0 0 24 34">
-                <path d="M12 0V12" stroke="#A9763F" strokeWidth="1.6" /><circle cx="12" r="3.4" fill="#E9C27E" stroke="#7A4A1E" strokeWidth=".8" />
-                {i % 2 ? <path d="M12 32C2 25 1 19 4 15.5S11 13.5 12 17.5C13 13.5 17 12 20 15.5S22 25 12 32Z" fill="#E5627F" stroke="#FFF3EA" strokeWidth="1.2" /> : (
-                  <g transform="translate(12 22)">
-                    {[0, 72, 144, 216, 288].map(a => <ellipse key={a} cy="-5.5" rx="4.2" ry="5.5" transform={`rotate(${a})`} fill={i % 4 ? "#F6C445" : "#FFFFFF"} stroke="#D98A6A" strokeWidth=".5" />)}
-                    <circle r="2.6" fill={i % 4 ? "#9E4A18" : "#E9A32C"} />
-                  </g>
-                )}
-              </svg>
             </span>
           )))}
         </div>
       </div>
       <BordaRasgada className="desfile-chao" semente={41} />
       <a className="desfile-placa" href="#mais-pedidas">
+        {PAPEIS.map(p => (
+          <span key={p} className={`desfile-galhos papel-${p}`}>
+            {["galho-antes", "galho-depois"].map(lado => <img key={lado} className={lado} src={`/img/prateleira/galho_${p}.webp`} alt="" width={420} height={285} loading="lazy" fetchPriority="low" decoding="async" style={borrao(`galho_${p}`)} />)}
+          </span>
+        ))}
         <i className="pr-fio" />
         <span className="pr-placa"><i className="pr-papel" /><i className="pr-linha" /><i className="pr-ilhos" /><strong>Escolha a sua</strong><Icone nome="seta" tamanho={18} /></span>
       </a>
