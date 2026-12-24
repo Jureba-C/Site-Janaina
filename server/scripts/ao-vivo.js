@@ -1,7 +1,7 @@
 const fs = require("node:fs");
 const http = require("node:http");
 const path = require("node:path");
-const { spawn, exec } = require("node:child_process");
+const { spawn } = require("node:child_process");
 
 const RAIZ = path.join(__dirname, "..");
 const PORTA_SITE = Number(process.env.PORTA_SITE) || 3333;
@@ -123,14 +123,8 @@ const ponte = http.createServer((pedido, resposta) => {
   pedido.pipe(repasse);
 });
 
-function abrirNavegador(endereco){
-  if(process.env.CLAUDE_CODE_REMOTE === "true" || process.argv.includes("--sem-navegador")) return;
-  const comando = process.platform === "darwin" ? "open" : process.platform === "win32" ? "start \"\"" : "xdg-open";
-  exec(`${comando} ${endereco}`, () => {});
-}
-
 function vigiarLoja(){
-  const comum = ["build", "--config", CONFIG_LOJA, "--watch", "--logLevel", "warn"];
+  const comum = ["build", "--config", CONFIG_LOJA, "--watch", "--bypass-lock", "--logLevel", "warn"];
   for(const extra of [[], ["--ssr", "src/entrada-servidor.tsx"]]){
     const filho = spawn(process.execPath, [VITE, ...comum, ...extra], { cwd: RAIZ, stdio: "inherit" });
     process.on("exit", () => filho.kill());
@@ -147,7 +141,6 @@ function vigiarLoja(){
   ponte.listen(PORTA_AO_VIVO, () => {
     const endereco = `http://localhost:${PORTA_AO_VIVO}`;
     console.log(`\nAo vivo em ${endereco} — a página recarrega sozinha a cada mudança salva.\n`);
-    abrirNavegador(endereco);
   });
 })();
 

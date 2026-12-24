@@ -1,18 +1,18 @@
 import { useEffect, useRef, type CSSProperties } from "react";
 import { borrao } from "../estado/borrao";
 import { movimentoReduzido } from "../estado/revelar";
-import { BordaRasgada } from "./Enfeites";
 import { Icone } from "./Icone";
 import { Florzinha } from "./Marca";
+import { BordaRasgada } from "./Enfeites";
 import { NomeNaPeca } from "./Peca3d";
 
 const FILA: [string, string][] = [
   ["caneca-rosa", "Marina"], ["garrafa-rosa", "Bia"], ["xicara-rosa", "Vó"], ["ipe-amarelo", ""], ["chopp", "Pai"], ["azulejo", "Ana"],
   ["coracao-vermelha", "Amor"], ["termico", "Rafa"], ["presente", ""], ["torre", "Nós"], ["infantil", "Theo"], ["botton", "Profe"],
-  ["colher-reta-verde", "Dinda"], ["copo", "João"], ["buque", ""], ["esmaltada-verde", "Pedro"], ["chaveiro", "Lia"], ["whisky", "Vô"],
+  ["colher-reta-verde", "Duda"], ["copo", "João"], ["buque", ""], ["esmaltada-verde", "Pedro"], ["chaveiro", "Lia"], ["whisky", "Vô"],
   ["cheia-azul", "Mãe"], ["ipe-rosa", ""],
 ];
-const FRASES = ["para a mãe", "para o pai", "para a vó", "para a profe", "para o amor", "para a dinda", "para o amigo", "para você"];
+const FRASES = ["para a mãe", "para o pai", "para a vó", "para a profe", "para o amor", "para a madrinha", "para o amigo", "para você"];
 const PETALAS = [12, 38, 63, 88];
 
 export function Desfile() {
@@ -46,7 +46,7 @@ export function Desfile() {
 
   return (
     <section className="desfile" ref={faixa} aria-label="Escolha a sua">
-      <BordaRasgada className="faixa-borda" semente={29} />
+      <BordaRasgada className="desfile-topo" semente={29} cor="#F8E3DF" />
       <div className="desfile-janela" aria-hidden="true">
         <div className="desfile-trilho desfile-frases">
           {[0, 1].map(volta => <p key={volta}>{FRASES.map(f => <span key={f}>{f}<Florzinha tamanho={14} traco={1.8} /></span>)}</p>)}
@@ -60,10 +60,10 @@ export function Desfile() {
                 {nome ? <NomeNaPeca peca={peca} nome={nome} /> : null}
               </span>
               <svg className="desfile-pingente" viewBox="0 0 24 34">
-                <path d="M12 0V12" stroke="#E3BF8E" strokeWidth="1.6" /><circle cx="12" r="3.4" fill="#E9C27E" stroke="#7A4A1E" strokeWidth=".8" />
-                {i % 2 ? <path d="M12 32C2 25 1 19 4 15.5S11 13.5 12 17.5C13 13.5 17 12 20 15.5S22 25 12 32Z" fill="#F2869F" stroke="#FFF3EA" strokeWidth="1.2" /> : (
+                <path d="M12 0V12" stroke="#A9763F" strokeWidth="1.6" /><circle cx="12" r="3.4" fill="#E9C27E" stroke="#7A4A1E" strokeWidth=".8" />
+                {i % 2 ? <path d="M12 32C2 25 1 19 4 15.5S11 13.5 12 17.5C13 13.5 17 12 20 15.5S22 25 12 32Z" fill="#E5627F" stroke="#FFF3EA" strokeWidth="1.2" /> : (
                   <g transform="translate(12 22)">
-                    {[0, 72, 144, 216, 288].map(a => <ellipse key={a} cy="-5.5" rx="4.2" ry="5.5" transform={`rotate(${a})`} fill={i % 4 ? "#F6C445" : "#FBE3D3"} />)}
+                    {[0, 72, 144, 216, 288].map(a => <ellipse key={a} cy="-5.5" rx="4.2" ry="5.5" transform={`rotate(${a})`} fill={i % 4 ? "#F6C445" : "#FFFFFF"} stroke="#D98A6A" strokeWidth=".5" />)}
                     <circle r="2.6" fill={i % 4 ? "#9E4A18" : "#E9A32C"} />
                   </g>
                 )}

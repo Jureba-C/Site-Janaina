@@ -104,7 +104,7 @@ export function BannerDoTopo({ pagina }: { pagina: PaginaInicio }) {
   const ir = (i: number) => setAtual((i + total) % total);
   return (
     <section
-      className="banner envolve"
+      className="banner"
       aria-roledescription="carrossel"
       aria-label="Destaques da loja"
       onMouseEnter={() => setPausado(true)}

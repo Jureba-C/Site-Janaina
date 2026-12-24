@@ -155,8 +155,13 @@ acumuladas"), com a data.
 - 2026-12-24 — **Presente guiado com parede creme**: rosa igual à do banner, logo acima, parecia
   repetido. Cenas vizinhas não usam a mesma cor de parede.
 - 2026-12-24 — **Entre o banner e os produtos passa a fita** (desfile): pequena, com todos os
-  tipos de produto (não só canecas), nomes variados e as frases. Ela não usa o nome da cliente.
+  tipos de produto (não só canecas), nomes variados e as frases. Fundo rosa claro com borda
+  de papel rasgado (marrom e degradê não agradaram) e palavras que todo mundo entende ("madrinha", não "dinda"). Ela não usa o nome da cliente.
   Ordem da página inicial: banner, fita, Mais pedidas, "Para quem é o presente?".
+- 2026-12-24 — **Nunca abrir o site no Chrome do Caio**: mostrar só no navegador do Claude (painel do
+  app). O `npm run ao-vivo` não abre navegador nenhum.
+- 2026-12-24 — **Banner de ponta a ponta, ligado à fita**: sem cantos redondos nem margem; a borda
+  de papel da fita cobre a base dele, e os dois parecem uma peça só.
 - 2026-12-24 — O título "Mais pedidas" não leva o nome da cliente.
 - 2026-12-24 — **Internet lenta ou sem internet não pode quebrar o site**: a peça aparece borrada
   enquanto a imagem não chega, o que falhou volta sozinho e a tela diz o que houve.
