@@ -375,7 +375,7 @@ const authLimiter = rateLimit({ windowMs: 15 * 60 * 1000, max: MAX_AUTH_POR_JANE
 const loginLimiter = rateLimit({ windowMs: 15 * 60 * 1000, max: MAX_AUTH_POR_JANELA, handler: sendTooManyRequests });
 const doisFatoresLimiter = rateLimit({ windowMs: 15 * 60 * 1000, max: MAX_AUTH_POR_JANELA, handler: sendTooManyRequests });
 const cadastroLimiter = rateLimit(EM_PRODUCAO
-  ? { windowMs: 60 * 60 * 1000, max: 5, handler: sendTooManyRequests }
+  ? { windowMs: 60 * 60 * 1000, max: 60, handler: sendTooManyRequests }
   : { windowMs: 15 * 60 * 1000, max: MAX_AUTH_POR_JANELA, handler: sendTooManyRequests });
 const esqueciLimiter = rateLimit(EM_PRODUCAO
   ? { windowMs: 60 * 60 * 1000, max: 5, handler: sendTooManyRequests }

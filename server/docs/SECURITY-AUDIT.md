@@ -399,3 +399,9 @@ publicado; segredos no código e no histórico; `npm audit`.
 
 Aceito por enquanto: a chave da rotina automática ainda vale pela URL
 (`?token=`), marcada como antiga. Usar sempre o cabeçalho `Authorization`.
+
+Limite de cadastro: subiu de 5 para 60 tentativas por hora para cada IP
+(`cadastroLimiter`), a pedido do Caio. A loja tem muito movimento, as
+operadoras de celular põem várias clientes no mesmo IP e a tentativa com erro
+(senha fraca, CPF errado) também conta. Quem segura robô nessa tela é o
+Turnstile, que precisa estar com as chaves na hospedagem.

@@ -112,6 +112,7 @@ test("a tela de sem internet só abre a página quando a conexão funciona de ve
   abrir("/politica.html", false);
   assert.equal(tentativas.length, 3);
   ouvintes.online();
+  for(const limite = Date.now() + 2000; !abriu && Date.now() < limite;) await new Promise(pronto => setTimeout(pronto, 10));
   await new Promise(pronto => setTimeout(pronto, 50));
   assert.equal(tentativas.length, 0);
   assert.equal(abriu, 1);

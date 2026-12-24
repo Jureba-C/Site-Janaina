@@ -69,3 +69,31 @@ test("cadastro de novidades e contato juntos param em 20 por 15 minutos do mesmo
   assert.equal((await pedir("/api/newsletter", { email: "mais-uma@test.com" })).status, 429);
   assert.equal((await pedir("/api/contact", { nome: "Ana", telefone: "61900000000", mensagem: "Oi" })).status, 429);
 });
+
+test("em produção, a mesma rede faz até 60 tentativas de cadastro por hora", { timeout: 30000 }, async () => {
+  const porta = 39685;
+  const banco = `${TMP_DB}.producao`;
+  const loja = "https://loja-de-teste.exemplo.com";
+  const servidor = spawn(process.execPath, ["--disable-warning=ExperimentalWarning", "server.js"], {
+    cwd: path.join(__dirname, ".."),
+    env: { ...process.env, DB_PATH: banco, PORT: String(porta), CLIENT_ORIGIN: loja, NODE_ENV: "production", MP_ACCESS_TOKEN: "TEST-fake", SMTP_HOST: "", OWNER_EMAIL: "", TURNSTILE_SITE_KEY: "", TURNSTILE_SECRET: "" },
+    stdio: "ignore",
+  });
+  try {
+    const limite = Date.now() + 15000;
+    for(;;){
+      try { if((await fetch(`http://localhost:${porta}/api/saude`)).ok) break; } catch {}
+      if(Date.now() > limite) throw new Error("servidor de produção de teste não subiu");
+      await new Promise(r => setTimeout(r, 200));
+    }
+    const cadastrar = () => fetch(`http://localhost:${porta}/api/auth/register`, {
+      method: "POST", headers: { "Content-Type": "application/json", Origin: loja },
+      body: JSON.stringify({ name: "Ana Souza", email: "ana@test.com", password: "1234567890", cpf: "39053344705" }),
+    });
+    for(let i = 0; i < 60; i++) assert.equal((await cadastrar()).status, 400);
+    assert.equal((await cadastrar()).status, 429);
+  } finally {
+    servidor.kill();
+    for(const s of ["", "-wal", "-shm"]){ try { fs.unlinkSync(banco + s); } catch {} }
+  }
+});
