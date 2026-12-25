@@ -1018,7 +1018,7 @@ svg.galeria-previa { overflow: visible; }
 .banner[data-parede="azul"] ~ .desfile .desfile-papel.papel-azul,
 .banner[data-parede="caramelo"] ~ .desfile .desfile-papel.papel-caramelo { z-index: 1; opacity: 1; transition: opacity 1.6s cubic-bezier(.45, 0, .4, 1); }
 .desfile-janela { overflow: clip; padding: 17px 0 9px; }
-.desfile[data-vendo="false"] *, .desfile:has(:is(.desfile-placa, .desfile-frases a):is(:hover, :focus-visible)) .desfile-trilho { animation-play-state: paused; }
+.desfile[data-vendo="false"] *, .desfile:has(.desfile-placa:focus-visible) .desfile-trilho { animation-play-state: paused; }
 @keyframes desfila { to { transform: translateX(-50%); } }
 .desfile-trilho { display: flex; width: max-content; animation: desfila 74s linear infinite; }
 .desfile-frases { position: relative; z-index: 1; animation-duration: 60s; animation-direction: reverse; }

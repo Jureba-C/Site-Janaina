@@ -193,3 +193,4 @@ acumuladas"), com a data.
   Campo do nome e botão são uma peça só (o botão dentro do campo), e o nome nunca aparece cortado, em nenhuma largura.
 - 2026-12-25 — **Toda frase "para…" leva a produtos que lembram a pessoa**: a da fita abre a página dela, que começa pelas
   peças daquela ocasião (chopp para o pai, coração para o amor) e mistura os tipos, em vez de abrir sempre com as mesmas canecas.
+- 2026-12-25 — **A fita não para com o mouse em cima**, nem nas frases, nem na plaquinha "Escolha a sua".
