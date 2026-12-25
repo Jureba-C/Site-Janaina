@@ -651,15 +651,13 @@ function Personalizar({ produto, escolhas, mudar, fotoSelecionada, setFotoSeleci
 
 function Avisos({ loja, produto }: { loja: Loja; produto: TipoProduto }) {
   return (
-    <ul className="avisos-produto">
-      {produto.config.personalizacao.ativa ? <li><Icone nome="lapis" tamanho={20} /><span><strong>Personalização inclusa</strong> no valor: nome, frase, arte ou fotos.</span></li> : null}
-      <li><Icone nome="relogio" tamanho={20} />{loja.prazoProducao ? (
-        <span><strong>Produção:</strong> {`${loja.prazoProducao} ${loja.prazoProducao === 1 ? "dia útil" : "dias úteis"}`}. O prazo do frete começa a contar depois que a peça fica pronta.</span>
-      ) : (
-        <span><strong>Prazo de produção</strong> <a href={linkWhatsApp(loja.whatsapp, `Olá! Qual o prazo de produção de ${produto.nome}?`)} target="_blank" rel="noopener noreferrer">combinado pelo WhatsApp</a>. O prazo do frete começa a contar depois que a peça fica pronta.</span>
-      )}</li>
-      <li><Icone nome="caixas" tamanho={20} /><span>A partir de {regras.QTD_CONDICAO_ESPECIAL} unidades, <a href={linkWhatsApp(loja.whatsapp, `Olá! Quero ${regras.QTD_CONDICAO_ESPECIAL} unidades ou mais de ${produto.nome}.`)} target="_blank" rel="noopener noreferrer">condições especiais no WhatsApp</a>.</span></li>
-      {produto.config.aviso === "ultimas" ? <li className="aviso-ultimas"><Icone nome="alerta" tamanho={20} /><span><strong>Últimas unidades.</strong> Confirme a disponibilidade com a Janaina se for para uma data especial.</span></li> : null}
+    <ul className="confianca" aria-label="Prazo, pagamento e retirada">
+      <li><Icone nome="relogio" tamanho={20} /><span><strong>Produção</strong> {loja.prazoProducao ? `em ${loja.prazoProducao} ${loja.prazoProducao === 1 ? "dia útil" : "dias úteis"}` : "combinada pelo WhatsApp"}</span></li>
+      {produto.config.personalizacao.ativa ? <li><Icone nome="lapis" tamanho={20} /><span>Você <strong>aprova a arte</strong> antes da produção</span></li> : null}
+      <li><Icone nome="cartao" tamanho={20} /><span><strong>10% off no Pix</strong> ou 3x sem juros</span></li>
+      {loja.retirada ? <li><Icone nome="local" tamanho={20} /><span><strong>Retirada grátis</strong> na Asa Norte</span></li> : null}
+      <li><Icone nome="cadeado" tamanho={20} /><span>Pagamento seguro pelo <strong>Mercado Pago</strong></span></li>
+      <li><Icone nome="caixas" tamanho={20} /><span>A partir de {regras.QTD_CONDICAO_ESPECIAL} unidades, <a href={linkWhatsApp(loja.whatsapp, `Olá! Quero ${regras.QTD_CONDICAO_ESPECIAL} unidades ou mais de ${produto.nome}.`)} target="_blank" rel="noopener noreferrer">condição especial</a></span></li>
     </ul>
   );
 }
@@ -902,7 +900,6 @@ export function Produto({ pagina, loja }: { pagina: PaginaProduto; loja: Loja })
           ) : (
             <SeletorDeEstampa key={editando ? "editando" : "nova"} produto={produto} escolhas={escolhas} aoEscolher={escolherEstampa} aoEscolherPropria={escolherPropria} risco={risco} />
           )}
-          {temGuias(produto, loja) ? <Gabarito config={config} escolhas={escolhas} estampa={estampaDe(produto, escolhas)} /> : null}
 
           {config.adicionais.map(a => {
             const semEstoque = a.esgotado || (!escolhas.adicionais.includes(a.id) && Boolean(regras.combinacaoParada(config, { ...escolhas, adicionais: [...escolhas.adicionais, a.id] })));
@@ -915,15 +912,7 @@ export function Produto({ pagina, loja }: { pagina: PaginaProduto; loja: Loja })
             );
           })}
 
-          {config.personalizacao.ativa ? (
-            <a className="link-exclusiva" href={linkWhatsApp(loja.whatsapp, `Olá, ${loja.responsavel}! Quero uma arte 100% exclusiva para: ${produto.nome}.`)} target="_blank" rel="noopener noreferrer">
-              <Florzinha tamanho={20} /> Arte 100% exclusiva? Fale com a {loja.responsavel}
-            </a>
-          ) : null}
-
-          <Avisos loja={loja} produto={produto} />
-          {config.codigo ? <p className="produto-codigo">Cód. {config.codigo}</p> : null}
-
+          {config.aviso === "ultimas" ? <p className="aviso-ultimas"><Icone nome="alerta" tamanho={20} /><span><strong>Últimas unidades.</strong> Confirme a disponibilidade com a Janaina se for para uma data especial.</span></p> : null}
           {parada ? <p className="mensagem-erro" role="alert">{regras.avisoDaCombinacao(config, parada)} Escolha outra opção para continuar.</p> : null}
           {erros.length ? (
             <div className="mensagem-erro" role="alert" tabIndex={-1} ref={caixaDeErros}>
@@ -944,27 +933,34 @@ export function Produto({ pagina, loja }: { pagina: PaginaProduto; loja: Loja })
               {produto.esgotado || parada ? "Esgotado" : adicionado ? <><span className="so-largo">Adicionado ao carrinho</span><span className="so-curto">Adicionado</span></> : editando ? <><span className="so-largo">Salvar mudanças · {dinheiro(total)}</span><span className="so-curto">Salvar · {dinheiro(total)}</span></> : <><span className="so-largo">Adicionar ao carrinho · {dinheiro(total)}</span><span className="so-curto">Adicionar · {dinheiro(total)}</span></>}
             </button>
           </div>
-          {config.personalizacao.ativa && config.molde !== "nenhum" ? <MandarPrevia produto={produto} escolhas={escolhas} lado={lado} estampa={estampaDe(produto, escolhas)} loja={loja} /> : null}
-          {!produto.esgotado ? (
-            <a className="pedir-whatsapp" href={linkWhatsApp(loja.whatsapp, mensagemDoPedido())} target="_blank" rel="noopener noreferrer">
-              <Icone nome="whatsapp" tamanho={20} />
-              <span>Prefere pelo WhatsApp? <strong>Pedir à {loja.responsavel}</strong></span>
-            </a>
-          ) : null}
-          <ul className="confianca" aria-label="Por que comprar aqui">
-            <li><Icone nome="cartao" tamanho={18} /><span><strong>10% off no Pix</strong> ou 3x sem juros</span></li>
-            {config.personalizacao.ativa ? <li><Icone nome="whatsapp" tamanho={18} /><span>Você <strong>aprova a arte</strong> antes da produção</span></li> : null}
-            {loja.retirada ? <li><Icone nome="local" tamanho={18} /><span><strong>Retirada grátis</strong> na Asa Norte</span></li> : null}
-            <li><Icone nome="cadeado" tamanho={18} /><span>Pagamento seguro pelo <strong>Mercado Pago</strong></span></li>
-          </ul>
           {qtdMinima > 1 ? <p className="dica">Pedido mínimo de {qtdMinima} unidades.</p> : null}
           {qtd >= regras.QTD_CONDICAO_ESPECIAL ? (
             <p className="aviso-quantidade">
               {regras.QTD_CONDICAO_ESPECIAL} unidades ou mais? A {loja.responsavel} faz <a href={linkWhatsApp(loja.whatsapp, `Olá! Quero ${qtd} unidades de ${produto.nome}.`)} target="_blank" rel="noopener noreferrer">condições especiais pelo WhatsApp</a>.
             </p>
           ) : null}
+          <div className="acoes-menores">
+            {config.personalizacao.ativa && config.molde !== "nenhum" ? <MandarPrevia produto={produto} escolhas={escolhas} lado={lado} estampa={estampaDe(produto, escolhas)} loja={loja} /> : null}
+            {!produto.esgotado ? (
+              <a className="pedir-whatsapp" href={linkWhatsApp(loja.whatsapp, mensagemDoPedido())} target="_blank" rel="noopener noreferrer">
+                <Icone nome="whatsapp" tamanho={20} /><span>Pedir pelo WhatsApp</span>
+              </a>
+            ) : null}
+          </div>
+
+          <Avisos loja={loja} produto={produto} />
 
           <CalculoDeFrete itens={[{ id: produto.id, qty: qtd }]} retirada={loja.retirada} />
+
+          <div className="mais-da-peca">
+            {config.personalizacao.ativa ? (
+              <a className="link-exclusiva" href={linkWhatsApp(loja.whatsapp, `Olá, ${loja.responsavel}! Quero uma arte 100% exclusiva para: ${produto.nome}.`)} target="_blank" rel="noopener noreferrer">
+                <Florzinha tamanho={20} /> Arte 100% exclusiva? Fale com a {loja.responsavel}
+              </a>
+            ) : null}
+            {temGuias(produto, loja) ? <Gabarito config={config} escolhas={escolhas} estampa={estampaDe(produto, escolhas)} /> : null}
+            {config.codigo ? <p className="produto-codigo">Cód. {config.codigo}</p> : null}
+          </div>
         </div>
       </div>
 

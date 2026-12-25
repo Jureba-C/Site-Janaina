@@ -5,6 +5,9 @@
   const tentativas = new Map();
   let faltouArquivo = false;
   let barra = null;
+  let haVersaoNova = false;
+  let mexeu = false;
+  let conferidaEm = 0;
 
   const ehFolha = el => el instanceof HTMLLinkElement && el.rel === "stylesheet";
   const daqui = url => { try{ return new URL(url, location.href).origin === location.origin; }catch{ return false; } };
@@ -76,6 +79,7 @@
   function atualizarBarra(){
     if(!navigator.onLine) mostrarBarra("Você está sem internet no momento.");
     else if(faltouArquivo) mostrarBarra("A página não carregou inteira.", true);
+    else if(haVersaoNova) mostrarBarra("O site foi atualizado.", true);
     else if(barra){ barra.remove(); barra = null; }
   }
 
@@ -100,6 +104,24 @@
     registro.active?.postMessage({ guardar: [location.href, ...new Set(arquivos)] });
   }
 
+  async function conferirVersao(){
+    const daPagina = [...document.querySelectorAll('link[href^="/js/loja/"], script[src^="/js/loja/"]')].map(el => (el.getAttribute("href") || el.getAttribute("src")).split("/").pop());
+    if(!daPagina.length || haVersaoNova || Date.now() - conferidaEm < 60000) return;
+    conferidaEm = Date.now();
+    const resposta = await fetch("/js/loja/manifesto.json", { cache: "no-store" });
+    if(!resposta.ok) return;
+    const noAr = await resposta.text();
+    if(daPagina.every(nome => noAr.includes(nome))) return;
+    haVersaoNova = true;
+    const marca = daPagina.join();
+    if(!mexeu && sessionStorage.getItem("arte_versao_trocada") !== marca){
+      sessionStorage.setItem("arte_versao_trocada", marca);
+      location.reload();
+      return;
+    }
+    atualizarBarra();
+  }
+
   function levarNome(){
     const campo = document.querySelector(".campo-nome input");
     if(campo?.value) try{ localStorage.setItem("arte_nome_v1", campo.value); }catch{}
@@ -116,11 +138,14 @@
   addEventListener("click", levarCor, { capture: true });
   addEventListener("online", voltou);
   addEventListener("offline", atualizarBarra);
+  for(const gesto of ["pointerdown", "keydown", "input"]) addEventListener(gesto, () => { mexeu = true; }, { capture: true, once: true });
+  document.addEventListener("visibilitychange", () => { if(!document.hidden) conferirVersao().catch(() => {}); });
   const comecar = () => { conferir(document); atualizarBarra(); };
   if(document.readyState === "loading") addEventListener("DOMContentLoaded", comecar); else comecar();
   const depois = () => setTimeout(() => {
     conferir(document);
     for(const folha of document.querySelectorAll('link[rel="stylesheet"]')) if(!folha.sheet && !tentativas.has(folha)) falhou(folha);
+    conferirVersao().catch(() => {});
     if("serviceWorker" in navigator) guardarEstaVisita().catch(() => {});
   }, 1500);
   if(document.readyState === "complete") depois(); else addEventListener("load", depois);

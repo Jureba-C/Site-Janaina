@@ -3,6 +3,7 @@ import { dinheiro, linkWhatsApp } from "../compartilhado";
 import { borrao } from "../estado/borrao";
 import { useNome } from "../estado/nome";
 import { animarPrateleira, decodificar, sairPrateleira, voltarPrateleira } from "../estado/prateleira";
+import { movimentoReduzido } from "../estado/revelar";
 import type { Loja, Ocasiao } from "../tipos";
 import { recorteCirculo } from "./Enfeites";
 import { Icone } from "./Icone";
@@ -50,6 +51,7 @@ export function PresenteGuiado({ ocasioes, loja }: { ocasioes: Ocasiao[]; loja: 
   const escolher = async (ocasiao: Ocasiao) => {
     pedida.current = ocasiao.slug;
     setEscolhida(ocasiao.slug);
+    cenario.current?.scrollIntoView({ block: "nearest", behavior: movimentoReduzido() ? "auto" : "smooth" });
     if (ocasiao.slug === mostrada) {
       if (cenario.current) voltarPrateleira(cenario.current);
       return;

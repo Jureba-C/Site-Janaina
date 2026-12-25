@@ -104,7 +104,7 @@ export function CaixaDeAceite({ marcado, mudar }: { marcado: boolean; mudar: (si
   return (
     <label className="marcar caixa-aceite">
       <input type="checkbox" required checked={marcado} onChange={e => mudar(e.target.checked)} />
-      <span>Conferi a <strong>ortografia</strong>, as <strong>cores</strong> e o <strong>enquadramento</strong>, e li a <a href="/politica.html#trocas" target="_blank" rel="noopener">regra de troca de peças personalizadas</a>.</span>
+      <span><strong>Conferi a minha peça</strong><small>Ortografia, cores e enquadramento estão certos, e li a <a href="/politica.html#trocas" target="_blank" rel="noopener">regra de troca</a>.</small></span>
     </label>
   );
 }

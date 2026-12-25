@@ -45,6 +45,7 @@ a{ color:var(--blush-700); text-decoration:none; }
 ::selection{ background:var(--blush-300); color:var(--ink); }
 
 html{-webkit-tap-highlight-color:transparent}
+:where(button, label, summary){-webkit-user-select:none;user-select:none}
 :where(a,button,label,summary):active{opacity:.82}
 a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible,
 [role="button"]:focus-visible{

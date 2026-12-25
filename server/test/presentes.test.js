@@ -62,3 +62,25 @@ test("toda peça tem a imagem do computador e a do celular", () => {
   const nomes = ["presente_creme", "estreita_creme", ...["larga", "estreita"].flatMap(m => PECAS.map(p => `${m}-${p}`))];
   assert.deepEqual(nomes.filter(n => !fs.existsSync(path.join(pasta, `${n}.webp`))), []);
 });
+
+test("cada frase da fita leva a uma categoria com produtos", () => {
+  const fita = fs.readFileSync(path.join(__dirname, "..", "loja", "src", "componentes", "Desfile.tsx"), "utf8");
+  const slugs = [...fita.matchAll(/\["par[^"]+", "([a-z-]+)"\]/g)].map(m => m[1]);
+  assert.equal(slugs.length, 8);
+  for(const slug of slugs) assert.ok(dados.paginaCategoria(slug, {})?.pagina.total > 2, slug);
+});
+
+test("a página da ocasião começa pelo que lembra a pessoa, sem perder nem repetir produto", () => {
+  const produtos = slug => {
+    const { paginas } = dados.paginaCategoria(slug, {}).pagina;
+    return Array.from({ length: paginas }, (_, i) => dados.paginaCategoria(slug, { pagina: i + 1 }).pagina.produtos.map(p => p.id)).flat();
+  };
+  assert.deepEqual(produtos("dia-dos-pais").slice(0, 3), [27, 3, 40]);
+  assert.deepEqual(produtos("namorados").slice(0, 3), [13, 53, 25]);
+  for(const { slug } of dados.paginaInicio().pagina.ocasioes){
+    const lista = produtos(slug);
+    const daCategoria = disponiveis().filter(({ p }) => p.config.categorias.includes(slug)).map(({ id }) => id);
+    assert.deepEqual([...lista].sort((a, b) => a - b), daCategoria.sort((a, b) => a - b), slug);
+  }
+  assert.equal(dados.paginaCategoria("canecas", {}).pagina.produtos[0].id, 1, "categoria por tipo segue a ordem do painel");
+});

@@ -84,7 +84,7 @@ export function MandarPrevia({ produto, escolhas, lado, estampa, loja }: {
   return (
     <>
       <button type="button" className="mandar-previa" onClick={() => setAberta(true)}>
-        <Icone nome="envio" tamanho={20} /><span>Mandar a prévia para alguém</span>
+        <Icone nome="envio" tamanho={20} /><span>Mandar a prévia</span>
       </button>
       {aberta ? (
         <dialog ref={janela} className="janela-previa" aria-labelledby="titulo-mandar" onClose={() => setAberta(false)} onClick={e => { if (e.target === janela.current) janela.current?.close(); }}>

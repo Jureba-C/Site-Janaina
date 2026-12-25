@@ -66,4 +66,9 @@ function ocasioesDePresente(disponiveis, resumo){
   }).filter(ocasiao => ocasiao.ideias.length);
 }
 
-module.exports = { PECAS, ocasioesDePresente };
+function idsDaOcasiao(slug){
+  const ocasiao = OCASIOES.find(o => o.slug === slug);
+  return ocasiao ? ocasiao.pecas.map(peca => PRODUTO_DA_PECA[peca].id) : [];
+}
+
+module.exports = { PECAS, ocasioesDePresente, idsDaOcasiao };

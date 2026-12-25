@@ -5,7 +5,7 @@ const pricing = require("../js/pricing.js");
 const produtoUrl = require("../js/produto-url.js");
 const marca = require("../marca.json");
 const estampas = require("./estampas.js");
-const { ocasioesDePresente } = require("./presentes.js");
+const { ocasioesDePresente, idsDaOcasiao } = require("./presentes.js");
 const { PECAS_DO_BANNER } = require("./cenas-do-banner.js");
 
 const POR_PAGINA = 24;
@@ -313,6 +313,12 @@ function porIds(ids){
 const ORDENS = new Set(["destaque", "menor-preco", "maior-preco", "nome"]);
 const FAIXA = /^(\d{1,5})-(\d{1,5})?$/;
 
+function comecarPelaOcasiao(lista, slug){
+  const ids = idsDaOcasiao(slug);
+  const primeiros = ids.map(id => lista.find(item => item.id === id && !item.p.soldOut)).filter(Boolean);
+  return [...primeiros, ...intercalarPorTipo(lista.filter(item => !primeiros.includes(item)))];
+}
+
 function paginaCategoria(slug, consulta){
   const visiveis = todosVisiveis();
   const categorias = categoriasComContagem(visiveis);
@@ -323,7 +329,8 @@ function paginaCategoria(slug, consulta){
     preco: FAIXA.test(String(consulta.preco || "")) ? String(consulta.preco) : "",
     outra: categorias.some(c => c.slug === consulta.outra && c.grupo !== categoria.grupo) ? String(consulta.outra) : "",
   };
-  let lista = comCategoria(visiveis, slug).map(({ id, p }) => resumo(id, p));
+  const daCategoria = comCategoria(visiveis, slug);
+  let lista = (categoria.grupo === "ocasiao" ? comecarPelaOcasiao(daCategoria, slug) : daCategoria).map(({ id, p }) => resumo(id, p));
   const nestaCategoria = new Set(lista.map(r => r.id));
   const outras = categorias
     .filter(c => c.slug !== slug && c.grupo !== categoria.grupo)

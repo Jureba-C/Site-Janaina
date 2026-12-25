@@ -141,6 +141,26 @@ async function conferirRede(navegador, tela, rotaProduto, problemas){
       await pagina.waitForFunction(() => !document.querySelector(".aviso-rede") && !document.querySelector("img[data-falhou]"), null, { timeout: 5000 }).catch(() => anotar("a página não se recuperou quando a internet voltou"));
       await contexto.close();
     })(),
+    ...[false, true].map(async mexeu => {
+      const { contexto, pagina } = await abrir({ serviceWorkers: "block" });
+      let visitas = 0;
+      await pagina.route(`${ORIGEM}/`, async r => {
+        const resposta = await r.fetch();
+        const html = await resposta.text();
+        await r.fulfill({ response: resposta, body: visitas++ ? html : html.replace("</head>", '<link rel="prefetch" href="/js/loja/style-ANTIGA00.css"></head>') });
+      });
+      await pagina.goto(`${ORIGEM}/`, { waitUntil: "load" });
+      if(mexeu) await pagina.evaluate(() => dispatchEvent(new Event("pointerdown")));
+      await pagina.waitForTimeout(5000);
+      const avisou = await pagina.locator(".aviso-rede", { hasText: "O site foi atualizado." }).isVisible();
+      if(mexeu && (visitas !== 1 || !avisou)) anotar("versão antiga na tela de quem já estava usando: devia só avisar");
+      if(!mexeu && (visitas !== 2 || avisou)) anotar(`versão antiga na tela: devia se atualizar sozinha uma vez (abriu ${visitas})`);
+      const azuis = await pagina.evaluate(() => [...document.querySelectorAll("*")].filter(e => getComputedStyle(e).webkitTapHighlightColor !== "rgba(0, 0, 0, 0)").length);
+      if(azuis) anotar(`${azuis} elementos com o realce azul do toque`);
+      const selecionaveis = await pagina.evaluate(() => [...document.querySelectorAll("button, label")].filter(e => getComputedStyle(e).userSelect !== "none").length);
+      if(selecionaveis) anotar(`${selecionaveis} botões com texto que fica azul ao segurar o dedo`);
+      await contexto.close();
+    }),
     (async () => {
       const { contexto, pagina } = await abrir();
       await pagina.goto(ORIGEM + rotaProduto, { waitUntil: "load" });

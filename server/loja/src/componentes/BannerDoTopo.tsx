@@ -133,6 +133,7 @@ export function BannerDoTopo({ pagina }: { pagina: PaginaInicio }) {
             <article
               key={s.link}
               className={`banner-slide${situacao(i)}${i === 0 && caneca ? " banner-nome" : ""}`}
+              data-cor={s.parede}
               aria-roledescription="slide"
               aria-label={`${i + 1} de ${total}`}
               inert={i !== atual}

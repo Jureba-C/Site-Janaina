@@ -186,3 +186,10 @@ acumuladas"), com a data.
   começo dos produtos sem rolar.
 - 2026-12-24 — **Plaquinha, título e prateleira das abas no mesmo eixo, no meio da tela**, em qualquer largura. Nada
   de título solto num canto e prateleira no outro.
+- 2026-12-25 — **Hora de comprar sem confusão**: na página do produto, depois de personalizar vem só conferir, quantidade e
+  comprar. Mandar a prévia e pedir pelo WhatsApp ficam pequenos e lado a lado; prazo, pagamento e retirada numa lista só;
+  arte exclusiva, guias de corte e código no fim. Nada de link repetido nem três botões grandes empilhados.
+- 2026-12-25 — **Banner com a cor da sua flor**: título, frase e o traço à mão embaixo dela no tom da flor daquela parede.
+  Campo do nome e botão são uma peça só (o botão dentro do campo), e o nome nunca aparece cortado, em nenhuma largura.
+- 2026-12-25 — **Toda frase "para…" leva a produtos que lembram a pessoa**: a da fita abre a página dela, que começa pelas
+  peças daquela ocasião (chopp para o pai, coração para o amor) e mistura os tipos, em vez de abrir sempre com as mesmas canecas.

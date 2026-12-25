@@ -12,7 +12,10 @@ const FILA: [string, string][] = [
   ["colher-reta-verde", "Duda"], ["copo", "João"], ["buque", ""], ["esmaltada-verde", "Pedro"], ["chaveiro", "Lia"], ["whisky", "Vô"],
   ["cheia-azul", "Mãe"], ["ipe-rosa", ""],
 ];
-const FRASES = ["para a mãe", "para o pai", "para a vó", "para a profe", "para o amor", "para a madrinha", "para o amigo", "para você"];
+const FRASES: [string, string][] = [
+  ["para a mãe", "dia-das-maes"], ["para o pai", "dia-dos-pais"], ["para a vó", "xicaras-e-kits"], ["para a profe", "professores"],
+  ["para o amor", "namorados"], ["para a madrinha", "padrinhos"], ["para o amigo", "vidros-e-copos"], ["para você", "canecas"],
+];
 const PETALAS = [12, 38, 63, 88];
 const PAPEIS = ["rosa", "creme", "salvia", "azul", "caramelo"];
 
@@ -53,7 +56,7 @@ export function Desfile() {
       </div>
       <div className="desfile-janela" aria-hidden="true">
         <div className="desfile-trilho desfile-frases">
-          {[0, 1].map(volta => <p key={volta}>{FRASES.map(f => <span key={f}>{f}<Florzinha tamanho={14} traco={1.8} /></span>)}</p>)}
+          {[0, 1].map(volta => <p key={volta}>{FRASES.map(([frase, slug]) => <span key={frase}><a href={`/categoria/${slug}`} tabIndex={-1}>{frase}</a><Florzinha tamanho={14} traco={1.8} /></span>)}</p>)}
         </div>
         {PETALAS.map((x, i) => <i key={x} className="desfile-petala" style={{ left: `${x}%`, "--i": i } as CSSProperties} />)}
         <div className="desfile-trilho desfile-pecas">
