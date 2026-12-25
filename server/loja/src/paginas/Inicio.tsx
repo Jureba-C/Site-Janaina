@@ -11,13 +11,13 @@ import { borrao } from "../estado/borrao";
 import { useNome } from "../estado/nome";
 import type { Loja, PaginaInicio } from "../tipos";
 
-const PECA_DA_ABA: Record<string, { peca: string; tamanho: number; meio: number; base: number; rotulo?: string }> = {
-  "mais-pedidas": { peca: "coracao-vermelha", tamanho: 0.86, meio: 0.412, base: 0.772, rotulo: "Destaques" },
-  "canecas": { peca: "caneca-rosa", tamanho: 0.96, meio: 0.378, base: 0.772 },
-  "garrafas-e-termicos": { peca: "garrafa-rosa", tamanho: 0.98, meio: 0.366, base: 0.75 },
-  "xicaras-e-kits": { peca: "xicara-rosa", tamanho: 1.16, meio: 0.335, base: 0.765 },
-  "vidros-e-copos": { peca: "chopp", tamanho: 0.96, meio: 0.378, base: 0.762 },
-  "botons": { peca: "botton", tamanho: 1.06, meio: 0.366, base: 0.732 },
+const PECA_DA_ABA: Record<string, { peca: string; nome: string; tamanho: number; meio: number; base: number; rotulo?: string }> = {
+  "mais-pedidas": { peca: "coracao-vermelha", nome: "Amor", tamanho: 0.86, meio: 0.412, base: 0.772, rotulo: "Destaques" },
+  "canecas": { peca: "caneca-rosa", nome: "Ana", tamanho: 0.96, meio: 0.378, base: 0.772 },
+  "garrafas-e-termicos": { peca: "garrafa-rosa", nome: "Bia", tamanho: 0.98, meio: 0.366, base: 0.75 },
+  "xicaras-e-kits": { peca: "xicara-rosa", nome: "Vó", tamanho: 1.16, meio: 0.335, base: 0.765 },
+  "vidros-e-copos": { peca: "chopp", nome: "Pai", tamanho: 0.96, meio: 0.378, base: 0.762 },
+  "botons": { peca: "botton", nome: "Profe", tamanho: 1.06, meio: 0.366, base: 0.732 },
 };
 
 function Vitrine({ pagina }: { pagina: PaginaInicio }) {
@@ -31,11 +31,16 @@ function Vitrine({ pagina }: { pagina: PaginaInicio }) {
         <h2 id="mais-pedidas">{atual.nome}</h2>
         <div role="tablist" aria-label="Vitrines" className="abas">
           {vitrines.map(v => {
-            const { peca, tamanho, meio, base, rotulo } = PECA_DA_ABA[v.id];
+            const { peca, nome, tamanho, meio, base, rotulo } = PECA_DA_ABA[v.id];
             return (
               <button key={v.id} type="button" role="tab" id={`aba-${v.id}`} aria-selected={v.id === atual.id} aria-controls="vitrine-painel" className={v.id === atual.id ? "ativa" : undefined} onClick={() => setAba(v.id)}>
-                <i><img src={`/img/prateleira/fita-${peca}.webp`} srcSet={`/img/prateleira/fita-${peca}.webp 240w, /img/prateleira/mini-${peca}.webp 560w`} sizes={`${Math.round(136 * tamanho)}px`} alt="" width={240} height={208} decoding="async" style={{ ...borrao(`mini-${peca}`), "--tamanho": tamanho, "--meio": meio, "--base": base } as CSSProperties} /></i>
-                <span>{rotulo ?? v.nome}</span>
+                <span className="aba-lugar">
+                  <span className="aba-peca" style={{ "--tamanho": tamanho, "--meio": meio, "--base": base } as CSSProperties}>
+                    <img src={`/img/prateleira/fita-${peca}.webp`} srcSet={`/img/prateleira/fita-${peca}.webp 240w, /img/prateleira/mini-${peca}.webp 560w`} sizes={`${Math.round(136 * tamanho)}px`} alt="" width={240} height={208} decoding="async" style={borrao(`mini-${peca}`)} />
+                    <NomeNaPeca peca={peca} nome={nome} />
+                  </span>
+                </span>
+                <span className="aba-etiqueta"><i className="pr-papel" /><i className="pr-linha" /><b>{rotulo ?? v.nome}</b></span>
               </button>
             );
           })}
