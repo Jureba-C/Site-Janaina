@@ -182,3 +182,7 @@ acumuladas"), com a data.
 - 2026-12-24 — **Link mandado tem banner bonito e próprio**: a loja, cada categoria e cada produto com a sua imagem, no
   estilo da prateleira 3D. Sem preço na imagem, porque o WhatsApp guarda a antiga e o preço ficaria errado.
 - 2026-12-24 — **Nada de azul do navegador ao tocar**: nenhum realce ou borda azul em botão, aba ou link.
+- 2026-12-24 — **Banner do topo mais baixo no computador** (cerca de 500 px em tela de 1920): dá para ver a fita e o
+  começo dos produtos sem rolar.
+- 2026-12-24 — **Plaquinha, título e prateleira das abas no mesmo eixo, no meio da tela**, em qualquer largura. Nada
+  de título solto num canto e prateleira no outro.

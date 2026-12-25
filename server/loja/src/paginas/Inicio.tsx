@@ -27,14 +27,14 @@ function Vitrine({ pagina }: { pagina: PaginaInicio }) {
   if (!atual) return null;
   return (
     <section className="secao envolve vitrine" aria-labelledby="mais-pedidas">
-      <div className="secao-topo secao-topo-lado">
+      <div className="secao-topo">
         <h2 id="mais-pedidas">{atual.nome}</h2>
         <div role="tablist" aria-label="Vitrines" className="abas">
           {vitrines.map(v => {
             const { peca, tamanho, meio, base, rotulo } = PECA_DA_ABA[v.id];
             return (
               <button key={v.id} type="button" role="tab" id={`aba-${v.id}`} aria-selected={v.id === atual.id} aria-controls="vitrine-painel" className={v.id === atual.id ? "ativa" : undefined} onClick={() => setAba(v.id)}>
-                <i><img src={`/img/prateleira/fita-${peca}.webp`} srcSet={`/img/prateleira/fita-${peca}.webp 240w, /img/prateleira/mini-${peca}.webp 560w`} sizes={`${Math.round(124 * tamanho)}px`} alt="" width={240} height={208} decoding="async" style={{ ...borrao(`mini-${peca}`), "--tamanho": tamanho, "--meio": meio, "--base": base } as CSSProperties} /></i>
+                <i><img src={`/img/prateleira/fita-${peca}.webp`} srcSet={`/img/prateleira/fita-${peca}.webp 240w, /img/prateleira/mini-${peca}.webp 560w`} sizes={`${Math.round(136 * tamanho)}px`} alt="" width={240} height={208} decoding="async" style={{ ...borrao(`mini-${peca}`), "--tamanho": tamanho, "--meio": meio, "--base": base } as CSSProperties} /></i>
                 <span>{rotulo ?? v.nome}</span>
               </button>
             );
