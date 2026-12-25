@@ -895,7 +895,7 @@ svg.galeria-previa { position: absolute; left: 50%; top: 84px; width: 380px; hei
   .cartao-produto-pix { padding-top: 8px; font-size: 12px; }
   .cartao-produto-corpo .cartao-produto-acao { display: none; }
   .cartao-preco-cheio { display: none; }
-  .rodape-grade { gap: 0; padding-top: 28px; }
+  .rodape-grade { grid-template-columns: minmax(0, 1fr); gap: 0; padding-top: 28px; }
   .rodape-grupo { border-top: 1px solid rgba(255, 255, 255, 0.18); }
   .rodape-grupo h2 { margin: 0; }
   .rodape-grupo-botao { cursor: pointer; min-height: 52px; }
@@ -1606,6 +1606,7 @@ img[alt=""][data-falhou] { content: url("data:image/gif;base64,R0lGODlhAQABAIAAA
 .rolagem .galho { transition: opacity .5s; }
 .rolagem[data-rodape="true"] .galho { opacity: 0; }
 
+@media (min-width: 641px) and (max-width: 1439px) { .rodape-base { padding-right: calc(var(--margem) + 76px); } }
 @media (min-width: 641px) and (max-width: 959px) {
   .rodape-grade { grid-template-columns: 1fr 1fr; }
 }
@@ -1636,6 +1637,6 @@ img[alt=""][data-falhou] { content: url("data:image/gif;base64,R0lGODlhAQABAIAAA
   .rodape-logo img { display: block; position: absolute; top: 50%; width: 104px; max-width: none; height: auto; }
   .rodape-logo .galho-antes { right: calc(100% + 2px); }
   .rodape-logo .galho-depois { left: calc(100% + 2px); }
-  .rodape-base { justify-content: center; text-align: center; }
+  .rodape-base { flex-direction: column; text-align: center; }
   .rodape-seguro { justify-content: center; margin-top: 4px; }
 }
