@@ -506,6 +506,7 @@ svg.galeria-previa { position: absolute; left: 50%; top: 84px; width: 380px; hei
 .produto-preco > p:first-child strong { font-family: var(--fonte-titulo); font-weight: 700; font-size: 40px; color: var(--terracota-forte); line-height: 1; }
 .produto-preco-cartao { margin-top: 6px; font-size: 15px; color: var(--tinta-media); }
 .produto-preco-cartao strong { font-weight: 600; color: var(--tinta); }
+.sem-quebra { white-space: nowrap; }
 .produto-preco-unidade { margin-top: 4px; font-size: 14px; color: var(--tinta-suave); }
 .grupo-escolha { margin: 24px 0 0; padding: 0; border: 0; min-width: 0; }
 .grupo-escolha legend { padding: 0; font-size: 15px; font-weight: 600; }
@@ -735,7 +736,13 @@ svg.galeria-previa { position: absolute; left: 50%; top: 84px; width: 380px; hei
   .produto-nome { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; }
   .produto-nome .sobretitulo { order: 1; letter-spacing: 0; text-transform: none; font-size: 15px; font-weight: 400; color: var(--tinta-media); }
   .galeria { gap: 10px; }
-  .galeria-abaixo .botao { min-height: 48px; }
+  .galeria-abaixo .botao { min-height: 48px; padding: 0 14px; font-size: 14px; }
+  .galeria-abaixo { gap: 8px; }
+  .galeria-lados button { padding: 0 13px; }
+  .galeria-abaixo:has(.galeria-calor) { flex-wrap: nowrap; }
+  .galeria-abaixo:has(.galeria-calor):has(.galeria-nota) { flex-wrap: wrap; }
+  .galeria-abaixo:has(.galeria-calor) button { padding: 0 11px; font-size: 13.5px; letter-spacing: 0; }
+  .galeria-abaixo:has(.galeria-calor) svg { display: none; }
   .produto-titulo { margin-top: 0; font-size: 27px; }
   .produto-preco { margin-top: 6px; }
   .produto-preco > p:first-child strong { font-size: 32px; }

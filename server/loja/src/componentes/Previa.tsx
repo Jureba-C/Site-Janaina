@@ -577,7 +577,7 @@ export function geometria(molde: Molde, config: ConfigProduto, cores: Cores, lad
     return {
       corpo: <g><rect x={40} y={90} width={280} height={210} rx={22} fill={escurecer(cores.peca, 0.08)} /><rect x={46} y={96} width={268} height={198} rx={18} fill={cores.peca} /></g>,
       superficie: superficiePlana("M64 96h232a18 18 0 0 1 18 18v162a18 18 0 0 1 -18 18h-232a18 18 0 0 1 -18 -18v-162a18 18 0 0 1 18 -18z", 46, 96, 268, 198),
-      frenteDaArte: { cx: 180, cy: 195, largura: 240, altura: 170, raio: null },
+      frenteDaArte: { cx: 180, cy: 195, ...regras.areaDaArte(config), raio: null },
     };
   }
   if (molde === "botton" && formato === "quadrado") {
@@ -618,7 +618,7 @@ export function geometria(molde: Molde, config: ConfigProduto, cores: Cores, lad
         </g>
       ),
       superficie: superficiePlana("M71 151h218v168H71z", 71, 151, 218, 168),
-      frenteDaArte: { cx: 180, cy: 240, largura: 150, altura: 120, raio: null },
+      frenteDaArte: { cx: 180, cy: 240, ...regras.areaDaArte(config), raio: null },
     };
   }
   if (molde === "flor") {

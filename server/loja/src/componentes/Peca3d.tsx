@@ -130,7 +130,21 @@ const FACES: Record<string, NaFace> = {
   "botton": { matriz: "translate(55 64.5)", largura: 59, altura: 59, canto: 29.5 },
   "abridor": { matriz: "translate(45 69)", largura: 50, altura: 50, canto: 25 },
   "chaveiro": { matriz: "translate(55 69.6)", largura: 45, altura: 45, canto: 2 },
-  "mdf": { matriz: "translate(49 81) skewY(3)", largura: 58, altura: 30, canto: 0 },
+  "chaveiro-borla": { matriz: "translate(55 69.6)", largura: 45, altura: 45, canto: 2 },
+  "espelho": { matriz: "translate(45 66.1)", largura: 45, altura: 43, canto: 11 },
+  "potinho": { matriz: "translate(55 81.5)", largura: 38, altura: 26, canto: 2 },
+  "quebra-24": { matriz: "translate(55 67.4)", largura: 73, altura: 48, canto: 1 },
+  "quebra-48": { matriz: "translate(55 64.3)", largura: 73, altura: 54, canto: 1 },
+  "quebra-60": { matriz: "translate(55 69.9)", largura: 73, altura: 43, canto: 1 },
+  "mousepad-retangular": { matriz: "translate(55 63.1)", largura: 77, altura: 62, canto: 4 },
+  "mousepad-apoio": { matriz: "translate(55 48.6)", largura: 54, altura: 44, canto: 4 },
+  "mousepad-ergonomico": { matriz: "translate(55 48)", largura: 48, altura: 40, canto: 12 },
+  "toalhinha": { matriz: "translate(55 74.6)", largura: 53, altura: 25, canto: 0 },
+  "mascara": { matriz: "translate(55 72.6) rotate(-1.7)", largura: 66, altura: 20, canto: 8 },
+  "polaroid": { matriz: "matrix(.913 .004 0 1 52.1 55.6)", largura: 57, altura: 57, canto: 0 },
+  "cesta": { matriz: "matrix(.971 .0495 0 .978 50.1 85.9)", largura: 76, altura: 18, canto: 0 },
+  "aberta": { matriz: "matrix(.98 .041 -.04 1 28.4 67.8)", largura: 48, altura: 48, canto: 0 },
+  "caixinha": { matriz: "matrix(.976 .045 0 .978 57 84.8)", largura: 42, altura: 26, canto: 0 },
   "presente": { matriz: "translate(50 82) skewY(3)", largura: 44, altura: 24, canto: 0 },
   "ipe-amarelo": { matriz: "translate(55 92.5)", largura: 30, altura: 9, canto: 0 },
   "buque": { matriz: "translate(55 66)", largura: 26, altura: 12, canto: 0 },
@@ -153,7 +167,7 @@ export function ArteNaPeca({ peca, config, escolhas, lado, aquecida, urlDaFoto, 
   const fria = config.magica && !aquecida;
   const { frenteDaArte: area } = geometria(config.molde, config, cores, lado, id, null);
   const comArte = config.personalizacao.ativa && area.largura > 0;
-  const lugares: (CorpoNaTela | NaFace)[] = corposNaTela(peca) ?? [FACES[peca]];
+  const lugares: (CorpoNaTela | NaFace)[] = corposNaTela(peca) ?? (FACES[peca] ? [FACES[peca]] : []);
   if (fria) {
     const { cx, cy } = corposNaTela(peca)?.at(-1) ?? { cx: 55, cy: 60 };
     return comArte ? (

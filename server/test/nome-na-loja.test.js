@@ -26,9 +26,9 @@ test("o nome sai sem emoji, sem espaço sobrando e com até 20 letras", () => {
   assert.equal(regras.limparNome("Turma 2027"), "Turma 2027");
 });
 
-test("só 12 produtos não recebem nome no cartão", () => {
+test("só 10 produtos não recebem nome no cartão", () => {
   assert.deepEqual(todos().filter(p => !p.recebeNome).map(p => p.nome).sort(), [
-    "Base de madeira com mini buquê", "Base para azulejo", "Caixa de presente", "Cesta de presente",
+    "Base de madeira com mini buquê", "Base para azulejo",
     "Difusor de chá com saquinho de algodão", "Ipê Brasília artesanal", "Mini buquê de flores secas",
     "Mini coador", "Mini polaroid de mesa", "Pires de madeira", "Tampa de bambu para caneca", "Tessel para chaveiro",
   ]);

@@ -397,7 +397,7 @@ function Galeria({ produto, escolhas, lado, setLado, aquecida, setAquecida, foto
           ) : null}
           {config.magica ? (
             <button type="button" className="botao botao-escuro galeria-calor" aria-pressed={aquecida} onClick={() => setAquecida(!aquecida)}>
-              <Icone nome="calor" tamanho={18} />{aquecida ? <><span className="so-largo">Ver a caneca fria</span><span className="so-curto">Ver fria</span></> : <><span className="so-largo">Ver com bebida quente</span><span className="so-curto">Bebida quente</span></>}
+              <Icone nome="calor" tamanho={18} />{aquecida ? <><span className="so-largo">Ver a caneca fria</span><span className="so-curto">Esfriar</span></> : <><span className="so-largo">Ver com bebida quente</span><span className="so-curto">Esquentar</span></>}
             </button>
           ) : null}
           {pode3d ? (
@@ -864,7 +864,7 @@ export function Produto({ pagina, loja }: { pagina: PaginaProduto; loja: Loja })
 
           <div className="produto-preco" aria-live="polite">
             <p><strong>{dinheiro(precoNoPix(total))}</strong> <span>no Pix</span></p>
-            <p className="produto-preco-cartao"><strong>{dinheiro(total)}</strong> no cartão em até <strong>{parcelas(total)}</strong></p>
+            <p className="produto-preco-cartao"><strong>{dinheiro(total)}</strong> no cartão{!parcelas(total).startsWith("à vista") ? <> em até <strong className="sem-quebra">{parcelas(total)}</strong></> : null}</p>
             {qtd > 1 ? <p className="produto-preco-unidade">{dinheiro(unitario)} cada{config.faixas.length ? ` · a partir de ${config.faixas[0].min} unidades: ${dinheiro(config.faixas[0].preco)} cada` : ""}</p> : config.faixas.length ? <p className="produto-preco-unidade">A partir de {config.faixas[0].min} unidades: {dinheiro(config.faixas[0].preco)} cada</p> : null}
           </div>
 
@@ -901,7 +901,7 @@ export function Produto({ pagina, loja }: { pagina: PaginaProduto; loja: Loja })
             <SeletorDeEstampa key={editando ? "editando" : "nova"} produto={produto} escolhas={escolhas} aoEscolher={escolherEstampa} aoEscolherPropria={escolherPropria} risco={risco} />
           )}
 
-          {config.adicionais.map(a => {
+          {config.adicionais.filter(a => !a.esgotado || escolhas.adicionais.includes(a.id)).map(a => {
             const semEstoque = a.esgotado || (!escolhas.adicionais.includes(a.id) && Boolean(regras.combinacaoParada(config, { ...escolhas, adicionais: [...escolhas.adicionais, a.id] })));
             return (
             <label key={a.id} className="marcar marcar-adicional">

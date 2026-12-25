@@ -94,7 +94,7 @@ e que nenhum dado da Adriana voltou.
 | Cor nova cadastrada no painel | o 3D sai no tom exato sozinho: `pecaEm3d` devolve `familia-base~rrggbb`, o servidor pinta as imagens `base`/`breu` em `lib/cor-exata.js` e o 3D ao vivo recebe a cor em `montarPeca`; tons do catálogo continuam com imagem própria (`TONS` em `js/pecas-3d.js`) |
 | Imagem do link (WhatsApp, Instagram) | `lib/cartao-do-link.js`: cartão 1200 × 630 com a parede, a plaquinha com o logo e o nome do produto, e a peça 3D na prateleira. Produto com foto no painel usa a foto numa polaroid; sem foto e sem 3D, o desenho do estúdio; acessório sem nenhum dos dois, só a plaquinha no centro. Rotas `/img/cartao/:id.jpg` e `/img/cartao/:categoria/:id.jpg`, com `?v=` que muda sozinho quando muda nome, foto ou cor; mudou o desenho do cartão, aumentar `VERSAO`. A da loja é `img/og-loja.jpg` (`cartaoDaLoja`), gerada por `node scripts/gerar-marca.js` |
 | Miniatura dos e-mails | `/img/link/:id.jpg` monta a peça 3D na parede rosa (`lib/imagem-do-link.js`); os parâmetros da URL são as variações escolhidas |
-| Produtos ainda sem peça 3D por falta de foto (potinho, quebra-cabeça, mousepad, toalhinha, máscara, polaroid) | desenho do estúdio: `CAIXAS_PLANAS` e `encaixeNoEstudio` em `Previa.tsx` |
+| Peças 3D de lembranças e acessórios (espelho, potinho, quebra-cabeça, mousepad, toalhinha, máscara, polaroid, coador, cesta, caixas…) | modelos em `scripts/prateleira/lembrancas.js`, usados só pelo gerador para não pesar no celular (sem "Ver em 3D"). Que peça cada produto usa: `formato` no `lib/catalogo.js` e `FORMATOS` em `js/pecas-3d.js`; onde a arte encosta: `FACES` em `Peca3d.tsx`; proporção da área da arte: `AREA_DO_FORMATO` em `js/regras-produto.js`. Produto plano criado no painel continua no desenho do estúdio (`CAIXAS_PLANAS` em `Previa.tsx`) |
 | Formato 3D de cada peça | **um modelo só** para a imagem da prévia e para o "Ver em 3D": contorno e faixa de impressão em `loja/src/modelo/formas.ts`, peça montada e materiais em `loja/src/modelo/pecas.ts`. Mudou um dos dois: `node scripts/prateleira/gerar.js larga-<peça> verso-<peça>` e `npm run comparar-3d -- <id>` (fotografa a prévia e o 3D, acusa diferença; capturas em `.conferencia/comparar-3d/`). Que peça cada produto usa: `formato` em `lib/catalogo.js` e `FORMATOS` em `js/pecas-3d.js` |
 | Arquivo para Corel/Illustrator | `lib/producao.js` (gabaritos em mm) e `lib/texto-em-curvas.js` (fontes em `lib/fontes/`) |
 | Peso e caixa para o frete | painel → produto; cálculo em `lib/empacotamento.js` |
@@ -265,7 +265,7 @@ Tudo fica em `server/` (é a pasta que a hospedagem usa como raiz). O
 - `server/docs/PAINEL-AJUSTES.md` — como usar Vendas do mês e Ajustes da loja.
 - `server/docs/PAINEL-PRODUTOS.md` — como usar Produtos e Estampas no painel.
 - `server/docs/ESTUDIO-E-PEDIDO.md` — cor do texto, resolução, guias, conferência, combinações sem estoque, regra Pix × cupom, pacote de produção e conciliação.
-- `server/docs/PRODUTOS-CONFERIDOS.md` — os 77 produtos comparados com o catálogo, o que foi corrigido e o que falta a Janaina responder.
+- `server/docs/PRODUTOS-CONFERIDOS.md` — os 77 produtos comparados com o catálogo de 25/12/2026, o que foi corrigido e o que falta a Janaina responder.
 - `server/docs/DESEMPENHO.md` — medições, o que deixou o site rápido, o que não funcionou e como refazer as letras.
 - `server/docs/CHECKLIST-DEPLOY.md` — o que conferir antes e depois de publicar.
 - `server/docs/RESPOSTA-A-INCIDENTE.md` — o que fazer se algo der errado.

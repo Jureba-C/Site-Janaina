@@ -372,7 +372,7 @@ function paginaProduto(id){
   const principal = categorias.find(c => c.slug === p.config.categorias[0]);
   const extras = NOMES_DOS_EXTRAS
     .map(nome => visiveis.find(item => item.p.name === nome))
-    .filter(item => item && item.id !== id)
+    .filter(item => item && item.id !== id && !item.p.soldOut)
     .map(({ id: i, p: x }) => resumo(i, x));
   const candidatos = visiveis.filter(item => item.id !== id && !item.p.soldOut);
   const ocasioes = new Set(p.config.categorias.slice(1));

@@ -33,7 +33,7 @@ async function gerar(navegador, nome){
     const caminho = new URL(rota.request().url()).pathname;
     if(caminho.startsWith("/modelo/")) {
       const modelo = stripTypeScriptTypes(fs.readFileSync(path.join(MODELO, `${path.basename(caminho)}.ts`), "utf8"));
-      const extra = objeto && caminho.endsWith("/pecas") ? fs.readFileSync(path.join(__dirname, "objetos-do-painel.js"), "utf8") : "";
+      const extra = caminho.endsWith("/pecas") ? ["objetos-do-painel.js", "lembrancas.js"].map(a => fs.readFileSync(path.join(__dirname, a), "utf8")).join("\n") : "";
       return rota.fulfill({ body: `${modelo}\n${extra}`, contentType: "text/javascript" });
     }
     const arquivo = caminho.startsWith("/three/") ? path.join(RAIZ, "node_modules", caminho) : path.join(__dirname, "cena.html");

@@ -138,9 +138,22 @@
     caixa: { largura: 150, altura: 120 },
   };
 
+  const AREA_DO_FORMATO = {
+    espelho: { largura: 190, altura: 190 },
+    quebra: { largura: 240, altura: 160 },
+    toalhinha: { largura: 240, altura: 110 },
+    mascara: { largura: 240, altura: 90 },
+    polaroid: { largura: 160, altura: 170 },
+    cesta: { largura: 240, altura: 60 },
+    pote: { largura: 170, altura: 120 },
+    aberta: { largura: 190, altura: 190 },
+    caixinha: { largura: 200, altura: 120 },
+  };
+
   function areaDaArte(config) {
     const area = config.molde === "foto" && config.moldeFoto ? config.moldeFoto.area : null;
     if (area) return { largura: area.w * 360, altura: area.h * 380 };
+    if (config.molde === "plano" || config.molde === "caixa") return AREA_DO_FORMATO[config.formato] || AREA_DA_ARTE[config.molde];
     return AREA_DA_ARTE[config.molde] || AREA_DA_ARTE.caneca;
   }
 

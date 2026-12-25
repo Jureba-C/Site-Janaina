@@ -336,7 +336,7 @@ const FAMILIAS: Record<string, Montador> = {
     add(torno([[0, 0], [0.135, 0], [0.147, 0.006], [0.146, 0.015], [0.1, 0.028], [0.05, 0.05], [0.034, 0.085], [0.033, 0.13], [0.042, 0.17], [0.07, 0.205], [0, 0.212]]), tom === "transparente" ? vidro(0.5) : m);
   },
   whisky(_tom, nome) {
-    add(torno([[0, 0.085], [0.2, 0.085], [0.211, 0.098], [0.217, 0.16], [0.224, 0.27], [0.2255, 0.292], [0.222, 0.3], [0.2, 0.301], [0, 0.301]]), ceramica("#8E3F06", { emissive: "#7A3000", emissiveIntensity: 0.12, roughness: 0.25, clearcoat: 0.6, clearcoatRoughness: 0.4, envMapIntensity: 0.25 }));
+    add(torno([[0, 0.085], [0.2, 0.085], [0.211, 0.098], [0.217, 0.16], [0.224, 0.27], [0.2255, 0.292], [0.222, 0.3], [0.2, 0.301], [0, 0.301]]), ceramica("#DDA059", { emissive: "#C98A3A", emissiveIntensity: 0.1, roughness: 0.25, clearcoat: 0.6, clearcoatRoughness: 0.4, envMapIntensity: 0.25 }));
     casco(nome, vidro(0.03)).castShadow = false;
     add(torno([[0, 0.004], [0.2, 0.004], [0.217, 0.016], [0.222, 0.045], [0.214, 0.08], [0, 0.083]]), vidro(0.58));
   },
@@ -533,26 +533,19 @@ const FAMILIAS: Record<string, Montador> = {
     }
     add(caixa(0.066, 0.05, 0.075, 0.018), ouro, 0, 0.478, 0.012, g);
   },
-  mdf() {
-    const g = new T.Group();
-    g.rotation.y = -0.28;
-    obj.add(g);
-    const m = (d: number) => new T.MeshStandardMaterial({ map: madeira(1.2, 0.8, d), color: new T.Color(1.55, 1.62, 1.6), bumpMap: madeira(1.2, 0.8, d, true), bumpScale: 0.2, roughness: 0.75 });
-    add(caixa(0.66, 0.36, 0.46), m(71), 0, 0.18, 0, g);
-    add(caixa(0.69, 0.1, 0.49), m(83), 0, 0.4, 0, g);
-  },
   azulejo() {
     const g = new T.Group();
     g.position.set(0, 0.085, 0.04);
     g.rotation.x = -0.14;
     obj.add(g);
     add(caixa(0.64, 0.64, 0.062, 0.014), ceramica("#E8E5E0"), 0, 0.33, 0, g);
-    const md = new T.MeshStandardMaterial({ map: madeira(1, 0.1, 40), color: "#F1CFA3", bumpMap: madeira(1, 0.1, 40, true), bumpScale: 0.3, roughness: 0.6 });
-    add(caixa(0.52, 0.05, 0.13, 0.012), md, 0, 0.075, 0.045);
-    add(caixa(0.52, 0.035, 0.022, 0.008), md, 0, 0.113, 0.1);
+    const preto = plastico("#1F1D1C");
     for (const l of [-1, 1]) {
-      add(caixa(0.045, 0.5, 0.035), md, l * 0.17, 0.24, -0.07).rotation.x = -0.16;
-      add(caixa(0.05, 0.035, 0.3, 0.012), md, l * 0.17, 0.018, -0.01);
+      add(caixa(0.045, 0.022, 0.3, 0.008), preto, l * 0.17, 0.012, -0.01);
+      add(caixa(0.045, 0.1, 0.03, 0.01), preto, l * 0.17, 0.052, 0.055);
+      add(caixa(0.045, 0.055, 0.02, 0.008), preto, l * 0.17, 0.115, 0.095);
+      add(caixa(0.045, 0.02, 0.1, 0.008), preto, l * 0.17, 0.085, 0.05);
+      add(caixa(0.045, 0.36, 0.024, 0.008), preto, l * 0.17, 0.19, -0.06).rotation.x = -0.14;
     }
     obj.rotation.y = -0.32;
   },
@@ -577,7 +570,7 @@ const FAMILIAS: Record<string, Montador> = {
     }
   },
   ipe(tom) {
-    const cores = tom === "rosa" ? ["#E8488C", "#F573AB", "#D42C74"] : ["#F9A800", "#FFBE0A", "#F09000"];
+    const cores = tom === "rosa" ? ["#E8488C", "#F573AB", "#D42C74"] : tom === "roxo" ? ["#5A36C4", "#7350DB", "#43259E"] : ["#F9A800", "#FFBE0A", "#F09000"];
     const bolas = [[-0.2, 0.5, 0.02, 0.118], [-0.1, 0.665, -0.03, 0.122], [0.085, 0.71, 0, 0.118], [0.225, 0.565, 0.03, 0.125], [0.055, 0.515, 0.1, 0.12], [0.17, 0.425, 0.09, 0.092], [-0.055, 0.43, -0.06, 0.1]];
     const fios = lustroso(0.08, 0.1), fiapo = new T.CapsuleGeometry(0.0075, 0.03, 3, 7), aux = new T.Object3D(), cima = new T.Vector3(0, 1, 0);
     const cera: Opcoes = { roughness: 0.5, clearcoat: 0.8, clearcoatRoughness: 0.22, envMapIntensity: 0.4 }, marrom = ceramica("#6B4934", cera);

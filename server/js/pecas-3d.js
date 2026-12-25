@@ -27,11 +27,12 @@
     termica: { prata: "#C9CDD2", branca: "#F4F4F2" },
     glitter: { dourada: "#D8B868", rosa: "#EDB3C3", prata: "#C9CDD2" },
     grande: { rosa: "#F0CFCF", branca: "#F4F4F2" },
+    ipe: { amarelo: "#F2C230", roxo: "#6A48D0", rosa: "#E8488C" },
     difusor: { azul: "#7FA9D6", dourado: "#D8B868", verde: "#8FBF9A" },
   };
   const nomeDoTom = (familia, tom) => (familia === "xicara" && tom === "creme" ? "xicara" : `${familia === "petit" ? "xicara" : familia}-${tom}`);
 
-  const COM_COR_EXATA = [...new Set(Object.keys(TONS).map(familia => (familia === "petit" ? "xicara" : familia)))];
+  const COM_COR_EXATA = [...new Set(Object.keys(TONS).map(familia => (familia === "petit" ? "xicara" : familia)))].filter(familia => familia !== "ipe");
 
   const PECAS_3D = [...new Set([
     ...COM_COR_EXATA.flatMap(familia => [`${familia}-base`, `${familia}-breu`]),
@@ -41,7 +42,9 @@
     "xicara-ipe", "xicara-mini", "xicara-expresso", "xicara-completa", "torre", "torre-4",
     "mason", "copo", "copo-transparente", "chopp", "cerveja", "cerveja-transparente", "whisky",
     "bicos", "basica", "esportiva", "mosquetao", "compacta", "infantil", "bambu", "celular", "termico", "inox",
-    "azulejo", "botton", "abridor", "chaveiro", "mdf", "presente", "buque", "ipe-amarelo", "ipe-rosa",
+    "azulejo", "botton", "abridor", "chaveiro", "chaveiro-borla", "presente", "buque", "ipe-amarelo", "ipe-rosa", "ipe-roxo",
+    "espelho", "potinho", "quebra-24", "quebra-48", "quebra-60", "mousepad-retangular", "mousepad-apoio", "mousepad-ergonomico", "toalhinha", "mascara", "polaroid",
+    "suporte", "suporte-buque", "borlas", "tampa", "pires", "coador-madeira", "coador-metal", "infusor", "cesta", "aberta", "caixinha",
   ])];
   const PECAS_COM_VERSO = PECAS_3D.filter(p => /^(caneca|coracao|cheia|imperial|esmaltada|mini|perla|colher|silicone|magica|glow|faixa|perolada|neon|espelhada|tigela|xicara|torre|vidro|mason|chopp|termico|inox)/.test(p));
 
@@ -51,7 +54,7 @@
     const cor = rgb(hex);
     const distancia = (outro) => rgb(outro).reduce((s, v, i) => s + (v - cor[i]) ** 2, 0);
     const [tom] = Object.entries(TONS[familia]).reduce((a, b) => (distancia(b[1]) < distancia(a[1]) ? b : a));
-    if (TONS[familia][tom].toLowerCase() === hex.toLowerCase()) return nomeDoTom(familia, tom);
+    if (familia === "ipe" || TONS[familia][tom].toLowerCase() === hex.toLowerCase()) return nomeDoTom(familia, tom);
     return `${nomeDoTom(familia, "base")}~${hex.slice(1).toLowerCase()}`;
   }
 
@@ -103,8 +106,16 @@
       grande: ({ peca }) => tomMaisProximo("grande", peca),
       difusor: ({ alca }) => tomMaisProximo("difusor", alca),
     },
-    botton: { quadrado: () => "chaveiro", abridor: () => "abridor" },
-    caixa: { pote: () => null },
+    botton: { quadrado: ({ modelo }) => (modelo === "com-tessel" ? "chaveiro-borla" : "chaveiro"), abridor: () => "abridor" },
+    caixa: { pote: () => "potinho", aberta: () => "aberta", caixinha: () => "caixinha" },
+    flor: { ipe: ({ peca }) => tomMaisProximo("ipe", peca) },
+    plano: {
+      espelho: () => "espelho", toalhinha: () => "toalhinha", mascara: () => "mascara", polaroid: () => "polaroid", cesta: () => "cesta",
+      quebra: ({ modelo }) => `quebra-${parseInt(modelo, 10) || 24}`,
+      mousepad: ({ modelo }) => `mousepad-${{ "com-apoio": "apoio", ergonomico: "ergonomico" }[modelo] || "retangular"}`,
+      suporte: () => "suporte", "suporte-buque": () => "suporte-buque", borlas: () => "borlas", tampa: () => "tampa", pires: () => "pires", infusor: () => "infusor",
+      coador: ({ modelo }) => (modelo === "todo-de-metal" ? "coador-metal" : "coador-madeira"),
+    },
   };
 
   function pecaEm3d({ nome, molde, formato, corPeca, corAlca, magica = false, modelo = "" }) {
@@ -122,7 +133,7 @@
     if (molde === "copo") return "copo-transparente";
     if (molde === "azulejo") return "azulejo";
     if (molde === "botton") return "botton";
-    if (molde === "caixa") return /presente/i.test(nome) ? "presente" : "mdf";
+    if (molde === "caixa") return /presente/i.test(nome) ? "caixinha" : "aberta";
     if (molde === "flor") return /ip[êe]/i.test(nome) ? "ipe-amarelo" : "buque";
     return null;
   }

@@ -47,7 +47,7 @@ test("cada produto tem cartão próprio para o link, em 1200 × 630 e leve para 
   const cenas = visiveis.map(({ id, p }) => cenaDoCartao({ id, nome: p.name, config: p.config }));
   assert.equal(new Set(cenas.map(versaoDoCartao)).size, visiveis.length);
   cenas.forEach((c, i) => assert.equal(c.titulo, visiveis[i].p.name));
-  for(const cena of [cenas[0], cenas.find(c => c.desenho), { ...cenas[0], peca: undefined, foto: { id: "x", dados: await sharp({ create: { width: 90, height: 60, channels: 3, background: "#a33" } }).jpeg().toBuffer() } }]){
+  for(const cena of [cenas[0], cenaDoCartao({ id: 99, nome: "Placa", config: { ...effectiveProduct(59, getProductOverridesMap()).config, formato: "" } }), { ...cenas[0], peca: undefined, foto: { id: "x", dados: await sharp({ create: { width: 90, height: 60, channels: 3, background: "#a33" } }).jpeg().toBuffer() } }]){
     const imagem = await cartaoDoLink(cena);
     const info = await sharp(imagem).metadata();
     assert.deepEqual([info.width, info.height, info.format], [1200, 630, "jpeg"]);

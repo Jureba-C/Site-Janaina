@@ -188,12 +188,12 @@ P 15 cm R$ 40,00 · M 30 cm R$ 90,00 · G 37 cm R$ 150,00.
 | Produto | Preço |
 |---|---|
 | Azulejo 10×10 / 15×15 / 20×20 (com suporte) | R$ 30,00 / R$ 38,00 / R$ 42,00 |
-| Base de madeira com mini buquê (azulejo 15×15) | R$ 17,00 |
+| Base de madeira com mini buquê (azulejo 15×15, sem o azulejo) | R$ 30,00 |
 | Chaveiro de acrílico com tessel / quadrado | R$ 15,00 / R$ 10,00 |
 | Potinho do amor (3 fotos, flores secas, sacola) | R$ 30,00 |
 | Espelho de bolsa 7×7 | R$ 29,00 |
 | Quebra-cabeça 24 / 48 / 60 peças | R$ 20,00 / R$ 30,00 / R$ 40,00 |
-| Mousepad retangular / com apoio / ergonômico | R$ 25,00 / R$ 35,00 / R$ 37,00 |
+| Mousepad retangular / ergonômico com apoio / retangular com apoio | R$ 25,00 / R$ 35,00 / R$ 37,00 |
 | Toalhinha lavabo | R$ 18,00 |
 | Máscara de neoprene | R$ 25,00 |
 | Mini polaroid de mesa 8×10 | R$ 40,00 |

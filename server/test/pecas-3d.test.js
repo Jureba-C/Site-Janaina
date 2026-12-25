@@ -27,8 +27,6 @@ test("toda peça 3D tem a imagem grande e a pequena, e o verso quando tem alça"
   assert.deepEqual(nomes.filter(n => !fs.existsSync(path.join(pasta, `${n}.webp`))), []);
 });
 
-const SEM_FOTO_REAL = ["Potinho do amor", "Quebra-cabeça personalizado", "Mousepad personalizado", "Toalhinha de lavabo", "Máscara de neoprene", "Mini polaroid de mesa"];
-
 test("todo produto vira a peça dele em qualquer cor, modelo ou temperatura", () => {
   for(const id of catalogo.getAllProductIds()){
     const { name, config } = produto(id);
@@ -40,8 +38,7 @@ test("todo produto vira a peça dele em qualquer cor, modelo ou temperatura", ()
         corPeca: quente ? "#FFFFFF" : config.magica ? "#1E1E1E" : cor?.onde === "peca" ? cor.hex : config.corPeca,
         corAlca: cor?.onde === "alca" ? cor.hex : config.corAlca,
       });
-      if(config.molde === "nenhum" || SEM_FOTO_REAL.includes(name)) assert.equal(nome, null, name);
-      else assert.ok(PECAS_3D.includes(semCor(nome)), `${name}: ${nome}`);
+      assert.ok(PECAS_3D.includes(semCor(nome)), `${name}: ${nome}`);
     }
   }
 });
@@ -50,6 +47,20 @@ test("todo produto monta a página com a arte na peça", () => {
   for(const id of catalogo.getAllProductIds()){
     const html = montarDocumento({ dados: lojaDados.paginaProduto(id), meta: { titulo: "", descricao: "", canonico: "/", imagem: "" } });
     assert.match(html, /class="galeria/, produto(id).name);
+  }
+});
+
+test("peça que recebe arte mostra a arte, e peça esgotada não vira sugestão", () => {
+  const { renderizarCenaDaPeca } = require("../loja-ssr/entrada-servidor.cjs");
+  assert.equal(typeof renderizarCenaDaPeca, "function");
+  for(const id of catalogo.getAllProductIds()){
+    const dados = lojaDados.paginaProduto(id);
+    const { config, name } = produto(id);
+    if(config.personalizacao.ativa && !config.magica){
+      const html = montarDocumento({ dados, meta: { titulo: "", descricao: "", canonico: "/", imagem: "" } });
+      assert.match(html, /class="arte-entra"/, name);
+    }
+    assert.ok(dados.pagina.extras.every(p => !p.esgotado), name);
   }
 });
 
@@ -65,8 +76,16 @@ test("a cor e o modelo escolhidos levam à peça certa", () => {
   assert.equal(peca("Caneca", "caneca", "#FFFFFF", null, "vidro"), "vidro");
   assert.equal(peca("Torre", "xicara", "#FFFFFF", null, "torre"), "torre");
   assert.equal(peca("Copo", "copo", "#FFFFFF", null, "chopp"), "chopp");
-  assert.equal(peca("Caixa de presente", "caixa", "#FFFFFF", null), "presente");
+  assert.equal(peca("Caixa de presente", "caixa", "#FFFFFF", null), "caixinha");
   assert.equal(peca("Ipê Brasília", "flor", "#FFFFFF", null), "ipe-amarelo");
+  assert.equal(peca("Ipê Brasília", "flor", "#6A48D0", null, "ipe"), "ipe-roxo");
+  const porModelo = id => { const p = produto(id); return p.config.variacoes.find(g => g.id === "modelo").opcoes.map(o => pecaEm3d({ nome: p.name, molde: p.config.molde, formato: p.config.formato, corPeca: p.config.corPeca, modelo: o.id })); };
+  assert.deepEqual(porModelo(55), ["chaveiro", "chaveiro-borla"]);
+  assert.deepEqual(porModelo(58), ["quebra-24", "quebra-48", "quebra-60"]);
+  assert.deepEqual(porModelo(59), ["mousepad-retangular", "mousepad-ergonomico", "mousepad-apoio"]);
+  assert.deepEqual(porModelo(70), ["coador-madeira", "coador-metal"]);
+  const inox = produto(40).config;
+  assert.equal(pecaEm3d({ nome: "Garrafa inox prata", molde: "garrafa", formato: inox.formato, corPeca: inox.corPeca }), "garrafa-inox");
   const modelos = produto(23).config.variacoes.find(g => g.id === "modelo").opcoes.map(o => pecaEm3d({ nome: "Caneca de vidro", molde: "caneca", formato: "vidro", corPeca: "#EEF1F2", modelo: o.id }));
   assert.deepEqual(modelos, ["vidro", "vidro-coracao", "vidro-jateado"]);
   const kits = produto(33).config.variacoes.find(g => g.id === "modelo").opcoes.map(o => pecaEm3d({ nome: "Kit", molde: "xicara", formato: "kit", corPeca: "#FFFFFF", modelo: o.id }));

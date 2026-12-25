@@ -29,6 +29,7 @@ export function CartaoProduto({ produto, prioridade = false }: { produto: Produt
   const comNome = produto.recebeNome && Boolean(nomeDaPessoa);
   const comFoto = Boolean(produto.foto) && !comNome;
   const soTexto = !comFoto && produto.molde === "nenhum";
+  const emParcelas = !parcelas(produto.precoMinimo).startsWith("à vista");
   const favorito = favoritos.includes(produto.id);
   const pix = precoNoPix(produto.precoMinimo);
   const selo = produto.esgotado ? "Esgotado" : produto.aviso === "ultimas" ? "Últimas peças" : produto.selos[0] || (produto.qtdEstampas > 1 ? `${produto.qtdEstampas} estampas` : undefined);
@@ -62,7 +63,7 @@ export function CartaoProduto({ produto, prioridade = false }: { produto: Produt
           {produto.aPartirDe ? <span className="a-partir">a partir de</span> : null}
           <strong>{dinheiro(pix)}</strong> <span>no Pix</span>
         </p>
-        <p className="cartao-produto-cartao"><span className="cartao-preco-cheio">{dinheiro(produto.precoMinimo)} </span>ou {parcelas(produto.precoMinimo).replace(" sem juros", "")}<span className="cartao-preco-cheio"> sem juros</span></p>
+        <p className="cartao-produto-cartao">{emParcelas ? <><span className="cartao-preco-cheio">{dinheiro(produto.precoMinimo)} </span>ou {parcelas(produto.precoMinimo).replace(" sem juros", "")}<span className="cartao-preco-cheio"> sem juros</span></> : <>ou {dinheiro(produto.precoMinimo)} no cartão</>}</p>
         <a className="botao botao-cheio botao-bloco cartao-produto-acao" href={produto.endereco}>
           <Icone nome={produto.personalizavel ? "lapis" : "sacola"} tamanho={18} traco={1.8} />
           {produto.esgotado ? "Ver detalhes" : produto.personalizavel ? "Personalizar" : "Ver produto"}

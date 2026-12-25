@@ -1,4 +1,43 @@
-# Produtos conferidos com o catálogo (23/12/2026)
+# Produtos conferidos com o catálogo
+
+## Segunda conferência (25/12/2026)
+
+As 29 páginas do catálogo atualizado da Janaina foram lidas e comparadas com os 77
+produtos. O que mudou no site:
+
+| Produto | Antes | Agora |
+|---|---|---|
+| Caneca Perla 280 ml | no site | saiu do catálogo; no lugar entrou a Caneca alça e borda dourada 325 ml, R$ 60 |
+| Caneca alça e borda dourada 440 ml | mesmo nome da nova | "Caneca alça e borda dourada grande", R$ 90 |
+| Base de madeira com mini buquê | R$ 17 | R$ 30 |
+| Mousepad | R$ 35 no "com apoio" e R$ 37 no ergonômico | R$ 35 no ergonômico e R$ 37 no retangular com apoio, com as medidas |
+| Tampa de bambu, pires de madeira, garrafa com porta-celular | à venda | esgotados; a tampa também saiu dos adicionais |
+| Garrafa térmica rosa fosco | à venda | esgotada (não está mais no catálogo) |
+| Perolada rosa e garrafa 900 ml branca | à venda | esgotadas |
+| Perolada e neon | normal | aviso de últimas unidades |
+| Garrafa 900 ml | "com porta-celular" | "com tampa emborrachada" (a do porta-celular era só a branca) |
+| Máscara de neoprene | 1 unidade | mínimo de 2 |
+| Toalhinha | "bordado com nome" | nome e arte impressos, como nas fotos do catálogo |
+| Mini polaroid | aceitava texto | foto e música do Spotify |
+| Caixa de presente e cesta | sem personalização | nome ou frase na parte de fora e na frente |
+| Ipê artesanal, mini coador | sem escolha | cor amarela, roxa ou rosa; base de madeira ou todo de metal |
+| Chaveiro "com tessel" | mesma imagem | aparece com o tessel |
+
+Todos os 77 têm peça 3D. As que faltavam foram feitas a partir das fotos do catálogo
+(`scripts/prateleira/lembrancas.js`), então nenhuma página mostra mais quadro vazio.
+
+### Confirmar com a Janaina ⚠️
+
+1. A Perla branca e a garrafa rosa fosco saíram mesmo de linha?
+2. Mousepad retangular com apoio: o catálogo diz "23,5x218,5cm". O site usa 21,5 × 23,5 cm.
+3. Tamanho da área de impressão da toalhinha, da máscara, do quebra-cabeça e da frente da
+   cesta (o site usa 24 × 12 cm na cesta).
+4. Cores do tessel e do mini buquê que ela tem hoje.
+5. Produtos do catálogo que não estão no site: porta-retratos (R$ 30 a R$ 50), necessaire
+   (R$ 55), caixa branca 26×17×8,5 (R$ 35), agenda (R$ 60), cadernos (R$ 49 e R$ 60),
+   caderneta (R$ 28), planner (R$ 70), camiseta (R$ 40 e R$ 45) e body (R$ 38).
+
+## Primeira conferência (23/12/2026)
 
 Os 77 produtos do site foram comparados com as páginas do catálogo guardadas em
 `docs/referencias/` e com as tabelas de `docs/identidade.md`. As páginas 3, 11,
@@ -44,9 +83,5 @@ tabelas.
 3. **Área de impressão e peso.** Hoje são iguais para todas as peças do mesmo tipo:
    a caneca mini de 180 ml usa a mesma faixa de 240 × 95 mm da tigela de 480 ml.
    Preencher no painel → produto → Detalhes. O frete depende do peso.
-4. **Descrição** dos outros 64 produtos, se ela quiser um texto próprio.
+4. **Descrição** dos outros produtos, se ela quiser um texto próprio.
 5. **Fotos**: `docs/FOTOS-PARA-FAZER.md`.
-
-## O que ainda incomoda na prévia
-
-- Copo de whisky: a bebida desenhada é escura e o texto preto lê mal em cima dela.

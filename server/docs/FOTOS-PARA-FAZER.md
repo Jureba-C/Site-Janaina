@@ -34,8 +34,8 @@ programador; as outras entram pelo painel.
 - [ ] Caneca 100% preta
 - [ ] Caneca mini branca
 - [ ] Caneca Imperial
-- [ ] Caneca Perla
 - [ ] Caneca alça e borda dourada
+- [ ] Caneca alça e borda dourada grande
 - [ ] Caneca Perla base quadrada roxa
 - [ ] Caneca borda dourada colorida
 - [ ] Caneca colorida com colher
@@ -85,7 +85,7 @@ programador; as outras entram pelo painel.
 - [ ] Garrafa térmica com tampa de bambu
 - [ ] Garrafa térmica com porta-celular
 - [ ] Garrafa térmica rosa fosco
-- [ ] Garrafa térmica 900 ml com porta-celular
+- [ ] Garrafa térmica com tampa emborrachada
 - [ ] Garrafa de vidro com difusor para chá
 - [ ] Copo térmico com encaixe para carro
 - [ ] Caneca inox com tampa

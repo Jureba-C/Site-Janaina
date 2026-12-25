@@ -92,7 +92,12 @@ test("o preço vem do servidor: variação, adicional e faixa de quantidade", as
   const caneca = { id: 2, qty: 2, escolhas: { variacoes: { cor: "rosa" }, adicionais: ["tampa-bambu"], personalizacao: { nome: "Ana", letra: "cursiva", arte: "nome" } }, price: 1 };
   const torre = { id: TORRE, qty: 1, escolhas: { variacoes: { modelo: "com-4-xicaras" }, adicionais: [], personalizacao: { arte: "nome" } } };
   const botton = { id: BOTTON, qty: 12, escolhas: { variacoes: {}, adicionais: [], personalizacao: {} } };
+  const semTampa = await (await postar("/api/carrinho/conferir", { items: [caneca] })).json();
+  assert.match(semTampa.itens[0].erro, /esgotad/, "adicional esgotado não entra no pedido");
+  const { config } = catalogo.PRODUCTS[2];
+  db.upsertProductOverride(2, { config: { ...config, adicionais: config.adicionais.map(a => ({ ...a, esgotado: false })) } });
   const res = await postar("/api/carrinho/conferir", { items: [caneca, torre, botton] });
+  db.upsertProductOverride(2, { config });
   const { itens } = await res.json();
   assert.equal(itens[0].preco, 63, "45 + tampa de bambu 18; o preço mandado pelo navegador é ignorado");
   assert.equal(itens[1].preco, 160, "torre com 4 = 95 + 65");

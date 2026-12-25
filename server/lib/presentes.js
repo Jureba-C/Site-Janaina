@@ -28,7 +28,7 @@ const OCASIOES = [
   { slug: "padrinhos", nome: "Padrinhos", para: "para os padrinhos", exemplo: "Padrinhos", pecas: ["torre", "xicara-marrom", "xicara"] },
   { slug: "dia-das-maes", nome: "Mãe", para: "para a mãe", exemplo: "Mãe", pecas: ["caneca-rosa", "xicara", "azulejo"] },
   { slug: "dia-dos-pais", nome: "Pai", para: "para o pai", exemplo: "Pai", pecas: ["chopp", "caneca-preta", "garrafa-inox"] },
-  { slug: "professores", nome: "Professora", para: "para a professora", exemplo: "Professora", pecas: ["garrafa-rosa", "caneca-azul", "botton"] },
+  { slug: "professores", nome: "Professora", para: "para a professora", exemplo: "Professora", pecas: ["garrafa-inox", "caneca-azul", "botton"] },
   { slug: "empresas", nome: "Empresa", para: "para a empresa", exemplo: "Sua marca", pecas: ["botton", "caneca-branca", "garrafa-inox"] },
   { slug: "aniversario", nome: "Aniversário", para: "para o aniversário", exemplo: "Parabéns", pecas: ["azulejo", "caneca-amarela", "copo"] },
   { slug: "namorados", nome: "Namorados", para: "para o seu amor", exemplo: "Meu amor", pecas: ["coracao-vermelha", "azulejo", "copo"] },
