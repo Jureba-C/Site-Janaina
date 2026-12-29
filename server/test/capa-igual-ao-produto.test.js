@@ -12,7 +12,7 @@ const estampas = require("../lib/estampas.js");
 const regras = require("../js/regras-produto.js");
 const dados = require("../lib/loja-dados.js");
 const lojaSsr = require("../lib/loja-ssr.js");
-const { PRONTAS, semearEstampasProntas } = require("../lib/estampas-prontas.js");
+const { PRONTAS, PASTA, assinatura, semearEstampasProntas } = require("../lib/estampas-prontas.js");
 
 before(() => semearEstampasProntas());
 after(() => fs.rmSync(pasta, { recursive: true, force: true }));
@@ -91,4 +91,9 @@ test("produto salvo no painel antes da capa existir ganha a capa, e o que ela es
   assert.equal(salvar({ ...antiga, estampas: { ativa: false } }).capa.estampa, "coracoes");
   assert.equal(salvar({ ...antiga, estampas: { ativa: false } }).estampas.ativa, true);
   assert.equal(salvar({ ...antiga, capa: { estampa: null, nome: "Ana" }, estampas: { ativa: false } }).estampas.ativa, false);
+});
+
+test("as imagens guardadas das estampas prontas são do desenho atual", () => {
+  const guardadas = JSON.parse(fs.readFileSync(path.join(PASTA, "assinaturas.json"), "utf8"));
+  assert.deepEqual(guardadas, Object.fromEntries(PRONTAS.map(p => [p.id, assinatura(p)])), "rode node scripts/gerar-estampas-prontas.js");
 });

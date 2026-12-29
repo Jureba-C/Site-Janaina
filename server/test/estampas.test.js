@@ -15,6 +15,7 @@ const TMP_DB = path.join(os.tmpdir(), `arte-estampas-${process.pid}-${Date.now()
 
 process.env.DB_PATH = TMP_DB;
 const db = require("../lib/db.js");
+const { PRONTAS } = require("../lib/estampas-prontas.js");
 const regras = require("../js/regras-produto.js");
 const catalogo = require("../lib/catalogo.js");
 
@@ -83,10 +84,11 @@ test("a volta da caneca: emenda atrás da alça e frente no mesmo lugar da prév
   assert.ok(Math.abs(volta.inicioNaTextura - (volta.vao / 2 + 0.75)) < 1e-9);
 });
 
-test("estampas de exemplo aparecem sozinhas e só uma vez", async () => {
+test("estampas prontas e de exemplo aparecem sozinhas e só uma vez", async () => {
   const lista = await (await fetch(`${ORIGIN}/api/estampas`)).json();
-  assert.equal(lista.estampas.length, 3);
-  assert.deepEqual(lista.estampas.map(e => e.nome).sort(), ["Brasília em traço", "Florzinhas", "Ipês amarelos"], "a cliente não vê \"(exemplo)\" no nome");
+  const prontas = new Set(PRONTAS.map(p => p.id));
+  assert.equal(lista.estampas.length, PRONTAS.length + 3);
+  assert.deepEqual(lista.estampas.filter(e => !prontas.has(e.id)).map(e => e.nome).sort(), ["Brasília em traço", "Florzinhas", "Ipês amarelos"], "a cliente não vê \"(exemplo)\" no nome");
   const miniatura = await fetch(ORIGIN + lista.estampas[0].miniatura);
   assert.equal(miniatura.status, 200);
   assert.equal(miniatura.headers.get("content-type"), "image/webp");

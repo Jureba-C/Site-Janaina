@@ -303,9 +303,18 @@ async function conferirPagina(contexto, tela, [nome, rota, esperado], problemas)
     const falta = await pagina.evaluate(() => {
       const passos = document.querySelector("#como-personalizar");
       passos.scrollIntoView({ behavior: "instant" });
-      return Math.round(Math.max(...[...passos.querySelectorAll("p")].map(p => p.getBoundingClientRect().bottom)) - window.innerHeight);
+      return Math.round(Math.max(...[...passos.querySelectorAll(".passos-texto p")].map(p => p.getBoundingClientRect().bottom)) - window.innerHeight);
     });
     if(falta > 0) anotar(`os três passos passam ${falta}px da tela`);
+  }
+  if(nome === "inicio" && await pagina.locator(".passos.anda").count()){
+    await pagina.evaluate(() => { const p = document.querySelector(".passos"); scrollTo({ top: p.getBoundingClientRect().bottom + scrollY - innerHeight, behavior: "instant" }); });
+    await pagina.waitForTimeout(1200);
+    const fim = await pagina.evaluate(() => {
+      const visivel = s => { const e = document.querySelector(s); return Boolean(e && getComputedStyle(e).visibility === "visible" && Number(getComputedStyle(e).opacity) > 0.9); };
+      return { caixa: visivel(".passos-etiqueta"), texto: visivel(".passos li:last-child") };
+    });
+    if(!fim.caixa || !fim.texto) anotar("os três passos não chegam ao fim ao rolar a página");
   }
   for(const src of medidas.imagens) anotar(`imagem quebrada ${src}`);
   for(const texto of await elementosCobertos(pagina)) anotar(texto);

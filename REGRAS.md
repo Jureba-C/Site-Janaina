@@ -214,3 +214,5 @@ acumuladas"), com a data.
   sem cortar a alça. Sombra só no chão, nunca solta na parede.
 - 2026-12-29 — **Toda estampa que aparece numa capa existe na loja** e dá para comprar: a peça abre com ela já escolhida.
 - 2026-12-29 — **Vidro também faz sombra**: a sombra tem o formato da peça inteira, não só da tampa e do canudo.
+- 2026-12-29 — **Página inicial com vida ao descer**: animação ligada à rolagem que conta algo (peças pousam, uma caneca vira fileira, os três passos viram uma
+  história). Nunca atrasa preço nem botão, e com movimento reduzido tudo aparece parado e completo.

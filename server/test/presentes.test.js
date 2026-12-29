@@ -17,13 +17,13 @@ after(() => {
 const disponiveis = () => catalogo.getAllProductIds().map(id => ({ id, p: catalogo.effectiveProduct(id, catalogo.getProductOverridesMap()) }));
 const ocasioes = (lista) => ocasioesDePresente(lista, dados.resumo);
 
-test("oito ocasiões na ordem do desenho, cada uma com três ideias da própria categoria", () => {
+test("oito ocasiões na ordem do desenho, cada uma com quatro ideias da própria categoria", () => {
   const { ocasioes: naPagina } = dados.paginaInicio().pagina;
   assert.deepEqual(naPagina.map(o => o.nome), ["Noivos", "Padrinhos", "Mãe", "Pai", "Professora", "Empresa", "Aniversário", "Namorados"]);
   const porId = new Map(disponiveis().map(i => [i.id, i.p]));
   for(const o of naPagina){
-    assert.equal(o.ideias.length, 3, o.nome);
-    assert.equal(new Set(o.ideias.map(i => i.produto.id)).size, 3, `${o.nome} repete produto`);
+    assert.equal(o.ideias.length, 4, o.nome);
+    assert.equal(new Set(o.ideias.map(i => i.produto.id)).size, 4, `${o.nome} repete produto`);
     for(const i of o.ideias){
       assert.ok(porId.get(i.produto.id).config.categorias.includes(o.slug), `${i.produto.nome} fora de ${o.nome}`);
       assert.ok(i.produto.recebeNome, `${i.produto.nome} não recebe nome`);
@@ -38,14 +38,14 @@ test("nenhum produto abre duas ocasiões", () => {
 
 test("ideias de tipos diferentes quando a ocasião tem mais de um tipo", () => {
   for(const o of ocasioes(disponiveis()).filter(o => !["casamento", "padrinhos"].includes(o.slug))){
-    assert.equal(new Set(o.ideias.map(i => i.produto.tipo)).size, 3, o.nome);
+    assert.ok(new Set(o.ideias.map(i => i.produto.tipo)).size >= 3, o.nome);
   }
 });
 
 test("produto que some dá lugar a outro; ocasião com um produto só mostra uma ideia", () => {
   const semCopo = ocasioes(disponiveis().filter(i => i.id !== 27));
   const pai = semCopo.find(o => o.slug === "dia-dos-pais");
-  assert.equal(pai.ideias.length, 3);
+  assert.equal(pai.ideias.length, 4);
   assert.ok(!pai.ideias.some(i => i.peca === "chopp"));
   const soUma = ocasioes(disponiveis().filter(i => i.id === 32));
   assert.equal(soUma.find(o => o.slug === "casamento").ideias.length, 1);

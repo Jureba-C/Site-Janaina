@@ -1,6 +1,8 @@
+const crypto = require("node:crypto");
+const fs = require("node:fs");
+const path = require("node:path");
 const sharp = require("sharp");
 const db = require("./db");
-const estampas = require("./estampas");
 
 const PONTOS_POR_MM = 300 / 25.4;
 const CREME = "#F7F2EA";
@@ -121,17 +123,22 @@ const PRONTAS = DESENHOS.flatMap(({ em, id, desenhar, ...dados }) => em.map(form
 
 const gerarPng = pronta => sharp(Buffer.from(pronta.svg())).png({ palette: true, colours: 64 }).toBuffer();
 
-async function semearEstampasProntas() {
+const PASTA = path.join(__dirname, "estampas-prontas");
+const arquivoDaPronta = (id, extensao) => path.join(PASTA, `${id}.${extensao}`);
+const assinatura = pronta => crypto.createHash("sha256").update(pronta.svg()).digest("hex").slice(0, 16);
+
+function semearEstampasProntas() {
   if (db.lerEstado("estampas_prontas_semeadas")) return 0;
   let novas = 0;
-  for (const pronta of PRONTAS) {
-    if (db.lerEstampa(pronta.id)) continue;
-    const { id, nome, colecao, fundo: cor, moldes } = pronta;
-    db.inserirEstampa({ id, nome, colecao, fundo: cor, moldes, ...await estampas.prepararImagens(await gerarPng(pronta)) });
+  for (const { id, nome, colecao, fundo: cor, moldes, formato } of PRONTAS) {
+    if (db.lerEstampa(id)) continue;
+    const { largura, altura } = FORMATOS[formato];
+    const [original, textura, miniatura] = ["png", "jpg", "webp"].map(extensao => fs.readFileSync(arquivoDaPronta(id, extensao)));
+    db.inserirEstampa({ id, nome, colecao, fundo: cor, moldes, largura: Math.round(largura * PONTOS_POR_MM), altura: Math.round(altura * PONTOS_POR_MM), originalMime: "image/png", original, textura, miniatura });
     novas++;
   }
   db.gravarEstado("estampas_prontas_semeadas", "1");
   return novas;
 }
 
-module.exports = { semearEstampasProntas, gerarPng, PRONTAS };
+module.exports = { semearEstampasProntas, gerarPng, arquivoDaPronta, assinatura, PASTA, PRONTAS };

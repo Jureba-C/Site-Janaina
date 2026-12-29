@@ -34,7 +34,7 @@ const OCASIOES = [
   { slug: "namorados", nome: "Namorados", para: "para o seu amor", exemplo: "Meu amor", pecas: ["coracao-vermelha", "azulejo", "copo"] },
 ];
 
-const IDEIAS_POR_OCASIAO = 3;
+const IDEIAS_POR_OCASIAO = 4;
 
 function temACor(p, cor){
   return p.config.variacoes.some(g => g.previa === "alca" && g.opcoes.some(o => o.id === cor && !o.esgotado));

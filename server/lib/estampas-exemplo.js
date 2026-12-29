@@ -1,6 +1,7 @@
 const sharp = require("sharp");
 const db = require("./db");
 const estampas = require("./estampas");
+const { PRONTAS } = require("./estampas-prontas.js");
 
 const LARGURA = 2835;
 const ALTURA = 1122;
@@ -88,7 +89,7 @@ async function gerarPng(desenhar) {
 
 async function semearEstampasDeExemplo() {
   if (db.lerEstado("estampas_exemplo_semeadas")) return 0;
-  if (db.listarEstampas().length) {
+  if (db.listarEstampas().some(e => !PRONTAS.some(p => p.id === e.id))) {
     db.gravarEstado("estampas_exemplo_semeadas", "1");
     return 0;
   }

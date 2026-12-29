@@ -1,10 +1,11 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { enderecoDaFoto, linkWhatsApp } from "../compartilhado";
 import { BannerDoTopo } from "../componentes/BannerDoTopo";
 import { CampoNome } from "../componentes/CampoNome";
 import { CartaoProduto, CenaDoResumo } from "../componentes/CartaoProduto";
 import { Icone } from "../componentes/Icone";
 import { PresenteGuiado } from "../componentes/PresenteGuiado";
+import { TresPassos } from "../componentes/TresPassos";
 import type { Loja, PaginaInicio } from "../tipos";
 
 const PECA_DA_ABA: Record<string, number> = { "canecas": 2, "garrafas-e-termicos": 37, "xicaras-e-kits": 32, "vidros-e-copos": 27 };
@@ -44,12 +45,16 @@ const PEDIDOS = [
 
 function PedidosEmQuantidade({ loja }: { loja: Loja }) {
   return (
-    <section className="secao envolve quantidades" aria-labelledby="quantidade-titulo">
-      <div className="secao-topo">
-        <h2 id="quantidade-titulo">Pedidos em quantidade</h2>
-        <p>Valor especial a partir de 10 unidades.</p>
+    <section className="secao quantidades" aria-labelledby="quantidade-titulo">
+      <div className="quantidades-faixa">
+        <h2 id="quantidade-titulo">De 10 em diante, valor especial</h2>
+        <p>A mesma marca em todas as peças, com a arte aprovada por você antes de produzir.</p>
+        <a className="botao botao-cheio" href="/empresas">Pedir orçamento</a>
+        <div className="fileira" aria-hidden="true">
+          {Array.from({ length: 7 }, (_, i) => <img key={i} src={enderecoDaFoto("estudio", "fileira_marca")} alt="" width={789} height={684} loading="lazy" decoding="async" />)}
+        </div>
       </div>
-      <ul>
+      <ul className="envolve">
         {PEDIDOS.map(p => (
           <li key={p.cena}>
             <a href={p.cena === "eventos" ? linkWhatsApp(loja.whatsapp, "Olá! Quero um orçamento para casamento ou evento.") : "/empresas"} {...(p.cena === "eventos" ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
@@ -61,21 +66,6 @@ function PedidosEmQuantidade({ loja }: { loja: Loja }) {
           </li>
         ))}
       </ul>
-    </section>
-  );
-}
-
-function TresPassos({ loja, comecar }: { loja: Loja; comecar: string }) {
-  const passos = [
-    { titulo: "Você monta", texto: "Escolha a peça e a cor e escreva o nome. A prévia muda na hora." },
-    { titulo: `A ${loja.responsavel} confere`, texto: "Ela ajusta a arte à mão e, se você quiser, manda no WhatsApp antes de fazer." },
-    { titulo: "Chega até você", texto: `Enviamos para todo o Brasil${loja.retirada ? ", ou você retira na Asa Norte" : ""}.` },
-  ];
-  return (
-    <section className="secao envolve passos" id="como-personalizar" aria-labelledby="como-titulo">
-      <h2 id="como-titulo">Do seu jeito, em três passos</h2>
-      <ol>{passos.map(p => <li key={p.titulo}><h3>{p.titulo}</h3><p>{p.texto}</p></li>)}</ol>
-      <a className="botao botao-cheio botao-grande" href={comecar}>Montar a minha caneca</a>
     </section>
   );
 }
@@ -113,8 +103,15 @@ function Avaliacoes({ pagina }: { pagina: PaginaInicio }) {
 }
 
 export function Inicio({ pagina, loja }: { pagina: PaginaInicio; loja: Loja }) {
+  const raiz = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let desfazer: (() => void) | undefined, saiu = false;
+    import("../estado/rolagem-da-home").then(m => { if (!saiu && raiz.current) desfazer = m.animarPagina(raiz.current); }).catch(() => {});
+    return () => { saiu = true; desfazer?.(); };
+  }, []);
   return (
-    <>
+    <div ref={raiz}>
       <BannerDoTopo pagina={pagina} />
       <Vitrine pagina={pagina} />
       <PedidosEmQuantidade loja={loja} />
@@ -133,12 +130,14 @@ export function Inicio({ pagina, loja }: { pagina: PaginaInicio; loja: Loja }) {
         </div>
       </section>
 
-      <TresPassos loja={loja} comecar={pagina.canecaDoBanner?.produto.endereco ?? "/categoria/canecas"} />
+      <TresPassos loja={loja} produto={pagina.canecaDoBanner?.produto} />
 
-      <section className="secao envolve instagram" aria-labelledby="insta">
+      <section className="secao instagram" aria-labelledby="insta" style={{ backgroundImage: `url(${enderecoDaFoto("estudio", "mosaico_marca")})` }}>
+        <div>
         <h2 id="insta">Novidades no @{loja.instagram}</h2>
         <a className="botao botao-vazado" href={`https://www.instagram.com/${loja.instagram}`} target="_blank" rel="noopener noreferrer"><Icone nome="instagram" tamanho={20} />Seguir no Instagram</a>
+        </div>
       </section>
-    </>
+    </div>
   );
 }

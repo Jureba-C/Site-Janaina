@@ -5378,10 +5378,13 @@ process.on("unhandledRejection", (motivo) => {
 app.listen(PORT, () => {
   console.log(`Servidor rodando em http://localhost:${PORT}`);
   if(db.liberarLetrasNovas()) invalidarPaginasDaLoja();
+  try {
+    const prontas = semearEstampasProntas();
+    if(prontas) { invalidarPaginasDaLoja(); console.log(`Estampas prontas cadastradas: ${prontas}.`); }
+  } catch(err) {
+    console.error("Não foi possível criar as estampas prontas:", err.message);
+  }
   estampasExemplo.semearEstampasDeExemplo()
     .then(n => { if(n) { invalidarPaginasDaLoja(); console.log(`Estampas de exemplo cadastradas: ${n}.`); } })
-    .catch(err => console.error("Não foi possível criar as estampas de exemplo:", err.message))
-    .then(semearEstampasProntas)
-    .then(n => { if(n) { invalidarPaginasDaLoja(); console.log(`Estampas prontas cadastradas: ${n}.`); } })
-    .catch(err => console.error("Não foi possível criar as estampas prontas:", err.message));
+    .catch(err => console.error("Não foi possível criar as estampas de exemplo:", err.message));
 });
