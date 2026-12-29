@@ -153,7 +153,7 @@ function svgDaArteSemFontes({ config, escolhas, lado, fotos }){
   return renderizador().renderizarSvgDaArte({ config, escolhas, lado, fotos, estilo: "", medidor });
 }
 
-function cenaDoItem({ nome, config, escolhas, lado, fotos, estampa = null, cena, fatias }){
+function cenaDoItem({ nome, config, escolhas, lado, fotos, estampa = null, cena, fatias = 60 }){
   return renderizador().renderizarCenaDaPeca({ nome, config, escolhas, lado: lado === "verso" ? "verso" : "frente", fotos, estilo: "", estampa, medidor, cena: cena === "palco" ? "palco" : "cartao", fatias });
 }
 

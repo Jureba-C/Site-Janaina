@@ -677,7 +677,7 @@ svg.galeria-previa { position: absolute; left: 50%; top: 84px; width: 380px; hei
 .cartao-texto { background: var(--branco); border: 1px solid var(--borda); border-radius: var(--canto); padding: 24px; }
 .cartao-texto h3 { font-size: 14px;  color: var(--terracota-forte); font-family: var(--fonte-texto); }
 .cartao-texto p { margin-top: 10px; font-size: 16px; color: #494949; }
-.extras { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-top: 24px; }
+.extras { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap: 16px; margin-top: 24px; }
 .extra { display: flex; align-items: center; gap: 14px; background: var(--branco); border: 1px solid var(--borda); border-radius: var(--canto); padding: 14px; text-decoration: none; color: var(--tinta); }
 .extra:hover { border-color: var(--terracota-forte); }
 .extra-icone { flex: none; width: 64px; height: 64px; border-radius: var(--canto); background: var(--rosa-claro); display: grid; place-items: center; color: var(--terracota-forte); }
@@ -1163,6 +1163,7 @@ img[alt=""][data-falhou] { content: url("data:image/gif;base64,R0lGODlhAQABAIAAA
 .cartao-produto:hover .cena-cartao { transform: scale(1.035); }
 .cartao-produto-foto .cena-cartao img { object-fit: cover; transform: none; }
 .tem-cena .cartao-calor { left: 50%; right: auto; bottom: 8px; width: max-content; max-width: calc(100% - 12px); translate: -50% 0; padding: 4px 10px; border-radius: 99px; background: rgba(255, 255, 255, 0.94); }
+@media (max-width: 640px) { .cartao-calor { display: none; } }
 .busca-miniatura, .linha-foto { position: relative; }
 .busca-miniatura .cena-cartao, .linha-foto .cena-cartao { position: absolute; left: 50%; top: 0; width: auto; height: 100%; translate: -50% 0; }
 .busca-miniatura .cena-cartao > *, .busca-miniatura .cena-cartao svg { object-fit: cover; }
@@ -1493,3 +1494,4 @@ h1, h2, h3, .produto-titulo { font-stretch: 112%; font-variation-settings: norma
   .novidades-msg { grid-column: 1; }
   .novidades input { text-align: left; }
 }
+#como-empresas { text-align: left; }

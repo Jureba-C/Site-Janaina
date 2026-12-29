@@ -75,3 +75,10 @@ test("o cartão do link mostra a mesma estampa e o mesmo nome da capa, com a ima
   assert.doesNotMatch(pronta, /\/api\/estampas/);
   assert.match(pronta, /href="data:image\//);
 });
+
+test("a prévia que vai no pacote de produção usa o fundo cinza do estúdio", () => {
+  const { config } = effectiveProduct(1, getProductOverridesMap());
+  const escolhas = require("../js/regras-produto.js").escolhasPadrao({ config });
+  const svg = require("../lib/loja-ssr.js").svgDoItem({ tipo: "previa", config, escolhas, lado: "frente", fotos: {} });
+  assert.match(svg, /<rect width="360" height="380" fill="#E2E2E0"\/>/);
+});

@@ -9,7 +9,7 @@ let blocoLisoCache = null;
 async function blocoLiso() {
   if (!blocoLisoCache) {
     blocoLisoCache = await sharp({
-      create: { width: LADO, height: LADO, channels: 3, background: "#FBDCE8" },
+      create: { width: LADO, height: LADO, channels: 3, background: "#E4E3DF" },
     })
       .jpeg({ quality: 70 })
       .toBuffer();
