@@ -13,7 +13,7 @@
 .cliente .lados{display:flex;gap:6px;justify-self:end}
 .cliente .sacola{width:44px;padding:0;justify-content:center;background:var(--claro)}
 .cliente .fundo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.cliente .cena{position:relative;overflow:hidden;background:#DEDEDC}
+.cliente .cena{position:relative;overflow:hidden;background:#D9D9D7}
 .cliente .cartao{aspect-ratio:2.9/2.75}
 .cliente .peca{position:absolute;left:var(--x);top:var(--y);width:var(--w);aspect-ratio:150/130;pointer-events:none}
 .cliente .peca img,.cliente .peca svg{position:absolute;inset:0;width:100%;height:100%}
@@ -55,7 +55,7 @@
 .cliente .estrelas path{fill:#fff;stroke:#8B8A86;stroke-width:1.2;stroke-linejoin:round}
 .cliente .estrelas .cheia path{fill:#F5B921;stroke:#B47A12}
 .cliente .placa h1{font-size:clamp(30px,2.7vw,40px);text-align:center}
-.cliente .fichas{display:flex;flex-wrap:wrap;gap:7px}
+.cliente .fichas{display:flex;flex-wrap:wrap;justify-content:center;gap:7px}
 .cliente .fichas button{min-height:44px;padding:4px 14px;border:0;box-shadow:inset 0 0 0 1.5px var(--borda-forte);border-radius:10px;background:#fff;font:500 16px Figtree,system-ui,sans-serif;color:var(--tinta);cursor:pointer}
 .cliente .fichas .marcada{background:var(--claro);box-shadow:inset 0 0 0 2px var(--tinta);color:var(--tinta)}
 .cliente .bilhete{position:absolute;right:14%;top:7%;width:23.5%}
@@ -230,7 +230,7 @@
   .na-conta #logoutBtn{width:auto;padding:0 10px}
   .na-conta #logoutBtn .account-pill-label{display:inline}
   .na-conta .sacola{display:none}
-  .cliente .salao{background:#DEDEDC}
+  .cliente .salao{background:#D9D9D7}
   .cliente .perfil{grid-template-columns:minmax(0,1fr);max-width:620px;gap:24px;padding-top:18px}
   .cliente .retrato{position:static}
   .cliente .folha{padding:22px 18px}
@@ -282,6 +282,9 @@
 .cliente .quadro peca-do-pedido{scale:.8;transform-origin:50% 86.5%}
 .cliente .salao.varias .quadro peca-do-pedido{scale:none}
 .cliente .retrato .cena{max-width:300px;width:100%;margin-inline:auto}
+.cliente .retrato .peca{translate:6.6% 0}
+@media(min-width:640px) and (max-width:1199px){.cliente .quadro :is(.peca,peca-do-pedido){translate:20.05vw 0}.cliente .quadro .peca{translate:24.3vw 0}.cliente .salao.varias .quadro peca-do-pedido{translate:25.5vw 0}.cliente .tela-pago .quadro :is(.peca,peca-do-pedido){translate:28vw 0}}
+@media(max-width:1199px){.cliente .recado{justify-items:center;text-align:center}.cliente .recado .acoes{justify-content:center}.cliente .recado .link{justify-self:center}}
 @media(min-width:1200px){.cliente #trackSalao:not(:has(.codigo)) .quadro{margin-top:-6.5%}}
 @media(min-width:640px) and (max-width:1199px){.cliente .quadro{margin-top:-13%}.cliente .reacao{top:30%}}
 @media(max-width:639px){
@@ -412,8 +415,10 @@
   .cliente:has(#contaAbas:not(.d-none):not(.reservada)) .salao.parede{--acima:46px}
   .cliente .parede .quadro{position:absolute;inset:calc(var(--sobe)*-1) 0 auto;translate:none;margin:0;aspect-ratio:983/1920}
   .cliente .parede .quadro .fundo{height:auto;aspect-ratio:984/2304}
-  .cliente .parede .quadro .peca,.cliente .parede .quadro peca-do-pedido{left:var(--xm);top:calc(var(--ym)*.4445 - 6.29%);width:var(--wm);scale:.81}
-  .cliente .parede .quadro>.peca:only-of-type:not(:has(~div)){translate:5% 0}
+  .cliente .parede .quadro .peca,.cliente .parede .quadro peca-do-pedido{translate:none;left:var(--xm);top:calc(var(--ym)*.4445 - 6.29%);width:var(--wm);scale:.81}
+  .cliente .parede .quadro>.peca:only-of-type:not(:has(~div)){translate:11.2% 0}
+  .cliente .tela-avaliar .parede .quadro peca-do-pedido{translate:5.7% 0}
+  .cliente .tela-pago .parede .quadro :is(.peca,peca-do-pedido){translate:none}
   .cliente .parede .recado{position:relative;inset:auto;width:auto;max-width:none;margin:calc(90vw - var(--sobe)) 0 0;padding:0 44px 28px;justify-items:center;text-align:center;gap:14px}
   .cliente .parede .recado h1:not(.mao){font-size:clamp(27px,7.6vw,46px);text-wrap:balance}
   .cliente .parede .recado p{max-width:32em;text-wrap:balance}
@@ -435,4 +440,4 @@
 @media (max-width:639px){.cliente img[style*="--borrao-m"]{--borrao:var(--borrao-m)!important}}
 @media(min-width:640px) and (orientation:landscape){.cliente:has(:is(.parede,.tela-pix .salao):not(.d-none)):not(:has(main>:not(.parede,.tela-pix:not(.d-none),.d-none,[hidden],#painelPedidos))) main{flex:none}.cliente:has(:is(.parede,.tela-pix .salao):not(.d-none)):not(:has(main>:not(.parede,.tela-pix:not(.d-none),.d-none,[hidden],#painelPedidos))) .rodape{flex:1 0 auto;display:grid;align-content:center}}
 @media(max-width:639px) and (min-aspect-ratio:12/25){.cliente .salao.parede{--sobe:20vw}}
-@media(min-width:640px) and (max-width:1199px) and (max-height:480px){.cliente .salao{padding-block:20px 24px;background:#DEDEDC}.cliente .salao .quadro{display:none}.cliente .salao .lateral{margin-top:0;padding-top:0}.cliente .salao .recado{padding-top:0}}
+@media(min-width:640px) and (max-width:1199px) and (max-height:480px){.cliente .salao{padding-block:20px 24px;background:#D9D9D7}.cliente .salao .quadro{display:none}.cliente .salao .lateral{margin-top:0;padding-top:0}.cliente .salao .recado{padding-top:0}}
