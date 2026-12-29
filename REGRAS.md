@@ -210,5 +210,5 @@ acumuladas"), com a data.
 - 2026-12-29 — **O que ela vê é o que ela compra**: capa, página do produto, 3D, carrinho e arquivo de produção mostram a mesma peça com a mesma arte.
 - 2026-12-29 — **Mudança grande começa por um plano** e por uma página de exemplo fora da loja; a loja só muda depois da aprovação. Plano em vigor:
   `docs/superpowers/plans/2026-12-29-perfeicao/plano.md`.
-- 2026-12-29 — **Peça centralizada pelo desenho inteiro, com a alça** (muda a regra de 2026-12-22 sobre o próprio eixo), e sombra só no chão, nunca
-  solta na parede.
+- 2026-12-29 — **O corpo da peça fica no centro da imagem e a alça sobra para a direita** (mantém a regra de 2026-12-22 sobre o próprio eixo),
+  sem cortar a alça. Sombra só no chão, nunca solta na parede.

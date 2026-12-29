@@ -10,7 +10,7 @@ Nenhuma etapa começa antes de este plano ser aprovado.
 | 1 | A capa mostra uma peça e o produto abre outra | Dos 77 produtos, **64** têm na capa uma arte de exemplo que é só imagem. Ela não existe na página do produto, que abre com a peça lisa e "Seu nome". Quem gosta da capa não consegue comprar aquilo. |
 | 2 | Sombra estranha | A peça foi fotografada numa prateleira encostada na parede, com luz baixa de lado. A sombra vira uma silhueta solta atrás dela. |
 | 3 | Cenário fraco | Parede e prateleira cinza, com uma linha dura no meio. |
-| 4 | Peça fora do centro | A conta centraliza só o corpo e ignora a alça. Nas abas, centraliza a imagem inteira, com a sombra junto. |
+| 4 | Peça fora do centro | O corpo da peça precisa ficar no meio, com a alça sobrando para a direita. Nas abas, a conta centraliza a imagem inteira, com a sombra junto. |
 | 5 | Explicação sem graça | Três textos com linhas pretas, sem mostrar nada. |
 | 6 | Página inicial parada | Nada acontece ao descer. |
 | 7 | Telas com o tema antigo | Entrar, pedidos, acompanhar, avaliar, Pix, pago, recusado, pendente, senha, regras, 404, 429, manutenção e sem internet ainda têm parede rosa e flores. O painel, os e-mails e a imagem dos links também. |
@@ -40,7 +40,7 @@ A mesma peça, com a mesma arte, em **cinco lugares**: capa, página do produto,
 - Fundo infinito, sem prateleira e sem linha. Luz grande e macia de cima.
 - Sombra só no chão, encostada na peça. Vidro transparente de verdade, sem o tom rosado.
 - As cerca de 320 fotos de peças são refeitas na mesma luz (uns 5 minutos de computador). O 3D ao vivo recebe a mesma luz.
-- Centro calculado pela peça inteira, com alça e sem sombra, em todas as telas.
+- Corpo da peça no centro da imagem, com a alça sobrando para a direita e sem cortar, em todas as telas (decisão do Caio em 29/12).
 
 ## Animação ao descer a página
 
@@ -110,7 +110,7 @@ Cada etapa termina com teste, captura e o Caio vendo no navegador do app. Só de
 
 - Teste novo: para os 77 produtos, a arte e o nome da capa são os mesmos da página ao abrir, do carrinho e do arquivo de produção.
 - Comparação por imagem da capa com a página, produto por produto, em uma folha que o Caio pode olhar.
-- Teste novo: o centro da peça fica a no máximo 2% do centro do quadro.
+- Teste novo: o centro do corpo da peça fica a no máximo 2% do centro do quadro.
 - Busca automática por parede rosa, flor ou letra antiga em todas as telas. O resultado tem que ser zero.
 - Compra completa em celular e computador: arte da capa, estampa trocada, estampa própria, foto, verso, 3D, editar e frete.
 - `npm run verificar` e `npm run conferir` sem nenhum problema, em 360, 390, 768, 1440 e 1920 px.
@@ -123,7 +123,7 @@ Cada etapa termina com teste, captura e o Caio vendo no navegador do app. Só de
 - Artes: portar `scripts/estudio/artes.mjs` para `lib/estampas-exemplo.js`, com a volta de `voltaDaPeca`. Remover
   `vestidas.json` e as imagens `vestida-*`.
 - Nome de exemplo: só na vitrine e na prévia, nunca em `personalizacao.nome`.
-- Estúdio: `scripts/estudio/estudio.html` e `cenas.mjs` (já testados em amostra). O gerador também grava `caixas.json`, usado por `noCentro`.
+- Estúdio: `scripts/estudio/estudio.html` e `cenas.mjs` (já testados em amostra). O gerador também grava `caixas.json`, usado para conferir que a alça não é cortada; o centro continua sendo o eixo do corpo (`noCentro`).
 - Animação: um arquivo `loja/src/estado/rolagem-da-home.ts`, importado depois da primeira pintura, com `gsap.matchMedia`.
 - Consertar os dois problemas do último `conferir`: visita não guardada no aparelho e abas sem imagem borrada
   (código já escrito, falta testar).

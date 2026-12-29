@@ -3,9 +3,9 @@ const $ = (s, em = document) => em.querySelector(s), $$ = (s, em = document) => 
 const CORES = { clara: ["Azul claro", "#6EC1E4"], vermelha: ["Vermelho", "#D6242C"], verde: ["Verde", "#1E7A45"], amarela: ["Amarelo", "#F3C61F"] };
 const NOMES = { listras: "Listras", mosaico: "Mosaico", coracoes: "Corações", faixa: "Cor inteira", liso: "Sem estampa", alta: "Laranja", azul: "Azul" };
 const FORMAS = {
-  caneca: { cx: 45, cy: 64.5, raio: 31, queda: 6.45, largura: 41, letra: 14, caixa: [.0913, .6654], cabe: .84 },
-  xicara: { cx: 47, cy: 72.3, raio: 31.9, queda: 6.63, largura: 40, letra: 12, caixa: [.0976, .6477], cabe: .92 },
-  basica: { cx: 55, cy: 67.2, raio: 14.5, queda: 0, largura: 42, letra: 15, caixa: [.2687, .4651], cabe: .95, vertical: true },
+  caneca: { cx: 45, cy: 64.5, raio: 31, queda: 6.45, largura: 41, letra: 14, cabe: .84 },
+  xicara: { cx: 47, cy: 72.3, raio: 31.9, queda: 6.63, largura: 40, letra: 12, cabe: .92 },
+  basica: { cx: 55, cy: 67.2, raio: 14.5, queda: 0, largura: 42, letra: 15, cabe: .95, vertical: true },
 };
 const PRODUTOS = [
   { id: "colorida", nome: "Caneca alça e dentro colorida", preco: 45, forma: "caneca", cor: "clara", cores: Object.keys(CORES), capa: "listras", exemplo: "Rafael", estampas: ["listras", "mosaico", "coracoes", "faixa", "liso"] },
@@ -35,7 +35,7 @@ function desenhar(p, e, tamanho = "larga") {
 }
 function encaixar(peca, forma, base = .84, escala = 1) {
   const f = FORMAS[forma], w = f.cabe * escala * 1.36;
-  Object.assign(peca.style, { width: `${w * 100}%`, left: `${(.5 - w * (f.caixa[0] + f.caixa[1]) / 2) * 100}%`, bottom: `${(1 - base) * 100}%`, marginBottom: `${w * -23.3}%` });
+  Object.assign(peca.style, { width: `${w * 100}%`, left: `${(.5 - w * f.cx / 150) * 100}%`, bottom: `${(1 - base) * 100}%`, marginBottom: `${w * -23.3}%` });
   return peca;
 }
 const escolha = p => ({ cor: p.cor, estampa: p.capa, nome: "" });

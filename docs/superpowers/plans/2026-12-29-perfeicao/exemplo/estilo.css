@@ -142,6 +142,6 @@ main > section { padding-inline: max(var(--margem), calc(50% - 616px)); }
   .entrar { grid-template-columns: 1fr; grid-template-rows: 230px auto; }
   .entrar-ficha { padding-top: 22px; align-self: start; }
 }
-@media (max-width: 599px) { .estampas { grid-template-columns: repeat(3, 1fr); } .banner-texto { width: 47%; } .banner-pecas { width: 56%; } }
+@media (max-width: 599px) { .vitrine-topo .campo { width: 100%; } .estampas { grid-template-columns: repeat(3, 1fr); } .banner-texto { width: 47%; } .banner-pecas { width: 56%; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; } }
 ::view-transition-group(peca) { animation-duration: .5s; animation-timing-function: cubic-bezier(.2, .8, .2, 1); }
