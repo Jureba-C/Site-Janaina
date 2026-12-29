@@ -23,7 +23,9 @@ export function CenaDoResumo({ produto, nome = "", fatias = 12, prioridade = fal
   );
 }
 
-export function CartaoProduto({ produto, prioridade = false }: { produto: ProdutoResumo; prioridade?: boolean }) {
+const SELOS_CURTOS: Record<string, string> = { "Preferida dos padrinhos": "Para padrinhos" };
+
+export function CartaoProduto({ produto, prioridade = false, exemplo = "" }: { produto: ProdutoResumo; prioridade?: boolean; exemplo?: string }) {
   const { favoritos, alternar } = useFavoritos();
   const [pulso, setPulso] = useState(0);
   const nomeDaPessoa = useDeferredValue(useNome());
@@ -33,7 +35,7 @@ export function CartaoProduto({ produto, prioridade = false }: { produto: Produt
   const emParcelas = !parcelas(produto.precoMinimo).startsWith("à vista");
   const favorito = favoritos.includes(produto.id);
   const pix = precoNoPix(produto.precoMinimo);
-  const selo = produto.esgotado ? "Esgotado" : produto.aviso === "ultimas" ? "Últimas peças" : produto.selos[0] || (produto.qtdEstampas > 1 ? `${produto.qtdEstampas} estampas` : undefined);
+  const selo = produto.esgotado ? "Esgotado" : produto.aviso === "ultimas" ? "Últimas peças" : SELOS_CURTOS[produto.selos[0]] || produto.selos[0] || (produto.qtdEstampas > 1 ? `${produto.qtdEstampas} estampas` : undefined);
   return (
     <article className={`cartao-produto${produto.esgotado ? " esgotado" : ""}${soTexto ? " cartao-so-texto" : ""}`} data-tipo={produto.tipo || undefined}>
       <a className={`cartao-produto-foto${comFoto || soTexto ? "" : " tem-cena"}`} href={produto.endereco} tabIndex={-1} aria-hidden="true">
@@ -43,7 +45,7 @@ export function CartaoProduto({ produto, prioridade = false }: { produto: Produt
           <span className="cartao-titulo-solto">{produto.nome}</span>
         ) : (
           <>
-            <CenaDoResumo produto={produto} nome={nomeDaPessoa} prioridade={prioridade} />
+            <CenaDoResumo produto={produto} nome={nomeDaPessoa || (produto.recebeNome ? exemplo : "")} prioridade={prioridade} />
             {produto.magica ? <span className="cartao-calor"><Icone nome="calor" tamanho={14} />aparece com o calor</span> : null}
           </>
         )}

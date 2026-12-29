@@ -5,14 +5,14 @@ import { createRequire, stripTypeScriptTypes } from "node:module";
 import { desenhar } from "./artes.mjs";
 
 const VISTAS = { bannerD: [11.2, 2.24, 2.03, 280], bannerM: [3.8, 2.34, 2.13, 280], cartao3: [4.4, 3.1, 2.92, 280], capa: [5.2, 3.4, 3.2, 280], cartao: [2.9, 2.75, 2.38, 220], palco: [4.1, 3.56, 3.05, 300], trio: [6.4, 3.8, 3.3, 200], salao: [14, 6.9, 6.1, 160], muralM: [4.1, 9.6, 2.72, 240] };
-const TONS = { cinza: "#C6C6C4", claro: "#D6D6D4", grafite: "#1E1E20", terra: "#B7400F", ambar: "#EDA50E", marinho: "#17336B" };
+const TONS = { cinza: "#C6C6C4", claro: "#D6D6D4", grafite: "#1E1E20", terra: "#B7400F", ambar: "#EDA50E" };
 const CENAS = {
   bannerD_claro: [["ipe-amarelo", 0.76, 0.84, 0, ""]],
   bannerM_claro: [["ipe-amarelo", 0.74, 0.7, 0, ""]],
   cartao3_equipe: [["termica-branca", 0.22, 0.8, -0.3, "marcaAlta"], ["caneca-branca", 0.6, 0.94, 0.2, "azulejo", 12]],
   cartao3_eventos: [["whisky", 0.28, 0.9, -0.2, "vidroPreto|Festa"], ["caneca-branca", 0.66, 0.86, 0.2, "marcaTerra", 12]],
   cartao3_clientes: [["presente", 0.3, 0.98, -0.3, ""], ["caneca-preta", 0.7, 0.86, 0.2, "marcaEscura", 12]],
-  capa_empresa: [["garrafa-inox", 0.17, 0.92, -0.3, "marcaPreta"], ["caneca-branca", 0.42, 0.88, 0.1, "marcaTerra", 40], ["caneca-branca", 0.75, 0.94, 0.35, "azulejo", 12]],
+  capa_empresa: [["garrafa-inox", 0.15, 0.84, -0.3, "marcaPreta"], ["caneca-branca", 0.38, 0.76, 0.1, "marcaTerra", 30], ["caneca-branca", 0.69, 0.82, 0.35, "azulejo", 12]],
 };
 const SOLTAS = { remessa_fundo: "remessa-fundo", remessa_frente: "remessa-frente", remessa_fechada: "remessa-fechada", fileira_marca: "caneca-preta|marcaEscura",
   recado_mosaico: "caneca-branca|azulejo", recado_laranja: "caneca-branca|marcaTerra", recado_sol: "caneca-amarela|sol| ", recado_azul: "caneca-azul|corrida| ", recado_verde: "caneca-verde|brasilia| " };
@@ -49,7 +49,7 @@ const HISTORIA = {
   ],
 };
 const QUADROS = 30;
-const TOM = { equipe: "marinho", eventos: "grafite", clientes: "terra", empresa: "grafite" };
+const TOM = { equipe: "grafite", eventos: "cinza", clientes: "terra", empresa: "grafite" };
 
 const SERVIDOR = path.join(import.meta.dirname, "../.."), PRATELEIRA = path.join(SERVIDOR, "img/prateleira"), ESTUDIO = path.join(SERVIDOR, "img/estudio"), PAINEL = path.join(SERVIDOR, "img/painel");
 const ARQUIVO_DAS_CAIXAS = path.join(SERVIDOR, "loja/src/modelo/caixas.json");

@@ -229,3 +229,5 @@ acumuladas"), com a data.
   um banner se dissolvendo no outro (fantasma).
 - 2026-12-29 — **Cada banner com um movimento diferente**: girar na marca, acenar nos nomes, caixa que abre no kit. Nada de repetir o mesmo giro nos três.
 - 2026-12-29 — **No kit, a caixa chega fechada, pousa e só então abre.** Caneca encolhendo ou sendo engolida pela caixa ficou estranho.
+- 2026-12-29 — **Site inteiro com uma identidade só**: mesmas cores de fundo, mesmos títulos à esquerda, mesmos botões e um único aviso de cookies em
+  todas as telas. "Pedir orçamento" só no banner e na faixa âmbar; os outros cartões dizem o que abrem.

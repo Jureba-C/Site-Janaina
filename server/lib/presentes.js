@@ -26,7 +26,7 @@ const PRODUTO_DA_PECA = {
 const OCASIOES = [
   { slug: "casamento", nome: "Noivos", para: "para os noivos", exemplo: "Os noivos", pecas: ["xicara-branca", "xicara-marrom", "xicara"] },
   { slug: "padrinhos", nome: "Padrinhos", para: "para os padrinhos", exemplo: "Padrinhos", pecas: ["torre", "xicara-marrom", "xicara"] },
-  { slug: "dia-das-maes", nome: "Mãe", para: "para a mãe", exemplo: "Mãe", pecas: ["caneca-rosa", "xicara", "azulejo"] },
+  { slug: "dia-das-maes", nome: "Mãe", para: "para a mãe", exemplo: "Mãe", pecas: ["coracao-vermelha", "xicara", "azulejo", "xicara-branca"] },
   { slug: "dia-dos-pais", nome: "Pai", para: "para o pai", exemplo: "Pai", pecas: ["chopp", "caneca-preta", "garrafa-inox"] },
   { slug: "professores", nome: "Professora", para: "para a professora", exemplo: "Professora", pecas: ["garrafa-inox", "caneca-azul", "botton"] },
   { slug: "empresas", nome: "Empresa", para: "para a empresa", exemplo: "Sua marca", pecas: ["botton", "caneca-branca", "garrafa-inox"] },

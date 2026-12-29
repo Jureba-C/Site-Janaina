@@ -39,9 +39,9 @@ function Vitrine({ pagina }: { pagina: PaginaInicio }) {
 }
 
 const PEDIDOS = [
-  { cena: "equipe", titulo: "Para a equipe", texto: "Kits de boas-vindas e canecas com o nome de cada pessoa." },
-  { cena: "clientes", titulo: "Para clientes", texto: "Presente de fim de ano com a sua marca, já na caixa." },
-  { cena: "eventos", titulo: "Casamentos e eventos", texto: "Lembranças com os nomes e a data." },
+  { cena: "equipe", titulo: "Para a equipe", texto: "Kits de boas-vindas e canecas com o nome de cada pessoa.", acao: "Ver peças para equipe", link: "/categoria/empresas" },
+  { cena: "clientes", titulo: "Para clientes", texto: "Presente de fim de ano com a sua marca, já na caixa.", acao: "Montar um kit", link: "/empresas" },
+  { cena: "eventos", titulo: "Casamentos e eventos", texto: "Lembranças com os nomes e a data.", acao: "Falar do evento", link: "" },
 ];
 
 function PedidosEmQuantidade({ loja }: { loja: Loja }) {
@@ -58,11 +58,11 @@ function PedidosEmQuantidade({ loja }: { loja: Loja }) {
       <ul className="envolve">
         {PEDIDOS.map(p => (
           <li key={p.cena}>
-            <a href={p.cena === "eventos" ? linkWhatsApp(loja.whatsapp, "Olá! Quero um orçamento para casamento ou evento.") : "/empresas"} {...(p.cena === "eventos" ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
+            <a href={p.link || linkWhatsApp(loja.whatsapp, "Olá! Quero um orçamento para casamento ou evento.")} {...(p.link ? {} : { target: "_blank", rel: "noopener noreferrer" })}>
               <img src={enderecoDaFoto("estudio", `cartao3_${p.cena}`)} alt="" width={1232} height={868} loading="lazy" decoding="async" />
               <h3>{p.titulo}</h3>
               <p>{p.texto}</p>
-              <span className="quantidades-acao">Pedir orçamento<Icone nome="setaDireita" tamanho={18} traco={2} /></span>
+              <span className="quantidades-acao">{p.acao}<Icone nome="setaDireita" tamanho={18} traco={2} /></span>
             </a>
           </li>
         ))}
@@ -115,6 +115,7 @@ export function Inicio({ pagina, loja }: { pagina: PaginaInicio; loja: Loja }) {
     <div ref={raiz}>
       <BannerDoTopo pagina={pagina} />
       <Vitrine pagina={pagina} />
+      <TresPassos loja={loja} caneca={pagina.canecaDoBanner} />
       <PedidosEmQuantidade loja={loja} />
       <PresenteGuiado ocasioes={pagina.ocasioes} />
       <Avaliacoes pagina={pagina} />
@@ -130,8 +131,6 @@ export function Inicio({ pagina, loja }: { pagina: PaginaInicio; loja: Loja }) {
           <a className="botao botao-cheio" href="/categoria/ipes-brasilia">Ver a coleção</a>
         </div>
       </section>
-
-      <TresPassos loja={loja} caneca={pagina.canecaDoBanner} />
 
       <section className="secao instagram" aria-labelledby="insta" style={{ backgroundImage: `url(${enderecoDaFoto("estudio", "mosaico_marca")})` }}>
         <div>

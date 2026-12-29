@@ -19,7 +19,7 @@ export function PresenteGuiado({ ocasioes }: { ocasioes: Ocasiao[] }) {
       </ul>
       <div aria-live="polite">
         <div key={atual.slug} className={`grade-produtos${trocou ? " chegando" : ""}`}>
-          {atual.ideias.map(({ produto }) => <CartaoProduto key={produto.id} produto={produto} />)}
+          {atual.ideias.map(({ produto }) => <CartaoProduto key={produto.id} produto={produto} exemplo={atual.exemplo} />)}
         </div>
       </div>
       <a className="botao botao-vazado presente-tudo" href={`/categoria/${atual.slug}`}>Ver tudo {atual.para}<Icone nome="setaDireita" tamanho={18} traco={2} /></a>

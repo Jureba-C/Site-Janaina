@@ -1,7 +1,7 @@
 import { useId, type CSSProperties, type ReactNode } from "react";
 import { enderecoDaFoto, pecaEm3d, pecasComVerso, regras } from "../compartilhado";
 import { borrao } from "../estado/borrao";
-import { useNome } from "../estado/nome";
+
 import { Arte, ArteCurva, EstampaCurva, PecaSvg, coresDaPeca, geometria, medidasDaEstampa, type PropsPeca } from "./Previa";
 import type { ConfigProduto, Escolhas } from "../tipos";
 import { corposNaTela, eixoDaPeca, escalaDaArte, type CorpoNaTela } from "../modelo/formas";
@@ -248,8 +248,7 @@ export function CenaPequena({ nome, prioridade = false, ...arte }: Omit<PropsArt
 }
 
 export function Vazio({ titulo, estreito = false, children }: { titulo: string; estreito?: boolean; children: ReactNode }) {
-  const nome = useNome() || "Seu nome";
-  const peca = "caneca-clara";
+  const peca = "caneca-branca";
   const mural = enderecoDaFoto("prateleira", "muralM_cinza");
   return (
     <section className={`vazio${estreito ? " vazio-estreito" : ""}`}>
@@ -258,7 +257,7 @@ export function Vazio({ titulo, estreito = false, children }: { titulo: string; 
           {estreito ? null : <source media="(min-width: 760px)" srcSet={enderecoDaFoto("prateleira", "salao_cinza")} />}
           <img className="cena-fundo" src={mural} alt="" decoding="async" loading={estreito ? "lazy" : undefined} style={borrao("muralM_cinza")} />
         </picture>
-        <Peca modo="larga" tamanhos="400px" peca={peca} cena="salao" em={[0.29, 1.4]} noCelular={{ cena: "muralM", em: noCentro(peca, "muralM", 0.73) }}><NomeNaPeca peca={peca} nome={nome} /></Peca>
+        <LugarNaCena peca={peca} cena="salao" em={[0.29, 1.4]} noCelular={{ cena: "muralM", em: noCentro(peca, "muralM", 0.73) }}><img src={enderecoDaFoto("estudio", "recado_mosaico")} alt="" width={789} height={684} decoding="async" /></LugarNaCena>
       </span>
       <div className="vazio-texto">
         <h2>{titulo}</h2>

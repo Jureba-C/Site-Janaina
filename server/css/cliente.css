@@ -1,9 +1,9 @@
 :where(.cliente) h1,:where(.cliente) h2,:where(.cliente) h3,:where(.cliente) p,:where(.cliente) ul,:where(.cliente) ol{margin:0;padding:0}
 :where(.cliente) ul,:where(.cliente) ol{list-style:none}
-:where(.cliente) h1,:where(.cliente) h2,:where(.cliente) h3{font-family:Archivo,Arial,sans-serif;line-height:1.08;text-wrap:balance;font-weight:760;font-stretch:112%;letter-spacing:-.02em}
-:where(.cliente) h1{font-size:clamp(30px,3.5vw,54px)}
+:where(.cliente) h1,:where(.cliente) h2,:where(.cliente) h3{font-family:Archivo,Arial,sans-serif;line-height:1.08;text-wrap:balance;font-weight:740;font-stretch:112%;letter-spacing:-.02em}
+:where(.cliente) h1{font-size:clamp(30px,3.4vw,46px)}
 :where(.cliente) h2{font-size:clamp(23px,2vw,29px)}
-:where(.cliente) h3{font-size:19px}
+:where(.cliente) h3{font-size:20px}
 :where(.cliente) p{text-wrap:pretty}
 :where(.cliente) a{color:inherit}
 .cliente .topo{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;max-width:1320px;margin:auto;padding:10px 24px}
@@ -18,12 +18,12 @@
 .cliente .peca{position:absolute;left:var(--x);top:var(--y);width:var(--w);aspect-ratio:150/130;pointer-events:none}
 .cliente .peca img,.cliente .peca svg{position:absolute;inset:0;width:100%;height:100%}
 .cliente .peca svg{overflow:visible}
-.cliente .peca text{font-family:Archivo,Arial,sans-serif;font-weight:760;fill:#fff;text-anchor:middle}
+.cliente .peca text{font-family:Archivo,Arial,sans-serif;font-weight:740;fill:#fff;text-anchor:middle}
 .cliente .salao{position:relative;overflow:hidden}
 .cliente .quadro{position:relative;left:50%;width:100%;translate:-50% 0;aspect-ratio:14/6.9}
 .cliente .lateral{position:absolute;right:14%;top:0;bottom:15%;width:min(430px,40vw);display:grid;align-content:center;padding-top:44px}
 .cliente .recado{position:absolute;left:52%;top:17%;width:34%;display:grid;gap:18px;justify-items:start}
-.cliente .recado p{font-size:19px;color:var(--suave)}
+.cliente .recado p{font-size:20px;color:var(--suave)}
 .cliente .placa{position:relative;border-radius:10px;background:#fff}
 .cliente .placa>div{display:grid;gap:15px;padding:30px 32px 26px}
 .cliente .botao{display:inline-flex;text-align:center;align-items:center;justify-content:center;min-height:50px;padding:4px 26px;border:0;border-radius:10px;background:var(--tinta);color:#fff;font:600 17px/1.2 Figtree,system-ui,sans-serif;text-decoration:none;cursor:pointer}
@@ -36,7 +36,7 @@
 .cliente .campo{display:grid;gap:4px;font-weight:600}
 .cliente .campo input,:where(.cliente) textarea{width:100%;min-height:50px;padding:10px 15px;border:1.5px solid #8B8A86;border-radius:10px;background:#fff;font:400 17px Figtree,system-ui,sans-serif;color:inherit}
 :where(.cliente) textarea::placeholder{color:var(--suave)}
-:where(.cliente) small{font-size:14.5px;font-weight:400;color:var(--suave)}
+:where(.cliente) small{font-size:15px;font-weight:400;color:var(--suave)}
 .cliente .link{display:inline-block;padding:11px 0;color:var(--tinta);font-weight:600;text-underline-offset:4px;justify-self:start}
 .cliente form .link{justify-self:center;margin-bottom:-12px}
 .cliente .abas{display:flex;justify-content:center;gap:34px}
@@ -47,7 +47,7 @@
 .cliente .pecas li{display:grid;grid-template-columns:104px 1fr auto;gap:20px;align-items:center}
 .cliente .pecas .cena{border-radius:10px}
 .cliente .pecas div:not(.cena){display:grid}
-.cliente .reacao{position:absolute;left:32%;top:6%;translate:-50% 0;width:44%;text-align:center;font:760 3.4vw/1.05 Archivo,Arial,sans-serif;letter-spacing:-.02em;color:var(--tinta)}
+.cliente .reacao{position:absolute;left:32%;top:6%;translate:-50% 0;width:44%;text-align:center;font:740 3.4vw/1.05 Archivo,Arial,sans-serif;letter-spacing:-.02em;color:var(--tinta)}
 .cliente .estrelas{display:flex;justify-content:space-between;margin:0 -6px}
 .cliente .estrelas button{flex:1;max-width:66px;height:58px;padding:5px;border:0;background:none;cursor:pointer}
 .cliente .estrelas svg{width:100%;height:100%;transition:scale .2s}
@@ -61,7 +61,7 @@
 .cliente .bilhete{position:absolute;right:14%;top:7%;width:23.5%}
 .cliente .bilhete>div{display:grid;justify-items:center;padding:24px 24px 16px;border-radius:10px;background:#fff}
 .cliente .qr{width:100%;fill:var(--tinta)}
-.cliente .bilhete b{margin-top:14px;font:760 34px/1 Archivo,Arial,sans-serif;color:var(--tinta)}
+.cliente .bilhete b{margin-top:14px;font:740 34px/1 Archivo,Arial,sans-serif;color:var(--tinta)}
 .cliente .bilhete span{margin-top:6px;font:500 17px/1.3 Figtree,system-ui,sans-serif;color:var(--suave)}
 .cliente .esperando{display:flex;align-items:center;gap:12px;font-weight:600}
 .cliente .esperando i{width:12px;height:12px;border-radius:50%;background:#2F6B4F;animation:pulsa 1.6s infinite}
@@ -80,7 +80,7 @@
 .cliente .tela-pix .recado{left:35%;width:25%;top:13%}
 .cliente .tela-pix h1{font-size:clamp(30px,3.2vw,48px)}
 .cliente .recado .acoes{width:100%}
-.cliente .quando{font-size:19px;text-align:center;color:var(--suave)}
+.cliente .quando{font-size:20px;text-align:center;color:var(--suave)}
 .cliente .quando b{white-space:nowrap}
 .cliente .passos{display:grid;margin-top:4px}
 .cliente .passos li{position:relative;display:grid;padding:0 0 15px 38px;color:var(--suave)}
@@ -91,7 +91,7 @@
 .cliente .passos .feito,.cliente .passos .agora{color:var(--tinta)}
 .cliente .passos .feito::before{background:#2F6B4F url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 12.4 3.4 3.4L17 9'/%3E%3C/svg%3E");box-shadow:none}
 .cliente .passos .feito:not(:last-child)::after{background:#2F6B4F}
-.cliente .passos .agora b{font-size:19px}
+.cliente .passos .agora b{font-size:20px}
 .cliente .passos .agora::before{background:#fff;box-shadow:inset 0 0 0 7px var(--laranja),0 0 0 4px #E4E3DF}
 .cliente .codigo{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 12px;padding:9px 15px;border-radius:10px;background:var(--claro)}
 .cliente .codigo b{font-size:21px;letter-spacing:.03em;user-select:all}
@@ -102,7 +102,7 @@
   .cliente .lateral{position:relative;inset:auto;width:auto;max-width:480px;margin:-7px auto 0;padding:0 14px}
   .cliente .placa>div{padding:26px 22px 24px}
   .cliente .recado{position:relative;inset:auto;width:auto;max-width:520px;margin:auto;padding:26px 18px 0;gap:15px}
-  .cliente .recado p{font-size:17.5px}
+  .cliente .recado p{font-size:17px}
   .cliente .recado .botao{flex:1 1 200px}
   .cliente .recado>.botao{width:100%}
   .cliente .recado .mao{font-size:clamp(34px,10.5vw,60px)}
@@ -151,7 +151,7 @@
 .cliente .campo label,.cliente .campo .rotulo{font-weight:600}
 .cliente .campo input:focus,.cliente textarea:focus{border-color:var(--tinta)}
 .cliente .password-field input{padding-right:52px}
-.cliente .password-field button{position:absolute;right:3px;top:3px;width:44px;height:44px;display:grid;place-items:center;border:0;border-radius:50%;background:none;color:var(--tinta);font-size:19px;translate:none;transform:none;cursor:pointer}
+.cliente .password-field button{position:absolute;right:3px;top:3px;width:44px;height:44px;display:grid;place-items:center;border:0;border-radius:50%;background:none;color:var(--tinta);font-size:20px;translate:none;transform:none;cursor:pointer}
 .cliente .link-botao{min-height:44px;padding:0;border:0;background:none;color:var(--tinta);font:600 17px Figtree,system-ui,sans-serif;text-decoration:underline;text-underline-offset:4px;cursor:pointer;justify-self:center}
 .cliente .consent-check{margin:0;min-height:0}
 .cliente .consent-check label{font-size:15.5px;color:var(--suave)}
@@ -257,7 +257,7 @@
 .cliente .meus-pedidos{display:grid;gap:28px;max-width:860px;margin:auto;padding:26px 24px 56px}
 .cliente .meus-pedidos h1{font-size:clamp(26px,2.6vw,34px)}
 .cliente .meus-pedidos section{display:grid;gap:12px}
-.cliente .meus-pedidos h2{font-size:19px;color:var(--suave)}
+.cliente .meus-pedidos h2{font-size:20px;color:var(--suave)}
 .cliente .bloco{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px 20px;align-items:center;padding:16px 20px;background:#fff;border-radius:10px;border:1.5px solid var(--borda)}
 .cliente .bloco h3{margin-bottom:5px;font-size:21px;color:var(--tinta)}
 .cliente .bloco .quando{font-size:16px;line-height:1.35;text-align:left;color:var(--tinta)}
@@ -375,7 +375,7 @@
   .convite{grid-area:1/1;display:grid;justify-items:center;align-content:center;gap:8px;visibility:hidden;opacity:0;transition:opacity .4s,visibility .4s}
   .ficha:is([data-mode="login"],[data-mode="twofactor"]) [data-para="login"],.ficha[data-mode="register"] [data-para="register"],.ficha[data-mode="forgot"] [data-para="forgot"]{visibility:visible;opacity:1;transition-delay:.15s}
   .convite p{color:var(--suave)}
-  .cliente .convite .convite-titulo{font:760 28px/1.1 Archivo,Arial,sans-serif;font-stretch:112%;letter-spacing:-.02em;color:var(--tinta);text-wrap:balance}
+  .cliente .convite .convite-titulo{font:740 28px/1.1 Archivo,Arial,sans-serif;font-stretch:112%;letter-spacing:-.02em;color:var(--tinta);text-wrap:balance}
   .convite button{min-height:48px;margin-top:12px;padding:4px 26px;border:1.5px solid var(--tinta);border-radius:10px;background:none;color:var(--tinta);font:600 17px Figtree,system-ui,sans-serif;cursor:pointer;transition:background-color .2s}
   .convite button:hover{background:var(--claro)}
   .cliente .ficha .auth-pane{grid-area:1/2/2/4;align-self:center;padding:28px 24px 0}
@@ -401,7 +401,7 @@
 .respostas li{display:grid;align-content:start;gap:8px;padding:24px;border-radius:10px;background:#fff}
 .respostas h2{font-size:23px}.respostas p{color:var(--suave)}.respostas b{color:var(--tinta)}
 @media(max-width:1023px){.respostas ul{grid-template-columns:1fr 1fr}}
-@media(max-width:639px){.respostas{padding-inline:14px}.respostas ul{gap:10px}.respostas li{padding:16px 14px}.respostas h2{font-size:19px}.respostas p{font-size:15.5px;line-height:1.35}}
+@media(max-width:639px){.respostas{padding-inline:14px}.respostas ul{gap:10px}.respostas li{padding:16px 14px}.respostas h2{font-size:20px}.respostas p{font-size:15.5px;line-height:1.35}}
 .cliente .petalas{position:absolute;inset:0;overflow:hidden;pointer-events:none}
 .cliente .petalas i{position:absolute;top:-30px;width:var(--t);height:var(--t);border-radius:100% 0 0;background:#D9591F;rotate:var(--g);opacity:0;animation:cai 4.6s var(--d) ease-in both}
 .cliente .petalas i:nth-child(3n){background:#EDA50E}.cliente .petalas i:nth-child(3n+1){background:#151515;border-radius:50%}
@@ -441,3 +441,4 @@
 @media(min-width:640px) and (orientation:landscape){.cliente:has(:is(.parede,.tela-pix .salao):not(.d-none)):not(:has(main>:not(.parede,.tela-pix:not(.d-none),.d-none,[hidden],#painelPedidos))) main{flex:none}.cliente:has(:is(.parede,.tela-pix .salao):not(.d-none)):not(:has(main>:not(.parede,.tela-pix:not(.d-none),.d-none,[hidden],#painelPedidos))) .rodape{flex:1 0 auto;display:grid;align-content:center}}
 @media(max-width:639px) and (min-aspect-ratio:12/25){.cliente .salao.parede{--sobe:20vw}}
 @media(min-width:640px) and (max-width:1199px) and (max-height:480px){.cliente .salao{padding-block:20px 24px;background:#D9D9D7}.cliente .salao .quadro{display:none}.cliente .salao .lateral{margin-top:0;padding-top:0}.cliente .salao .recado{padding-top:0}}
+.cliente .tela-senha:has(#resetForm.d-none) .lateral{display:none}

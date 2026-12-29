@@ -51,7 +51,8 @@ test("só a foto do primeiro banner vem adiantada, e os outros banners esperam",
 
 test("os três passos chegam prontos do servidor", async () => {
   const home = await (await fetch(ORIGIN + "/")).text();
-  const secao = home.slice(home.indexOf('id="como-personalizar"'), home.indexOf('id="insta"'));
+  const inicio = home.indexOf('id="como-personalizar"');
+  const secao = home.slice(inicio, home.indexOf("</section>", inicio));
   assert.equal((secao.match(/<h3>/g) || []).length, 3);
 });
 

@@ -115,6 +115,9 @@ abas, `Desfile.tsx`, `estado/prateleira.ts` ou paredes rosa na loja, vale este q
 | E-mails | cores em `CORES` e `ESCURO` (`lib/email.js`): botão preto, laranja só nos links, sem flores nem emoji nos títulos. Faixa do logo por `scripts/logo-email.js` |
 | Painel | variáveis no começo de `css/admin-painel.css`: preto na ação principal, laranja nas ações menores. Em Ajustes, o bloco cinza é o que a cliente vê e o preto é o que só a Janaina vê |
 | Objetos 3D do painel | cores em `TOM` (`scripts/prateleira/objetos-do-painel.js`); gerar com `node scripts/estudio/cenas.mjs "^painel-"` e aumentar o `?v=` em `admin.html` e `js/admin-ajustes.js` |
+| Identidade (vale para tela nova) | fundo só branco, cinza de estúdio, grafite, laranja ou âmbar; mosaico no máximo uma vez por tela. Botão preto é a ação, branco com borda é a segunda, laranja só em "Adicionar" e verde só no WhatsApp. Títulos em Archivo 740, à esquerda, em três tamanhos: `--titulo-pagina`, `--titulo-secao` e `--titulo-cartao`. Textos em 13, 14, 15, 17 ou 20 px; 12 px ou menos só em etiqueta e 16 px nos campos |
+| Aviso de cookies | um só no site: `AvisoCookies.tsx` na loja e `js/cookie-consent.js` nas outras telas, com o mesmo texto e a mesma classe (`.aviso-cookies`). Aparece depois do primeiro toque ou rolagem e, no celular, fica acima da barra de comprar |
+| Ordem da página inicial | banner, Mais pedidas, três passos, "De 10 em diante", presente, avaliações, Ipês e Instagram. No presente, as peças mostram o nome da ocasião (`exemplo` em `lib/presentes.js`) até a cliente escrever o dela |
 | Paredes | `cartao`, `palco`, `trio`, `salao` e `muralM` com `_cinza` em `img/prateleira/`; imagem nova sempre com nome novo |
 
 Os geradores e as imagens do visual antigo continuam no projeto até o Caio aprovar a troca.

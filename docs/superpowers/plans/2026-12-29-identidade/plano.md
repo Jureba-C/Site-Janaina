@@ -94,3 +94,11 @@ no navegador do app.
 - Personalização do produto: funciona e não muda, fora os tamanhos de letra.
 - E-mails, carrinho no celular e telas internas do painel: não foram
   fotografados nesta análise; entram na conferência da etapa 4.
+
+## Feito em 29/12/2026
+
+Itens 1 a 13 e 15 a 17 feitos. Ajustes na execução:
+
+- 12 px ou menos continua só em etiqueta, e 16 px nos campos, para o celular não dar zoom ao digitar.
+- O selo "Preferida dos padrinhos" aparece como "Para padrinhos" (`SELOS_CURTOS` em `CartaoProduto.tsx`). O nome no painel e no banco não mudou.
+- O item 14 (textos "a confirmar" das trocas) espera a resposta da Janaina.
