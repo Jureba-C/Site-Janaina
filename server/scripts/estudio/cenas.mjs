@@ -17,20 +17,38 @@ const CENAS = {
 const SOLTAS = { remessa_fundo: "remessa-fundo", remessa_frente: "remessa-frente", remessa_fechada: "remessa-fechada", fileira_marca: "caneca-preta|marcaEscura",
   recado_mosaico: "caneca-branca|azulejo", recado_laranja: "caneca-branca|marcaTerra", recado_sol: "caneca-amarela|sol| ", recado_azul: "caneca-azul|corrida| ", recado_verde: "caneca-verde|brasilia| " };
 for (const vista of ["palco", "cartao", "trio", "salao", "muralM"]) CENAS[`${vista}_cinza`] = [];
-const AZUL = ["caneca-azul", 0.78, "pronta|corrida,Rafael,,#FFFFFF"], VERMELHA = ["caneca-vermelha", 0.78, "pronta|coracoes,Bia,sim,#2E2A28"];
-const AMARELA = ["caneca-amarela", 0.8, "pronta|sol,Júlia,,#2E2A28"], CLARA = ["caneca-clara", 0.8, "pronta|listras-terracota,Lucas,sim,#2E2A28"];
-const VERDE = ["caneca-verde", 0.78, "pronta|brasilia-verde,Marcos,,#FFFFFF"], LARANJA = ["caneca-laranja", 0.78, "pronta|mosaico,Helena,sim,#2E2A28"];
-const VAZIA = ["caneca-branca", 0.78, "suaMarca"];
-const maior = ([peca, , arte], e = 0.74) => [peca, e, arte];
-const ANIMADAS = {
-  animaD_grafite: ["gira", [[0.55, 0.05, ["caneca-branca", 0.78, "azulejo"], VAZIA], [0.72, 0.3, ["caneca-branca", 0.8, "marcaTerra"], VAZIA], [0.89, 0.05, ["caneca-preta", 0.78, "marcaEscura"], VAZIA]]],
-  animaM_grafite: ["gira", [[0.71, 0.2, ["caneca-branca", 0.74, "marcaTerra"], maior(VAZIA)]]],
-  animaD_terra: ["gira", [[0.55, 0.05, AZUL, VERMELHA], [0.72, 0.3, AMARELA, CLARA], [0.89, 0.05, VERDE, LARANJA]]],
-  animaM_terra: ["gira", [[0.71, 0.2, maior(AMARELA), maior(AZUL)]]],
-  animaD_ambar: ["salta", [[0.51, 0, ["termica-breu", 0.68, "marcaAltaEscura"], ["termica-branca", 0.68, "marcaAlta"]], [0.62, 0.15, ["presente", 0.8, ""], ["caneca-preta", 0.7, "marcaEscura"]], [0.765, 0.3, ["caneca-branca", 0.78, "azulejo"], ["presente", 0.8, ""]], [0.905, 0, ["inox", 0.7, "marcaPreta"], ["caneca-branca", 0.7, "marcaTerra"]]]],
-  animaM_ambar: ["salta", [[0.54, -0.1, ["presente", 0.56, ""], ["termica-branca", 0.56, "marcaAlta"]], [0.762, 0.3, ["caneca-branca", 0.62, "azulejo"], ["caneca-branca", 0.62, "marcaTerra"]]]],
+const LEO = ["caneca-azul", "pronta|corrida,Léo,,#FFFFFF"], AZUL = ["caneca-azul", "pronta|corrida,Rafael,,#FFFFFF"], AMARELA = ["caneca-amarela", "pronta|sol,Júlia,,#2E2A28"];
+const VERDE = ["caneca-verde", "pronta|brasilia-verde,Marcos,,#FFFFFF"];
+const MOSAICO = ["caneca-branca", "azulejo"], TERRA = ["caneca-branca", "marcaTerra"], PRETA = ["caneca-preta", "marcaEscura"];
+const VAGA_AMARELA = ["caneca-branca", "suaMarca|#EDB02A,#171717"], VAGA_CLARA = ["caneca-branca", "suaMarca|#F1E4D3,#171717"];
+const SUMIDA = 0.25, ALTO = 3;
+const virar = (quando, qual, junto) => [[quando, 1.15, { qual, vira: 1, pulo: 0.2, ...junto }]];
+const acenar = (quando, { z, e }) => [[quando, 0.5, { z: z + 0.5, e: e * 1.1 }], [quando + 0.1, 1, { acena: 0.17, pulo: 0.26 }], [quando + 0.85, 0.55, { z, e }]];
+const pulinho = quando => [[quando, 0.7, { acena: 0.09, pulo: 0.2 }]];
+const soltar = (quando, { x, z, e }, lugar) => [[quando - 0.1, 0.01, { x, z, y: 0.1 }], [quando - 0.02, 0.01, { e: 0.4 * e }], [quando, 0.2, { y: 1.1 * e }], [quando + 0.12, 0.85, { y: 0, pulo: 0.3, ...lugar }]];
+const recuar = (quando, x) => [[quando, 0.55, { x, z: -1.6, e: SUMIDA }]];
+const caixaQueDesce = ({ x, z, e }) => ({ artes: [["presente", ""]], comeco: { x, z, e, y: ALTO }, passos: [[8.55, 0.95, { y: 0 }], [9.6, 0.35, { abre: 1 }], [10.75, 0.4, { abre: 0 }], [12.65, 0.95, { y: ALTO }]] });
+const KIT_D = { x: 0.61, z: 0.5, e: 0.86 }, KIT_M = { x: 0.56, z: 0.1, e: 0.54 };
+const ESQUERDA = { x: 0.55, z: 0.05, e: 0.78 }, CENTRO = { x: 0.72, z: 0.3, e: 0.8 }, DIREITA = { x: 0.89, z: 0.05, e: 0.78 }, ESCONDIDA = { x: 0.75, z: -1.3, e: 0.42 };
+const SO = { x: 0.7, z: 0.2, e: 0.74 }, DUPLA = { x: 0.632, z: 0.4, e: 0.6 }, ATRAS = { x: 0.885, z: -0.7, e: 0.45 };
+const HISTORIA = {
+  segundos: 14, fotos: { grafite: 0, terra: 8.42, ambar: 11.8 }, cores: [[0, "grafite"], [4.05, "terra"], [8.55, "ambar"], [12.75, "grafite"]],
+  animaD: [
+    { artes: [MOSAICO, VAGA_AMARELA, PRETA, AZUL], comeco: ESQUERDA, passos: [...virar(0.35, 1), ...virar(2.3, 2), ...virar(4, 3), ...acenar(5.25, ESQUERDA), ...pulinho(7.45), [8.4, 0.65, ESCONDIDA], [9.5, 0.01, { qual: 0 }], [12.95, 0.9, ESQUERDA]] },
+    { artes: [TERRA, MOSAICO, VAGA_CLARA, AMARELA], comeco: CENTRO, passos: [...virar(0.53, 1), ...virar(2.48, 2), ...virar(4.15, 3), ...acenar(5.9, CENTRO), ...pulinho(7.57), [8.4, 0.8, { x: 0.755, e: 0.76 }], ...virar(12.6, 0, CENTRO)] },
+    { artes: [PRETA, TERRA, MOSAICO, VERDE], comeco: DIREITA, passos: [...virar(0.71, 1), ...virar(2.66, 2), ...virar(4.3, 3), ...acenar(6.55, DIREITA), ...pulinho(7.69), [8.5, 0.9, { x: 1.3 }], [9.6, 0.01, { qual: 0 }], [12.8, 1, DIREITA]] },
+    { artes: [["termica-breu", "marcaAltaEscura"]], comeco: { e: SUMIDA }, passos: [...soltar(9.75, KIT_D, { x: 0.505, z: 0.2, e: 0.68 }), ...recuar(12.1, 0.6)] },
+    { artes: [["inox", "marcaPreta"]], comeco: { e: SUMIDA }, passos: [...soltar(9.95, KIT_D, { x: 0.9, z: 0.2, e: 0.7 }), ...recuar(12.2, 0.77)] },
+    caixaQueDesce(KIT_D),
+  ],
+  animaM: [
+    { artes: [TERRA, VAGA_AMARELA, MOSAICO, AMARELA], comeco: SO, passos: [...virar(0.4, 1), ...virar(2.35, 2), ...virar(4, 3, DUPLA), ...acenar(5.35, DUPLA), ...pulinho(7.45), [8.45, 0.9, { x: 0.825, z: 0.2, e: 0.46 }], ...virar(12.65, 0, SO)] },
+    { artes: [LEO], comeco: { ...ATRAS, x: 1.4 }, passos: [[4.05, 1.1, { x: ATRAS.x }], ...acenar(6.3, ATRAS), ...pulinho(7.57), ...recuar(8.5, 0.77), [11, 0.01, { ...ATRAS, x: 1.4, e: SUMIDA }], [11.5, 0.01, { e: ATRAS.e }]] },
+    { artes: [["termica-breu", "marcaAltaEscura"]], comeco: { e: SUMIDA }, passos: [...soltar(9.8, KIT_M, { x: 0.69, z: 0.2, e: 0.54 }), ...recuar(12.1, 0.57)] },
+    caixaQueDesce(KIT_M),
+  ],
 };
-const QUADROS = 30, SEGUNDOS = 7;
+const QUADROS = 30;
 const TOM = { equipe: "marinho", eventos: "grafite", clientes: "terra", empresa: "grafite" };
 
 const SERVIDOR = path.join(import.meta.dirname, "../.."), PRATELEIRA = path.join(SERVIDOR, "img/prateleira"), ESTUDIO = path.join(SERVIDOR, "img/estudio"), PAINEL = path.join(SERVIDOR, "img/painel");
@@ -40,7 +58,7 @@ const so = new RegExp(process.argv[2] || "."), pedida = nome => so.test(nome);
 
 const fila = [
   ...Object.keys(CENAS).filter(pedida).map(nome => ({ nome, pecas: CENAS[nome] })),
-  ...Object.keys(ANIMADAS).map(nome => ({ nome, animacao: ANIMADAS[nome] })),
+  ...["animaD", "animaM"].map(nome => ({ nome, historia: true })),
   ...Object.entries(SOLTAS).map(([nome, dados]) => { const [peca, ...arte] = dados.split("|"); return { nome, peca, arte: arte.join("|"), solta: true }; }),
   ...PECAS_3D.map(peca => ({ nome: `larga-${peca}`, peca })),
   ...PECAS_COM_VERSO.map(peca => ({ nome: `verso-${peca}`, peca, verso: true })),
@@ -67,17 +85,17 @@ function responder(rota) {
 const imagem = url => sharp(Buffer.from(url.split(",")[1], "base64"));
 
 const TELA_ANIMADA = { animaD: [11.2, 2.24, 2.03, 1920 / 11.2], animaM: [3.8, 912 / 1480 * 3.8, 2.13, 740 / 3.8] };
-async function filmar(pagina, nome, [gesto, pecas]) {
-  const [vista, tom] = nome.split("_"), [L, A, base, PX] = TELA_ANIMADA[vista], filme = path.join(ESTUDIO, `${nome}.mp4`);
-  await pagina.evaluate(a => window.montarAnimacao(...a), [L, A, base, PX, TONS[tom], [vista === "animaD" ? 0.72 : 0.68, 0.55, vista === "animaD" ? 1.4 : 0.75, 0.5], gesto, pecas]);
-  const instantes = process.env.AMOSTRA?.split(",").map(Number) ?? Array.from({ length: QUADROS * SEGUNDOS }, (_, i) => i / QUADROS);
+async function filmar(pagina, vista) {
+  const [L, A, base, PX] = TELA_ANIMADA[vista], filme = path.join(ESTUDIO, `${vista}_historia.mp4`);
+  await pagina.evaluate(a => window.montarHistoria(...a), [L, A, base, PX, [vista === "animaD" ? 0.72 : 0.68, 0.55, vista === "animaD" ? 1.4 : 0.75, 0.5], HISTORIA.cores.map(([quando, tom]) => [quando, TONS[tom]]), HISTORIA[vista], HISTORIA.segundos]);
+  const instantes = process.env.AMOSTRA?.split(",").map(Number) ?? Array.from({ length: Math.round(QUADROS * HISTORIA.segundos) }, (_, i) => i / QUADROS);
   const foto = async t => Buffer.from((await pagina.evaluate(a => window.quadro(...a), [t, 1 / QUADROS])).split(",")[1], "base64");
-  if (process.env.AMOSTRA) { for (const t of instantes) fs.writeFileSync(path.join(process.env.PASTA, `${nome}-${t}.jpg`), await foto(t)); return; }
+  if (process.env.AMOSTRA) { for (const t of instantes) fs.writeFileSync(path.join(process.env.PASTA, `${vista}-${t}.jpg`), await foto(t)); return; }
   const ffmpeg = spawn("ffmpeg", ["-y", "-loglevel", "error", "-f", "image2pipe", "-c:v", "mjpeg", "-framerate", String(QUADROS), "-i", "-", "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p", "-c:v", "libx264", "-preset", "veryslow", "-crf", "25", "-profile:v", "high", "-bsf:v", "h264_metadata=colour_primaries=1:transfer_characteristics=13:matrix_coefficients=1", "-movflags", "+faststart", "-an", filme], { stdio: ["pipe", "inherit", "inherit"] });
-  const fim = new Promise((certo, errado) => ffmpeg.on("close", c => c ? errado(new Error(`ffmpeg saiu com ${c} em ${nome}`)) : certo()));
+  const fim = new Promise((certo, errado) => ffmpeg.on("close", c => c ? errado(new Error(`ffmpeg saiu com ${c} em ${vista}`)) : certo()));
+  for (const [cena, t] of Object.entries(HISTORIA.fotos)) await sharp(await foto(t)).webp({ quality: 88 }).toFile(path.join(ESTUDIO, `${vista}_${cena}.webp`));
   for (const t of instantes) {
     const quadro = await foto(t);
-    if (!t) await sharp(quadro).webp({ quality: 88 }).toFile(path.join(ESTUDIO, `${nome}.webp`));
     if (!ffmpeg.stdin.write(quadro)) await new Promise(certo => ffmpeg.stdin.once("drain", certo));
   }
   ffmpeg.stdin.end();
@@ -93,7 +111,7 @@ async function trabalhar() {
   await pagina.waitForFunction("window.pronto", null, { timeout: 60000 }).catch(() => { throw new Error(erros.join("; ") || "o estúdio não abriu"); });
   for (let vez; (vez = fila.shift());) {
     const { nome, pecas, peca, verso = false, arte = "", solta = false } = vez;
-    if (vez.animacao) { await filmar(pagina, nome, vez.animacao); continue; }
+    if (vez.historia) { await filmar(pagina, nome); continue; }
     if (pecas) {
       const [vista, resto] = nome.split("_"), tom = TOM[resto] || resto, vazia = !pecas.length;
       const foco = vazia ? [0.5, 1 - VISTAS[vista][2] / VISTAS[vista][1] + 0.9 / VISTAS[vista][1], vista === "salao" ? 0.7 : 0.42 * Math.max(1, VISTAS[vista][0] / VISTAS[vista][1]), 0.1] : [vista === "bannerD" ? 0.72 : 0.6, 0.6, vista === "bannerD" ? 1.5 : 0.8, 0.45];

@@ -223,4 +223,9 @@ acumuladas"), com a data.
 - 2026-12-29 — **Site vivo**: botões, abas, cartões e escolhas respondem ao toque; os três passos andam
   sozinhos e a cliente pode tocar para trocar a estampa. Nenhuma animação pode parar pela metade (meia letra, caneca branca), nem cobrir logo ou título.
 - 2026-12-29 — **Banner com movimento de verdade**: cada banner é uma cena 3D filmada no estúdio (a caneca gira e volta com outra arte, outro nome
-  e outra cor; as peças do kit saltam e quicam). Peça parada deslizando para o lado não serve. Nunca deixar a cena vazia no meio.
+  e outra cor; a caixa do kit abre, guarda as peças e solta tudo de volta). Peça parada deslizando para o lado não serve. Nunca deixar a cena vazia no meio.
+- 2026-12-29 — **Banners rápidos (menos de 5 segundos cada um), giro calmo e troca natural**: a passagem acontece dentro da cena, com a caneca
+  girando e voltando com a arte do próximo banner enquanto a parede muda de cor. Já reprovados: roda de canecas, malabares, cambalhota (exagero) e
+  um banner se dissolvendo no outro (fantasma).
+- 2026-12-29 — **Cada banner com um movimento diferente**: girar na marca, acenar nos nomes, caixa que abre no kit. Nada de repetir o mesmo giro nos três.
+- 2026-12-29 — **No kit, a caixa chega fechada, pousa e só então abre.** Caneca encolhendo ou sendo engolida pela caixa ficou estranho.

@@ -1278,21 +1278,21 @@ h1, h2, h3, .produto-titulo { font-stretch: 112%; font-variation-settings: norma
 .contador { background: var(--laranja); border-radius: 99px; }
 
 .banner { position: relative; display: grid; overflow: hidden; background: #2E2E30; }
-.banner-slide { position: relative; grid-area: 1 / 1; min-width: 0; aspect-ratio: 5 / 1; max-height: 400px; width: 100%; visibility: hidden; transition: visibility 0s .75s; container-type: inline-size; background: #2E2E30; color: #fff; }
-.banner-slide[data-cena="terra"] { background: #CB4E22; }
-.banner-slide[data-cena="ambar"] { background: #F2B626; color: var(--tinta); }
-.banner-slide.ativo { z-index: 1; visibility: visible; transition: none; }
-@keyframes banner-abre { from { clip-path: inset(0 0 0 100%); } to { clip-path: inset(0); } }
-@keyframes banner-sobe { from { opacity: 0; transform: translateY(100%); } to { opacity: 1; transform: none; } }
-.banner.trocou .banner-slide.ativo { animation: banner-abre .7s cubic-bezier(.7, 0, .2, 1); }
+.banner-slide { position: relative; grid-area: 1 / 1; min-width: 0; aspect-ratio: 5 / 1; max-height: 400px; width: 100%; visibility: hidden; container-type: inline-size; color: #fff; }
+.banner-slide[data-cena="ambar"] { color: var(--tinta); }
+.banner-slide.ativo { z-index: 1; visibility: visible; }
+.banner-slide:not(.ativo) { opacity: 0; }
+.banner.trocou .banner-slide { transition: opacity .25s, visibility 0s .25s; }
+.banner.trocou .banner-slide.ativo { transition: opacity .35s .25s; }
+@keyframes banner-chega { from { transform: translateY(12px); } to { transform: none; } }
 .banner-cena, .banner-cena :is(img, video) { position: absolute; inset: 0; width: 100%; height: 100%; }
 .banner-cena { translate: 0 var(--desce, 0%); }
 .banner-cena :is(img, video) { object-fit: cover; object-position: right bottom; }
-.banner-cena video { opacity: 0; }
-.banner-cena video.rodando { opacity: 1; }
-.banner.trocou .banner-slide.ativo .banner-texto > * { animation: banner-sobe .6s cubic-bezier(.2, .8, .2, 1) .3s backwards; }
-.banner.trocou .banner-slide.ativo .banner-frase { animation-delay: .4s; }
-.banner.trocou .banner-slide.ativo .banner-botao { animation-delay: .5s; }
+.banner-cena picture { opacity: 0; transition: opacity .5s; }
+.banner-cena picture.ativa { opacity: 1; }
+.banner-cena video { opacity: 0; transition: opacity .35s; }
+.banner.filmando .banner-cena video { opacity: 1; }
+.banner.trocou .banner-slide.ativo .banner-texto { animation: banner-chega .55s cubic-bezier(.2, .8, .2, 1) .25s backwards; }
 .banner-texto { position: absolute; inset: 0 auto 0 max(var(--margem), calc(50% - 616px)); width: min(43%, 560px); display: flex; flex-direction: column; align-items: flex-start; justify-content: center; padding-bottom: 14px; }
 .banner-titulo { max-width: 15em; margin: 0; font-family: var(--fonte-titulo); font-weight: 760; font-size: clamp(22px, 2.75cqw, 46px); line-height: 1.04; }
 .banner-frase { text-wrap: balance; margin-top: 8px; font-size: clamp(14px, 1.3cqw, 19px); line-height: 1.3; }
@@ -1300,14 +1300,15 @@ h1, h2, h3, .produto-titulo { font-stretch: 112%; font-variation-settings: norma
 .banner-botao:hover { background: var(--papel-2); color: var(--tinta); }
 .banner-slide[data-cena="ambar"] .banner-botao { background: var(--tinta); color: #fff; }
 .banner-pontos { position: absolute; z-index: 2; left: max(var(--margem), calc(50% - 616px)); bottom: 6px; display: flex; align-items: center; margin-left: -8px; }
-.banner-pontos button { display: grid; place-items: center; width: 24px; height: 28px; padding: 0; border: 0; background: none; color: #fff; cursor: pointer; }
-.banner:has([data-cena="ambar"].ativo) .banner-pontos button { color: var(--tinta); }
+.banner-pontos button { display: grid; place-items: center; width: 24px; height: 28px; padding: 0; border: 0; background: none; color: #fff; cursor: pointer; transition: color .4s; }
+.banner[data-cena="ambar"] .banner-pontos button { color: var(--tinta); }
 .banner-ponto::before { content: ""; width: 8px; height: 8px; border-radius: 8px; background: currentColor; opacity: .5; transition: width .3s, opacity .3s; }
 .banner-ponto[aria-current="true"]::before { width: 30px; opacity: 1; }
-.banner-pontos .banner-ponto { transition: width .3s; }
+.banner-pontos .banner-ponto { transition: width .3s, color .4s; }
 .banner-pontos .banner-ponto[aria-current="true"] { width: 44px; }
 @keyframes banner-tempo { from { background-size: 0 100%; } to { background-size: 100% 100%; } }
 .banner.correndo .banner-ponto[aria-current="true"]::before { background: linear-gradient(currentColor, currentColor) left / 0 100% no-repeat color-mix(in srgb, currentColor 35%, transparent); animation: banner-tempo var(--tempo) linear forwards; }
+.banner-pontos .banner-pausa { margin-left: 4px; opacity: .75; }
 .banner-pontos .banner-seta { display: none; }
 @media (min-width: 1100px) { .banner-pontos .banner-seta { display: grid; } }
 @media (min-width: 700px) and (max-width: 1099px) { .banner { --alto: clamp(172px, 23vw, 220px); } .banner-slide { aspect-ratio: auto; height: var(--alto); } .banner-texto { width: 32%; padding-bottom: 24px; } .banner-titulo { font-size: clamp(18px, 2.4vw, 28px); } .banner-frase { margin-top: 5px; } .banner-botao { margin-top: 9px; min-height: 44px; } }
@@ -1320,7 +1321,7 @@ h1, h2, h3, .produto-titulo { font-stretch: 112%; font-variation-settings: norma
   .banner-botao { margin-top: 10px; min-height: 44px; padding: 0 15px; font-size: 15px; white-space: nowrap; }
   .banner-pontos { left: 16px; bottom: 0; }
 }
-@media (prefers-reduced-motion: reduce) { .banner-slide { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .banner.trocou .banner-slide, .banner.trocou .banner-slide.ativo, .banner-cena picture { transition: none; } }
 
 .vitrine { margin-top: 28px; }
 .tipos { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }

@@ -3,28 +3,10 @@ import { enderecoDaFoto } from "../compartilhado";
 import type { PaginaInicio } from "../tipos";
 import { Icone } from "./Icone";
 
-const TEMPO = 7000;
-
-function Cena({ cena, ativa, primeira, anima }: { cena: string; ativa: boolean; primeira: boolean; anima: "D" | "M" | null }) {
-  const filme = useRef<HTMLVideoElement>(null);
-  const [rodando, setRodando] = useState(false);
-  useEffect(() => {
-    const video = filme.current;
-    if (!video) return;
-    if (!ativa) { const espera = setTimeout(() => { video.pause(); setRodando(false); }, 800); return () => clearTimeout(espera); }
-    video.currentTime = 0;
-    video.play().catch(() => setRodando(false));
-  }, [ativa, anima]);
-  return (
-    <div className="banner-cena" aria-hidden="true">
-      <picture>
-        <source media="(max-width: 699px)" srcSet={enderecoDaFoto("estudio", `animaM_${cena}`)} />
-        <img src={enderecoDaFoto("estudio", `animaD_${cena}`)} alt="" fetchPriority={primeira ? "high" : undefined} decoding="async" />
-      </picture>
-      {anima ? <video key={anima} ref={filme} className={rodando ? "rodando" : undefined} src={enderecoDaFoto("estudio", `anima${anima}_${cena}`).replace(".webp", ".mp4")} muted playsInline loop preload="auto" disablePictureInPicture tabIndex={-1} onPlaying={() => setRodando(true)} /> : null}
-    </div>
-  );
-}
+const TEMPO = 4700;
+const TROCAS = [4.5, 8.75, 13.1];
+const ENTRADAS = [0, 5.2, 9.5];
+const DESCANSOS = [3.85, 8.35, 11.8];
 
 export function BannerDoTopo({ pagina }: { pagina: PaginaInicio }) {
   const slides = pagina.destaques;
@@ -32,57 +14,87 @@ export function BannerDoTopo({ pagina }: { pagina: PaginaInicio }) {
   const [atual, setAtual] = useState(0);
   const [carregar, setCarregar] = useState(false);
   const [anima, setAnima] = useState<"D" | "M" | null>(null);
+  const [rodando, setRodando] = useState(false);
   const [pausado, setPausado] = useState(false);
   const [parado, setParado] = useState(false);
-  const inicioDoToque = useRef<number | null>(null);
+  const [quieto, setQuieto] = useState(false);
   const [trocou, setTrocou] = useState(false);
-  const [correndo, setCorrendo] = useState(false);
-  const ir = (i: number) => { setTrocou(true); setAtual((i + total) % total); };
+  const filme = useRef<HTMLVideoElement>(null);
+  const inicioDoToque = useRef<number | null>(null);
   const caneca = pagina.canecaDoBanner;
   const doNome = caneca?.combinacoes.find(c => c.estampa.id === "sol");
+  const correndo = !parado && !pausado && !quieto;
+  const ir = (i: number) => {
+    const destino = (i + total) % total;
+    setCarregar(true);
+    setParado(true);
+    setQuieto(false);
+    setTrocou(true);
+    setAtual(destino);
+    if (filme.current) { setRodando(false); filme.current.currentTime = ENTRADAS[destino]; filme.current.play().catch(() => {}); }
+  };
   useEffect(() => {
     const relogio = setTimeout(() => setCarregar(true), 1500);
     const economia = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
     if (matchMedia("(prefers-reduced-motion: reduce)").matches || economia?.saveData || /2g/.test(economia?.effectiveType ?? "")) return () => clearTimeout(relogio);
     const estreita = matchMedia("(max-width: 699px)");
-    const escolher = () => setAnima(estreita.matches ? "M" : "D");
+    const escolher = () => { setRodando(false); setAtual(0); setAnima(estreita.matches ? "M" : "D"); };
     escolher();
     estreita.addEventListener("change", escolher);
     return () => { clearTimeout(relogio); estreita.removeEventListener("change", escolher); };
   }, []);
   useEffect(() => {
-    if (parado || pausado || total < 2 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    setCorrendo(true);
+    if (rodando || !correndo || total < 2 || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const relogio = setInterval(() => {
       if (document.hidden) return;
       setTrocou(true);
       setAtual(a => (a + 1) % total);
     }, TEMPO);
-    return () => { clearInterval(relogio); setCorrendo(false); };
-  }, [parado, pausado, total, atual]);
+    return () => clearInterval(relogio);
+  }, [rodando, correndo, total, atual]);
+  useEffect(() => {
+    const video = filme.current;
+    if (!video || !rodando) return;
+    if (quieto) { video.pause(); return; }
+    if (correndo) video.play().catch(() => {});
+    const relogio = setInterval(() => {
+      const agora = video.currentTime;
+      const cena = TROCAS.filter(t => agora >= t).length % total;
+      if (!correndo && agora >= DESCANSOS[atual] && agora < DESCANSOS[atual] + 0.3) { video.pause(); return; }
+      if (cena !== atual) { setTrocou(true); setAtual(cena); }
+    }, 60);
+    return () => clearInterval(relogio);
+  }, [rodando, correndo, quieto, atual, total]);
   return (
     <section
-      className={`banner${trocou ? " trocou" : ""}${correndo ? " correndo" : ""}`}
+      className={`banner${trocou ? " trocou" : ""}${correndo && rodando ? " correndo" : ""}${rodando ? " filmando" : ""}`}
       style={{ "--tempo": `${TEMPO}ms` } as CSSProperties}
+      data-cena={slides[atual]?.cena}
       aria-roledescription="carrossel"
       aria-label="Destaques da loja"
       onMouseEnter={() => setPausado(true)}
       onMouseLeave={() => setPausado(false)}
-      onFocus={() => setParado(true)}
+      onFocus={e => { if (e.target.matches(":focus-visible")) setParado(true); }}
       onTouchStart={e => { inicioDoToque.current = e.touches[0].clientX; setPausado(true); }}
       onTouchEnd={e => {
         const dx = e.changedTouches[0].clientX - (inicioDoToque.current ?? e.changedTouches[0].clientX);
-        if (Math.abs(dx) > 40) { ir(atual + (dx < 0 ? 1 : -1)); setParado(true); }
+        if (Math.abs(dx) > 40) ir(atual + (dx < 0 ? 1 : -1));
         inicioDoToque.current = null;
         setPausado(false);
       }}
     >
       <h1 className="visualmente-oculto">Arte Canecas: canecas e brindes personalizados em Brasília</h1>
+      <div className="banner-cena" aria-hidden="true">
+        {slides.map((s, i) => i === 0 || carregar ? (
+          <picture key={s.cena} className={i === atual ? "ativa" : undefined}>
+            <source media="(max-width: 699px)" srcSet={enderecoDaFoto("estudio", `animaM_${s.cena}`)} />
+            <img src={enderecoDaFoto("estudio", `animaD_${s.cena}`)} alt="" fetchPriority={i === 0 ? "high" : undefined} decoding="async" />
+          </picture>
+        ) : null)}
+        {anima ? <video key={anima} ref={filme} src={enderecoDaFoto("estudio", `anima${anima}_historia`).replace(".webp", ".mp4")} autoPlay muted playsInline loop preload="auto" disablePictureInPicture tabIndex={-1} onPlaying={() => setRodando(true)} onSeeked={() => setRodando(true)} /> : null}
+      </div>
       {slides.map((s, i) => (
         <article key={s.cena} className={`banner-slide${i === atual ? " ativo" : ""}`} data-cena={s.cena} aria-roledescription="slide" aria-label={`${i + 1} de ${total}`} inert={i !== atual}>
-          {i === 0 || carregar ? (
-            <Cena cena={s.cena} ativa={i === atual} primeira={i === 0} anima={i === atual || (carregar && i === (atual + 1) % total) ? anima : null} />
-          ) : null}
           <div className="banner-texto">
             <h2 className="banner-titulo">{s.titulo}</h2>
             <p className="banner-frase">{s.frase}</p>
@@ -97,6 +109,11 @@ export function BannerDoTopo({ pagina }: { pagina: PaginaInicio }) {
             <button key={s.cena} type="button" className="banner-ponto" aria-label={`Destaque ${i + 1} de ${total}`} aria-current={i === atual} onClick={() => ir(i)} />
           ))}
           <button type="button" className="banner-seta" onClick={() => ir(atual + 1)} aria-label="Próximo destaque"><Icone nome="setaDireita" tamanho={20} traco={2} /></button>
+          {anima ? (
+            <button type="button" className="banner-pausa" aria-label={quieto || parado ? "Continuar a animação" : "Pausar a animação"} onClick={() => { setQuieto(!quieto && !parado); setParado(false); }}>
+              <svg viewBox="0 0 12 12" width="11" height="11" fill="currentColor" aria-hidden="true"><path d={quieto || parado ? "M2.5 1v10l8-5z" : "M2 1h3v10H2zM7 1h3v10H7z"} /></svg>
+            </button>
+          ) : null}
         </div>
       ) : null}
     </section>

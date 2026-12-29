@@ -36,12 +36,12 @@ test("a caneca do banner é a de alça colorida; esgotada ou oculta, entra outra
   }
 });
 
-test("todo banner tem foto e filme leves, para o celular e para o computador", () => {
+test("todo banner tem foto, e o filme que liga os três é leve, para o celular e para o computador", () => {
   assert.equal(inicio().destaques.length, 3);
-  for(const { cena } of inicio().destaques) for(const [tela, limite] of [["M", 350], ["D", 900]]){
-    assert.ok(existe("estudio", `anima${tela}_${cena}.webp`), cena);
-    const peso = fs.statSync(path.join(__dirname, "../img/estudio", `anima${tela}_${cena}.mp4`)).size / 1024;
-    assert.ok(peso > 20 && peso < limite, `${cena} ${tela}: ${Math.round(peso)} KB`);
+  for(const [tela, limite] of [["M", 800], ["D", 1500]]){
+    for(const { cena } of inicio().destaques) assert.ok(existe("estudio", `anima${tela}_${cena}.webp`), cena);
+    const peso = fs.statSync(path.join(__dirname, "../img/estudio", `anima${tela}_historia.mp4`)).size / 1024;
+    assert.ok(peso > 100 && peso < limite, `${tela}: ${Math.round(peso)} KB`);
   }
 });
 

@@ -38,7 +38,10 @@ const ARTES = {
   corrida: (h, nome) => fundo(h, "#17336B") + [["#2F7BD9", 0.02, 0.13], ["#F4B62C", 0.17, 0.035], ["#2F7BD9", 0.77, 0.035], ["#F4B62C", 0.83, 0.13]].map(([c, y, a]) => `<path d="M0 ${h * (y + 0.08)}L${VOLTA} ${h * (y - 0.03)}v${h * a}L0 ${h * (y + 0.08 + a)}Z" fill="${c}"/>`).join("") + texto(nome, h * 0.6, cabe(nome, 116, 42), "#fff", "font-family:Arch;font-weight:900;font-stretch:118%;font-style:oblique 10deg;letter-spacing:-.03em"),
   sol: (h, nome) => fundo(h, "#F7C63B") + Array.from({ length: 13 }, (_, i) => `<circle cx="${i * 28}" cy="${h}" r="${26 - (i % 3) * 5}" fill="${["#E8742C", "#FFF4D6", "#D8512B"][i % 3]}"/>`).join("") + `<circle cx="${FRENTE + 42}" cy="${h * 0.2}" r="13" fill="#FFF4D6"/><circle cx="${FRENTE - 52}" cy="${h * 0.27}" r="8" fill="#E8742C"/>` + texto(nome, h * 0.6, cabe(nome, 104, 46, 0.56), "#7A2A12", "font-family:Fra"),
   brasilia: (h, nome) => fundo(h, "#1E6B4A") + catedral(FRENTE - 50, h * 0.1, 0.67, "#fff") + catedral(FRENTE - 190, h * 0.1, 0.67, "#fff") + `<rect y="${h * 0.9}" width="${VOLTA}" height="${h}" fill="#F2B632"/>` + texto(nome, h * 0.79, cabe(nome, 92, 23), "#fff"),
-  suaMarca: h => fundo(h, T.branco) + `<rect x="${FRENTE - 52}" y="${h * 0.25}" width="104" height="${h * 0.5}" rx="5" fill="none" stroke="#9A9995" stroke-width="1.6" stroke-dasharray="6 5"/>` + texto("Sua marca", h * 0.48, 16, T.preto) + texto("aqui", h * 0.63, 16, T.preto),
+  suaMarca: (h, dados) => {
+    const [cor, letra] = dados.split(",");
+    return fundo(h, cor) + `<rect x="${FRENTE - 50}" y="${h * 0.25}" width="100" height="${h * 0.5}" rx="5" fill="none" stroke="${letra}" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="6 5"/>` + texto("Sua marca", h * 0.48, 15, letra) + texto("aqui", h * 0.62, 15, letra);
+  },
   pronta: (h, dados) => {
     const [id, nome, placa, cor] = dados.split(",");
     const tam = cabe(nome, 84, 27, 0.6), larg = nome.length * tam * 0.6 + 22;

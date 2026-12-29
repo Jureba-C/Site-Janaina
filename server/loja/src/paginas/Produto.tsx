@@ -616,7 +616,7 @@ function Personalizar({ produto, escolhas, mudar, fotoSelecionada, setFotoSeleci
               const f = FONTES[id];
               return (
                 <button key={id} type="button" aria-pressed={p.letra === id} className={`letra${p.letra === id ? " ativo" : ""}`} onClick={() => mudar({ letra: id })}>
-                  <span style={{ fontFamily: f.familia, fontWeight: f.peso, fontStyle: f.estilo, textTransform: f.caixa, letterSpacing: `${f.espaco}em`, fontSize: id === "cursiva" ? 30 : id === "classica" ? 22 : id === "delicada" ? 15 : 19 }}>{(p.nome || "").trim().split(/\s+/).pop() || "Lara"}</span>
+                  <span style={{ fontFamily: f.familia, fontWeight: f.peso, fontStyle: f.estilo, textTransform: f.caixa, letterSpacing: `${f.espaco}em`, fontSize: id === "cursiva" ? 30 : id === "classica" ? 22 : id === "delicada" ? 15 : 19 }}>{(p.nome?.trim() || produto.config.capa?.nome || "Lara").split(/\s+/).pop()}</span>
                   <span className="letra-nome">{regras.nomeDaLetra(id)}</span>
                 </button>
               );
