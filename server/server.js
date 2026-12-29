@@ -621,7 +621,7 @@ function dadosDaLojaLd(){
     email: "arte.canecasbsb@gmail.com",
     currenciesAccepted: "BRL",
     paymentAccepted: "Pix, Cartão de crédito, Boleto",
-    address: { "@type": "PostalAddress", addressLocality: "Brasília", addressRegion: "DF", addressCountry: "BR" },
+    address: { "@type": "PostalAddress", streetAddress: "CLN 215, Bloco B, Sala 210, Asa Norte", postalCode: "70874-520", addressLocality: "Brasília", addressRegion: "DF", addressCountry: "BR" },
     areaServed: { "@type": "Country", name: "Brasil" },
     sameAs: ["https://www.instagram.com/arte.canecasbsb"],
   };

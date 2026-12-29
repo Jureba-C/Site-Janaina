@@ -10,7 +10,8 @@ idas e vindas.
 - [ ] E-mail de contato e e-mail que recebe aviso de venda
 - [x] WhatsApp da loja — (61) 99692-7401
 - [x] Instagram (usuário) — @arte.canecasbsb
-- [ ] CNPJ ou CPF e endereço (vão na página de políticas — exigência do Código de Defesa do Consumidor)
+- [x] CNPJ e endereço — 53.393.446/0001-90; CLN 215, Bloco B, Sala 210, Asa Norte (recebidos em 2026-12-29)
+- [x] Razão social — Janaina Rocha da Silva; nome fantasia — Arte Canecas Bsb (recebidos em 2026-12-29)
 - [x] Cidade/UF que aparece no site — Asa Norte, Brasília/DF
 - [x] Nome curto para a fatura do cartão (até 22 letras, sem acento) — ARTECANECAS
 - [ ] Logo em boa resolução (PNG com fundo transparente ou SVG)
@@ -47,7 +48,7 @@ idas e vindas.
 - [ ] Prazo de produção em dias úteis: sem ele o site não mostra data de entrega
 - [ ] Cuidados de cada material (micro-ondas, lava-louças, tampa de bambu): conferir os textos que estão no site
 - [ ] Imprime dourado? Hoje o site avisa que é um tom chapado, sem brilho de metal
-- [ ] CEP e endereço de onde saem os envios (remetente da etiqueta) e endereço da retirada na Asa Norte
+- [x] Endereço dos envios e da retirada — o mesmo da loja; CEP 70874-520, achado pelo endereço
 
 ## Contas (ela cria; o Caio cola as chaves direto na hospedagem, nunca no chat)
 

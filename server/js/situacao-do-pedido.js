@@ -39,7 +39,7 @@
         return { chave: "aprovar", cor: "azul", aberto: true, curto: "Falta aprovar a arte", titulo: "Falta aprovar a arte", texto: "A arte vai para o seu WhatsApp. A gente começa a fazer depois do seu ok." };
       case "pronto":
         return retirada
-          ? { chave: "retirar", cor: "azul", aberto: true, curto: "Pronto para retirar", titulo: "Pronto para retirar", texto: "É na Asa Norte. A Janaina combina o dia com você pelo WhatsApp." }
+          ? { chave: "retirar", cor: "azul", aberto: true, curto: "Pronto para retirar", titulo: "Pronto para retirar", texto: "É na CLN 215, Bloco B, Sala 210, Asa Norte. A Janaina combina o dia com você pelo WhatsApp." }
           : { chave: "pronto", cor: "azul", aberto: true, curto: uma ? "Peça pronta" : "Peças prontas", titulo: uma ? "Sua peça está pronta" : "Suas peças estão prontas", texto: "Agora falta postar. O código de rastreio aparece aqui." };
       case "enviado":
         return { chave: "caminho", cor: "creme", aberto: true, curto: "A caminho", titulo: "Seu pedido está a caminho", texto: noPrazo(chega) ? "Deve chegar até" : "Acompanhe o pacote pelo código dos Correios ou da transportadora.", data: noPrazo(chega) ? porExtenso(chega) : "" };

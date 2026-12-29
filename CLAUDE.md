@@ -10,7 +10,7 @@ do site da **Adriana Melo Acessórios** (repositório de referência
 `Jureba-C/Adriana-Melo-Acessorios`, branch `main`), com **o mesmo
 funcionamento**: vitrine, carrinho, frete real, pagamento, acompanhar pedido,
 conta da cliente e painel administrativo. A identidade já é a da Arte Canecas
-(@arte.canecasbsb); só CNPJ, endereço, domínio, logo em arquivo e fotos em
+(@arte.canecasbsb); só domínio, logo em arquivo e fotos em
 alta resolução esperam a Janaina (ver `server/docs/PEDIDO-DA-CLIENTE.md`).
 
 ## Regras de trabalho (obrigatórias)
@@ -69,9 +69,10 @@ só frete, pagamento e e-mail ficam desligados (o servidor avisa no terminal).
 ## Trocar a marca
 
 Dados de identidade em **`server/marca.json`**. Já preenchidos: nome (Arte
-Canecas), responsável, e-mail, Instagram, WhatsApp, nome na fatura. Ainda
-com marcador: `dominio` (`nomedaloja.com.br`), `cnpj`
-(`00.000.000/0000-00`) e `endereco`. Para trocar: copiar `marca.json`,
+Canecas), responsável, e-mail, Instagram, WhatsApp, nome na fatura, CNPJ e
+endereço (também na retirada: `js/situacao-do-pedido.js`, `politica.html` e o
+endereço para o Google no `server.js`). Ainda com marcador: `dominio`
+(`nomedaloja.com.br`). Para trocar: copiar `marca.json`,
 preencher e rodar `npm run aplicar-marca -- marca-nova.json --simular`, depois
 sem `--simular`. O teste `test/marca.test.js` garante que cada marcador existe
 e que nenhum dado da Adriana voltou.

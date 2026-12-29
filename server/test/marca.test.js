@@ -7,7 +7,7 @@ const { CAMPOS, validar, substituir, montarTrocas, aplicar } = require("../scrip
 
 const RAIZ = path.join(__dirname, "..", "..");
 const MARCA = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "marca.json"), "utf8"));
-const PASTAS_IGNORADAS = new Set(["node_modules", "vendor", ".git", "backups"]);
+const PASTAS_IGNORADAS = new Set(["node_modules", "vendor", ".git", ".claude", "backups"]);
 const EXTENSOES = new Set([".js", ".html", ".css", ".json", ".txt", ".md", ".svg", ".xml", ".example"]);
 
 function arquivosDeTexto(pasta){
