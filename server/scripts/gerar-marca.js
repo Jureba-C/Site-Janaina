@@ -15,8 +15,8 @@ const CANECA_COM_FLOR = (cor, traco) => `
 
 function svgDoIcone(tamanho){
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="${tamanho}" height="${tamanho}">
-  <rect width="48" height="48" rx="12" fill="#FBF8F3"/>
-  <g transform="translate(5 3) scale(0.95)">${CANECA_COM_FLOR("#CD7031", 3)}</g>
+  <rect width="48" height="48" rx="12" fill="#151515"/>
+  <g transform="translate(5 3) scale(0.95)">${CANECA_COM_FLOR("#FFFFFF", 3)}</g>
 </svg>`;
 }
 
@@ -53,9 +53,11 @@ async function gerar(){
 
   process.env.DB_PATH ||= path.join(fs.mkdtempSync(path.join(os.tmpdir(), "marca-")), "vazio.db");
   const { effectiveProduct, getProductOverridesMap } = require("../lib/catalogo.js");
+  await require("../lib/estampas-prontas.js").semearEstampasProntas();
+  const { estampasDisponiveis } = require("../lib/estampas.js");
   const cartao = await require("../lib/cartao-do-link.js").cartaoDaLoja(id => {
     const { name, config } = effectiveProduct(id, getProductOverridesMap());
-    return { nome: name, config };
+    return { nome: name, config, estampasDisponiveis: estampasDisponiveis(config) };
   });
   fs.writeFileSync(path.join(RAIZ, "img", "og-loja.jpg"), cartao);
   await require("./logo-email.js").gerar();

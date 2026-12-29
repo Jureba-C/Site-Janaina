@@ -298,7 +298,7 @@
   }
 
   function telaVazia(){
-    return `<div class="vazio"><div class="parede"><img class="fundo" src="img/prateleira/cartao_rosa.webp" alt=""><img class="peca" src="img/prateleira/mini-caneca-branca.webp" alt=""></div><h1>Nenhum pedido por enquanto</h1><p>Quando uma cliente pagar, a peça aparece aqui.</p></div>`;
+    return `<div class="vazio"><div class="parede"><img class="fundo" src="img/prateleira/cartao_cinza.webp?v=4" alt=""><img class="peca" src="img/estudio/recado_mosaico.webp" alt=""></div><h1>Nenhum pedido por enquanto</h1><p>Quando uma cliente pagar, a peça aparece aqui.</p></div>`;
   }
 
   function desenharLote(){

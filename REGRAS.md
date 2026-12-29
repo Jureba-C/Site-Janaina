@@ -218,3 +218,5 @@ acumuladas"), com a data.
   história). Nunca atrasa preço nem botão, e com movimento reduzido tudo aparece parado e completo.
 - 2026-12-29 — **Telas da cliente no visual novo**: resposta grande em palavras, uma ação principal e uma caneca com arte colorida no estúdio
   cinza. Sem plaquinha, cordão, flor nem letra cursiva nos títulos.
+- 2026-12-29 — **Link, e-mails e painel no visual novo**: logo preto, estúdio cinza e laranja só na ação. O link mostra a peça com a mesma arte da capa,
+  sem preço. No painel, mesmas funções e lugares; o que só a Janaina vê fica no bloco preto.

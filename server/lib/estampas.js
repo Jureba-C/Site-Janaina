@@ -86,7 +86,21 @@ function comEstampas(produto) {
   return { ...produto, estampasDisponiveis: estampasDisponiveis(produto.config) };
 }
 
+function estampaEscolhida(produto, escolhas) {
+  const id = escolhas?.personalizacao?.estampa;
+  return (id && produto.estampasDisponiveis.find(e => e.id === id)) || null;
+}
+
+function comTexturasDentro(svg) {
+  return svg.replace(/\/api\/estampas\/([\w-]+)\/textura[^"]*/g, (_, id) => {
+    const imagem = db.imagemDaEstampa(id, "textura");
+    return imagem ? `data:${imagem.mime};base64,${Buffer.from(imagem.data).toString("base64")}` : "";
+  });
+}
+
 module.exports = {
+  estampaEscolhida,
+  comTexturasDentro,
   LIMITE_BYTES, TAMANHOS_IDEAIS, LARGURA_DA_LOJA,
   prepararImagens, novoId, estampaPublica, estampasDisponiveis, comEstampas,
 };

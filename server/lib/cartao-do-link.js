@@ -7,6 +7,7 @@ const regras = require("../js/regras-produto.js");
 const { imagemNaCor } = require("./cor-exata.js");
 const { criarFila } = require("./fila-de-imagens.js");
 const { textoEmCurvas, larguraDoTexto } = require("./texto-em-curvas.js");
+const { estampaEscolhida, comTexturasDentro } = require("./estampas.js");
 
 const { comVaga } = criarFila({ esperando: 60 });
 
@@ -16,16 +17,15 @@ const LARGURA = 1200;
 const ALTURA = 630;
 const UNIDADE = ALTURA / 3.75;
 const CARTAO = { largura: 2.9, altura: 2.75, base: 2.38 };
-const BASE = 3.25 * UNIDADE;
-const MEIO_DA_PECA = 832;
-const VERSAO = 2;
+const BASE = 552;
+const MEIO_DA_PECA = 850;
+const VERSAO = 3;
 const GUARDADAS = 100;
 const memoria = new Map();
 
-const PLACA = { largura: 548, canto: 20, meio: 256 };
-const TITULO = { familia: "Fraunces", peso: 800 };
-const NOMES = ["Lara", "Bia", "Theo", "Nina", "Davi", "Malu", "Vovó"];
-const PAREDES = ["rosa", "creme", "salvia", "azul", "caramelo"];
+const TEXTO = { esquerda: 72, largura: 500 };
+const TITULO = { familia: "Archivo", espaco: -1.2 };
+const PAREDE = { arquivo: "salao_cinza.webp", largura: 2352, esquerda: 560, chao: 1025 };
 const GRUDA_NA_PROXIMA = /^(de|do|da|dos|das|com|para|e|a|o|em|\d+)$/i;
 
 function pecasDaCena(html){
@@ -37,25 +37,21 @@ function pecasDaCena(html){
   return { peca: `larga-${peca}`, x, y, w, arte: arte?.[2] || "", mistura: /multiply/.test(arte?.[1] || "") };
 }
 
-function paredeDoProduto(id, nome){
-  return /\bip[êe]s?\b/i.test(nome) ? "azul" : PAREDES[Number(id) % PAREDES.length] || "rosa";
-}
-
-function cenaDoCartao({ id = 0, nome, config, foto = null, exemplo = NOMES[Number(id) % NOMES.length], variacoes = {}, titulo = nome }){
-  const escolhas = regras.escolhasPadrao({ config });
+function cenaDoCartao({ nome, config, estampasDisponiveis = [], foto = null, exemplo = config.capa?.nome || "Seu nome", variacoes = {}, titulo = nome }){
+  const produto = { config, estampasDisponiveis };
+  const escolhas = regras.escolhasPadrao(produto);
   Object.assign(escolhas.variacoes, variacoes);
   const campos = config.personalizacao?.ativa ? config.personalizacao.campos : {};
   if(campos.nome?.ativo) escolhas.personalizacao = { ...escolhas.personalizacao, nome: exemplo };
-  const html = lojaSsr.cenaDoItem({ nome, config, escolhas, cena: "cartao", fotos: {} });
+  const html = lojaSsr.cenaDoItem({ nome, config, escolhas, cena: "cartao", fotos: {}, estampa: estampaEscolhida(produto, escolhas), fatias: 96 });
   const tres = pecasDaCena(html);
   const soFoto = campos.nome?.ativo && config.personalizacao.artes?.length && !config.personalizacao.artes.includes("nome");
-  const frase = soFoto ? "com a sua foto" : campos.nome?.ativo ? "com o nome que você quiser" : "enviamos para todo o Brasil";
-  const parede = paredeDoProduto(id, nome);
-  if(foto) return { parede, foto, titulo, frase };
-  if(tres) return { ...tres, parede, titulo, frase };
-  if(config.molde === "nenhum") return { parede, titulo, frase };
+  const frase = soFoto ? "Com a sua foto" : campos.nome?.ativo ? "Com o nome que você quiser" : "Enviamos para todo o Brasil";
+  if(foto) return { foto, titulo, frase };
+  if(tres) return { ...tres, titulo, frase };
+  if(config.molde === "nenhum") return { titulo, frase };
   const desenho = html.slice(html.indexOf("<svg"));
-  return { parede, desenho: soFoto ? desenho.replace(/<\/svg>\s*$/, '<text x="180" y="212" text-anchor="middle" font-family="Allura" font-size="54" fill="#9E4A18">sua foto</text></svg>') : desenho, titulo, frase };
+  return { desenho: soFoto ? desenho.replace(/<\/svg>\s*$/, '<text x="180" y="212" text-anchor="middle" font-family="Archivo" font-size="38" fill="#151515">sua foto</text></svg>') : desenho, titulo, frase };
 }
 
 function versaoDoCartao(cena){
@@ -93,39 +89,28 @@ function tituloQueCabe(texto, largura){
   const medir = linha => larguraDoTexto(linha, { ...TITULO, tamanho: 100 });
   const opcoes = [1, 2, 3].filter(n => n <= partes.length).map(n => {
     const { linhas, maior } = melhorQuebra(partes, n, medir);
-    return { linhas, tamanho: Math.min([74, 70, 58][n - 1], Math.floor(largura / maior * 100)) };
+    return { linhas, tamanho: Math.min([68, 64, 56][n - 1], Math.floor(largura / maior * 100)) };
   });
-  return opcoes.find(o => o.tamanho >= 52) || opcoes.reduce((a, b) => (b.tamanho > a.tamanho ? b : a));
+  return opcoes.find(o => o.tamanho >= 50) || opcoes.reduce((a, b) => (b.tamanho > a.tamanho ? b : a));
 }
 
-function contornoDaPlaca(x, y, w, h, r){
-  return `M${x + r} ${y}H${x + w - r}A${r} ${r} 0 0 0 ${x + w} ${y + r}V${y + h - r}A${r} ${r} 0 0 0 ${x + w - r} ${y + h}H${x + r}A${r} ${r} 0 0 0 ${x} ${y + h - r}V${y + r}A${r} ${r} 0 0 0 ${x + r} ${y}Z`;
-}
-
-function svgDaPlaca(titulo, frase, esquerda){
-  const { largura, canto, meio } = PLACA;
-  const { tamanho, linhas } = tituloQueCabe(titulo, largura - 76);
-  const passo = tamanho * 1.06;
-  const altura = 30 + 118 + 14 + passo * linhas.length + 62 + 26;
-  const topo = Math.max(44, meio - altura / 2);
-  const x = esquerda + largura / 2;
-  const primeira = topo + 30 + 118 + 14 + tamanho * 0.86;
+function svgDoTexto(titulo, frase, sozinho){
+  const largura = sozinho ? LARGURA - TEXTO.esquerda * 2 : TEXTO.largura;
+  const x = sozinho ? LARGURA / 2 : TEXTO.esquerda;
+  const ancora = sozinho ? "middle" : "start";
+  const { tamanho, linhas } = tituloQueCabe(titulo, largura);
+  const passo = tamanho * 1.08;
+  const alturaDoLogo = 124;
+  const altura = alturaDoLogo + 44 + passo * linhas.length + 48;
+  const topo = (ALTURA - altura) / 2;
+  const primeira = topo + alturaDoLogo + 44 + tamanho * 0.78;
   const ultima = primeira + passo * (linhas.length - 1);
   const logo = fs.readFileSync(path.join(RAIZ, "img", "logo.svg"), "utf8").replace(/^[\s\S]*?<svg[^>]*>|<\/svg>\s*$|<title>.*?<\/title>/g, "");
   const texto = lojaSsr.escapar;
-  const textos = linhas.map((l, i) => `<text x="${x}" y="${(primeira + i * passo).toFixed(1)}" text-anchor="middle" font-family="Fraunces" font-weight="800" font-size="${tamanho}" letter-spacing="-0.5" fill="#323230">${texto(l)}</text>`).join("")
-    + `<text x="${x}" y="${(ultima + 56).toFixed(1)}" text-anchor="middle" font-family="Allura" font-size="50" fill="#9E4A18">${texto(frase)}</text>`;
-  const cordas = [esquerda + 92, esquerda + largura - 92].map(c => `<path d="M${c} -4V${topo + 8}" stroke="#A9763F" stroke-width="6"/><path d="M${c} -4V${topo + 8}" stroke="#E3BF8E" stroke-width="6" stroke-dasharray="5 4"/>`).join("");
-  const svg = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${LARGURA}" height="${ALTURA}">
-    <defs><filter id="s" x="-20%" y="-20%" width="150%" height="160%"><feGaussianBlur stdDeviation="13"/></filter></defs>
-    <g transform="translate(14 20)"><path d="${contornoDaPlaca(esquerda, topo, largura, altura, canto)}" fill="#5C281E" fill-opacity=".36" filter="url(#s)"/></g>
-    ${cordas}
-    <path d="${contornoDaPlaca(esquerda, topo + 3, largura, altura, canto)}" fill="#D0B793"/>
-    <path d="${contornoDaPlaca(esquerda, topo, largura, altura, canto)}" fill="#FFFAF0"/>
-    <path d="${contornoDaPlaca(esquerda + 10, topo + 10, largura - 20, altura - 20, canto)}" fill="none" stroke="#CD8A56" stroke-width="2"/>
-    <g transform="translate(${x - 100} ${topo + 30}) scale(1.053)">${logo}</g>
-    ${textoEmCurvas(textos)}</svg>`);
-  return { svg, base: topo + altura };
+  const textos = linhas.map((l, i) => `<text x="${x}" y="${(primeira + i * passo).toFixed(1)}" text-anchor="${ancora}" font-family="Archivo" font-size="${tamanho}" letter-spacing="${(tamanho * TITULO.espaco / 100).toFixed(2)}" fill="#151515">${texto(l)}</text>`).join("")
+    + `<text x="${x}" y="${(ultima + 58).toFixed(1)}" text-anchor="${ancora}" font-family="Figtree" font-size="32" fill="#4A4946">${texto(frase)}</text>`;
+  const escala = alturaDoLogo / 112;
+  return Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${LARGURA}" height="${ALTURA}"><g transform="translate(${sozinho ? x - 95 * escala : x - 16 * escala} ${topo}) scale(${escala})">${logo}</g>${textoEmCurvas(textos)}</svg>`);
 }
 
 async function camadasDaPeca({ peca, x, y, w, arte, mistura }, meio, aumento){
@@ -136,7 +121,7 @@ async function camadasDaPeca({ peca, x, y, w, arte, mistura }, meio, aumento){
   const origem = peca.includes("~") ? await imagemNaCor(peca) : path.join(PASTA, peca);
   const camadas = [await dentro(await sharp(origem).resize(largura, altura, { fit: "fill" }).png().toBuffer(), left, top, largura, altura)];
   if(arte){
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 150 130" width="${largura}" height="${altura}">${textoEmCurvas(arte)}</svg>`;
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 150 130" width="${largura}" height="${altura}">${comTexturasDentro(textoEmCurvas(arte))}</svg>`;
     camadas.push({ ...await dentro(await sharp(Buffer.from(svg)).png().toBuffer(), left, top, largura, altura), ...(mistura ? { blend: "multiply" } : {}) });
   }
   return camadas;
@@ -149,56 +134,29 @@ async function dentro(imagem, left, top, largura, altura){
   return { input: await sharp(imagem).extract(corte).toBuffer(), left: Math.max(0, left), top: Math.max(0, top) };
 }
 
-async function florDaMadeira(parede){
-  const [de, largura, topo] = [385, 340, 512];
-  const mascara = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${largura}" height="${ALTURA - topo}"><defs><linearGradient id="m"><stop offset="0" stop-opacity="0"/><stop offset=".07"/><stop offset=".93"/><stop offset="1" stop-opacity="0"/></linearGradient></defs><rect width="100%" height="100%" fill="url(#m)"/></svg>`);
-  const input = await sharp(parede).extract({ left: de, top: topo, width: largura, height: ALTURA - topo }).ensureAlpha().composite([{ input: mascara, blend: "dest-in" }]).png().toBuffer();
-  return { input, left: 270, top: topo };
-}
-
-async function ramoDaPlaca(cor, base){
-  const largura = 250;
-  const { data, info } = await sharp(path.join(PASTA, `galho_${cor}.webp`)).flop().resize(largura).png().toBuffer({ resolveWithObject: true });
-  const sombra = await sharp({ create: { width: info.width, height: info.height, channels: 4, background: { r: 92, g: 40, b: 30, alpha: 0.34 } } })
-    .composite([{ input: data, blend: "dest-in" }]).png().toBuffer();
-  const top = Math.round(Math.min(base - 46, 448));
-  return [{ input: await sharp(sombra).blur(5).png().toBuffer(), left: 8, top: top + 12 }, { input: data, left: 0, top }];
-}
-
-async function polaroid({ foto, desenho }){
-  const lado = 380;
-  const dentroDela = foto
-    ? await sharp(foto.dados).rotate().resize(lado, lado, { fit: "cover" }).png().toBuffer()
-    : await sharp({ create: { width: lado, height: lado, channels: 3, background: "#FBEFE8" } })
-      .composite([{ input: await sharp(Buffer.from(textoEmCurvas(desenho).replace("<svg", `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${lado * 2}" height="${Math.round(lado * 2 * 380 / 360)}"`))).resize(lado, lado, { fit: "contain", background: "#0000" }).png().toBuffer() }])
-      .png().toBuffer();
-  const largura = lado + 36, altura = lado + 74;
-  const papel = await sharp({ create: { width: largura, height: altura, channels: 4, background: "#FFFDF9" } })
-    .composite([{ input: dentroDela, left: 18, top: 18 }]).png().toBuffer();
-  const girado = await sharp(papel).rotate(3, { background: "#0000" }).png().toBuffer({ resolveWithObject: true });
-  const { width, height } = girado.info;
-  const sombra = await sharp(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${width + 80}" height="${height + 80}"><rect x="52" y="60" width="${largura}" height="${altura}" transform="rotate(3 ${width / 2 + 40} ${height / 2 + 40})" fill="#5C281E" fill-opacity=".42"/></svg>`))
-    .blur(13).png().toBuffer();
-  const left = Math.round(MEIO_DA_PECA + 10 - width / 2), top = 30;
-  return [{ input: sombra, left: left - 40, top: Math.max(0, top - 40) }, { input: girado.data, left, top }];
+async function quadro({ foto, desenho }){
+  const largura = LARGURA - 630;
+  const imagem = foto
+    ? await sharp(foto.dados).rotate().resize(largura, ALTURA, { fit: "cover" }).png().toBuffer()
+    : await sharp(Buffer.from(textoEmCurvas(comTexturasDentro(desenho)).replace("<svg", `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1080" height="1140"`)))
+      .resize(largura - 60, ALTURA - 60, { fit: "contain", background: "#0000" }).png().toBuffer();
+  return [{ input: imagem, left: 630 + (foto ? 0 : 30), top: foto ? 0 : 30 }];
 }
 
 async function pintar(cena, pecas){
-  const parede = await sharp(path.join(PASTA, `paredeD_${cena.parede}.webp`)).resize({ height: ALTURA }).toBuffer({ resolveWithObject: true });
-  const fundo = await sharp(parede.data).extract({ left: parede.info.width - LARGURA, top: 0, width: LARGURA, height: ALTURA }).toBuffer();
+  const fundo = await sharp(path.join(PASTA, PAREDE.arquivo)).resize({ width: PAREDE.largura })
+    .extract({ left: PAREDE.esquerda, top: PAREDE.chao - BASE, width: LARGURA, height: ALTURA }).toBuffer();
   const lado = cena.peca || pecas
-    ? (await Promise.all((pecas || [{ ...cena, meio: MEIO_DA_PECA, aumento: 1.22 }]).map(p => camadasDaPeca(p, p.meio, p.aumento)))).flat()
-    : cena.foto || cena.desenho ? await polaroid(cena) : [];
-  const placa = svgDaPlaca(cena.titulo, cena.frase, lado.length ? 56 : 250);
-  const camadas = [await florDaMadeira(parede.data), ...lado, { input: placa.svg }, ...await ramoDaPlaca(cena.parede, placa.base)];
-  return sharp(fundo).composite(camadas).jpeg({ quality: 84, mozjpeg: true }).toBuffer();
+    ? (await Promise.all((pecas || [{ ...cena, meio: MEIO_DA_PECA, aumento: 1.3 }]).map(p => camadasDaPeca(p, p.meio, p.aumento)))).flat()
+    : cena.foto || cena.desenho ? await quadro(cena) : [];
+  return sharp(fundo).composite([...lado, { input: svgDoTexto(cena.titulo, cena.frase, !lado.length) }]).jpeg({ quality: 86, mozjpeg: true }).toBuffer();
 }
 
 function cartaoDaLoja(produto){
-  const peca = (id, exemplo, meio, aumento, variacoes) => ({ ...cenaDoCartao({ id, exemplo, variacoes, ...produto(id) }), meio, aumento });
+  const peca = (id, meio, aumento) => ({ ...cenaDoCartao(produto(id)), meio, aumento });
   return pintar(
-    { parede: "rosa", titulo: "Presentes com o seu nome", frase: "do jeito que você imaginou" },
-    [peca(47, "Bia", 703, 1.06), peca(2, "Lara", 928, 1.2, { cor: "rosa" })],
+    { titulo: "Presentes com o seu nome", frase: "Para você e para a sua empresa" },
+    [peca(45, 672, 1.02), peca(2, 888, 1.16)],
   );
 }
 

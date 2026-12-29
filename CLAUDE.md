@@ -88,7 +88,7 @@ e que nenhum dado da Adriana voltou.
 ## Cara nova (pasta `~/Códigos/Janaina - Cara Nova`)
 
 Nesta pasta a loja (início, `/empresas`, categoria, busca, produto e carrinho) e as telas da cliente (entrar, conta, pedidos,
-pagamento, avisos e regras) já usam o visual novo. Painel, e-mails e imagem do link ainda têm o antigo. Quando a tabela abaixo falar de fita, flores, plaquinha, prateleira das
+pagamento, avisos e regras), o painel, os e-mails e a imagem do link já usam o visual novo. Quando a tabela abaixo falar de fita, flores, plaquinha, prateleira das
 abas, `Desfile.tsx`, `estado/prateleira.ts` ou paredes rosa na loja, vale este quadro:
 
 | Assunto | Onde |
@@ -110,6 +110,10 @@ abas, `Desfile.tsx`, `estado/prateleira.ts` ou paredes rosa na loja, vale este q
 | Canecas dos avisos (404, sem internet, pagamento, senha…) | `recado_*` em `img/estudio/`, lista em `SOLTAS` de `scripts/estudio/cenas.mjs`: `node scripts/estudio/cenas.mjs "^recado_"`. Mosaico: 404 e sem pedidos; laranja: 429, manutenção e sem internet; sol: pagamento em análise e avaliar; azul: senha nova e perfil (com o nome dela); verde: segurança; preta (`fileira_marca`): pagamento recusado |
 | Entrar e criar conta | `.painel` com o mosaico da marca (`mosaico_marca`) e o convite num cartão branco; no celular o mosaico vira uma faixa em cima. Continua sem canecas |
 | Trocas e prazos | quatro respostas curtas em `.respostas` (`politica.html`) e o texto completo embaixo |
+| Imagem do link | `lib/cartao-do-link.js`: estúdio cinza (`salao_cinza`), logo preto, título em Archivo à esquerda e a peça à direita com a estampa e o nome da capa. Foto do painel entra reta, na metade direita. As letras das imagens são `lib/fontes/archivo-760.ttf` e `figtree-500.ttf` (versões fixas de `css/fonts/`). Mudou o desenho: aumentar `VERSAO`; a da loja sai por `node scripts/gerar-marca.js` |
+| E-mails | cores em `CORES` e `ESCURO` (`lib/email.js`): botão preto, laranja só nos links, sem flores nem emoji nos títulos. Faixa do logo por `scripts/logo-email.js` |
+| Painel | variáveis no começo de `css/admin-painel.css`: preto na ação principal, laranja nas ações menores. Em Ajustes, o bloco cinza é o que a cliente vê e o preto é o que só a Janaina vê |
+| Objetos 3D do painel | cores em `TOM` (`scripts/prateleira/objetos-do-painel.js`); gerar com `node scripts/estudio/cenas.mjs "^painel-"` e aumentar o `?v=` em `admin.html` e `js/admin-ajustes.js` |
 | Paredes | `cartao`, `palco`, `trio`, `salao` e `muralM` com `_cinza` em `img/prateleira/`; imagem nova sempre com nome novo |
 
 Os geradores e as imagens do visual antigo continuam no projeto até o Caio aprovar a troca.

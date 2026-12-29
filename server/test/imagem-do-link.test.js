@@ -44,10 +44,10 @@ test("lembrete de carrinho leva a miniatura da peça na cor escolhida", () => {
 test("cada produto tem cartão próprio para o link, em 1200 × 630 e leve para o WhatsApp", async () => {
   const { cenaDoCartao, versaoDoCartao, cartaoDoLink } = require("../lib/cartao-do-link.js");
   const visiveis = Object.keys(PRODUCTS).map(id => ({ id: Number(id), p: effectiveProduct(Number(id), getProductOverridesMap()) }));
-  const cenas = visiveis.map(({ id, p }) => cenaDoCartao({ id, nome: p.name, config: p.config }));
+  const cenas = visiveis.map(({ id, p }) => cenaDoCartao({ nome: p.name, config: p.config }));
   assert.equal(new Set(cenas.map(versaoDoCartao)).size, visiveis.length);
   cenas.forEach((c, i) => assert.equal(c.titulo, visiveis[i].p.name));
-  for(const cena of [cenas[0], cenaDoCartao({ id: 99, nome: "Placa", config: { ...effectiveProduct(59, getProductOverridesMap()).config, formato: "" } }), { ...cenas[0], peca: undefined, foto: { id: "x", dados: await sharp({ create: { width: 90, height: 60, channels: 3, background: "#a33" } }).jpeg().toBuffer() } }]){
+  for(const cena of [cenas[0], cenaDoCartao({ nome: "Placa", config: { ...effectiveProduct(59, getProductOverridesMap()).config, formato: "" } }), { ...cenas[0], peca: undefined, foto: { id: "x", dados: await sharp({ create: { width: 90, height: 60, channels: 3, background: "#a33" } }).jpeg().toBuffer() } }]){
     const imagem = await cartaoDoLink(cena);
     const info = await sharp(imagem).metadata();
     assert.deepEqual([info.width, info.height, info.format], [1200, 630, "jpeg"]);
@@ -59,6 +59,19 @@ test("nome comprido, com acento ou com sinal de código não quebra o cartão do
   const { cenaDoCartao, cartaoDoLink } = require("../lib/cartao-do-link.js");
   const { config } = effectiveProduct(1, getProductOverridesMap());
   for(const nome of ["Caneca <b>&\"'", "Paralelepipedopneumoultramicroscopico", "Caneca de porcelana com alça de coração para a madrinha e o padrinho do casamento", " "]){
-    assert.equal((await sharp(await cartaoDoLink(cenaDoCartao({ id: 1, nome, config }))).metadata()).width, 1200);
+    assert.equal((await sharp(await cartaoDoLink(cenaDoCartao({ nome, config }))).metadata()).width, 1200);
   }
+});
+
+test("o cartão do link mostra a mesma estampa e o mesmo nome da capa, com a imagem dentro", async () => {
+  await require("../lib/estampas-prontas.js").semearEstampasProntas();
+  const { estampasDisponiveis, comTexturasDentro } = require("../lib/estampas.js");
+  const { cenaDoCartao } = require("../lib/cartao-do-link.js");
+  const { name, config } = effectiveProduct(1, getProductOverridesMap());
+  const { arte } = cenaDoCartao({ nome: name, config, estampasDisponiveis: estampasDisponiveis(config) });
+  assert.ok(arte.includes(`/api/estampas/${config.capa.estampa}/textura`));
+  assert.ok(arte.includes(config.capa.nome));
+  const pronta = comTexturasDentro(arte);
+  assert.doesNotMatch(pronta, /\/api\/estampas/);
+  assert.match(pronta, /href="data:image\//);
 });

@@ -7,7 +7,7 @@ const LARGURA = 190;
 const ALTURA = 112;
 
 const ICONE = `
-  <g fill="none" stroke="#CD7031" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+  <g fill="none" stroke="#151515" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
     <path d="M8 18v12a8 8 0 0 0 8 8h4a8 8 0 0 0 8-8V18"/>
     <path d="M28 22h2a4 4 0 0 1 0 8h-2"/>
     <path d="M18 30c0-6 1-13 3-20"/>
@@ -21,9 +21,9 @@ function montar(){
   const inicio = (LARGURA - (larguraArte + 4 + larguraIcone)) / 2;
   const meio = LARGURA / 2;
   const textos = [
-    `<text x="${inicio.toFixed(2)}" y="33" font-family="Fraunces" font-weight="600" font-size="34" fill="#CD7031">arte</text>`,
-    `<text x="${meio}" y="77" text-anchor="middle" font-family="Fraunces" font-weight="800" font-size="50" letter-spacing="-0.5" fill="#DFA1AC">Canecas</text>`,
-    `<text x="${meio}" y="104" text-anchor="middle" font-family="Allura" font-size="30" fill="#9E4A18">personalizados</text>`,
+    `<text x="${inicio.toFixed(2)}" y="33" font-family="Fraunces" font-weight="600" font-size="34" fill="#151515">arte</text>`,
+    `<text x="${meio}" y="77" text-anchor="middle" font-family="Fraunces" font-weight="800" font-size="50" letter-spacing="-0.5" fill="#151515">Canecas</text>`,
+    `<text x="${meio}" y="104" text-anchor="middle" font-family="Allura" font-size="30" fill="#151515">personalizados</text>`,
   ].join("");
   const icone = `<g transform="translate(${(inicio + larguraArte + 4).toFixed(2)} 0) scale(0.78)">${ICONE}</g>`;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${LARGURA} ${ALTURA}" width="${LARGURA}" height="${ALTURA}" role="img" aria-label="Arte Canecas personalizados"><title>Arte Canecas personalizados</title>${textoEmCurvas(textos)}${icone}</svg>\n`;

@@ -7,32 +7,31 @@ const ASSINATURA_LOJA = "Arte Canecas — presentes personalizados, Brasília/DF
 const LOGO_PATH = path.join(__dirname, "..", "img", "logo-loja-email.png");
 
 const CORES = {
-  fundo: "#FBF8F3",
+  fundo: "#F3F3F1",
   cartao: "#FFFFFF",
-  faixa: "#F6E1DE",
-  caixaSuave: "#FBF3EF",
-  titulo: "#323230",
-  texto: "#323230",
-  apoio: "#6B6259",
-  destaque: "#9E4A18",
-  destaqueClaro: "#D4935E",
-  tenue: "#9C9086",
-  botaoFundo: "#9E4A18",
+  faixa: "#E4E3DF",
+  caixaSuave: "#F3F3F1",
+  titulo: "#151515",
+  texto: "#2B2B29",
+  apoio: "#5C5B58",
+  destaque: "#B8420E",
+  tenue: "#6E6D69",
+  botaoFundo: "#151515",
   botaoTexto: "#FFFFFF",
 };
 
 const ESCURO = {
-  fundo: "#1F1A17",
-  cartao: "#2A2320",
-  faixa: "#2A2320",
-  caixaSuave: "#352C27",
-  titulo: "#FBF3EF",
-  texto: "#EFE6DD",
-  apoio: "#C9B8A8",
-  destaque: "#E3A27A",
-  tenue: "#C9B8A8",
-  botaoFundo: "#E3A27A",
-  botaoTexto: "#2A1A10",
+  fundo: "#111111",
+  cartao: "#1C1C1B",
+  faixa: "#1C1C1B",
+  caixaSuave: "#2A2A28",
+  titulo: "#FFFFFF",
+  texto: "#E6E5E1",
+  apoio: "#B9B8B3",
+  destaque: "#F0915F",
+  tenue: "#B9B8B3",
+  botaoFundo: "#FFFFFF",
+  botaoTexto: "#151515",
 };
 
 function regrasEscuras(prefixo) {
@@ -48,7 +47,7 @@ function regrasEscuras(prefixo) {
     ${prefixo} .e-destaque{ color:${ESCURO.destaque} !important; }
     ${prefixo} .e-tenue{ color:${ESCURO.tenue} !important; }
     ${prefixo} .e-borda{ border-color:${ESCURO.apoio} !important; }
-    ${prefixo} .e-destaqueBorda{ border-color:${ESCURO.destaque} !important; }
+    ${prefixo} .e-tituloBorda{ border-color:${ESCURO.titulo} !important; }
     ${prefixo} .e-botao{ background:${ESCURO.botaoFundo} !important; }
     ${prefixo} .e-botao-texto{ color:${ESCURO.botaoTexto} !important; }
     ${prefixo} a.e-destaque{ color:${ESCURO.destaque} !important; }`;
@@ -68,7 +67,7 @@ function escapeHTML(str) {
   }[ch]));
 }
 
-const FONT_TITULO = "Georgia, 'Times New Roman', serif";
+const FONT_TITULO = "Archivo, 'Helvetica Neue', Helvetica, Arial, sans-serif";
 const FONT_CORPO = "'Segoe UI', Helvetica, Arial, sans-serif";
 
 function emailShell({ titulo, preheader, eyebrow, tituloCartao, corpoHtml }) {
@@ -94,21 +93,21 @@ function emailShell({ titulo, preheader, eyebrow, tituloCartao, corpoHtml }) {
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;">
 
           <tr>
-            <td align="center" style="background:${CORES.faixa}; border-radius:24px 24px 0 0; line-height:0;">
-              <img src="cid:${LOGO_CID}" alt="Arte Canecas" width="480" style="display:block; width:100%; height:auto; border:0; border-radius:24px 24px 0 0; font-family:${FONT_TITULO}; font-size:24px; font-weight:bold; line-height:96px; color:${CORES.destaque}; text-align:center;">
+            <td align="center" style="background:${CORES.faixa}; border-radius:10px 10px 0 0; line-height:0;">
+              <img src="cid:${LOGO_CID}" alt="Arte Canecas" width="480" style="display:block; width:100%; height:auto; border:0; border-radius:10px 10px 0 0; font-family:${FONT_TITULO}; font-size:24px; font-weight:bold; line-height:96px; color:${CORES.titulo}; text-align:center;">
             </td>
           </tr>
 
           <tr>
-            <td class="e-cartao" style="background:${CORES.cartao}; border-radius:0 0 24px 24px; padding:36px 32px 32px;">
+            <td class="e-cartao" style="background:${CORES.cartao}; border-radius:0 0 10px 10px; padding:36px 32px 32px;">
               <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
                 <tr>
-                  <td align="center" class="e-destaque" style="font-family:${FONT_TITULO}; font-style:italic; color:${CORES.destaque}; font-size:15px; padding-bottom:6px;">
+                  <td align="center" class="e-apoio" style="font-family:${FONT_CORPO}; color:${CORES.apoio}; font-size:14px; padding-bottom:6px;">
                     ${escapeHTML(eyebrow)}
                   </td>
                 </tr>
                 <tr>
-                  <td align="center" class="e-titulo" style="font-family:${FONT_TITULO}; color:${CORES.titulo}; font-size:26px; line-height:1.3; font-weight:bold; padding-bottom:14px;">
+                  <td align="center" class="e-titulo" style="font-family:${FONT_TITULO}; color:${CORES.titulo}; font-size:26px; line-height:1.2; font-weight:bold; letter-spacing:-0.4px; padding-bottom:14px;">
                     ${escapeHTML(tituloCartao)}
                   </td>
                 </tr>
@@ -119,7 +118,7 @@ function emailShell({ titulo, preheader, eyebrow, tituloCartao, corpoHtml }) {
 
           <tr>
             <td align="center" class="e-apoio" style="font-family:${FONT_CORPO}; color:${CORES.apoio}; font-size:12px; line-height:1.7; padding:22px 24px 0;">
-              Arte Canecas — presentes que marcam, personalizados com carinho em Brasília/DF.<br>
+              Arte Canecas — canecas e presentes personalizados em Brasília/DF.<br>
               Dúvidas? Responda este e-mail ou fale pelo
               <a href="https://api.whatsapp.com/send?phone=5561996927401&amp;text=Ol%C3%A1%21%20Recebi%20um%20e-mail%20da%20Arte%20Canecas%20e%20tenho%20uma%20d%C3%BAvida." class="e-destaque" style="color:${CORES.destaque}; text-decoration:none;">WhatsApp</a>.
             </td>
@@ -140,7 +139,7 @@ function botaoEmail(href, rotulo){
       <td align="center" style="padding-bottom:8px;">
         <table role="presentation" cellpadding="0" cellspacing="0">
           <tr>
-            <td align="center" class="e-botao" style="background:${CORES.botaoFundo}; border-radius:999px;">
+            <td align="center" class="e-botao" style="background:${CORES.botaoFundo}; border-radius:10px;">
               <a href="${escapeHTML(href)}" class="e-botao-texto" style="display:inline-block; font-family:${FONT_CORPO}; font-size:15px; font-weight:600; color:${CORES.botaoTexto}; text-decoration:none; padding:13px 32px;">
                 ${escapeHTML(rotulo)}
               </a>
@@ -190,7 +189,7 @@ function formatOrderEmail({ externalReference, items, address, total, paidAt, ad
     .map(item => `<li>${item.qty}x ${escapeHTML(item.name)}</li>`)
     .join("");
 
-  const subject = `✿ Novo pedido pago — ${externalReference}`;
+  const subject = `Novo pedido pago — ${externalReference}`;
   const deliveryLine = deliveryLineFor(address);
 
   const text = [
@@ -226,7 +225,7 @@ function formatOrderEmail({ externalReference, items, address, total, paidAt, ad
     titulo: subject,
     preheader: `${formatCurrency(total)} — ${address?.nome || "novo pedido"}`,
     eyebrow: "pedido pago",
-    tituloCartao: "Novo pedido! ✿",
+    tituloCartao: "Novo pedido!",
     corpoHtml: `
       <tr>
         <td class="e-apoio" align="left" style="font-family:${FONT_CORPO}; color:${CORES.apoio}; font-size:13px; line-height:1.6; padding-bottom:18px;">
@@ -242,12 +241,12 @@ function formatOrderEmail({ externalReference, items, address, total, paidAt, ad
         </td>
       </tr>
       <tr>
-        <td class="e-destaque" align="left" style="font-family:${FONT_CORPO}; font-size:16px; font-weight:bold; color:${CORES.destaque}; padding-bottom:20px;">
+        <td class="e-titulo" align="left" style="font-family:${FONT_CORPO}; font-size:16px; font-weight:bold; color:${CORES.titulo}; padding-bottom:20px;">
           Total: ${escapeHTML(formatCurrency(total))}
         </td>
       </tr>
       <tr>
-        <td class="e-apoio e-caixa" align="left" style="font-family:${FONT_CORPO}; color:${CORES.apoio}; font-size:13px; line-height:1.6; background:${CORES.caixaSuave}; border-radius:14px; padding:14px 16px; margin-bottom:20px;">
+        <td class="e-apoio e-caixa" align="left" style="font-family:${FONT_CORPO}; color:${CORES.apoio}; font-size:13px; line-height:1.6; background:${CORES.caixaSuave}; border-radius:10px; padding:14px 16px; margin-bottom:20px;">
           ${linhaDado("Cliente", address?.nome || "-")}
           ${linhaDado("Telefone", address?.telefone || "-")}
           ${linhaDado("CPF", address?.cpf || "-")}
@@ -410,8 +409,8 @@ async function sendTwoFactorEmailCode({ to, name, code, expiresInMinutes }) {
         <td align="center" style="padding-bottom:22px;">
           <table role="presentation" cellpadding="0" cellspacing="0">
             <tr>
-              <td class="e-caixa e-destaqueBorda" align="center" style="background:${CORES.caixaSuave}; border:2px dashed ${CORES.destaqueClaro}; border-radius:16px; padding:16px 36px;">
-                <span class="e-destaque" style="font-family:${FONT_CORPO}; font-size:28px; font-weight:bold; letter-spacing:6px; color:${CORES.destaque};">
+              <td class="e-caixa e-tituloBorda" align="center" style="background:${CORES.caixaSuave}; border:2px solid ${CORES.titulo}; border-radius:10px; padding:16px 36px;">
+                <span class="e-titulo" style="font-family:${FONT_CORPO}; font-size:28px; font-weight:bold; letter-spacing:6px; color:${CORES.titulo};">
                   ${escapeHTML(code)}
                 </span>
               </td>
@@ -449,8 +448,8 @@ function linhasDeItens(items){
 }
 
 function linhaResumo(rotulo, valor, forte){
-  const cor = forte ? CORES.destaque : CORES.apoio;
-  const gancho = forte ? "e-destaque" : "e-apoio";
+  const cor = forte ? CORES.titulo : CORES.apoio;
+  const gancho = forte ? "e-titulo" : "e-apoio";
   const peso = forte ? "bold" : "normal";
   const tamanho = forte ? "16px" : "14px";
   return `
@@ -522,7 +521,7 @@ function formatOrderConfirmationEmail({
     titulo: subject,
     preheader: `Pagamento confirmado — ${formatCurrency(total)}. Seu pedido entrou na fila de produção.`,
     eyebrow: "pagamento confirmado",
-    tituloCartao: nome ? `Obrigada, ${nome}! ✿` : "Pedido confirmado ✿",
+    tituloCartao: nome ? `Obrigada, ${nome}!` : "Pedido confirmado",
     corpoHtml: `
       <tr>
         <td class="e-apoio" align="center" style="font-family:${FONT_CORPO}; color:${CORES.apoio}; font-size:15px; line-height:1.6; padding-bottom:24px;">
@@ -548,7 +547,7 @@ function formatOrderConfirmationEmail({
         </td>
       </tr>
       <tr>
-        <td class="e-apoio e-caixa" align="left" style="font-family:${FONT_CORPO}; color:${CORES.apoio}; font-size:13px; line-height:1.6; background:${CORES.caixaSuave}; border-radius:14px; padding:14px 16px;">
+        <td class="e-apoio e-caixa" align="left" style="font-family:${FONT_CORPO}; color:${CORES.apoio}; font-size:13px; line-height:1.6; background:${CORES.caixaSuave}; border-radius:10px; padding:14px 16px;">
           ${linhaDado("Entrega", entrega || "-")}
           ${prazos.map(([rotulo, valor]) => linhaDado(rotulo, valor)).join("")}
           ${cuidados.length ? `<br><strong class="e-texto" style="color:${CORES.texto};">Como cuidar</strong>${cuidados.map(c => `<br>${escapeHTML(c.nome)}: ${escapeHTML(c.texto)}`).join("")}` : ""}
@@ -600,9 +599,9 @@ function formatTrackingEmail({ externalReference, trackingCode, address, trackUr
         <td align="center" style="padding-bottom:26px;">
           <table role="presentation" cellpadding="0" cellspacing="0">
             <tr>
-              <td class="e-caixa e-destaqueBorda" align="center" style="background:${CORES.caixaSuave}; border:2px dashed ${CORES.destaqueClaro}; border-radius:16px; padding:16px 30px;">
+              <td class="e-caixa e-tituloBorda" align="center" style="background:${CORES.caixaSuave}; border:2px solid ${CORES.titulo}; border-radius:10px; padding:16px 30px;">
                 <div class="e-apoio" style="font-family:${FONT_CORPO}; font-size:12px; color:${CORES.apoio}; padding-bottom:6px;">código de rastreio</div>
-                <span class="e-destaque" style="font-family:${FONT_CORPO}; font-size:20px; font-weight:bold; letter-spacing:2px; color:${CORES.destaque};">
+                <span class="e-titulo" style="font-family:${FONT_CORPO}; font-size:20px; font-weight:bold; letter-spacing:2px; color:${CORES.titulo};">
                   ${escapeHTML(trackingCode)}
                 </span>
               </td>
@@ -618,7 +617,7 @@ function formatTrackingEmail({ externalReference, trackingCode, address, trackUr
 }
 
 async function sendWelcomeCouponEmail({ to, couponCode, percentOff, shopUrl, unsubscribeUrl }) {
-  const subject = `✿ Seu cupom de ${percentOff}% — Arte Canecas`;
+  const subject = `Seu cupom de ${percentOff}% — Arte Canecas`;
 
   const text = [
     "Obrigada por se cadastrar!",
@@ -651,8 +650,8 @@ async function sendWelcomeCouponEmail({ to, couponCode, percentOff, shopUrl, uns
         <td align="center" style="padding-bottom:26px;">
           <table role="presentation" cellpadding="0" cellspacing="0">
             <tr>
-              <td class="e-caixa e-destaqueBorda" align="center" style="background:${CORES.caixaSuave}; border:2px dashed ${CORES.destaqueClaro}; border-radius:16px; padding:16px 36px;">
-                <span class="e-destaque" style="font-family:${FONT_CORPO}; font-size:24px; font-weight:bold; letter-spacing:3px; color:${CORES.destaque};">
+              <td class="e-caixa e-tituloBorda" align="center" style="background:${CORES.caixaSuave}; border:2px solid ${CORES.titulo}; border-radius:10px; padding:16px 36px;">
+                <span class="e-titulo" style="font-family:${FONT_CORPO}; font-size:24px; font-weight:bold; letter-spacing:3px; color:${CORES.titulo};">
                   ${escapeHTML(couponCode)}
                 </span>
               </td>
@@ -678,7 +677,7 @@ async function sendWelcomeCouponEmail({ to, couponCode, percentOff, shopUrl, uns
 }
 
 function formatContactEmail({ nome, telefone, ocasiao, mensagem }) {
-  const subject = `✿ Nova mensagem de contato — ${nome}`;
+  const subject = `Nova mensagem de contato — ${nome}`;
 
   const text = [
     "Nova mensagem pelo formulário de contato do site:",
@@ -695,7 +694,7 @@ function formatContactEmail({ nome, telefone, ocasiao, mensagem }) {
     titulo: subject,
     preheader: `${nome}: ${mensagem.slice(0, 100)}`,
     eyebrow: "novo contato",
-    tituloCartao: "Nova mensagem pelo site ✿",
+    tituloCartao: "Nova mensagem pelo site",
     corpoHtml: `
       <tr>
         <td class="e-apoio" align="left" style="font-family:${FONT_CORPO}; color:${CORES.apoio}; font-size:13px; line-height:1.6; padding-bottom:18px;">
@@ -705,7 +704,7 @@ function formatContactEmail({ nome, telefone, ocasiao, mensagem }) {
         </td>
       </tr>
       <tr>
-        <td class="e-texto e-caixa" align="left" style="font-family:${FONT_CORPO}; color:${CORES.texto}; font-size:14px; line-height:1.6; background:${CORES.caixaSuave}; border-radius:14px; padding:16px 18px; white-space:pre-wrap;">
+        <td class="e-texto e-caixa" align="left" style="font-family:${FONT_CORPO}; color:${CORES.texto}; font-size:14px; line-height:1.6; background:${CORES.caixaSuave}; border-radius:10px; padding:16px 18px; white-space:pre-wrap;">
           ${escapeHTML(mensagem)}
         </td>
       </tr>
@@ -747,7 +746,7 @@ async function sendAdminLoginAlert({ email: contaAlvo, ip, failures }) {
         </td>
       </tr>
       <tr>
-        <td class="e-texto e-caixa" align="left" style="font-family:${FONT_CORPO}; color:${CORES.texto}; font-size:14px; line-height:1.6; background:${CORES.caixaSuave}; border-radius:14px; padding:16px 18px;">
+        <td class="e-texto e-caixa" align="left" style="font-family:${FONT_CORPO}; color:${CORES.texto}; font-size:14px; line-height:1.6; background:${CORES.caixaSuave}; border-radius:10px; padding:16px 18px;">
           O acesso desse endereço já foi <strong>bloqueado por 30 minutos</strong>.<br><br>
           Se foi você que errou a senha, é só esperar o prazo.<br>
           Se <strong>não</strong> foi você, troque sua senha assim que conseguir entrar.
@@ -765,7 +764,7 @@ function primeiroNome(address){
 
 function formatConfirmarRecebimentoEmail({ externalReference, address, avaliarUrl }){
   const nome = primeiroNome(address);
-  const subject = "Seu pedido já chegou? ✿";
+  const subject = "Seu pedido já chegou?";
 
   const text = [
     nome ? `Oi, ${nome}!` : "Oi!",
@@ -804,7 +803,7 @@ function formatConfirmarRecebimentoEmail({ externalReference, address, avaliarUr
 
 function formatPedirAvaliacaoEmail({ externalReference, address, items, avaliarUrl }){
   const nome = primeiroNome(address);
-  const subject = "Como ficou o seu presente? ✿";
+  const subject = "Como ficou o seu presente?";
   const lista = (items || []).map(i => `• ${i.name}`).join("\n");
 
   const text = [
@@ -833,7 +832,7 @@ function formatPedirAvaliacaoEmail({ externalReference, address, items, avaliarU
     titulo: subject,
     preheader: "Conta pra gente o que achou — leva menos de um minuto.",
     eyebrow: "sua opinião",
-    tituloCartao: "Como ficou o seu presente? ✿",
+    tituloCartao: "Como ficou o seu presente?",
     corpoHtml: `
       <tr>
         <td class="e-apoio" align="center" style="font-family:${FONT_CORPO}; color:${CORES.apoio}; font-size:15px; line-height:1.6; padding-bottom:20px;">
@@ -878,7 +877,7 @@ function cabecalhosDeDescadastro(unsubscribeUrl){
 
 function formatCarrinhoEsquecidoEmail({ address, items, retomarUrl, whatsappUrl, unsubscribeUrl }){
   const nome = primeiroNome(address);
-  const subject = "Seu pedido ficou esperando ✿";
+  const subject = "Seu pedido ficou esperando";
   const lista = (items || []).map(i => `• ${i.name}${i.qty > 1 ? ` (${i.qty})` : ""}`).join("\n");
 
   const text = [
@@ -909,7 +908,7 @@ function formatCarrinhoEsquecidoEmail({ address, items, retomarUrl, whatsappUrl,
     titulo: subject,
     preheader: "Seu carrinho continua guardado — é só abrir e terminar.",
     eyebrow: "seu carrinho",
-    tituloCartao: "Ficou faltando pouco ✿",
+    tituloCartao: "Ficou faltando pouco",
     corpoHtml: `
       <tr>
         <td class="e-apoio" align="center" style="font-family:${FONT_CORPO}; color:${CORES.apoio}; font-size:15px; line-height:1.6; padding-bottom:20px;">
@@ -994,9 +993,9 @@ function formatCampanhaEmail({ assunto, chamada, corpo, produtos, shopUrl, unsub
 }
 
 function formatAniversarioEmail({ nome, couponCode, percentOff, shopUrl, contaUrl }){
-  const subject = `🎂 Feliz aniversário${nome ? `, ${nome}` : ""}! Um presente da Arte Canecas`;
+  const subject = `Feliz aniversário${nome ? `, ${nome}` : ""}! Um presente da Arte Canecas`;
   const text = [
-    nome ? `Feliz aniversário, ${nome}! ✿` : "Feliz aniversário! ✿",
+    nome ? `Feliz aniversário, ${nome}!` : "Feliz aniversário!",
     "",
     `Para comemorar, um presente: ${percentOff}% de desconto em qualquer peça da loja.`,
     `Cupom: ${couponCode}`,
@@ -1014,7 +1013,7 @@ function formatAniversarioEmail({ nome, couponCode, percentOff, shopUrl, contaUr
     titulo: subject,
     preheader: `Um presente de aniversário: ${percentOff}% de desconto, só para você.`,
     eyebrow: "feliz aniversário",
-    tituloCartao: nome ? `Feliz aniversário, ${escapeHTML(nome)}! 🎂` : "Feliz aniversário! 🎂",
+    tituloCartao: nome ? `Feliz aniversário, ${escapeHTML(nome)}!` : "Feliz aniversário!",
     corpoHtml: `
       <tr>
         <td class="e-apoio" align="center" style="font-family:${FONT_CORPO}; color:${CORES.apoio}; font-size:15px; line-height:1.6; padding-bottom:26px;">
@@ -1025,8 +1024,8 @@ function formatAniversarioEmail({ nome, couponCode, percentOff, shopUrl, contaUr
         <td align="center" style="padding-bottom:26px;">
           <table role="presentation" cellpadding="0" cellspacing="0">
             <tr>
-              <td class="e-caixa e-destaqueBorda" align="center" style="background:${CORES.caixaSuave}; border:2px dashed ${CORES.destaqueClaro}; border-radius:16px; padding:16px 36px;">
-                <span class="e-destaque" style="font-family:${FONT_CORPO}; font-size:24px; font-weight:bold; letter-spacing:3px; color:${CORES.destaque};">
+              <td class="e-caixa e-tituloBorda" align="center" style="background:${CORES.caixaSuave}; border:2px solid ${CORES.titulo}; border-radius:10px; padding:16px 36px;">
+                <span class="e-titulo" style="font-family:${FONT_CORPO}; font-size:24px; font-weight:bold; letter-spacing:3px; color:${CORES.titulo};">
                   ${escapeHTML(couponCode)}
                 </span>
               </td>
@@ -1117,7 +1116,7 @@ function formatAlertaDeSegurancaEmail({ titulo, resumo, dados = [], orientacao }
         </td>
       </tr>
       ${orientacao ? `<tr>
-        <td class="e-texto e-caixa" align="left" style="font-family:${FONT_CORPO}; color:${CORES.texto}; font-size:14px; line-height:1.6; background:${CORES.caixaSuave}; border-radius:14px; padding:16px 18px;">
+        <td class="e-texto e-caixa" align="left" style="font-family:${FONT_CORPO}; color:${CORES.texto}; font-size:14px; line-height:1.6; background:${CORES.caixaSuave}; border-radius:10px; padding:16px 18px;">
           ${escapeHTML(orientacao)}
         </td>
       </tr>` : ""}

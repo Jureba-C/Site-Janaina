@@ -43,8 +43,8 @@ export function renderizarSvgDaPeca({ config, escolhas, lado, fotos, estilo, est
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 380" width="720" height="760"><style>${estilo}</style><rect width="360" height="380" fill="#F6E1DE"/>${corpo}</svg>`;
 }
 
-export function renderizarCenaDaPeca({ nome, cena, config, escolhas, lado, fotos, estampa, medidor }: PedidoDeSvg & { nome: string; cena: "palco" | "cartao" }): string {
-  const arte = { nome, config, escolhas, lado, aquecida: true, urlDaFoto: urlDe(fotos), medir: false, exemplos: false, estampa: estampa ?? null };
+export function renderizarCenaDaPeca({ nome, cena, config, escolhas, lado, fotos, estampa, medidor, fatias }: PedidoDeSvg & { nome: string; cena: "palco" | "cartao"; fatias?: number }): string {
+  const arte = { nome, config, escolhas, lado, aquecida: true, urlDaFoto: urlDe(fotos), medir: false, exemplos: false, estampa: estampa ?? null, fatias };
   const noPalco = cena === "palco" && pecaDoProduto(nome, config, escolhas, true);
   return comMedidor(medidor, () => renderToStaticMarkup(noPalco ? (
     <span className="cena cena-palco">

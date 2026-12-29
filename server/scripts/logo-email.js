@@ -5,7 +5,7 @@ const sharp = require("sharp");
 const ORIGEM = path.join(__dirname, "..", "img", "logo-loja.png");
 const DESTINO = path.join(__dirname, "..", "img", "logo-loja-email.png");
 
-const FUNDO = "#F6E1DE";
+const FUNDO = "#E4E3DF";
 const LARGURA = 960;
 const ALTURA = 344;
 const LARGURA_DO_LOGO = 340;

@@ -177,7 +177,7 @@
     return topo + (id && (item || id === "novo") ? ficha(item, dados[parte]) : lista(dados[parte]));
   }
 
-  const telaDosAjustes = () => `<div class="ajustes"><h1>Ajustes da loja</h1>${SALAS.map(([quemVe, explica, icone, parede, salas]) => `<section class="ala ${parede}"><h2>${ic(icone)}${quemVe}</h2><p>${explica}</p><ul class="salas">${salas.map(([abre, objeto, titulo]) => `<li><button type="button" class="sala" data-abre="${abre}"><span class="cena ${parede}"><img src="img/painel/${objeto}.webp" alt="" width="560" height="485"></span><strong>${titulo}</strong><span data-situacao="${abre}">${situacaoDaSala(abre)}</span></button></li>`).join("")}</ul></section>`).join("")}</div>`;
+  const telaDosAjustes = () => `<div class="ajustes"><h1>Ajustes da loja</h1>${SALAS.map(([quemVe, explica, icone, parede, salas]) => `<section class="ala ${parede}"><h2>${ic(icone)}${quemVe}</h2><p>${explica}</p><ul class="salas">${salas.map(([abre, objeto, titulo]) => `<li><button type="button" class="sala" data-abre="${abre}"><span class="cena"><img src="img/painel/${objeto}.webp?v=4" alt="" width="560" height="485"></span><strong>${titulo}</strong><span data-situacao="${abre}">${situacaoDaSala(abre)}</span></button></li>`).join("")}</ul></section>`).join("")}</div>`;
 
   async function carregar(parte){
     try {
