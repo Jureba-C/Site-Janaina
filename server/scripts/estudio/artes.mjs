@@ -6,7 +6,8 @@ const FRENTE = 258, VOLTA = 336;
 const T = { preto: "#171717", branco: "#FFFFFF", terra: "#C75B24", areia: "#F1E4D3" };
 const LOGO = fs.readFileSync(path.join(SERVIDOR, "img/logo.svg"), "utf8").replace(/^[\s\S]*?<svg[^>]*>|<\/svg>\s*$|<title>.*?<\/title>/g, "");
 const fonte = (familia, arquivo, extra = "") => `@font-face{font-family:${familia};src:url(data:font/${arquivo.endsWith("ttf") ? "ttf" : "woff2"};base64,${fs.readFileSync(arquivo).toString("base64")});${extra}}`;
-const FONTES = fonte("Arch", path.join(SERVIDOR, "css/fonts/archivo.woff2"), "font-weight:100 900;font-stretch:62% 125%") + fonte("Fra", path.join(SERVIDOR, "lib/fontes/fraunces-800.ttf")) + fonte("All", path.join(SERVIDOR, "lib/fontes/allura-400.ttf"));
+const FONTES = fonte("Arch", path.join(SERVIDOR, "css/fonts/archivo.woff2"), "font-weight:100 900;font-stretch:62% 125%") + fonte("Fra", path.join(SERVIDOR, "lib/fontes/fraunces-800.ttf")) + fonte("All", path.join(SERVIDOR, "lib/fontes/allura-400.ttf")) + fonte("Pop", path.join(SERVIDOR, "lib/fontes/poppins-600.ttf"));
+const pronta = id => fs.readFileSync(path.join(SERVIDOR, "lib/estampas-prontas", `${id}.png`)).toString("base64");
 const logo = (larg, y, cor) => `<svg x="${FRENTE - larg / 2}" y="${y - larg * 0.295}" width="${larg}" height="${larg * 0.59}" viewBox="0 0 190 112" color="${cor}">${LOGO.replace(/#[0-9a-f]{6}\b/gi, "currentColor")}</svg>`;
 const fundo = (h, cor) => `<rect width="${VOLTA}" height="${h}" fill="${cor}"/>`;
 const texto = (t, y, tam, cor, estilo = "font-family:Arch;font-weight:850;font-stretch:112%;letter-spacing:-.02em", x = FRENTE) => `<text x="${x}" y="${y}" font-size="${tam}" fill="${cor}" text-anchor="middle" style="${estilo}">${t}</text>`;
@@ -37,6 +38,12 @@ const ARTES = {
   corrida: (h, nome) => fundo(h, "#17336B") + [["#2F7BD9", 0.02, 0.13], ["#F4B62C", 0.17, 0.035], ["#2F7BD9", 0.77, 0.035], ["#F4B62C", 0.83, 0.13]].map(([c, y, a]) => `<path d="M0 ${h * (y + 0.08)}L${VOLTA} ${h * (y - 0.03)}v${h * a}L0 ${h * (y + 0.08 + a)}Z" fill="${c}"/>`).join("") + texto(nome, h * 0.6, cabe(nome, 116, 42), "#fff", "font-family:Arch;font-weight:900;font-stretch:118%;font-style:oblique 10deg;letter-spacing:-.03em"),
   sol: (h, nome) => fundo(h, "#F7C63B") + Array.from({ length: 13 }, (_, i) => `<circle cx="${i * 28}" cy="${h}" r="${26 - (i % 3) * 5}" fill="${["#E8742C", "#FFF4D6", "#D8512B"][i % 3]}"/>`).join("") + `<circle cx="${FRENTE + 42}" cy="${h * 0.2}" r="13" fill="#FFF4D6"/><circle cx="${FRENTE - 52}" cy="${h * 0.27}" r="8" fill="#E8742C"/>` + texto(nome, h * 0.6, cabe(nome, 104, 46, 0.56), "#7A2A12", "font-family:Fra"),
   brasilia: (h, nome) => fundo(h, "#1E6B4A") + catedral(FRENTE - 50, h * 0.1, 0.67, "#fff") + catedral(FRENTE - 190, h * 0.1, 0.67, "#fff") + `<rect y="${h * 0.9}" width="${VOLTA}" height="${h}" fill="#F2B632"/>` + texto(nome, h * 0.79, cabe(nome, 92, 23), "#fff"),
+  suaMarca: h => fundo(h, T.branco) + `<rect x="${FRENTE - 52}" y="${h * 0.25}" width="104" height="${h * 0.5}" rx="5" fill="none" stroke="#9A9995" stroke-width="1.6" stroke-dasharray="6 5"/>` + texto("Sua marca", h * 0.48, 16, T.preto) + texto("aqui", h * 0.63, 16, T.preto),
+  pronta: (h, dados) => {
+    const [id, nome, placa, cor] = dados.split(",");
+    const tam = cabe(nome, 84, 27, 0.6), larg = nome.length * tam * 0.6 + 22;
+    return `<image href="data:image/png;base64,${pronta(id)}" width="${VOLTA}" height="${h}" preserveAspectRatio="none"/>` + (placa ? `<rect x="${FRENTE - larg / 2}" y="${h * 0.36}" width="${larg}" height="${h * 0.28}" fill="#fff"/>` : "") + texto(nome, h * 0.5 + tam * 0.35, tam, cor, "font-family:Pop");
+  },
 };
 export const desenhar = (arte, proporcao) => {
   const [nome, dizer = "", cor = T.terra] = arte.split("|"), h = VOLTA * proporcao;

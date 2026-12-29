@@ -220,5 +220,7 @@ acumuladas"), com a data.
   cinza. Sem plaquinha, cordão, flor nem letra cursiva nos títulos.
 - 2026-12-29 — **Link, e-mails e painel no visual novo**: logo preto, estúdio cinza e laranja só na ação. O link mostra a peça com a mesma arte da capa,
   sem preço. No painel, mesmas funções e lugares; o que só a Janaina vê fica no bloco preto.
-- 2026-12-29 — **Site vivo**: botões, abas, cartões e escolhas respondem ao toque; peças do banner entram uma a uma; os três passos andam
+- 2026-12-29 — **Site vivo**: botões, abas, cartões e escolhas respondem ao toque; os três passos andam
   sozinhos e a cliente pode tocar para trocar a estampa. Nenhuma animação pode parar pela metade (meia letra, caneca branca), nem cobrir logo ou título.
+- 2026-12-29 — **Banner com movimento de verdade**: cada banner é uma cena 3D filmada no estúdio (a caneca gira e volta com outra arte, outro nome
+  e outra cor; as peças do kit saltam e quicam). Peça parada deslizando para o lado não serve. Nunca deixar a cena vazia no meio.

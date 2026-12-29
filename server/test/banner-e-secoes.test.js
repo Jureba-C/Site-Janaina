@@ -36,15 +36,16 @@ test("a caneca do banner é a de alça colorida; esgotada ou oculta, entra outra
   }
 });
 
-test("toda peça do banner existe e cada banner tem uma na frente", () => {
-  const fonte = fs.readFileSync(path.join(__dirname, "../loja/src/componentes/BannerDoTopo.tsx"), "utf8");
-  const fotos = [...fonte.matchAll(/foto: "([^"]+)"/g)].map(m => m[1]);
-  assert.ok(fotos.length >= 9);
-  for(const foto of fotos) assert.ok(existe("estudio", `${foto}.webp`), foto);
-  assert.equal((fonte.match(/frente: true/g) || []).length, inicio().destaques.length);
+test("todo banner tem foto e filme leves, para o celular e para o computador", () => {
+  assert.equal(inicio().destaques.length, 3);
+  for(const { cena } of inicio().destaques) for(const [tela, limite] of [["M", 350], ["D", 900]]){
+    assert.ok(existe("estudio", `anima${tela}_${cena}.webp`), cena);
+    const peso = fs.statSync(path.join(__dirname, "../img/estudio", `anima${tela}_${cena}.mp4`)).size / 1024;
+    assert.ok(peso > 20 && peso < limite, `${cena} ${tela}: ${Math.round(peso)} KB`);
+  }
 });
 
-test("as canecas do banner e dos três passos são combinações que dá para comprar", async () => {
+test("as canecas dos três passos são combinações que dá para comprar", async () => {
   await require("../lib/estampas-prontas.js").semearEstampasProntas();
   const { produto, combinacoes } = inicio().canecaDoBanner;
   const { config } = original(produto.id, catalogo.getProductOverridesMap());

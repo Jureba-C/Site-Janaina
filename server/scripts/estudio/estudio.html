@@ -30,10 +30,11 @@ function enquadrar(L, A, base, PX) {
   const t = Math.max(3.4, L / 2 + 1); for (const l of [sol, ceu]) { Object.assign(l.shadow.camera, { left: -t, right: t, top: t, bottom: -t, near: .5, far: 50 }); l.shadow.camera.updateProjectionMatrix(); }
   somar = new T.ShaderMaterial({ uniforms: { t: { value: um.texture } }, vertexShader: vertice, fragmentShader: "varying vec2 u;uniform sampler2D t;void main(){gl_FragColor=vec4(texture2D(t,u).rgb,1.);}", blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneFactor, depthTest: false });
 }
-function revelar(N, luzNoFundo) {
+function revelar(N, luzNoFundo, noInstante) {
   r.setRenderTarget(soma); r.setClearColor(0, 0); r.clear();
   const u1 = new T.Vector3(0, 1, 0).cross(SOL).normalize(), u2 = SOL.clone().cross(u1);
   for (let i = 0; i < N; i++) {
+    noInstante?.((i * 7 % N) / N);
     const a = i * 2.39996, ra = Math.sqrt((i + .5) / N) * .52;
     sol.position.copy(SOL).addScaledVector(u1, Math.cos(a) * ra).addScaledVector(u2, Math.sin(a) * ra).normalize().multiplyScalar(22);
     const z = Math.sqrt(1 - (i + .5) / N * .96), rr = Math.sqrt(1 - z * z); ceu.position.set(Math.cos(a) * rr, Math.sin(a) * rr * .9 + .7, z).normalize().multiplyScalar(22);
@@ -59,6 +60,39 @@ window.cena = async (L, A, base, PX, cor, foco, pecas) => {
   esvaziar(); enquadrar(L, A, base, PX); fundo.material.color.set(cor);
   for (const [nome, x, e, z, arte, giro = 0] of pecas) { const g = await vestir(nome, arte, giro); g.scale.setScalar(SLOT * e); g.position.set((x - .5) * L - (corposDaPeca(nome)?.[0].x ?? 0) * SLOT * e, CHAO, z); obj.add(g); }
   iluminar(obj, ambiente); revelar(128, new T.Vector4(...foco)); return r.domElement.toDataURL("image/png");
+};
+const preso = x => Math.min(1, Math.max(0, x)), DURACAO = 7;
+const vaiEVem = x => { const c = 1.9; x = preso(x); return x < .5 ? (4 * x * x * ((c + 1) * 2 * x - c)) / 2 : ((2 * x - 2) ** 2 * ((c + 1) * (2 * x - 2) + c) + 2) / 2; };
+const quica = x => { x = preso(x); const n = 7.5625, d = 2.75; return x < 1 / d ? n * x * x : x < 2 / d ? n * (x -= 1.5 / d) * x + .75 : x < 2.5 / d ? n * (x -= 2.25 / d) * x + .9375 : n * (x -= 2.625 / d) * x + .984375; };
+const GESTOS = {
+  gira(t, k) {
+    const a = (t - 1.25 - k * .2) / 1.25, b = (t - 4.4 - k * .2) / 1.25, p = preso(a) < 1 ? preso(a) : preso(b);
+    return { qual: a >= .5 && b < .5 ? 1 : 0, y: .2 * Math.sin(Math.PI * p) ** 2, giro: Math.PI * 2 * (vaiEVem(a) + vaiEVem(b)) + .13 * Math.sin(Math.PI * 2 * t / DURACAO + k * .7), tomba: 0 };
+  },
+  salta(t, k) {
+    const sai = q => preso((t - q - k * .35) / .5), cai = q => preso((t - q - k * .35) / .95), segundo = t >= 3.9 + k * .35 ? 1 : 0;
+    const p = segundo ? sai(3.9) : sai(1), c = segundo ? cai(4.35) : cai(1.45), fora = p >= 1, x = fora ? c : p;
+    const alto = fora ? 3 * (1 - quica(c)) : 3.4 * p * p * (2.6 * p - 1.6);
+    const pousa = fora && c > .36 ? Math.exp(-(c - .36) * 7) * Math.sin((c - .36) * 24) : 0;
+    return { qual: segundo ? (fora ? 0 : 1) : fora ? 1 : 0, y: Math.max(alto, -.05), giro: (fora ? -1.5 * (1 - preso(c / .5)) ** 2 : p * p * 1.2) + .1 * Math.sin(Math.PI * 2 * t / DURACAO + k * .7), tomba: .1 * pousa * (k % 2 ? -1 : 1) };
+  },
+};
+let atores = [], focoDaAnimacao, gestoAtual;
+window.montarAnimacao = async (L, A, base, PX, cor, foco, gesto, pecas) => {
+  esvaziar(); enquadrar(L, A, base, PX); fundo.material.color.set(cor); focoDaAnimacao = new T.Vector4(...foco); gestoAtual = GESTOS[gesto]; atores = [];
+  for (const [x, z, ...trocas] of pecas) {
+    const eixo = new T.Group(); eixo.position.set((x - .5) * L, CHAO, z); obj.add(eixo);
+    for (const [nome, e, arte] of trocas) { const g = await vestir(nome, arte); g.scale.setScalar(SLOT * e); g.position.x = -(corposDaPeca(nome)?.[0].x ?? 0) * SLOT * e; const caixa = new T.Group(); caixa.add(g); eixo.add(caixa); }
+    atores.push(eixo);
+  }
+  iluminar(obj, ambiente);
+};
+window.quadro = (t, passo) => {
+  revelar(36, focoDaAnimacao, parte => atores.forEach((eixo, k) => {
+    const { qual, y, giro, tomba } = gestoAtual(t + parte * passo * .6, k);
+    eixo.position.y = y; eixo.rotation.set(0, giro, tomba, "ZYX"); eixo.children.forEach((g, i) => { g.visible = i === qual; });
+  }));
+  return r.domElement.toDataURL("image/jpeg", .96);
 };
 let vazio;
 window.recorte = async (nome, verso, arte) => {

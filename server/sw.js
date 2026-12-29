@@ -20,7 +20,7 @@ function chaveDaPagina(url){
 }
 
 function gaveta(url){
-  if(url.origin !== location.origin) return null;
+  if(url.origin !== location.origin || url.pathname.endsWith(".mp4")) return null;
   if(DE_IMAGEM.test(url.pathname)) return IMAGENS;
   if(DE_ARQUIVO.test(url.pathname)) return ARQUIVOS;
   return DA_LOJA.test(url.pathname) ? PAGINAS : null;
