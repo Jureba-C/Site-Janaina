@@ -194,3 +194,7 @@ acumuladas"), com a data.
 - 2026-12-25 — **Toda frase "para…" leva a produtos que lembram a pessoa**: a da fita abre a página dela, que começa pelas
   peças daquela ocasião (chopp para o pai, coração para o amor) e mistura os tipos, em vez de abrir sempre com as mesmas canecas.
 - 2026-12-25 — **A fita não para com o mouse em cima**, nem nas frases, nem na plaquinha "Escolha a sua".
+- 2026-12-29 — **Cara nova, mais empresarial** (exemplo em `docs/superpowers/specs/2026-12-29-cara-nova/`): o banner que
+  troca sozinho no topo **continua**, com cenas de estúdio em 3D, fundo liso e sem flores. Tudo com cara de profissional: nada de
+  colagem de formas, símbolo genérico ou enfeite com cara de IA.
+- 2026-12-29 — **Peça sempre bem enquadrada**: inteira dentro da forma, centralizada e com folga dos quatro lados. Nada saindo da forma.

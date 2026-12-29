@@ -181,3 +181,9 @@ quebrar, só foto real e nenhum número inventado.
 4. Prazo para pedido grande, e se emite nota fiscal.
 5. Fotos de pedidos feitos para empresas, e quais nomes podem aparecer.
 6. Quais kits ela monta para empresas.
+
+## Mudanças depois do primeiro exemplo (2026-12-29)
+
+O Caio pediu para manter o banner que troca sozinho, em versão empresarial, e nada
+com cara de IA. Valem as páginas de exemplo: cenas de estúdio em 3D, peças inteiras
+e centralizadas, sem selo recortado, meia-lua ou peça saindo da forma.

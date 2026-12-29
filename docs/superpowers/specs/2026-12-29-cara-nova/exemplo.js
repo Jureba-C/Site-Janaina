@@ -41,3 +41,17 @@ if (nome) {
   document.getElementById("qtd").addEventListener("input", e => { document.querySelector(".volume").hidden = Number(e.target.value) < 10; });
   document.getElementById("comprar").addEventListener("click", e => { e.preventDefault(); const c = document.querySelector(".confere"); c.classList.toggle("falta", !c.querySelector("input").checked); });
 }
+
+const banner = document.querySelector(".banner:has(.pontos)");
+if (banner) {
+  const slides = [...banner.querySelectorAll(".slide")], pontos = [...banner.querySelectorAll(".pontos button")];
+  let atual = 0, parado = matchMedia("(prefers-reduced-motion: reduce)").matches, pausa = false, toque = 0;
+  const ir = n => { atual = (n + slides.length) % slides.length; slides.forEach((s, i) => { s.classList.toggle("ativo", i === atual); s.inert = i !== atual; }); pontos.forEach((p, i) => i === atual ? p.setAttribute("aria-current", "true") : p.removeAttribute("aria-current")); };
+  pontos.forEach((p, i) => p.addEventListener("click", () => { parado = true; ir(i); }));
+  banner.addEventListener("mouseenter", () => { pausa = true; });
+  banner.addEventListener("mouseleave", () => { pausa = false; });
+  banner.addEventListener("focusin", () => { parado = true; });
+  banner.addEventListener("touchstart", e => { toque = e.touches[0].clientX; }, { passive: true });
+  banner.addEventListener("touchend", e => { const d = e.changedTouches[0].clientX - toque; if (Math.abs(d) > 40) { parado = true; ir(atual + (d < 0 ? 1 : -1)); } });
+  setInterval(() => { if (!parado && !pausa && !document.hidden) ir(atual + 1); }, 7000);
+}
