@@ -307,14 +307,16 @@ async function conferirPagina(contexto, tela, [nome, rota, esperado], problemas)
     });
     if(falta > 0) anotar(`os três passos passam ${falta}px da tela`);
   }
-  if(nome === "inicio" && await pagina.locator(".passos.anda").count()){
-    await pagina.evaluate(() => { const p = document.querySelector(".passos"); scrollTo({ top: p.getBoundingClientRect().bottom + scrollY - innerHeight, behavior: "instant" }); });
-    await pagina.waitForTimeout(1200);
-    const fim = await pagina.evaluate(() => {
-      const visivel = s => { const e = document.querySelector(s); return Boolean(e && getComputedStyle(e).visibility === "visible" && Number(getComputedStyle(e).opacity) > 0.9); };
-      return { caixa: visivel(".passos-etiqueta"), texto: visivel(".passos li:last-child") };
-    });
-    if(!fim.caixa || !fim.texto) anotar("os três passos não chegam ao fim ao rolar a página");
+  if(nome === "inicio" && await pagina.locator(".passos-palco").count()){
+    await pagina.locator(".passos-palco").scrollIntoViewIfNeeded();
+    await pagina.locator(".passos li button").nth(2).click();
+    await pagina.waitForTimeout(3200);
+    const fim = await pagina.evaluate(() => [".passos-etiqueta", ".passos li:last-child"].every(s => { const e = document.querySelector(s); return Boolean(e && getComputedStyle(e).visibility === "visible" && Number(getComputedStyle(e).opacity) > 0.9); }));
+    if(!fim) anotar("o terceiro passo não termina com a caixa fechada e etiquetada");
+    await pagina.locator(".passos li button").nth(0).click();
+    await pagina.waitForTimeout(500);
+    await pagina.locator(".passos-opcoes button").nth(1).click();
+    if(!/estampa=/.test(await pagina.locator(".passos-texto > .botao").getAttribute("href"))) anotar("a estampa escolhida nos três passos não vai para o produto");
   }
   for(const src of medidas.imagens) anotar(`imagem quebrada ${src}`);
   for(const texto of await elementosCobertos(pagina)) anotar(texto);

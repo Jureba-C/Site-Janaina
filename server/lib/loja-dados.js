@@ -139,11 +139,20 @@ const TIPOS_DO_TOPO = [
 ];
 
 const CANECA_DO_BANNER = 2;
+const COMBINACOES = [["azul-claro", "listras-terracota"], ["amarelo", "sol"], ["verde", "brasilia-verde"], ["azul", "corrida"], ["vermelho", "coracoes"]];
 
 function canecaDoBanner(disponiveis){
   const principal = disponiveis.find(({ id }) => id === CANECA_DO_BANNER);
   const produto = principal ? resumo(principal.id, principal.p) : disponiveis.map(({ id, p }) => resumo(id, p)).find(r => r.molde === "caneca" && r.recebeNome);
-  return produto ? { produto } : null;
+  if(!produto) return null;
+  const { config } = disponiveis.find(({ id }) => id === produto.id).p;
+  const cores = config.variacoes.find(g => g.previa === "alca")?.opcoes || [];
+  const daPeca = estampas.estampasDisponiveis(config);
+  const combinacoes = COMBINACOES.flatMap(([idDaCor, idDaEstampa]) => {
+    const cor = cores.find(o => o.id === idDaCor && o.hex && !o.esgotado), estampa = daPeca.find(e => e.id === idDaEstampa);
+    return cor && estampa ? [{ cor: { id: cor.id, nome: cor.nome, hex: cor.hex }, estampa }] : [];
+  });
+  return { produto, combinacoes };
 }
 
 function comCategoria(visiveis, slug){

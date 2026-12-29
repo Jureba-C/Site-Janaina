@@ -6,12 +6,6 @@ import { desenhar } from "./artes.mjs";
 const VISTAS = { bannerD: [11.2, 2.24, 2.03, 280], bannerM: [3.8, 2.34, 2.13, 280], cartao3: [4.4, 3.1, 2.92, 280], capa: [5.2, 3.4, 3.2, 280], cartao: [2.9, 2.75, 2.38, 220], palco: [4.1, 3.56, 3.05, 300], trio: [6.4, 3.8, 3.3, 200], salao: [14, 6.9, 6.1, 160], muralM: [4.1, 9.6, 2.72, 240] };
 const TONS = { cinza: "#C6C6C4", claro: "#D6D6D4", grafite: "#1E1E20", terra: "#B7400F", ambar: "#EDA50E", marinho: "#17336B" };
 const CENAS = {
-  bannerD_grafite: [["termica-branca", 0.53, 0.66, -0.45, "marcaAlta"], ["caneca-branca", 0.617, 0.76, 0.05, "azulejo", 35], ["caneca-branca", 0.757, 0.8, 0.35, "marcaTerra", 35], ["caneca-branca", 0.895, 0.76, 0.05, "marca", 14]],
-  bannerM_grafite: [["termica-branca", 0.572, 0.56, -0.35, "marcaAlta"], ["caneca-branca", 0.765, 0.6, 0.25, "marcaTerra", 12]],
-  bannerD_ambar: [["termica-breu", 0.53, 0.66, -0.4, "marcaAltaEscura"], ["caneca-preta", 0.617, 0.76, 0.05, "marcaEscura", 35], ["caneca-branca", 0.757, 0.8, 0.35, "azulejo", 35], ["inox", 0.89, 0.74, 0, "marcaPreta", 14]],
-  bannerM_ambar: [["termica-breu", 0.585, 0.56, -0.35, "marcaAltaEscura"], ["caneca-branca", 0.765, 0.6, 0.25, "azulejo", 12]],
-  bannerD_terra: [["caneca-azul", 0.572, 0.76, 0.05, "corrida|Rafael", 35], ["caneca-amarela", 0.722, 0.8, 0.35, "sol|Júlia", 35], ["caneca-verde", 0.875, 0.76, 0.05, "brasilia|Marcos", 14]],
-  bannerM_terra: [["caneca-azul", 0.592, 0.46, -0.45, "corrida| ", 60], ["caneca-amarela", 0.765, 0.6, 0.25, "sol|Júlia", 12]],
   bannerD_claro: [["ipe-amarelo", 0.76, 0.84, 0, ""]],
   bannerM_claro: [["ipe-amarelo", 0.74, 0.7, 0, ""]],
   cartao3_equipe: [["termica-branca", 0.22, 0.8, -0.3, "marcaAlta"], ["caneca-branca", 0.6, 0.94, 0.2, "azulejo", 12]],
@@ -20,7 +14,8 @@ const CENAS = {
   capa_empresa: [["garrafa-inox", 0.17, 0.92, -0.3, "marcaPreta"], ["caneca-branca", 0.42, 0.88, 0.1, "marcaTerra", 40], ["caneca-branca", 0.75, 0.94, 0.35, "azulejo", 12]],
 };
 const SOLTAS = { remessa_fundo: "remessa-fundo", remessa_frente: "remessa-frente", remessa_fechada: "remessa-fechada", fileira_marca: "caneca-preta|marcaEscura",
-  recado_mosaico: "caneca-branca|azulejo", recado_laranja: "caneca-branca|marcaTerra", recado_sol: "caneca-amarela|sol| ", recado_azul: "caneca-azul|corrida| ", recado_verde: "caneca-verde|brasilia| " };
+  recado_mosaico: "caneca-branca|azulejo", recado_laranja: "caneca-branca|marcaTerra", recado_sol: "caneca-amarela|sol| ", recado_azul: "caneca-azul|corrida| ", recado_verde: "caneca-verde|brasilia| ",
+  banner_termica: "termica-branca|marcaAlta", banner_termica_escura: "termica-breu|marcaAltaEscura", banner_inox: "inox|marcaPreta", banner_presente: "presente|" };
 for (const vista of ["palco", "cartao", "trio", "salao", "muralM"]) CENAS[`${vista}_cinza`] = [];
 const TOM = { equipe: "marinho", eventos: "grafite", clientes: "terra", empresa: "grafite" };
 

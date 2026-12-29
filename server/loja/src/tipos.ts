@@ -175,8 +175,14 @@ export interface CartaoDeAvaliacao {
   foto: string | null;
 }
 
+export interface CombinacaoDeCaneca {
+  cor: { id: string; nome: string; hex: string };
+  estampa: EstampaPublica;
+}
+
 export interface CanecaDoBanner {
   produto: ProdutoResumo;
+  combinacoes: CombinacaoDeCaneca[];
 }
 
 export interface Ocasiao {

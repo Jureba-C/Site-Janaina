@@ -36,9 +36,23 @@ test("a caneca do banner é a de alça colorida; esgotada ou oculta, entra outra
   }
 });
 
-test("todo banner tem a cena do celular e a do computador", () => {
-  assert.equal(inicio().destaques.length, 3);
-  for(const { cena } of inicio().destaques) assert.ok(existe("estudio", `bannerD_${cena}.webp`) && existe("estudio", `bannerM_${cena}.webp`), cena);
+test("toda peça do banner existe e cada banner tem uma na frente", () => {
+  const fonte = fs.readFileSync(path.join(__dirname, "../loja/src/componentes/BannerDoTopo.tsx"), "utf8");
+  const fotos = [...fonte.matchAll(/foto: "([^"]+)"/g)].map(m => m[1]);
+  assert.ok(fotos.length >= 9);
+  for(const foto of fotos) assert.ok(existe("estudio", `${foto}.webp`), foto);
+  assert.equal((fonte.match(/frente: true/g) || []).length, inicio().destaques.length);
+});
+
+test("as canecas do banner e dos três passos são combinações que dá para comprar", async () => {
+  await require("../lib/estampas-prontas.js").semearEstampasProntas();
+  const { produto, combinacoes } = inicio().canecaDoBanner;
+  const { config } = original(produto.id, catalogo.getProductOverridesMap());
+  assert.ok(combinacoes.length >= 3);
+  for(const { cor, estampa } of combinacoes){
+    assert.ok(config.variacoes.some(g => g.opcoes.some(o => o.id === cor.id && o.hex === cor.hex)), cor.id);
+    assert.ok(require("../lib/estampas.js").estampasDisponiveis(config).some(e => e.id === estampa.id), estampa.id);
+  }
 });
 
 test("a página para empresas traz só peças à venda da categoria empresas", () => {

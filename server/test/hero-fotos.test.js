@@ -38,13 +38,13 @@ after(() => {
   limpar();
 });
 
-test("só a cena do primeiro banner vem adiantada, com uma para o celular e outra para o computador", async () => {
+test("só a peça da frente do primeiro banner vem adiantada, e os outros banners esperam", async () => {
   const home = await (await fetch(ORIGIN + "/")).text();
   const topo = home.slice(home.indexOf('class="banner"'), home.indexOf('id="mais-pedidas"'));
   const adiantadas = topo.match(/<img[^>]*fetchpriority="high"[^>]*>/gi) || [];
   assert.equal(adiantadas.length, 1);
-  assert.match(adiantadas[0], /estudio\/bannerD_grafite\.webp/);
-  assert.match(topo, /<source media="\(max-width: 699px\)" srcSet="\/img\/estudio\/bannerM_grafite\.webp\?v=\d+"/);
+  assert.match(adiantadas[0], /estudio\/recado_laranja\.webp/);
+  assert.equal((topo.match(/class="banner-cena"/g) || []).length, 1);
   assert.equal((topo.match(/class="banner-slide/g) || []).length, 3);
 });
 

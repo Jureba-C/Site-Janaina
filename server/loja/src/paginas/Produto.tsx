@@ -709,10 +709,12 @@ export function Produto({ pagina, loja }: { pagina: PaginaProduto; loja: Loja })
   };
 
   useEffect(() => {
-    const cor = new URLSearchParams(window.location.search).get("cor");
+    const pedido = new URLSearchParams(window.location.search), cor = pedido.get("cor");
+    const estampa = produto.estampasDisponiveis.find(e => e.id === pedido.get("estampa"));
+    if (estampa) setEscolhas(e => comCorQueAparece(config, { ...e, personalizacao: regras.comEstampaEscolhida(e.personalizacao, estampa) }));
     const grupo = config.variacoes.find(g => g.previa === "alca" && g.opcoes.some(o => o.id === cor && !o.esgotado));
     if (cor && grupo) setEscolhas(e => ({ ...e, variacoes: { ...e.variacoes, [grupo.id]: cor } }));
-  }, [config.variacoes]);
+  }, [config, produto.estampasDisponiveis]);
 
   const [editando, setEditando] = useState("");
   useEffect(() => {

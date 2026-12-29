@@ -220,3 +220,5 @@ acumuladas"), com a data.
   cinza. Sem plaquinha, cordão, flor nem letra cursiva nos títulos.
 - 2026-12-29 — **Link, e-mails e painel no visual novo**: logo preto, estúdio cinza e laranja só na ação. O link mostra a peça com a mesma arte da capa,
   sem preço. No painel, mesmas funções e lugares; o que só a Janaina vê fica no bloco preto.
+- 2026-12-29 — **Site vivo**: botões, abas, cartões e escolhas respondem ao toque; peças do banner entram uma a uma; os três passos andam
+  sozinhos e a cliente pode tocar para trocar a estampa. Nenhuma animação pode parar pela metade (meia letra, caneca branca), nem cobrir logo ou título.

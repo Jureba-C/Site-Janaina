@@ -13,13 +13,14 @@ const PECA_DA_ABA: Record<string, number> = { "canecas": 2, "garrafas-e-termicos
 function Vitrine({ pagina }: { pagina: PaginaInicio }) {
   const vitrines = pagina.vitrines.filter(v => v.produtos.length > 0);
   const [aba, setAba] = useState(vitrines[0]?.id ?? "");
+  const [trocou, setTrocou] = useState(false);
   const atual = vitrines.find(v => v.id === aba) ?? vitrines[0];
   if (!atual) return null;
   return (
     <section className="secao envolve vitrine" aria-labelledby="mais-pedidas">
       <div role="tablist" aria-label="Vitrines" className="tipos">
         {vitrines.map(v => (
-          <button key={v.id} type="button" role="tab" id={`aba-${v.id}`} aria-selected={v.id === atual.id} aria-controls="vitrine-painel" onClick={() => setAba(v.id)}>
+          <button key={v.id} type="button" role="tab" id={`aba-${v.id}`} aria-selected={v.id === atual.id} aria-controls="vitrine-painel" onClick={() => { setAba(v.id); setTrocou(true); }}>
             <span className="tipo-peca"><CenaDoResumo produto={v.produtos.find(p => p.id === PECA_DA_ABA[v.id]) ?? v.produtos[0]} fatias={8} /></span>
             {v.nome}
           </button>
@@ -29,7 +30,7 @@ function Vitrine({ pagina }: { pagina: PaginaInicio }) {
         <h2 id="mais-pedidas">{atual.nome}</h2>
         <CampoNome id="nome-da-vitrine" exemplo="Seu nome nas peças" />
       </div>
-      <div className="grade-produtos vitrine-trilho" role="tabpanel" id="vitrine-painel" aria-labelledby={`aba-${atual.id}`}>
+      <div key={atual.id} className={`grade-produtos vitrine-trilho${trocou ? " chegando" : ""}`} role="tabpanel" id="vitrine-painel" aria-labelledby={`aba-${atual.id}`}>
         {atual.produtos.map(p => <CartaoProduto key={p.id} produto={p} />)}
         <a className="cartao-ver-todos" href="/busca"><span>Ver todos os produtos</span><Icone nome="setaDireita" tamanho={22} /></a>
       </div>
@@ -130,7 +131,7 @@ export function Inicio({ pagina, loja }: { pagina: PaginaInicio; loja: Loja }) {
         </div>
       </section>
 
-      <TresPassos loja={loja} produto={pagina.canecaDoBanner?.produto} />
+      <TresPassos loja={loja} caneca={pagina.canecaDoBanner} />
 
       <section className="secao instagram" aria-labelledby="insta" style={{ backgroundImage: `url(${enderecoDaFoto("estudio", "mosaico_marca")})` }}>
         <div>

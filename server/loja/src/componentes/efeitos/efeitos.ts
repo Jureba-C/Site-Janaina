@@ -7,7 +7,7 @@ function semMovimento(): boolean {
   return typeof window === "undefined" || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
-export function soltarFaiscas(evento: { clientX: number; clientY: number; currentTarget: EventTarget | null }, cor = "#DFA1AC") {
+export function soltarFaiscas(evento: { clientX: number; clientY: number; currentTarget: EventTarget | null }, cor = "#C74A12") {
   if (semMovimento()) return;
   let { clientX: x, clientY: y } = evento;
   if (!x && !y && evento.currentTarget instanceof Element) {
@@ -35,6 +35,18 @@ export function soltarFaiscas(evento: { clientX: number; clientY: number; curren
   }
   document.body.append(svg);
   setTimeout(() => svg.remove(), 700);
+}
+
+export function ondaNoToque(evento: PointerEvent) {
+  const alvo = evento.target instanceof Element ? evento.target.closest<HTMLElement>(".botao, .botao-icone, .botao-carrinho, .botao-favorito, .chip, .momentos button, .cartao-ver-todos") : null;
+  if (!alvo || semMovimento()) return;
+  const caixa = alvo.getBoundingClientRect(), tamanho = 2 * Math.max(caixa.width, caixa.height);
+  const onda = document.createElement("span");
+  onda.className = "onda";
+  onda.setAttribute("aria-hidden", "true");
+  onda.style.cssText = `width:${tamanho}px;height:${tamanho}px;left:${evento.clientX - caixa.left - tamanho / 2}px;top:${evento.clientY - caixa.top - tamanho / 2}px`;
+  alvo.append(onda);
+  setTimeout(() => onda.remove(), 650);
 }
 
 export const inclinacao = {
