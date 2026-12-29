@@ -198,3 +198,17 @@ acumuladas"), com a data.
   troca sozinho no topo **continua**, com cenas de estúdio em 3D, fundo liso e sem flores. Tudo com cara de profissional: nada de
   colagem de formas, símbolo genérico ou enfeite com cara de IA.
 - 2026-12-29 — **Peça sempre bem enquadrada**: inteira dentro da forma, centralizada e com folga dos quatro lados. Nada saindo da forma.
+- 2026-12-29 — **A cara nova mora em outra pasta**: `~/Códigos/Janaina - Cara Nova` (ramo `claude/cara-nova`). A pasta original e o
+  site no ar continuam com o visual antigo até o Caio aprovar e dizer "pode subir".
+- 2026-12-29 — **Banner do topo pequeno**: metade do tamanho anterior (cerca de 240 px no celular e 290 px em tela de 1440).
+- 2026-12-29 — **Peça sempre com arte impressa e colorida** nas fotos de vitrine. Caneca lisa ou só com um nome fininho parece sem vida.
+- 2026-12-29 — **Nenhuma função de compra some com o visual novo**: nome nas peças, cores, estampas, estampa própria, fotos, letras, cor do
+  texto, frente e verso, 3D, conferência, editar no carrinho e frete continuam iguais.
+- 2026-12-29 — Na cara nova **deixam de valer** as regras de 2026-12-22 a 2026-12-25 sobre paredes coloridas, flores, fita, plaquinhas,
+  prateleira das abas, borda de papel e tela inteira de parede rosa. As de funcionamento, prévia fiel, centralização, celular e
+  hora de comprar continuam valendo.
+- 2026-12-29 — **O que ela vê é o que ela compra**: capa, página do produto, 3D, carrinho e arquivo de produção mostram a mesma peça com a mesma arte.
+- 2026-12-29 — **Mudança grande começa por um plano** e por uma página de exemplo fora da loja; a loja só muda depois da aprovação. Plano em vigor:
+  `docs/superpowers/plans/2026-12-29-perfeicao/plano.md`.
+- 2026-12-29 — **Peça centralizada pelo desenho inteiro, com a alça** (muda a regra de 2026-12-22 sobre o próprio eixo), e sombra só no chão, nunca
+  solta na parede.

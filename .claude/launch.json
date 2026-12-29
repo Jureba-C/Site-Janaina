@@ -2,6 +2,7 @@
   "version": "0.0.1",
   "configurations": [
     { "name": "ao-vivo", "runtimeExecutable": "npm", "runtimeArgs": ["--prefix", "server", "run", "ao-vivo"], "port": 3000 },
-    { "name": "exemplo-cara-nova", "runtimeExecutable": "python3", "runtimeArgs": ["-m", "http.server", "4610", "--bind", "127.0.0.1", "--directory", "docs/superpowers/specs/2026-12-29-cara-nova"], "port": 4610 }
+    { "name": "cara-nova", "runtimeExecutable": "sh", "runtimeArgs": ["-c", "cd server && PORT=4620 CLIENT_ORIGIN=http://localhost:4620 NODE_ENV=development DB_PATH=\"${TMPDIR:-/tmp}/cara-nova.db\" exec node --disable-warning=ExperimentalWarning server.js"], "port": 4620 },
+    { "name": "exemplo", "runtimeExecutable": "python3", "runtimeArgs": ["-m", "http.server", "4630", "--bind", "127.0.0.1"], "port": 4630, "url": "http://localhost:4630" }
   ]
 }

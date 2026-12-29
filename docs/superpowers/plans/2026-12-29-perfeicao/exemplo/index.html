@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exemplo da cara nova</title>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<header class="topo">
+  <a class="logo" href="#inicio" aria-label="Arte Canecas"></a>
+  <nav class="topo-links" aria-label="Partes do exemplo">
+    <a href="#vitrine">Produtos</a><a href="#empresas">Empresas</a><a href="#passos">Três passos</a><a href="#entrar">Entrar</a>
+  </nav>
+</header>
+<main>
+  <section class="banner" id="inicio">
+    <div class="banner-texto">
+      <h1>Canecas e brindes com a sua marca</h1>
+      <p>Valor especial a partir de 10 unidades</p>
+      <a class="botao claro" href="#empresas">Pedir orçamento</a>
+    </div>
+    <div class="banner-pecas" aria-hidden="true"></div>
+  </section>
+
+  <section class="vitrine" id="vitrine">
+    <div class="vitrine-topo">
+      <h2>Mais pedidas</h2>
+      <label class="campo"><span>Escreva um nome</span><input id="nome-vitrine" maxlength="12" placeholder="Veja em todas as peças" autocomplete="off"></label>
+    </div>
+    <div class="grade"></div>
+  </section>
+
+  <section class="produto" id="produto" hidden tabindex="-1" aria-label="Produto">
+    <button class="voltar" type="button">Voltar</button>
+    <div class="produto-colunas">
+      <div class="estudio produto-foto"></div>
+      <div class="produto-lado">
+        <h2 class="produto-nome"></h2>
+        <p class="produto-preco"></p>
+        <div class="produto-cores"><p class="rotulo">Cor da alça e do interior: <b></b></p><div class="cores"></div></div>
+        <label class="campo"><span>Nome na peça</span><input id="nome-produto" maxlength="12" autocomplete="off"></label>
+        <p class="ajuda" role="status"></p>
+        <p class="rotulo">Estampa: <b class="estampa-nome"></b></p>
+        <div class="estampas"></div>
+        <button class="botao comprar" type="button">Adicionar ao carrinho</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="empresas" id="empresas">
+    <div class="empresas-texto">
+      <h2>De 10 em diante, valor especial</h2>
+      <p>A mesma marca em todas as peças, com a arte aprovada por você antes de produzir.</p>
+      <a class="botao claro" href="#empresas">Pedir orçamento</a>
+    </div>
+    <div class="fileira" aria-hidden="true"></div>
+  </section>
+
+  <section class="passos" id="passos">
+    <div class="passos-tela">
+      <div class="passos-texto">
+        <h2>Do seu jeito, em três passos</h2>
+        <ol>
+          <li><h3>Você monta</h3><p>Escolha a peça, a cor e a estampa e escreva o nome. A prévia muda na hora.</p></li>
+          <li><h3>A Janaina confere</h3><p>Ela ajusta a arte à mão e, se você quiser, manda no WhatsApp antes de fazer.</p></li>
+          <li><h3>Chega até você</h3><p>Enviamos para todo o Brasil, ou você retira na Asa Norte.</p></li>
+        </ol>
+        <a class="botao" href="#vitrine">Montar a minha</a>
+      </div>
+      <div class="palco" aria-hidden="true">
+        <div class="palco-dentro">
+          <div class="celular">
+            <div class="celular-topo"><i></i><span>Arte Canecas</span></div>
+            <div class="balao dela"><div class="balao-foto"></div><p>Olha como ficou, <span class="nome-passos"></span>. Posso fazer?</p></div>
+            <div class="balao meu"><p>Pode fazer!</p></div>
+          </div>
+          <img class="caixa-fundo" src="img/larga-remessa-fundo.webp" alt="">
+          <div class="caneca"></div>
+          <img class="caixa-frente" src="img/larga-remessa-frente.webp" alt="">
+          <div class="caixa-fechada"><img src="img/larga-remessa-fechada.webp" alt=""><div class="etiqueta"><b class="nome-passos"></b><i></i><i></i><i></i></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="entrar" id="entrar">
+    <div class="entrar-arte"><div class="mosaico" aria-hidden="true"></div><div class="placa"><span class="logo"></span></div></div>
+    <form class="entrar-ficha" onsubmit="return false">
+      <div class="abas" role="tablist"><button type="button" role="tab" aria-selected="true">Entrar</button><button type="button" role="tab" aria-selected="false">Criar conta</button></div>
+      <h2>Que bom ver você</h2>
+      <p>Acompanhe seus pedidos e compre mais rápido.</p>
+      <label class="campo so-criar" hidden><span>Nome</span><input autocomplete="name"></label>
+      <label class="campo"><span>E-mail</span><input type="email" autocomplete="email" placeholder="voce@email.com"></label>
+      <label class="campo"><span>Senha</span><input type="password" autocomplete="current-password"></label>
+      <a class="esqueci" href="#entrar">Esqueci a senha</a>
+      <button class="botao" type="button">Entrar</button>
+    </form>
+  </section>
+</main>
+<script src="/server/node_modules/gsap/dist/gsap.min.js"></script>
+<script src="/server/node_modules/gsap/dist/ScrollTrigger.min.js"></script>
+<script src="exemplo.js"></script>
+</body>
+</html>
