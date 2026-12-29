@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import * as THREE from "three";
 import { svgComoImagem } from "../estado/arteEmImagem";
 import { urlDaFotoEnviada } from "../estado/fotos";
-import { regras } from "../compartilhado";
+import { enderecoDaFoto, regras } from "../compartilhado";
 import { corposDaPeca, corposNaTela, eixoDaPeca, escalaDaArte, raioNaAltura, ENCOLHE, INCLINA, type Corpo } from "../modelo/formas";
 import { iluminar, luzDoEstudio, montarPeca, usarDetalhe } from "../modelo/pecas";
 import type { ConfigProduto, Escolhas, EstampaPublica } from "../tipos";
@@ -29,7 +29,7 @@ function descartar(raiz: THREE.Object3D) {
 }
 
 function criarFaixa({ x, perfil, faixa: [de, ate] }: Corpo, textura: THREE.Texture): THREE.Mesh {
-  const pontos = Array.from({ length: 40 }, (_, i) => de + ((ate - de) * i) / 39).map(y => new THREE.Vector2(raioNaAltura(perfil, y) + 0.0015, y));
+  const pontos = Array.from({ length: 40 }, (_, i) => de + ((ate - de) * i) / 39).map(y => new THREE.Vector2(raioNaAltura(perfil, y) + 0.004, y));
   const faixa = new THREE.Mesh(new THREE.LatheGeometry(pontos, 128, -Math.PI), new THREE.ShaderMaterial({
     uniforms: { arte: { value: textura } },
     vertexShader: "varying vec2 lugar; void main() { lugar = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }",
@@ -265,7 +265,7 @@ export default function Previa3D({ peca, config, escolhas, lado, estampa = null,
     const luz = luzDoEstudio(renderizador);
     palco.current = { renderizador, grupo, luz, textura, canvas, redesenhar, girarPara };
     let fundo: THREE.Texture | null = null, desmontado = false;
-    carregarImagem("/img/prateleira/palco_cinza.webp").then(imagem => {
+    carregarImagem(enderecoDaFoto("prateleira", "palco_cinza")).then(imagem => {
       if (desmontado) return;
       fundo = new THREE.Texture(imagem);
       fundo.colorSpace = THREE.SRGBColorSpace;
@@ -351,7 +351,7 @@ export default function Previa3D({ peca, config, escolhas, lado, estampa = null,
         if (frente) contexto.drawImage(frente, (width - w) / 2, (height - h) / 2, w, h);
         if (verso) for (const x of [0, width]) contexto.drawImage(verso, x - w / 2, (height - h) / 2, w, h);
         if (fria) escreverAviso(contexto, porUnidade, width, height);
-        const mistura = !fria && misturaDaArte(peca, tinta) === "multiply" ? THREE.MultiplyBlending : THREE.NormalBlending;
+        const mistura = !fria && misturaDaArte(peca, tinta, Boolean(estampa)) === "multiply" ? THREE.MultiplyBlending : THREE.NormalBlending;
         atual.grupo.traverse(objeto => {
           const material = (objeto as THREE.Mesh).material;
           if (material instanceof THREE.ShaderMaterial) material.blending = mistura;

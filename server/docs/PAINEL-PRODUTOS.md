@@ -27,6 +27,10 @@ em uso não apaga; o painel diz quais produtos usam.
 **Estampa nova**: Estampas → Nova estampa → arquivo de impressão, nome e
 coleção. Depois, abra o produto → Estampas e ligue "Esta peça aceita estampa".
 
+**Capa do produto**: abra o produto → Estampas → "Capa do produto". Escolha a
+estampa e o nome de exemplo. É assim que a peça aparece na loja e como ela abre
+para a cliente. O nome é só exemplo e nunca vai no pedido.
+
 **Cupom**: Cupons → Novo cupom → código, desconto e para que serve. Vale na
 hora. O BEMVINDA10 e o ANIVERSARIO10 são usados pela loja sozinha.
 

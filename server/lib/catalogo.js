@@ -299,6 +299,78 @@ const LISTA = [
   acessorio("Cesta de presente", 35, "plano", { codigo: "ACE-CES", formato: "cesta", medida: "12×24×16 cm", tamanho: { largura: 240, altura: 120 }, personalizacao: PERSONALIZACAO_SO_NOME, peso: 0.3, caixa: { largura: 24, altura: 16, comprimento: 12 } }),
 ];
 
+const capa = (estampa, nome, letra = "moderna") => ({ estampa, nome, letra });
+
+const CAPAS = {
+  "Caneca porcelana branca": capa("mosaico", "Helena"),
+  "Caneca alça e dentro colorida": capa("listras-terracota", "Rafael"),
+  "Caneca 100% preta": capa(null, "Marcos", "classica"),
+  "Caneca mini branca": capa("coracoes", "Bia", "classica"),
+  "Caneca Imperial": capa("listras-verdes", "Vovô"),
+  "Caneca alça e borda dourada": capa("sol", "Júlia", "classica"),
+  "Caneca alça e borda dourada grande": capa("faixa-verde", "Lúcia", "classica"),
+  "Caneca Perla base quadrada roxa": capa(null, "Mãe", "classica"),
+  "Caneca borda dourada colorida": capa(null, "Theo", "classica"),
+  "Caneca colorida com colher": capa("ondas-terracota", "Lia", "classica"),
+  "Caneca Candy Color areia fosco": capa(null, "Duda", "classica"),
+  "Caneca com tampa e base de silicone": capa("listras-turquesa", "Igor"),
+  "Caneca alça coração": capa("coracoes", "Amor", "classica"),
+  "Caneca de polímero": capa("corrida", "Pedro"),
+  "Caneca mágica tradicional fosca": capa("ladrilho", "Marina"),
+  "Caneca mágica colorida com colher": capa("sol", "Nina", "classica"),
+  "Caneca Glow com glitter": capa(null, "Nina", "classica"),
+  "Caneca branca com faixa de glitter": capa(null, "Rita", "classica"),
+  "Caneca perolada": capa(null, "Malu", "classica"),
+  "Caneca neon": capa(null, "Téo", "classica"),
+  "Caneca espelhada": capa(null, "Gabi", "classica"),
+  "Caneca tigela": capa("listras-verdes", "Marcos"),
+  "Caneca de vidro": capa(null, "Leo", "classica"),
+  "Mason Jar": capa(null, "Clara", "classica"),
+  "Copo jateado com tampa de bambu e canudo": capa(null, "Bela", "classica"),
+  "Copo de vidro com tampa de bambu e canudo": capa(null, "Sofia", "classica"),
+  "Caneca de chopp": capa(null, "Pai", "classica"),
+  "Copo de cerveja": capa(null, "Tião", "classica"),
+  "Copo de whisky": capa(null, "Avô", "classica"),
+  "Xícara Ipês Brasília": { ...capa(null, "Lúcia", "classica"), arte: "brasilia" },
+  "Torre de xícaras Ipês": capa("mosaico", "Ana"),
+  "Xícara off white empilhável": capa("listras-terracota", "Helena", "classica"),
+  "Kit xícara com pires": capa("ladrilho", "Bela"),
+  "Xícara mágica com pires": capa("ondas-vermelha", "Duda", "classica"),
+  "Xícara Petit fosca com pires": capa(null, "Café", "classica"),
+  "Garrafa de alumínio 2 bicos": capa("ondas-verde-garrafa", "Davi"),
+  "Garrafa de alumínio básica": capa("ondas-terracota-garrafa", "Ana"),
+  "Garrafa de alumínio esportiva": capa("corrida-garrafa", "Leo"),
+  "Garrafa de alumínio com mosquetão": capa("ladrilho-garrafa", "Lara"),
+  "Garrafa inox prata": capa(null, "Paula", "classica"),
+  "Garrafa inox prata compacta": capa(null, "Rui", "classica"),
+  "Garrafa térmica": capa(null, "Marina", "classica"),
+  "Garrafa térmica com glitter": capa(null, "Luiza", "classica"),
+  "Garrafa infantil de alumínio com bico automático": capa("sol-garrafa", "Nina"),
+  "Garrafa térmica com tampa de bambu": capa("mosaico-garrafa", "Bruna"),
+  "Garrafa térmica com porta-celular": capa("ondas-azul-garrafa", "Diego"),
+  "Garrafa térmica rosa fosco": capa(null, "Laura", "classica"),
+  "Garrafa térmica com tampa emborrachada": capa(null, "Isa", "classica"),
+  "Garrafa de vidro com difusor para chá": capa(null, "Iara", "classica"),
+  "Copo térmico com encaixe para carro": capa("faixa-vermelha-garrafa", "Diego"),
+  "Caneca inox com tampa": capa(null, "Bruno", "classica"),
+  "Azulejo personalizado com suporte": capa("ladrilho-plana", "Casa da Vó"),
+  "Chaveiro de acrílico": capa("ondas-verde-plana", "Lu"),
+  "Potinho do amor": capa("coracoes-plana", "Amor", "classica"),
+  "Espelho de bolsa": capa("coracoes-plana", "Mel", "classica"),
+  "Quebra-cabeça personalizado": capa("ladrilho-plana", "Família"),
+  "Mousepad personalizado": capa("mosaico-plana", "Rafael"),
+  "Toalhinha de lavabo": capa("ondas-azul-plana", "Ana", "classica"),
+  "Máscara de neoprene": capa("listras-turquesa-plana", "Theo"),
+  "Botton broche pequeno": capa("ondas-terracota-plana", "Bia"),
+  "Botton broche médio": capa("sol-plana", "Duda", "classica"),
+  "Botton broche grande": capa("coracoes-plana", "Mila", "classica"),
+  "Ímã de botton": capa("ondas-verde-plana", "Gael"),
+  "Chaveiro abridor de garrafa": capa("ondas-marinho-plana", "Pai"),
+  "Caixa de MDF com tampa personalizada": capa("mosaico-plana", "Lia"),
+  "Caixa de presente": capa("ondas-verde-plana", "Júlia", "classica"),
+  "Cesta de presente": capa("listras-terracota-plana", "Vovó", "classica"),
+};
+
 const DESCRICOES = {
   "Caneca com tampa e base de silicone": "Caneca branca de 365 ml, com tampa e base de silicone.",
   "Caneca de polímero": "Caneca de plástico resistente, branca ou colorida.",
@@ -355,6 +427,13 @@ function configPadrao(categoria){
   return regras.normalizarConfig({ ...resto, medida: "", adicionais: molde === "caneca" ? resto.adicionais : [], categorias: categoria ? [categoria] : [] });
 }
 
+function comCapa(nome, config){
+  const daLista = CAPAS[nome];
+  if(!daLista || "capa" in config) return config;
+  const estampas = config.estampas || {};
+  return { ...config, capa: daLista, estampas: daLista.estampa ? { ...estampas, ativa: true } : estampas };
+}
+
 const PRODUCTS = {};
 LISTA.forEach((bruto, i) => {
   const { fotos, badges, ...restoConfig } = bruto.config;
@@ -364,7 +443,7 @@ LISTA.forEach((bruto, i) => {
     photos: bruto.fotos || fotos || [],
     badges: bruto.badges || badges || [],
     soldOut: Boolean(bruto.soldOut),
-    config: regras.normalizarConfig(restoConfig),
+    config: regras.normalizarConfig(comCapa(bruto.name, restoConfig)),
   };
 });
 
@@ -480,7 +559,7 @@ function effectiveProduct(id, overridesMap){
     description: override.description || DESCRICOES[base.name] || null,
     hidden: Boolean(override.hidden),
     soldOut: override.sold_out != null ? Boolean(override.sold_out) : base.soldOut,
-    config: salva ? regras.normalizarConfig(salva) : base.config,
+    config: salva ? regras.normalizarConfig(comCapa(base.name, salva)) : base.config,
   });
 }
 

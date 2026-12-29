@@ -53,6 +53,7 @@
   const ID_VALIDO = /^[a-z0-9][a-z0-9-]{0,39}$/;
   const HEX_VALIDO = /^#[0-9a-fA-F]{6}$/;
   const ID_FOTO = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+  const FUNDO_DO_NOME = "#FFFCF8";
   const ID_ESTAMPA = /^[a-z0-9][a-z0-9-]{2,39}$/;
   const MOLDES_COM_ESTAMPA = ["caneca", "xicara", "garrafa", "copo", "botton", "azulejo", "plano", "caixa"];
   const COBERTURA_DA_VOLTA = { caneca: 0.93, xicara: 0.926, garrafa: 0.95, copo: 0.95 };
@@ -236,7 +237,19 @@
     return (maior + 0.05) / (menor + 0.05);
   }
 
+  function fundoDoNome(escolhas) {
+    const pers = (escolhas && escolhas.personalizacao) || {};
+    if (!pers.estampa && !pers.estampaPropria) return null;
+    return pers.estampa && HEX_VALIDO.test(String(pers.fundoDaEstampa || "")) ? pers.fundoDaEstampa : FUNDO_DO_NOME;
+  }
+
+  function comEstampaEscolhida(personalizacao, estampa) {
+    return { ...personalizacao, estampa: estampa ? estampa.id : undefined, fundoDaEstampa: (estampa && estampa.fundo) || undefined, estampaPropria: undefined };
+  }
+
   function corImpressa(config, escolhas) {
+    const fundo = fundoDoNome(escolhas);
+    if (fundo) return fundo;
     if (config.magica || config.molde === "copo") return "#FFFFFF";
     let cor = config.corPeca || "#FFFFFF";
     for (const grupo of config.variacoes || []) {
@@ -524,6 +537,16 @@
     return estampasDoProduto(produto).find(e => e.id === id) || null;
   }
 
+  function normalizarCapa(bruta) {
+    if (!bruta || typeof bruta !== "object") return null;
+    return {
+      estampa: ID_ESTAMPA.test(String(bruta.estampa || "")) ? String(bruta.estampa) : null,
+      nome: limparNome(bruta.nome || ""),
+      letra: LETRAS.some(l => l.id === bruta.letra) ? bruta.letra : null,
+      arte: texto(bruta.arte, 20) || null,
+    };
+  }
+
   function normalizarConfig(bruta) {
     const c = bruta && typeof bruta === "object" ? bruta : {};
     const molde = MOLDES.includes(c.molde) ? c.molde : "nenhum";
@@ -541,6 +564,7 @@
       corAlca: HEX_VALIDO.test(String(c.corAlca || "")) ? String(c.corAlca).toUpperCase() : null,
       magica: Boolean(c.magica),
       tamanho: normalizarTamanho(c.tamanho),
+      capa: normalizarCapa(c.capa),
       moldeFoto: molde === "foto" ? { foto: texto(c.moldeFoto && c.moldeFoto.foto, 300) || null, area: normalizarArea(c.moldeFoto && c.moldeFoto.area) } : null,
       variacoes,
       adicionais,
@@ -642,15 +666,18 @@
     }
     if (combinacaoParada(config, { variacoes })) Object.assign(variacoes, primeiraCombinacaoLivre(config) || {});
     const pers = config.personalizacao || {};
+    const capa = config.capa || {};
     const personalizacao = {};
     if (pers.ativa) {
-      if (pers.letras && pers.letras.length) personalizacao.letra = pers.letras[0];
-      if (pers.artes && pers.artes.length) personalizacao.arte = pers.artes[0];
+      const daCapa = (lista, id) => (lista.includes(id) ? id : lista[0]);
+      if (pers.letras && pers.letras.length) personalizacao.letra = daCapa(pers.letras, capa.letra);
+      if (pers.artes && pers.artes.length) personalizacao.arte = daCapa(pers.artes, capa.arte);
       personalizacao.fotos = [];
       personalizacao.aprovarWhatsApp = true;
     }
     const estampas = estampasDoProduto(produto);
-    if (estampas.length && config.estampas.obrigatoria) personalizacao.estampa = estampas[0].id;
+    const estampaDaCapa = estampas.find(e => e.id === capa.estampa) || (estampas.length && config.estampas.obrigatoria ? estampas[0] : null);
+    if (estampaDaCapa) Object.assign(personalizacao, comEstampaEscolhida({}, estampaDaCapa));
     else if (config.estampas && config.estampas.ativa && config.estampas.obrigatoria && estampaPropriaPermitida(config).padrao) personalizacao.estampaPropria = { ...ESTAMPA_PROPRIA_PADRAO };
     return { variacoes, adicionais: [], personalizacao };
   }
@@ -682,6 +709,25 @@
 
     const pers = config.personalizacao || {};
     const bruta = entrada.personalizacao && typeof entrada.personalizacao === "object" ? entrada.personalizacao : {};
+    const estampas = estampasDoProduto(produto);
+    const permitida = estampaPropriaPermitida(config);
+    let comPropria = false;
+    if (bruta.estampaPropria) {
+      const r = validarEstampaPropria(bruta.estampaPropria, permitida);
+      if (r.erro) erros.push(r.erro);
+      else { escolhas.personalizacao.estampaPropria = r.valor; comPropria = true; }
+    }
+    if (!comPropria && (estampas.length || permitida.padrao || permitida.imagem)) {
+      const pedida = bruta.estampa ? String(bruta.estampa) : "";
+      const achada = estampas.find(e => e.id === pedida);
+      if (achada) {
+        escolhas.personalizacao.estampa = achada.id;
+        if (achada.fundo) escolhas.personalizacao.fundoDaEstampa = achada.fundo;
+      }
+      else if (pedida) erros.push("Essa estampa não está mais disponível. Escolha outra.");
+      else if (config.estampas.obrigatoria && !bruta.estampaPropria) erros.push("Escolha a estampa.");
+    }
+
     if (pers.ativa) {
       const arteDaPeca = pers.artes && pers.artes.length ? (pers.artes.includes(bruta.arte) ? bruta.arte : pers.artes[0]) : null;
       for (const [id, campo] of Object.entries(pers.campos || {})) {
@@ -720,21 +766,6 @@
         escolhas.personalizacao.fotos = limpas;
       }
       escolhas.personalizacao.aprovarWhatsApp = bruta.aprovarWhatsApp !== false;
-    }
-
-    const estampas = estampasDoProduto(produto);
-    const permitida = estampaPropriaPermitida(config);
-    let comPropria = false;
-    if (bruta.estampaPropria) {
-      const r = validarEstampaPropria(bruta.estampaPropria, permitida);
-      if (r.erro) erros.push(r.erro);
-      else { escolhas.personalizacao.estampaPropria = r.valor; comPropria = true; }
-    }
-    if (!comPropria && (estampas.length || permitida.padrao || permitida.imagem)) {
-      const pedida = bruta.estampa ? String(bruta.estampa) : "";
-      if (pedida && estampas.some(e => e.id === pedida)) escolhas.personalizacao.estampa = pedida;
-      else if (pedida) erros.push("Essa estampa não está mais disponível. Escolha outra.");
-      else if (config.estampas.obrigatoria && !bruta.estampaPropria) erros.push("Escolha a estampa.");
     }
 
     if (precisaDeAceite(config)) {
@@ -806,7 +837,7 @@
 
   return {
     MOLDES, LETRAS, ARTES, CAMPOS_TEXTO, MAX_FOTOS, ARTES_COM_FOTO, GIROS, QTD_MAXIMA, QTD_CONDICAO_ESPECIAL, ID_ESTAMPA, MOLDES_COM_ESTAMPA,
-    estampasDoProduto, estampaEscolhida, COBERTURA_DA_VOLTA, voltaDaPeca,
+    estampasDoProduto, estampaEscolhida, fundoDoNome, comEstampaEscolhida, normalizarCapa, COBERTURA_DA_VOLTA, voltaDaPeca,
     MOTIVOS_DA_ESTAMPA, PALETA_DA_ESTAMPA, LIMITES_DA_ESTAMPA, ESTAMPA_PROPRIA_PADRAO,
     estampaPropriaPermitida, validarEstampaPropria, descreverEstampaPropria,
     MEDIDAS_DO_MOLDE, TAMANHO_MINIMO, TAMANHO_MAXIMO, medidaDoNome, normalizarTamanho, medidaDaPeca,

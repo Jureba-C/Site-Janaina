@@ -44,7 +44,7 @@ test("só a cena do primeiro banner vem adiantada, com uma para o celular e outr
   const adiantadas = topo.match(/<img[^>]*fetchpriority="high"[^>]*>/gi) || [];
   assert.equal(adiantadas.length, 1);
   assert.match(adiantadas[0], /estudio\/bannerD_grafite\.webp/);
-  assert.match(topo, /<source media="\(max-width: 699px\)" srcSet="\/img\/estudio\/bannerM_grafite\.webp"/);
+  assert.match(topo, /<source media="\(max-width: 699px\)" srcSet="\/img\/estudio\/bannerM_grafite\.webp\?v=\d+"/);
   assert.equal((topo.match(/class="banner-slide/g) || []).length, 3);
 });
 

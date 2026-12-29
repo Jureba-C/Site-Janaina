@@ -53,8 +53,9 @@
   function blocoDeEstampas(){
     const e = config.estampas || { ativa: false, ids: [], obrigatoria: false };
     const propria = e.propria || { padrao: false, imagem: false, preco: 0 };
-    const todas = window.ArteAdminProdutos.estampas();
     const marcadas = new Set(e.ids || []);
+    const todas = window.ArteAdminProdutos.estampas().filter(x => !x.moldes?.length || x.moldes.includes(config.molde) || marcadas.has(x.id));
+    const capa = config.capa || {};
     const lista = todas.length
       ? `<p class="ajuda">Marque as que este produto oferece. Nenhuma marcada vale todas, até as que você colocar depois.</p>
         <div class="tecidos">${todas.map(x => `<label class="tecido${x.ativa ? "" : " fora"}"><img src="${esc(x.miniatura)}" alt="" loading="lazy"><span><input type="checkbox" data-estampa="${esc(x.id)}"${marcadas.has(x.id) ? " checked" : ""}>${esc(x.nome)}${x.ativa ? "" : " (escondida)"}</span></label>`).join("")}</div>`
@@ -62,6 +63,9 @@
     return `${liga("Esta peça aceita estampa", 'data-campo="estampas-ativa"', e.ativa)}
       ${liga("Sempre sai com estampa", 'data-campo="estampas-obrigatoria"', e.obrigatoria, "A cliente não pode escolher sem estampa")}
       ${lista}
+      <h3 class="mini-titulo">Capa do produto</h3>
+      <p class="ajuda">É como a peça aparece na loja e como ela abre para a cliente. O nome é só de exemplo e nunca vai no pedido.</p>
+      ${dois(escolha("Estampa da capa", 'data-campo="capa-estampa"', [["", "Sem estampa"], ...todas.map(x => [x.id, x.nome])], capa.estampa || ""), texto("Nome de exemplo", `data-campo="capa-nome" maxlength="${regras.LIMITE_DO_NOME}"`, capa.nome || ""))}
       <h3 class="mini-titulo">Estampa criada pela cliente</h3>
       ${liga("Montar um padrão", 'data-campo="propria-padrao"', propria.padrao, "Desenho ou foto dela repetidos na peça")}
       ${liga("Mandar uma imagem inteira", 'data-campo="propria-imagem"', propria.imagem)}
@@ -284,6 +288,7 @@
           preco: num(valor("[data-campo=propria-preco]"), 0),
         },
       },
+      capa: { ...config.capa, estampa: valor("[data-campo=capa-estampa]").value || null, nome: valor("[data-campo=capa-nome]").value },
       peso: num(valor("[data-campo=peso]"), 0.45),
       caixa: {
         largura: num(valor("[data-caixa=largura]"), 12),

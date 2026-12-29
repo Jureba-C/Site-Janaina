@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { enderecoDaFoto } from "../compartilhado";
 import type { PaginaInicio } from "../tipos";
 import { Icone } from "./Icone";
 
@@ -43,8 +44,8 @@ export function BannerDoTopo({ pagina }: { pagina: PaginaInicio }) {
         <article key={s.cena} className={`banner-slide${i === atual ? " ativo" : ""}`} data-cena={s.cena} aria-roledescription="slide" aria-label={`${i + 1} de ${total}`} inert={i !== atual}>
           {i === 0 || carregar ? (
             <picture>
-              <source media="(max-width: 699px)" srcSet={`/img/estudio/bannerM_${s.cena}.webp`} />
-              <img src={`/img/estudio/bannerD_${s.cena}.webp`} alt="" fetchPriority={i === 0 ? "high" : undefined} decoding="async" />
+              <source media="(max-width: 699px)" srcSet={enderecoDaFoto("estudio", `bannerM_${s.cena}`)} />
+              <img src={enderecoDaFoto("estudio", `bannerD_${s.cena}`)} alt="" fetchPriority={i === 0 ? "high" : undefined} decoding="async" />
             </picture>
           ) : null}
           <div className="banner-texto">

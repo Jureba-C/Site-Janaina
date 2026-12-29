@@ -212,3 +212,5 @@ acumuladas"), com a data.
   `docs/superpowers/plans/2026-12-29-perfeicao/plano.md`.
 - 2026-12-29 — **O corpo da peça fica no centro da imagem e a alça sobra para a direita** (mantém a regra de 2026-12-22 sobre o próprio eixo),
   sem cortar a alça. Sombra só no chão, nunca solta na parede.
+- 2026-12-29 — **Toda estampa que aparece numa capa existe na loja** e dá para comprar: a peça abre com ela já escolhida.
+- 2026-12-29 — **Vidro também faz sombra**: a sombra tem o formato da peça inteira, não só da tampa e do canudo.

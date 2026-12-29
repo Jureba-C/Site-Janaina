@@ -87,6 +87,8 @@ interface Regras {
   PALETA_DA_ESTAMPA: { hex: string; nome: string }[];
   LIMITES_DA_ESTAMPA: { tamanho: [number, number]; espaco: [number, number] };
   ESTAMPA_PROPRIA_PADRAO: Extract<EstampaPropria, { tipo: "padrao" }>;
+  fundoDoNome(escolhas: Escolhas): string | null;
+  comEstampaEscolhida(personalizacao: Personalizacao, estampa: EstampaPublica | null | undefined): Personalizacao;
   estampaPropriaPermitida(config: ConfigProduto): { padrao: boolean; imagem: boolean; preco: number };
   descreverEstampaPropria(e: EstampaPropria | undefined): string;
   medidaDaPeca(config: ConfigProduto, escolhas: Escolhas): { largura: number; altura: number; cilindro?: number };
@@ -119,10 +121,11 @@ interface GeradorDeEstampa {
 
 interface Pecas3d {
   PECAS_COM_VERSO: string[];
+  enderecoDaFoto(pasta: "prateleira" | "estudio", nome: string): string;
   pecaEm3d(p: { nome: string; molde: Molde; formato: string; corPeca: string; corAlca: string | null; magica?: boolean; modelo?: string }): string | null;
 }
 
-export const { PECAS_COM_VERSO: pecasComVerso, pecaEm3d } = pecas3dJs as unknown as Pecas3d;
+export const { PECAS_COM_VERSO: pecasComVerso, pecaEm3d, enderecoDaFoto } = pecas3dJs as unknown as Pecas3d;
 export const precos = precosJs as unknown as Precos;
 export const regras = regrasJs as unknown as Regras;
 export const geradorDeEstampa = estampaPropriaJs as unknown as GeradorDeEstampa;

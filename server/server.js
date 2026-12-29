@@ -15,6 +15,7 @@ const pagamento = require("./lib/pagamento.js");
 const freteGratis = require("./lib/frete-gratis.js");
 const estampas = require("./lib/estampas.js");
 const estampasExemplo = require("./lib/estampas-exemplo.js");
+const { semearEstampasProntas } = require("./lib/estampas-prontas.js");
 const compression = require("compression");
 const multer = require("multer");
 const sharp = require("sharp");
@@ -4438,9 +4439,11 @@ function mandarCena(res, peca){
 app.get("/api/admin/products/:id/cena.html", auth.requireAdmin, auth.requireAdminTwoFactor, (req, res) => {
   const id = Number(req.params.id);
   if(!productExists(id)) return res.status(404).json({ error: "Produto não encontrado." });
-  const { name: nome, config } = effectiveProduct(id, getProductOverridesMap());
+  const produto = estampas.comEstampas(effectiveProduct(id, getProductOverridesMap()));
+  const { name: nome, config } = produto;
+  const escolhas = regras.escolhasPadrao(produto);
   try {
-    mandarCena(res, { nome, config, escolhas: regras.escolhasPadrao({ config }), cena: req.query.cena, fotos: {} });
+    mandarCena(res, { nome, config, escolhas, cena: req.query.cena, fotos: {}, estampa: estampaDoItem(escolhas, "textura") });
   } catch (err) {
     console.error("Erro ao montar a imagem do produto:", registro.resumoDeErro(err));
     res.status(500).json({ error: "Não foi possível montar a imagem agora." });
@@ -5377,5 +5380,8 @@ app.listen(PORT, () => {
   if(db.liberarLetrasNovas()) invalidarPaginasDaLoja();
   estampasExemplo.semearEstampasDeExemplo()
     .then(n => { if(n) { invalidarPaginasDaLoja(); console.log(`Estampas de exemplo cadastradas: ${n}.`); } })
-    .catch(err => console.error("Não foi possível criar as estampas de exemplo:", err.message));
+    .catch(err => console.error("Não foi possível criar as estampas de exemplo:", err.message))
+    .then(semearEstampasProntas)
+    .then(n => { if(n) { invalidarPaginasDaLoja(); console.log(`Estampas prontas cadastradas: ${n}.`); } })
+    .catch(err => console.error("Não foi possível criar as estampas prontas:", err.message));
 });

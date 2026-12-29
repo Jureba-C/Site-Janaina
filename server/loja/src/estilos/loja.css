@@ -1312,9 +1312,11 @@ h1, h2, h3, .produto-titulo { font-stretch: 112%; font-variation-settings: norma
 .tipos { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
 .tipos button { display: grid; gap: 8px; padding: 0 0 10px; border: 0; border-bottom: 3px solid transparent; background: none; font-weight: 600; font-size: 15px; line-height: 1.2; cursor: pointer; }
 .tipos button > span { display: block; overflow: hidden; border-radius: var(--canto); background: #DCDCDB; aspect-ratio: 16 / 11; }
-.tipos img { display: block; height: 100%; width: auto; max-width: none; aspect-ratio: 560 / 485; margin-inline: auto; transition: scale .3s ease; }
+.tipos .cena { height: 100%; aspect-ratio: auto; }
+.tipos .cena-fundo { opacity: 0; }
+.tipos .peca3d { transition: scale .3s ease; }
 .tipos [aria-selected="true"] { border-bottom-color: var(--laranja); }
-@media (hover: hover) { .tipos button:hover img { scale: 1.05; } }
+@media (hover: hover) { .tipos button:hover .peca3d { scale: 1.05; } }
 .vitrine-topo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 24px; margin-top: 30px; }
 .vitrine-topo .campo-nome { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
 .vitrine-topo .campo-nome label { margin: 0; }

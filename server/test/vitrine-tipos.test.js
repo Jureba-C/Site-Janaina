@@ -61,12 +61,8 @@ test("a busca acha masculino, feminino, singular e plural da mesma palavra", () 
   assert.equal(total("palavrasemsentido"), 0);
 });
 
-test("cada aba da vitrine tem a sua peça 3D na prateleira", () => {
-  const { pagina } = dados.paginaInicio();
-  const raiz = path.join(__dirname, "..");
-  const mapa = fs.readFileSync(path.join(raiz, "loja/src/paginas/Inicio.tsx"), "utf8").match(/PECA_DA_ABA[^=]*= \{([\s\S]*?)\n\};/)[1];
-  const pecas = Object.fromEntries([...mapa.matchAll(/"([\w-]+)": "([\w-]+)"/g)].map(([, aba, peca]) => [aba, peca]));
-  for(const { id } of pagina.vitrines) assert.ok(fs.existsSync(path.join(raiz, `img/prateleira/vestida-${pecas[id]}.webp`)), id);
+test("cada aba da vitrine tem um produto para mostrar no botão", () => {
+  for(const { id, produtos } of dados.paginaInicio().pagina.vitrines) assert.ok(produtos.length, id);
 });
 
 test("o realce azul do Android ao tocar fica desligado em todas as páginas", () => {

@@ -8,7 +8,6 @@ const TMP_DB = path.join(os.tmpdir(), `plc-banner-${process.pid}-${Date.now()}.d
 process.env.DB_PATH = TMP_DB;
 const catalogo = require("../lib/catalogo.js");
 const dados = require("../lib/loja-dados.js");
-const vestidas = require("../loja/src/modelo/vestidas.json");
 const { PECAS_3D } = require("../js/pecas-3d.js");
 
 const original = catalogo.effectiveProduct;
@@ -40,10 +39,6 @@ test("a caneca do banner é a de alça colorida; esgotada ou oculta, entra outra
 test("todo banner tem a cena do celular e a do computador", () => {
   assert.equal(inicio().destaques.length, 3);
   for(const { cena } of inicio().destaques) assert.ok(existe("estudio", `bannerD_${cena}.webp`) && existe("estudio", `bannerM_${cena}.webp`), cena);
-});
-
-test("toda peça com arte de exemplo existe e tem a imagem pronta", () => {
-  for(const peca of Object.keys(vestidas)) assert.ok(PECAS_3D.includes(peca) && existe("prateleira", `vestida-${peca}.webp`), peca);
 });
 
 test("a página para empresas traz só peças à venda da categoria empresas", () => {

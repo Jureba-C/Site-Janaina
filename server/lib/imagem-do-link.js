@@ -19,9 +19,9 @@ function cenaDoProduto({ nome, config }, variacoes = {}){
     if(grupo.opcoes.some(o => o.id === variacoes[grupo.id])) escolhas.variacoes[grupo.id] = variacoes[grupo.id];
   }
   const html = lojaSsr.cenaDoItem({ nome, config, escolhas, cena: "cartao", fotos: {} });
-  const parede = /class="cena-fundo" src="\/img\/prateleira\/([^"]+)"/.exec(html)?.[1];
+  const parede = /class="cena-fundo" src="\/img\/prateleira\/([^"?]+)[^"]*"/.exec(html)?.[1];
   const lugar = /--x:([\d.-]+)%;--y:([\d.-]+)%;--w:([\d.-]+)%/.exec(html);
-  const peca = /<img src="\/img\/prateleira\/(?:larga|mini|verso|estreita)-([^"]+)"/.exec(html)?.[1];
+  const peca = /<img src="\/img\/prateleira\/(?:larga|mini|verso|estreita)-([^"?]+)[^"]*"/.exec(html)?.[1];
   if(!parede || !lugar || !peca) return null;
   const [x, y, w] = lugar.slice(1).map(v => Number(v) / 100);
   return { parede, peca: `larga-${peca}`, x, y, w };

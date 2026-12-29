@@ -99,10 +99,10 @@ export function coresDaPeca(config: ConfigProduto, escolhas: Escolhas, aquecida:
 
 const BRASILIA = "M4 74h142M48 74c4-22 12-44 27-66M102 74c-4-22-12-44-27-66M58 74c3-20 8-42 17-66M92 74c-3-20-8-42-17-66M68 74c2-20 4-42 7-66M82 74c-2-20-4-42-7-66M75 8V2M72 5h6M14 74V54h10v20M118 74V44h4v30M126 74V44h4v30M116 44h16";
 
-function Flor({ x, y, tamanho, cor, contorno = false }: { x: number; y: number; tamanho: number; cor: string; contorno?: boolean }) {
+function Flor({ x, y, tamanho, cor }: { x: number; y: number; tamanho: number; cor: string }) {
   const escala = tamanho / 24;
   return (
-    <g transform={`translate(${x - tamanho / 2} ${y - tamanho / 2}) scale(${escala})`} fill={contorno ? cor : "none"} stroke={cor} strokeWidth={contorno ? 4.2 : 1.1} strokeLinejoin="round">
+    <g transform={`translate(${x - tamanho / 2} ${y - tamanho / 2}) scale(${escala})`} fill="none" stroke={cor} strokeWidth={1.1} strokeLinejoin="round">
       {[0, 72, 144, 216, 288].map(a => <ellipse key={a} cx="12" cy="6.5" rx="3" ry="5" transform={`rotate(${a} 12 12)`} />)}
       <circle cx="12" cy="12" r="1.6" />
     </g>
@@ -123,15 +123,23 @@ export interface PropsArte {
   aoTocarFoto?: (indice: number, evento: EventoPonteiro<SVGElement>) => void;
   exemplos?: boolean;
   comContorno?: boolean;
+  camada?: "placa" | "conteudo";
+  curva?: { raio: number; queda: number };
 }
 
-export function Arte({ config, escolhas, lado, largura, altura, tinta, urlDaFoto, medir, idBase, fotoSelecionada, aoTocarFoto, exemplos = true, comContorno }: PropsArte) {
+function etiquetaCurva(placa: { largura: number; altura: number }, { raio, queda }: { raio: number; queda: number }): string {
+  const abre = Math.min(placa.largura / 2 / raio, Math.PI / 2);
+  const borda = Array.from({ length: 25 }, (_, i) => -abre + (2 * abre * i) / 24).map(a => [raio * Math.sin(a), -queda * (1 - Math.cos(a))]);
+  const linha = (pontos: number[][], y: number) => pontos.map(([x, desce]) => `${x.toFixed(2)} ${(desce + y).toFixed(2)}`).join("L");
+  return `M${linha(borda, -placa.altura / 2)}L${linha(borda.reverse(), placa.altura / 2)}Z`;
+}
+
+export function Arte({ config, escolhas, lado, largura, altura, tinta, urlDaFoto, medir, idBase, fotoSelecionada, aoTocarFoto, exemplos = true, comContorno, camada, curva }: PropsArte) {
   const pers = escolhas.personalizacao;
   const fonte = FONTES[pers.letra || "cursiva"] || FONTES.cursiva;
   const campos = config.personalizacao.campos;
-  const partes: { altura: number; desenhar: (y: number, halo: string | null) => ReactNode }[] = [];
-  const contorno = comContorno ?? Boolean(pers.estampa);
-  const traco = (tamanho: number, halo: string | null, fator = 0.22) => halo ? { fill: halo, stroke: halo, strokeWidth: Math.max(3, tamanho * fator), strokeLinejoin: "round" as const } : { fill: tinta };
+  const partes: { largura: number; altura: number; desenhar: (y: number) => ReactNode }[] = [];
+  const contorno = comContorno ?? Boolean(pers.estampa || pers.estampaPropria);
   const espaco = altura * 0.05;
   const guias = regras.guiasDaPeca(config, escolhas);
   const larguraSegura = guias.volta ? largura : ((guias.largura - 2 * guias.seguranca) * (guias.redonda ? 0.92 : 1)) / regras.milimetrosPorUnidade(config, escolhas);
@@ -153,17 +161,18 @@ export function Arte({ config, escolhas, lado, largura, altura, tinta, urlDaFoto
       if (linhas.length * tamanho * 1.15 > altura * 0.8) tamanho = (altura * 0.8) / (linhas.length * 1.15);
       const alturaTexto = linhas.length * tamanho * 1.15;
       partes.push({
+        largura: Math.max(...linhas.map(l => medirTexto(l, fonte, tamanho, medir))),
         altura: alturaTexto,
-        desenhar: (y, halo) => (
-          <text x={0} y={y + tamanho * 0.9} textAnchor="middle" {...traco(tamanho, halo)} fontFamily={fonte.familia} fontWeight={fonte.peso} fontStyle={fonte.estilo} fontSize={tamanho} letterSpacing={`${fonte.espaco}em`}>
+        desenhar: y => (
+          <text x={0} y={y + tamanho * 0.9} textAnchor="middle" fill={tinta} fontFamily={fonte.familia} fontWeight={fonte.peso} fontStyle={fonte.estilo} fontSize={tamanho} letterSpacing={`${fonte.espaco}em`}>
             {linhas.map((linha, i) => (
               <tspan key={i} x={0} dy={i === 0 ? 0 : tamanho * 1.15}>{fonte.caixa === "uppercase" ? linha.toUpperCase() : linha}</tspan>
             ))}
           </text>
         ),
       });
-      partes.push({ altura: altura * 0.06, desenhar: (y, halo) => (
-        <g stroke={halo ?? tinta} strokeWidth={halo ? 5 : 1.2} strokeLinecap="round" strokeLinejoin="round" fill={halo ?? "none"} opacity={halo ? 1 : 0.75}>
+      partes.push({ largura: largura * 0.36, altura: altura * 0.06, desenhar: y => (
+        <g stroke={tinta} strokeWidth={1.2} strokeLinecap="round" strokeLinejoin="round" fill="none" opacity={0.75}>
           <path d={`M${-largura * 0.18} ${y + altura * 0.03}h${largura * 0.13}M${largura * 0.05} ${y + altura * 0.03}h${largura * 0.13}`} />
           <circle cx={0} cy={y + altura * 0.03} r={altura * 0.012} />
         </g>
@@ -174,13 +183,13 @@ export function Arte({ config, escolhas, lado, largura, altura, tinta, urlDaFoto
     const fotos = (pers.fotos || []).slice(0, 8);
     if (arte === "flor") {
       const t = altura * 0.2;
-      partes.push({ altura: t, desenhar: (y, halo) => <Flor x={0} y={y + t / 2} tamanho={t} cor={halo ?? tinta} contorno={Boolean(halo)} /> });
+      partes.push({ largura: t, altura: t, desenhar: y => <Flor x={0} y={y + t / 2} tamanho={t} cor={tinta} /> });
     }
     if (arte === "brasilia") {
       const w = Math.min(largura * 0.7, altura * 0.62 * (150 / 78));
       const h = (w * 78) / 150;
-      partes.push({ altura: h, desenhar: (y, halo) => (
-        <g transform={`translate(${-w / 2} ${y}) scale(${w / 150})`} fill="none" stroke={halo ?? tinta} strokeWidth={halo ? 6 : 1.4} strokeLinecap="round" strokeLinejoin="round"><path d={BRASILIA} /></g>
+      partes.push({ largura: w, altura: h, desenhar: y => (
+        <g transform={`translate(${-w / 2} ${y}) scale(${w / 150})`} fill="none" stroke={tinta} strokeWidth={1.4} strokeLinecap="round" strokeLinejoin="round"><path d={BRASILIA} /></g>
       ) });
     }
     const soFoto = arte === "foto";
@@ -195,21 +204,9 @@ export function Arte({ config, escolhas, lado, largura, altura, tinta, urlDaFoto
       const alturaGrade = linhas * lado2 + (linhas - 1) * vao;
       const circulo = config.personalizacao.fotos.formato !== "quadrado";
       partes.push({
+        largura: larguraGrade,
         altura: alturaGrade,
-        desenhar: (y, halo) => halo ? (
-          <g fill={halo}>
-            {Array.from({ length: quantidade }, (_, i) => {
-              const linha = Math.floor(i / colunas);
-              const naLinha = Math.min(colunas, quantidade - linha * colunas);
-              const cx = -larguraGrade / 2 + ((colunas - naLinha) * (lado2 + vao)) / 2 + (i % colunas) * (lado2 + vao);
-              const cy = y + linha * (lado2 + vao);
-              const borda = Math.max(3, lado2 * 0.06);
-              return circulo
-                ? <circle key={i} cx={cx + lado2 / 2} cy={cy + lado2 / 2} r={lado2 / 2 + borda} />
-                : <rect key={i} x={cx - borda} y={cy - borda} width={lado2 + 2 * borda} height={lado2 + 2 * borda} rx={lado2 * 0.08 + borda} />;
-            })}
-          </g>
-        ) : (
+        desenhar: y => (
           <g>
             {Array.from({ length: quantidade }, (_, i) => {
               const coluna = i % colunas;
@@ -255,7 +252,7 @@ export function Arte({ config, escolhas, lado, largura, altura, tinta, urlDaFoto
         ),
       });
     }
-    const nome = arte === "foto" ? "" : (pers.nome || "").trim() || (campos.nome && exemplos ? "Seu nome" : "");
+    const nome = arte === "foto" ? "" : (pers.nome || "").trim() || (campos.nome && exemplos ? config.capa?.nome || "Seu nome" : "");
     if (nome) {
       const comOutros = partes.length > 0;
       const base = (comOutros ? altura * 0.24 : Math.max(altura * 0.3, Math.min(largura * 0.24, altura * 0.46))) * fonte.escala;
@@ -269,9 +266,10 @@ export function Arte({ config, escolhas, lado, largura, altura, tinta, urlDaFoto
       }
       const entrelinha = fonte.caixa === "uppercase" ? 1.25 : 0.95;
       partes.push({
+        largura: Math.max(...linhas.map(l => medirTexto(l, fonte, tamanho, medir))),
         altura: tamanho * (1.05 + (linhas.length - 1) * entrelinha),
-        desenhar: (y, halo) => (
-          <text x={0} y={y + tamanho * 0.88} textAnchor="middle" {...traco(tamanho, halo)} fontFamily={fonte.familia} fontWeight={fonte.peso} fontStyle={fonte.estilo} fontSize={tamanho} letterSpacing={`${fonte.espaco}em`}>
+        desenhar: y => (
+          <text x={0} y={y + tamanho * 0.88} textAnchor="middle" fill={tinta} fontFamily={fonte.familia} fontWeight={fonte.peso} fontStyle={fonte.estilo} fontSize={tamanho} letterSpacing={`${fonte.espaco}em`}>
             {linhas.map((linha, i) => (
               <tspan key={i} x={0} dy={i === 0 ? 0 : tamanho * entrelinha}>{fonte.caixa === "uppercase" ? linha.toUpperCase() : linha}</tspan>
             ))}
@@ -283,20 +281,24 @@ export function Arte({ config, escolhas, lado, largura, altura, tinta, urlDaFoto
     if (data) {
       const delicada = FONTES.delicada;
       const tamanho = tamanhoQueCabe(data, delicada, altura * 0.06, larguraDoTexto(0.8), medir);
-      partes.push({ altura: tamanho * 1.2, desenhar: (y, halo) => (
-        <text x={0} y={y + tamanho} textAnchor="middle" {...traco(tamanho, halo, 0.5)} fontFamily={delicada.familia} fontWeight={400} fontSize={tamanho} letterSpacing="0.22em">{data.toUpperCase()}</text>
+      partes.push({ largura: medirTexto(data, delicada, tamanho, medir), altura: tamanho * 1.2, desenhar: y => (
+        <text x={0} y={y + tamanho} textAnchor="middle" fill={tinta} fontFamily={delicada.familia} fontWeight={400} fontSize={tamanho} letterSpacing="0.22em">{data.toUpperCase()}</text>
       ) });
     }
   }
 
   const total = partes.reduce((s, p) => s + p.altura, 0) + espaco * Math.max(0, partes.length - 1);
-  const halo = contorno && partes.length ? (regras.tintaClara(tinta) ? "#2E2A28" : "#FFFCF8") : null;
+  const folga = altura * 0.075;
+  const placa = contorno && partes.length ? { largura: Math.min(largura * 1.06, Math.max(...partes.map(p => p.largura)) + folga * 2.4), altura: Math.min(altura, total + folga * 2) } : null;
   const posicoes = partes.reduce<number[]>((ys, _parte, i) => [...ys, i === 0 ? -total / 2 : ys[i - 1] + partes[i - 1].altura + espaco], []);
+  const fundo = regras.fundoDoNome(escolhas) ?? "#FFFCF8";
+  const etiqueta = placa ? (curva ? <path d={etiquetaCurva(placa, curva)} fill={fundo} /> : <rect x={-placa.largura / 2} y={-placa.altura / 2} width={placa.largura} height={placa.altura} fill={fundo} />) : null;
+  if (camada === "placa") return etiqueta;
   return (
     <g>
-      {halo ? <g>{partes.map((parte, i) => <g key={i}>{parte.desenhar(posicoes[i], halo)}</g>)}</g> : null}
+      {camada ? null : etiqueta}
       <g>
-        {partes.map((parte, i) => <g key={i}>{parte.desenhar(posicoes[i], null)}</g>)}
+        {partes.map((parte, i) => <g key={i}>{parte.desenhar(posicoes[i])}</g>)}
       </g>
     </g>
   );
@@ -759,17 +761,55 @@ interface MedidasDaCurva {
   alturaDaImagem: number;
   inicio: number;
   queda?: number;
+  lados?: [number, number][];
+}
+
+const maisAberto = (m: MedidasDaCurva) => Math.max(1, ...(m.lados ?? []).map(([, quanto]) => quanto));
+
+function aberturaNaAltura(lados: [number, number][], y: number): number {
+  const i = lados.findIndex(([abaixo]) => abaixo >= y);
+  if (i <= 0) return lados[i === 0 ? 0 : lados.length - 1][1];
+  const [[y0, k0], [y1, k1]] = [lados[i - 1], lados[i]];
+  return k0 + ((k1 - k0) * (y - y0)) / (y1 - y0 || 1);
+}
+
+function descerComACurva(reta: HTMLCanvasElement, m: MedidasDaCurva): HTMLCanvasElement {
+  const desce = (m.queda ?? 0) * PIXELS_POR_UNIDADE;
+  if (!desce) return reta;
+  const canvas = document.createElement("canvas");
+  canvas.width = reta.width;
+  canvas.height = reta.height + Math.ceil(desce);
+  const contexto = canvas.getContext("2d");
+  if (!contexto) return reta;
+  for (let coluna = 0; coluna < reta.width; coluna++) {
+    const u = (coluna + 0.5 - reta.width / 2) / (m.raio * PIXELS_POR_UNIDADE);
+    contexto.drawImage(reta, coluna, 0, 1, reta.height, coluna, desce * Math.sqrt(Math.max(0, 1 - u * u)), 1, reta.height);
+  }
+  return canvas;
+}
+
+function fecharComOCorpo(reta: HTMLCanvasElement, m: MedidasDaCurva): HTMLCanvasElement {
+  const { lados } = m;
+  if (!lados?.length) return reta;
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(reta.width * maisAberto(m));
+  canvas.height = reta.height;
+  const contexto = canvas.getContext("2d");
+  if (!contexto) return reta;
+  for (let linha = 0; linha < reta.height; linha++) {
+    const largura = reta.width * aberturaNaAltura(lados, linha / PIXELS_POR_UNIDADE - m.alturaDaImagem / 2);
+    contexto.drawImage(reta, 0, linha, reta.width, 1, (canvas.width - largura) / 2, linha, largura, 1);
+  }
+  return canvas;
 }
 
 async function entortarEstampa(textura: string, m: MedidasDaCurva): Promise<string | null> {
   const imagem = await imagemDaCurva(textura);
   const largura = Math.round(2 * m.raio * PIXELS_POR_UNIDADE);
-  const queda = m.queda ?? 0;
   const alturaDaColuna = Math.max(1, Math.round(m.alturaDaImagem * PIXELS_POR_UNIDADE));
-  const altura = alturaDaColuna + Math.ceil(queda * PIXELS_POR_UNIDADE);
   const canvas = document.createElement("canvas");
   canvas.width = largura;
-  canvas.height = altura;
+  canvas.height = alturaDaColuna;
   const contexto = canvas.getContext("2d");
   if (!contexto) return null;
   const iw = imagem.naturalWidth || imagem.width;
@@ -793,17 +833,17 @@ async function entortarEstampa(textura: string, m: MedidasDaCurva): Promise<stri
     const passo = Math.max(b - a, 0.0001);
     const sx = origemX + (x / m.larguraDaImagem) * visivelW;
     const sw = Math.max(0.5, (passo / m.larguraDaImagem) * visivelW);
-    contexto.drawImage(imagem, Math.min(sx, iw - sw), origemY, sw, visivelH, coluna, queda * PIXELS_POR_UNIDADE * Math.cos((a + b) / 2 / m.raio), 1, alturaDaColuna);
+    contexto.drawImage(imagem, Math.min(sx, iw - sw), origemY, sw, visivelH, coluna, 0, 1, alturaDaColuna);
   }
   try {
-    return canvas.toDataURL("image/png");
+    return descerComACurva(fecharComOCorpo(canvas, m), m).toDataURL("image/png");
   } catch {
     return null;
   }
 }
 
 function useEstampaCurva(textura: string, m: MedidasDaCurva): string | null {
-  const chave = `${textura}|${m.raio}|${m.larguraDaImagem.toFixed(2)}|${m.alturaDaImagem.toFixed(2)}|${m.inicio.toFixed(2)}|${(m.queda ?? 0).toFixed(2)}`;
+  const chave = `${textura}|${m.raio}|${m.larguraDaImagem.toFixed(2)}|${m.alturaDaImagem.toFixed(2)}|${m.inicio.toFixed(2)}|${(m.queda ?? 0).toFixed(2)}|${(m.lados ?? []).map(([, quanto]) => quanto.toFixed(3)).join()}`;
   const [pronta, setPronta] = useState<string | null>(() => curvasProntas.get(chave) ?? null);
   useEffect(() => {
     const guardada = curvasProntas.get(chave);
@@ -824,12 +864,13 @@ function useEstampaCurva(textura: string, m: MedidasDaCurva): string | null {
 export function EstampaCurva({ superficie, estampa, medidas, idBase, fatias }: { superficie: Superficie; estampa: EstampaPublica; medidas: MedidasDaCurva; idBase: string; fatias: number }) {
   const curva = useEstampaCurva(estampa.textura, medidas);
   const { raio: r, larguraDaImagem, alturaDaImagem, inicio, queda = 0 } = medidas;
+  const meia = r * maisAberto(medidas);
   return (
     <g>
       <defs><clipPath id={`${idBase}-corpo`}><path d={superficie.forma} transform={superficie.escalaDaForma ? `scale(${superficie.escalaDaForma})` : undefined} /></clipPath></defs>
       <g clipPath={`url(#${idBase}-corpo)`}>
         {curva ? (
-          <image href={curva} x={superficie.cx - r} y={superficie.cy - alturaDaImagem / 2 - queda} width={2 * r} height={alturaDaImagem + queda} preserveAspectRatio="none" />
+          <image href={curva} x={superficie.cx - meia} y={superficie.cy - alturaDaImagem / 2 - queda} width={2 * meia} height={alturaDaImagem + queda} preserveAspectRatio="none" />
         ) : (
           <g transform={`translate(${superficie.cx} ${superficie.cy})`}>
             <ArteCurva id={`${idBase}-estampa`} raio={r} largura={Math.PI * r} fatias={fatias} queda={queda}>
@@ -875,9 +916,9 @@ export function PecaSvg({ config, escolhas, lado, aquecida, urlDaFoto, medir, fo
   const area = g.frenteDaArte;
   const mostrarArte = comArte && config.personalizacao.ativa && area.largura > 0 && !(config.magica && !aquecida);
   const tinta = cores.tinta;
-  const arte = mostrarArte ? (
-    <Arte config={config} escolhas={escolhas} lado={lado} largura={area.largura} altura={area.altura} tinta={tinta} urlDaFoto={urlDaFoto} medir={medir} idBase={`${idBase}-a`} fotoSelecionada={fotoSelecionada} aoTocarFoto={aoTocarFoto} exemplos={exemplos} comContorno={Boolean(estampa && g.superficie)} />
-  ) : null;
+  const desenharArte = (camadas: Pick<PropsArte, "camada" | "curva"> = {}) => (
+    <Arte config={config} escolhas={escolhas} lado={lado} largura={area.largura} altura={area.altura} tinta={tinta} urlDaFoto={urlDaFoto} medir={medir} idBase={`${idBase}-a`} fotoSelecionada={fotoSelecionada} aoTocarFoto={aoTocarFoto} exemplos={exemplos} comContorno={Boolean(estampa && g.superficie)} {...camadas} />
+  );
   const emPe = Boolean(area.raio) && ["caneca", "xicara", "garrafa", "copo"].includes(molde);
   const deslocamento = noEstudio && emPe ? 180 - area.cx : 0;
   const encaixe = noEstudio && !emPe ? encaixeNoEstudio(molde, config.formato) : null;
@@ -891,9 +932,14 @@ export function PecaSvg({ config, escolhas, lado, aquecida, urlDaFoto, medir, fo
       {g.sob}
       {g.corpo}
       {estampa && g.superficie && !(config.magica && !aquecida) ? <EstampaNaPeca superficie={g.superficie} estampa={estampa} molde={molde} lado={lado} idBase={`${idBase}-e`} fatias={Math.max(fatias, 24)} /> : null}
-      {arte ? (
+      {mostrarArte ? (
         <g key={`${escolhas.personalizacao.arte}-${escolhas.personalizacao.letra}`} className="arte-entra" transform={`translate(${area.cx} ${area.cy})`}>
-          {area.raio && !aoTocarFoto ? <ArteCurva id={`${idBase}-curva`} raio={area.raio} largura={area.largura} fatias={fatias}>{arte}</ArteCurva> : arte}
+          {area.raio && !aoTocarFoto ? (
+            <>
+              {desenharArte({ camada: "placa", curva: { raio: area.raio, queda: 0 } })}
+              <ArteCurva id={`${idBase}-curva`} raio={area.raio} largura={area.largura} fatias={fatias}>{desenharArte({ camada: "conteudo" })}</ArteCurva>
+            </>
+          ) : desenharArte()}
         </g>
       ) : null}
       {g.sobre}

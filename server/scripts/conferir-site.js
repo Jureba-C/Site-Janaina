@@ -167,7 +167,7 @@ async function conferirRede(navegador, tela, rotaProduto, problemas){
       await pagina.goto(ORIGEM + rotaProduto, { waitUntil: "load" });
       const guardou = () => pagina.evaluate(async () => {
         if(!navigator.serviceWorker.controller) return false;
-        return (await Promise.all(["/sem-internet.html", location.pathname, "/img/prateleira/palco_cinza.webp"].map(alvo => caches.match(alvo)))).every(Boolean);
+        return (await Promise.all(["/sem-internet.html", location.pathname, "/img/prateleira/palco_cinza.webp"].map(alvo => caches.match(alvo, { ignoreSearch: true })))).every(Boolean);
       });
       const prazo = Date.now() + 20000;
       while(!(await guardou()) && Date.now() < prazo) await pagina.waitForTimeout(300);
@@ -499,8 +499,9 @@ async function conferirInteracoes(contexto, tela, rotaProduto, rotaMagica, probl
     await pagina.goto(ORIGEM + rotaMagica, { waitUntil: "networkidle" });
     await pagina.waitForTimeout(500);
     const calor = pagina.locator(".galeria-calor");
-    if(await calor.count() && await clicar(pagina, calor, anotar, "Ver aquecida")){
-      if((await calor.getAttribute("aria-pressed")) !== "true") anotar("a caneca mágica não aqueceu");
+    if(await calor.count()){
+      if((await calor.getAttribute("aria-pressed")) !== "true") anotar("a caneca mágica não abriu quente, como na capa");
+      if(await clicar(pagina, calor, anotar, "Esfriar") && (await calor.getAttribute("aria-pressed")) !== "false") anotar("a caneca mágica não esfriou");
     }
   }
   await pagina.close();
@@ -526,7 +527,7 @@ async function conferirBanner(navegador, tela, problemas){
   if(!(await pagina.locator('.cabecalho-grade a[href="/conta.html"]:visible').count())) anotar("o topo não mostra o botão de entrar na conta");
   const altura = await pagina.locator(".banner").evaluate(e => e.offsetHeight);
   if(altura > (opcoes.viewport.width < 700 ? 300 : 400)) anotar(`o banner ficou alto demais (${altura}px)`);
-  if(!(await pagina.locator('#vitrine-painel img[src*="vestida-"]').count())) anotar("sem nome, as peças da vitrine não mostram as artes de exemplo");
+  if(!(await pagina.locator('#vitrine-painel image[href*="/api/estampas/"], #vitrine-painel image[href^="data:image/png"]').count())) anotar("sem nome, as peças da vitrine não mostram a estampa da capa");
   await pagina.locator("#nome-da-vitrine").fill("Lara");
   await pagina.waitForTimeout(400);
   if(!(await pagina.locator("#vitrine-painel").textContent()).includes("Lara")) anotar("as peças da vitrine não acompanharam o nome");

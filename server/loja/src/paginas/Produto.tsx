@@ -1,6 +1,6 @@
 import { Component, Suspense, lazy, useEffect, useRef, useState, type ChangeEvent, type PointerEvent as EventoPonteiro, type ReactNode } from "react";
 import { flushSync } from "react-dom";
-import { dinheiro, escolhasPadrao, geradorDeEstampa, linkWhatsApp, parcelas, pecasComVerso, precoNoPix, precoUnitario, regras, resumoDasEscolhas, validarEscolhas } from "../compartilhado";
+import { dinheiro, enderecoDaFoto, escolhasPadrao, geradorDeEstampa, linkWhatsApp, parcelas, pecasComVerso, precoNoPix, precoUnitario, regras, resumoDasEscolhas, validarEscolhas } from "../compartilhado";
 import { CartaoProduto } from "../componentes/CartaoProduto";
 import { Foto, urlDaFoto as urlDaFotoDoProduto } from "../componentes/Foto";
 import { Icone, type NomeIcone } from "../componentes/Icone";
@@ -368,7 +368,7 @@ function Galeria({ produto, escolhas, lado, setLado, aquecida, setAquecida, foto
           </div>
         ) : (
           <>
-            {noPalco ? <img className="cena-fundo" src="/img/prateleira/palco_cinza.webp" alt="" fetchPriority="high" style={borrao("palco_cinza")} /> : <ParedeDoEstudio className="estudio-galeria" />}
+            {noPalco ? <img className="cena-fundo" src={enderecoDaFoto("prateleira", "palco_cinza")} alt="" fetchPriority="high" style={borrao("palco_cinza")} /> : <ParedeDoEstudio className="estudio-galeria" />}
             {modo3d && noPalco ? (
               <Tentar3D aoFalhar={() => { setTresD(""); setFalhou3d(true); }}><Suspense fallback={<p className="previa-3d-aviso" role="status">Preparando o 3D…</p>}>
                 <Previa3D peca={noPalco} config={config} escolhas={escolhas} lado={lado} estampa={estampa} aquecida={aquecida} rotulo={`${descricao}, em 3D`} aoAbrir={() => setTresD(atual => (atual ? "aberto" : ""))} />
@@ -582,6 +582,7 @@ function Personalizar({ produto, escolhas, mudar, fotoSelecionada, setFotoSeleci
             {campos.frase ? <CampoDeTexto id="frase" campo={campos.frase} valor={p.frase || ""} aoMudar={v => { mudar({ frase: v }); if (pers.verso) setLado("verso"); }} /> : null}
             {campos.data && !soFoto ? <CampoDeTexto id="data" campo={campos.data} valor={p.data || ""} aoMudar={v => { mudar({ data: v }); setLado("frente"); }} /> : null}
           </div>
+          {campos.nome && !soFoto && !p.nome?.trim() && produto.config.capa?.nome ? <p className="dica">“{produto.config.capa.nome}” é só um exemplo. Sem nome, a peça sai {estampa ? "só com a estampa" : "sem esse texto"}.</p> : null}
         </fieldset>
       ) : null}
       <SeletorDeEstampa produto={produto} escolhas={escolhas} aoEscolher={aoEscolherEstampa} aoEscolherPropria={aoEscolherPropria} risco={risco} numero={numerar ? numeroEstampa : undefined} />
@@ -682,7 +683,7 @@ export function Produto({ pagina, loja }: { pagina: PaginaProduto; loja: Loja })
   const [qtd, setQtd] = useState(config.qtdMinima || 1);
   const [lado, setLado] = useState<Lado>("frente");
   const adicionando = useRef(false);
-  const [aquecida, setAquecida] = useState(false);
+  const [aquecida, setAquecida] = useState(config.magica);
   const [fotoSelecionada, setFotoSelecionada] = useState(0);
   const [erros, setErros] = useState<string[]>([]);
   const [adicionado, setAdicionado] = useState(false);
@@ -726,25 +727,23 @@ export function Produto({ pagina, loja }: { pagina: PaginaProduto; loja: Loja })
         adicionais: (adicionais || []).filter(id => config.adicionais.some(a => a.id === id)),
         personalizacao: { ...e.personalizacao, ...personalizacao, aceite: undefined, aceiteResolucao: undefined },
       }));
-      if (config.magica) setAquecida(true);
       return;
     }
     const nome = produto.recebeNome ? nomeGuardado() : "";
     if (!nome) return;
     setEscolhas(e => (e.personalizacao.nome ? e : { ...e, personalizacao: { ...e.personalizacao, nome } }));
-    if (config.magica) setAquecida(true);
   }, [produto.id, produto.recebeNome, config]);
 
   const unitario = precoUnitario(produto, escolhas, qtd);
   const total = Math.round(unitario * qtd * 100) / 100;
 
   function escolherEstampa(id: string | undefined) {
-    setEscolhas(es => ({ ...es, personalizacao: { ...es.personalizacao, estampa: id, estampaPropria: undefined } }));
+    setEscolhas(es => comCorQueAparece(config, { ...es, personalizacao: regras.comEstampaEscolhida(es.personalizacao, produto.estampasDisponiveis?.find(e => e.id === id)) }));
     setLado("frente");
   }
 
   function escolherPropria(e: EstampaPropria | undefined) {
-    setEscolhas(es => ({ ...es, personalizacao: { ...es.personalizacao, estampaPropria: e, estampa: undefined } }));
+    setEscolhas(es => comCorQueAparece(config, { ...es, personalizacao: { ...es.personalizacao, ...regras.comEstampaEscolhida({}, null), estampaPropria: e } }));
   }
 
   function mudarPers(p: Partial<Personalizacao>) {

@@ -138,7 +138,10 @@
     return null;
   }
 
+  const VERSAO_DAS_FOTOS = 2;
+  const enderecoDaFoto = (pasta, nome) => `/img/${pasta}/${nome}.webp?v=${VERSAO_DAS_FOTOS}`;
+
   const semCor = (peca) => peca.split("~")[0];
 
-  return { PECAS_3D, PECAS_COM_VERSO, COM_COR_EXATA, semCor, pecaEm3d };
+  return { PECAS_3D, PECAS_COM_VERSO, COM_COR_EXATA, semCor, pecaEm3d, enderecoDaFoto };
 });

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { pecasComVerso } from "../compartilhado";
+import { enderecoDaFoto, pecasComVerso } from "../compartilhado";
 import { svgComoImagem } from "../estado/arteEmImagem";
 import { urlDaFotoEnviada } from "../estado/fotos";
 import type { Escolhas, EstampaPublica, Loja, Produto } from "../tipos";
@@ -114,9 +114,9 @@ export function MandarPrevia({ produto, escolhas, lado, estampa, loja }: {
               <rect x="176" y="496" width="728" height="769" fill="#DCDCDB" />
               {peca ? (
                 <svg x="176" y="496" width="728" height="769" viewBox="-14 -9 123.7 130.67">
-                  <image href="/img/prateleira/cartao_cinza.webp" x="-22" y="-9" width="139" height="131" preserveAspectRatio="xMidYMax slice" />
+                  <image href={enderecoDaFoto("prateleira", "cartao_cinza")} x="-22" y="-9" width="139" height="131" preserveAspectRatio="xMidYMax slice" />
                   <image href={imagemDaPeca(verso ? "verso" : "larga", peca)} x={anda} y="0" width="150" height="130" />
-                  <g transform={`translate(${anda} 0)`} style={{ mixBlendMode: misturaDaArte(peca, coresDaPeca(produto.config, escolhas, true).tinta) }}>
+                  <g transform={`translate(${anda} 0)`} style={{ mixBlendMode: misturaDaArte(peca, coresDaPeca(produto.config, escolhas, true).tinta, Boolean(estampa)) }}>
                     <ArteNaPeca peca={peca} config={produto.config} escolhas={escolhas} lado={lado} aquecida urlDaFoto={urlDaFotoEnviada} estampa={estampa} medir={medir} />
                   </g>
                 </svg>

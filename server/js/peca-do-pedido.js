@@ -20,7 +20,7 @@
     img[data-falhou] { content: url("data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"); }
     .ilustracao-peca, .foto { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   </style>`;
-  const PRESENTE = '<span class="cena cena-cartao"><span class="peca3d" style="--x:7.6%;--y:9.3%;--w:115.6%"><img src="/img/prateleira/mini-presente.webp" alt=""></span></span>';
+  const PRESENTE = '<span class="cena cena-cartao"><span class="peca3d" style="--x:7.6%;--y:9.3%;--w:115.6%"><img src="/img/prateleira/mini-presente.webp?v=2" alt=""></span></span>';
   const aoAparecer = new IntersectionObserver(vistas => {
     for(const vista of vistas) if(vista.isIntersecting) vista.target.carregar();
   }, { rootMargin: "300px" });

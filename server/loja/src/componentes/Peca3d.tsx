@@ -1,10 +1,9 @@
 import { useId, type CSSProperties, type ReactNode } from "react";
-import { pecaEm3d, pecasComVerso, regras } from "../compartilhado";
+import { enderecoDaFoto, pecaEm3d, pecasComVerso, regras } from "../compartilhado";
 import { borrao } from "../estado/borrao";
 import { useNome } from "../estado/nome";
 import { Arte, ArteCurva, EstampaCurva, PecaSvg, coresDaPeca, geometria, medidasDaEstampa, type PropsPeca } from "./Previa";
 import type { ConfigProduto, Escolhas } from "../tipos";
-import vestidas from "../modelo/vestidas.json";
 import { corposNaTela, eixoDaPeca, escalaDaArte, type CorpoNaTela } from "../modelo/formas";
 
 export const CENAS = {
@@ -89,7 +88,7 @@ export function NomeNaPeca({ peca, nome }: { peca: string; nome: string }) {
   );
 }
 
-export const imagemDaPeca = (modo: "larga" | "mini" | "verso" | "vestida", peca: string) => `/img/prateleira/${modo}-${peca}.webp`;
+export const imagemDaPeca = (modo: "larga" | "mini" | "verso", peca: string) => enderecoDaFoto("prateleira", `${modo}-${peca}`);
 
 interface Lugar {
   peca: string;
@@ -109,7 +108,7 @@ export function LugarNaCena({ peca, cena, em, noCelular, classe = "", rotulo, ch
 }
 
 export function Peca({ modo = "mini", tamanhos, prioridade = false, children, ...lugar }: Lugar & {
-  modo?: "mini" | "larga" | "verso" | "vestida";
+  modo?: "mini" | "larga" | "verso";
   tamanhos?: string;
   prioridade?: boolean;
 }) {
@@ -157,7 +156,8 @@ export function pecaDoProduto(nome: string, config: ConfigProduto, escolhas: Esc
 
 type PropsArteNaPeca = Omit<PropsPeca, "urlDaFotoDoMolde" | "comArte" | "noEstudio"> & { peca: string };
 
-export function misturaDaArte(peca: string, tinta: string): CSSProperties["mixBlendMode"] {
+export function misturaDaArte(peca: string, tinta: string, comEstampa: boolean): CSSProperties["mixBlendMode"] {
+  if (comEstampa) return "multiply";
   return regras.tintaClara(tinta) || peca === "ipe-amarelo" ? "normal" : "multiply";
 }
 
@@ -177,8 +177,8 @@ export function ArteNaPeca({ peca, config, escolhas, lado, aquecida, urlDaFoto, 
     ) : null;
   }
   const tinta = peca === "ipe-amarelo" ? "#F6F1EA" : cores.tinta;
-  const arte = (k: number) => comArte ? (
-    <Arte config={config} escolhas={escolhas} lado={lado} largura={area.largura} altura={area.altura} tinta={tinta} urlDaFoto={urlDaFoto} medir={medir} idBase={`${id}-a${k}`} fotoSelecionada={fotoSelecionada} aoTocarFoto={aoTocarFoto} exemplos={exemplos} comContorno={Boolean(estampa)} />
+  const arte = (k: number, camadas: { camada?: "placa" | "conteudo"; curva?: { raio: number; queda: number } } = {}) => comArte ? (
+    <Arte config={config} escolhas={escolhas} lado={lado} largura={area.largura} altura={area.altura} tinta={tinta} urlDaFoto={urlDaFoto} medir={medir} idBase={`${id}-a${k}`} fotoSelecionada={fotoSelecionada} aoTocarFoto={aoTocarFoto} exemplos={exemplos} comContorno={Boolean(estampa)} {...camadas} />
   ) : null;
   const chave = `${escolhas.personalizacao.arte}-${escolhas.personalizacao.letra}`;
   return (
@@ -203,8 +203,8 @@ export function ArteNaPeca({ peca, config, escolhas, lado, aquecida, urlDaFoto, 
         const centro = lado === "verso" && pecasComVerso.includes(peca.split("~")[0]) ? 110 - l.cx : l.cx;
         return (
           <g key={k} transform={`translate(${centro} ${l.cy}) scale(${escala.toFixed(4)})`}>
-            {estampa ? <EstampaCurva superficie={{ forma: l.contorno, escalaDaForma: 1 / escala, cx: 0, cy: 0, raio, altura, luz: null }} estampa={estampa} medidas={{ ...medidasDaEstampa(estampa, config.molde, lado, raio, altura), queda }} idBase={`${id}-e${k}`} fatias={Math.max(fatias, 24)} /> : null}
-            {comArte ? <g key={chave} className="arte-entra">{aoTocarFoto ? arte(k) : <ArteCurva id={`${id}-c${k}`} raio={raio} largura={area.largura} fatias={fatias} queda={queda}>{arte(k)}</ArteCurva>}</g> : null}
+            {estampa ? <EstampaCurva superficie={{ forma: l.contorno, escalaDaForma: 1 / escala, cx: 0, cy: 0, raio, altura, luz: null }} estampa={estampa} medidas={{ ...medidasDaEstampa(estampa, config.molde, lado, raio, altura), queda, lados: l.lados.map(([y, quanto]) => [y / escala, quanto]) }} idBase={`${id}-e${k}`} fatias={Math.max(fatias, 24)} /> : null}
+            {comArte ? <g key={chave} className="arte-entra">{aoTocarFoto ? arte(k) : <>{arte(k, { camada: "placa", curva: { raio, queda } })}<ArteCurva id={`${id}-c${k}`} raio={raio} largura={area.largura} fatias={fatias} queda={queda}>{arte(k, { camada: "conteudo" })}</ArteCurva></>}</g> : null}
           </g>
         );
       })}
@@ -212,13 +212,12 @@ export function ArteNaPeca({ peca, config, escolhas, lado, aquecida, urlDaFoto, 
   );
 }
 
-export function PecaDoProduto({ nome, rotulo, cena, escala, modo, vestida = false, classe, prioridade, tamanhos, ...arte }: Omit<PropsArteNaPeca, "peca"> & {
+export function PecaDoProduto({ nome, rotulo, cena, escala, modo, classe, prioridade, tamanhos, ...arte }: Omit<PropsArteNaPeca, "peca"> & {
   nome: string;
   rotulo?: string;
   cena: NomeDaCena;
   escala?: number;
   modo?: "mini" | "larga";
-  vestida?: boolean;
   classe?: string;
   prioridade?: boolean;
   tamanhos?: string;
@@ -227,24 +226,23 @@ export function PecaDoProduto({ nome, rotulo, cena, escala, modo, vestida = fals
   if (!peca) return null;
   const verso = arte.lado === "verso" && pecasComVerso.includes(peca.split("~")[0]);
   const tinta = coresDaPeca(arte.config, arte.escolhas, arte.aquecida).tinta;
-  const estampada = vestida && peca in vestidas;
   return (
-    <Peca peca={peca} cena={cena} em={noCentro(peca, cena, escala ?? (/^torre|coracao/.test(peca) ? 0.8 : ALTAS.test(peca) ? 0.92 : 0.85), verso)} modo={verso ? "verso" : estampada ? "vestida" : modo} classe={classe} prioridade={prioridade} tamanhos={tamanhos} rotulo={rotulo}>
-      {estampada ? null : <svg viewBox="0 0 150 130" style={{ mixBlendMode: misturaDaArte(peca, tinta), filter: regras.tintaClara(tinta) ? "drop-shadow(0 0 1px rgba(30,26,24,.75)) drop-shadow(0 0 2px rgba(30,26,24,.55))" : undefined }} aria-hidden={rotulo ? undefined : true}>
+    <Peca peca={peca} cena={cena} em={noCentro(peca, cena, escala ?? (/^torre|coracao/.test(peca) ? 0.8 : ALTAS.test(peca) ? 0.92 : 0.85), verso)} modo={verso ? "verso" : modo} classe={classe} prioridade={prioridade} tamanhos={tamanhos} rotulo={rotulo}>
+      <svg viewBox="0 0 150 130" style={{ mixBlendMode: misturaDaArte(peca, tinta, Boolean(arte.estampa)), filter: regras.tintaClara(tinta) && !arte.estampa ? "drop-shadow(0 0 1px rgba(30,26,24,.75)) drop-shadow(0 0 2px rgba(30,26,24,.55))" : undefined }} aria-hidden={rotulo ? undefined : true}>
         <ArteNaPeca peca={peca} {...arte} />
-      </svg>}
+      </svg>
     </Peca>
   );
 }
 
-export function CenaPequena({ nome, prioridade = false, vestida, ...arte }: Omit<PropsArteNaPeca, "peca"> & { vestida?: boolean; nome: string; prioridade?: boolean }) {
+export function CenaPequena({ nome, prioridade = false, ...arte }: Omit<PropsArteNaPeca, "peca"> & { nome: string; prioridade?: boolean }) {
   if (!pecaDoProduto(nome, arte.config, arte.escolhas, arte.aquecida)) {
     return <svg className="ilustracao-peca" viewBox="0 0 360 380" aria-hidden="true"><PecaSvg {...arte} /></svg>;
   }
   return (
     <span className="cena cena-cartao">
-      <img className="cena-fundo" src="/img/prateleira/cartao_cinza.webp" alt="" width={638} height={605} fetchPriority={prioridade ? "high" : undefined} loading={prioridade ? "eager" : "lazy"} decoding="async" style={borrao("cartao_cinza")} />
-      <PecaDoProduto nome={nome} cena="cartao" vestida={vestida} prioridade={prioridade} {...arte} />
+      <img className="cena-fundo" src={enderecoDaFoto("prateleira", "cartao_cinza")} alt="" width={638} height={605} fetchPriority={prioridade ? "high" : undefined} loading={prioridade ? "eager" : "lazy"} decoding="async" style={borrao("cartao_cinza")} />
+      <PecaDoProduto nome={nome} cena="cartao" prioridade={prioridade} {...arte} />
     </span>
   );
 }
@@ -252,12 +250,12 @@ export function CenaPequena({ nome, prioridade = false, vestida, ...arte }: Omit
 export function Vazio({ titulo, estreito = false, children }: { titulo: string; estreito?: boolean; children: ReactNode }) {
   const nome = useNome() || "Seu nome";
   const peca = "caneca-clara";
-  const mural = "/img/prateleira/muralM_cinza.webp";
+  const mural = enderecoDaFoto("prateleira", "muralM_cinza");
   return (
     <section className={`vazio${estreito ? " vazio-estreito" : ""}`}>
       <span className="vazio-cena" aria-hidden="true">
         <picture>
-          {estreito ? null : <source media="(min-width: 760px)" srcSet="/img/prateleira/salao_cinza.webp" />}
+          {estreito ? null : <source media="(min-width: 760px)" srcSet={enderecoDaFoto("prateleira", "salao_cinza")} />}
           <img className="cena-fundo" src={mural} alt="" decoding="async" loading={estreito ? "lazy" : undefined} style={borrao("muralM_cinza")} />
         </picture>
         <Peca modo="larga" tamanhos="400px" peca={peca} cena="salao" em={[0.29, 1.4]} noCelular={{ cena: "muralM", em: noCentro(peca, "muralM", 0.73) }}><NomeNaPeca peca={peca} nome={nome} /></Peca>

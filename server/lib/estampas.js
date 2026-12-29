@@ -67,6 +67,7 @@ function estampaPublica(e) {
     colecao: e.colecao,
     preco: Number(e.preco) || 0,
     proporcao: e.largura && e.altura ? Math.round((e.largura / e.altura) * 1000) / 1000 : 2.105,
+    fundo: e.fundo || null,
     miniatura: `/api/estampas/${e.id}/miniatura?v=${versao}`,
     textura: `/api/estampas/${e.id}/textura?v=${versao}&w=${LARGURA_DA_LOJA}`,
   };

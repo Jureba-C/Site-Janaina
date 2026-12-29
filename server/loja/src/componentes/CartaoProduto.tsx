@@ -1,5 +1,5 @@
 import { useDeferredValue, useState } from "react";
-import { dinheiro, parcelas, precoNoPix } from "../compartilhado";
+import { dinheiro, parcelas, precoNoPix, regras } from "../compartilhado";
 import type { ConfigProduto, ProdutoResumo } from "../tipos";
 import { Foto } from "./Foto";
 import { Icone } from "./Icone";
@@ -7,10 +7,11 @@ import { CenaPequena } from "./Peca3d";
 import { useFavoritos } from "../estado/favoritos";
 import { useNome } from "../estado/nome";
 
-export function configDeVitrine(p: Pick<ProdutoResumo, "molde" | "corPeca" | "corAlca" | "magica" | "formato" | "personalizavel" | "recebeNome" | "arte" | "letra">): ConfigProduto {
+export function configDeVitrine(p: Pick<ProdutoResumo, "molde" | "corPeca" | "corAlca" | "magica" | "formato" | "personalizavel" | "recebeNome" | "arte" | "letra" | "nomeDeExemplo">): ConfigProduto {
   return {
     categorias: [], medida: "", codigo: "", cuidados: "", aviso: null,
     molde: p.molde, formato: p.formato, corPeca: p.corPeca, corAlca: p.corAlca, magica: p.magica,
+    capa: { estampa: null, nome: p.nomeDeExemplo, letra: null, arte: null },
     moldeFoto: null, variacoes: [], adicionais: [], faixas: [], qtdMinima: 1,
     personalizacao: { ativa: p.personalizavel, campos: p.recebeNome ? { nome: { ativo: true, rotulo: "Nome", limite: 20, obrigatorio: false } } : {}, letras: [p.letra], artes: [p.arte], fotos: { min: 0, max: p.recebeNome ? 0 : 1, formato: "quadrado" }, verso: false },
   };
@@ -18,7 +19,7 @@ export function configDeVitrine(p: Pick<ProdutoResumo, "molde" | "corPeca" | "co
 
 export function CenaDoResumo({ produto, nome = "", fatias = 12, prioridade = false }: { produto: ProdutoResumo; nome?: string; fatias?: number; prioridade?: boolean }) {
   return (
-    <CenaPequena nome={produto.nome} vestida={!nome && produto.personalizavel && !produto.estampaVitrine} config={configDeVitrine(produto)} escolhas={{ variacoes: {}, adicionais: [], personalizacao: { arte: produto.arte, letra: produto.letra, nome } }} lado="frente" aquecida={produto.magica} urlDaFoto={() => null} medir={false} fatias={produto.estampaVitrine ? 16 : fatias} estampa={produto.estampaVitrine} prioridade={prioridade} />
+    <CenaPequena nome={produto.nome} config={configDeVitrine(produto)} escolhas={{ variacoes: {}, adicionais: [], personalizacao: regras.comEstampaEscolhida({ arte: produto.arte, letra: produto.letra, nome }, produto.estampaVitrine) }} lado="frente" aquecida={produto.magica} urlDaFoto={() => null} medir={false} fatias={produto.estampaVitrine ? 16 : fatias} estampa={produto.estampaVitrine} prioridade={prioridade} />
   );
 }
 

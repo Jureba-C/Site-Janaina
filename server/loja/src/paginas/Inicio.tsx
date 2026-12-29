@@ -1,23 +1,13 @@
 import { useState } from "react";
-import { linkWhatsApp } from "../compartilhado";
+import { enderecoDaFoto, linkWhatsApp } from "../compartilhado";
 import { BannerDoTopo } from "../componentes/BannerDoTopo";
 import { CampoNome } from "../componentes/CampoNome";
-import { CartaoProduto } from "../componentes/CartaoProduto";
+import { CartaoProduto, CenaDoResumo } from "../componentes/CartaoProduto";
 import { Icone } from "../componentes/Icone";
-import { imagemDaPeca } from "../componentes/Peca3d";
 import { PresenteGuiado } from "../componentes/PresenteGuiado";
-import { borrao } from "../estado/borrao";
-import { eixoDaPeca } from "../modelo/formas";
 import type { Loja, PaginaInicio } from "../tipos";
 
-const PECA_DA_ABA: Record<string, string> = {
-  "mais-pedidas": "caneca-branca",
-  "canecas": "caneca-clara",
-  "garrafas-e-termicos": "basica",
-  "xicaras-e-kits": "xicara",
-  "vidros-e-copos": "chopp",
-  "botons": "botton",
-};
+const PECA_DA_ABA: Record<string, number> = { "canecas": 2, "garrafas-e-termicos": 37, "xicaras-e-kits": 32, "vidros-e-copos": 27 };
 
 function Vitrine({ pagina }: { pagina: PaginaInicio }) {
   const vitrines = pagina.vitrines.filter(v => v.produtos.length > 0);
@@ -29,7 +19,7 @@ function Vitrine({ pagina }: { pagina: PaginaInicio }) {
       <div role="tablist" aria-label="Vitrines" className="tipos">
         {vitrines.map(v => (
           <button key={v.id} type="button" role="tab" id={`aba-${v.id}`} aria-selected={v.id === atual.id} aria-controls="vitrine-painel" onClick={() => setAba(v.id)}>
-            <span><img src={imagemDaPeca("vestida", PECA_DA_ABA[v.id])} alt="" width={560} height={485} decoding="async" style={{ ...borrao(`mini-${PECA_DA_ABA[v.id]}`), translate: `${(50 - ((0.55 + eixoDaPeca(PECA_DA_ABA[v.id])) / 1.5) * 100).toFixed(1)}%` }} /></span>
+            <span className="tipo-peca"><CenaDoResumo produto={v.produtos.find(p => p.id === PECA_DA_ABA[v.id]) ?? v.produtos[0]} fatias={8} /></span>
             {v.nome}
           </button>
         ))}
@@ -63,7 +53,7 @@ function PedidosEmQuantidade({ loja }: { loja: Loja }) {
         {PEDIDOS.map(p => (
           <li key={p.cena}>
             <a href={p.cena === "eventos" ? linkWhatsApp(loja.whatsapp, "Olá! Quero um orçamento para casamento ou evento.") : "/empresas"} {...(p.cena === "eventos" ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
-              <img src={`/img/estudio/cartao3_${p.cena}.webp`} alt="" width={1232} height={868} loading="lazy" decoding="async" />
+              <img src={enderecoDaFoto("estudio", `cartao3_${p.cena}`)} alt="" width={1232} height={868} loading="lazy" decoding="async" />
               <h3>{p.titulo}</h3>
               <p>{p.texto}</p>
               <span className="quantidades-acao">Pedir orçamento<Icone nome="setaDireita" tamanho={18} traco={2} /></span>
@@ -133,8 +123,8 @@ export function Inicio({ pagina, loja }: { pagina: PaginaInicio; loja: Loja }) {
 
       <section className="secao faixa-ipes" aria-labelledby="ipes">
         <picture>
-          <source media="(max-width: 699px)" srcSet="/img/estudio/bannerM_claro.webp" />
-          <img src="/img/estudio/bannerD_claro.webp" alt="" loading="lazy" decoding="async" />
+          <source media="(max-width: 699px)" srcSet={enderecoDaFoto("estudio", "bannerM_claro")} />
+          <img src={enderecoDaFoto("estudio", "bannerD_claro")} alt="" loading="lazy" decoding="async" />
         </picture>
         <div>
           <h2 id="ipes">Ipês Brasília</h2>

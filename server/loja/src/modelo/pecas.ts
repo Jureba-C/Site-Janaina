@@ -613,6 +613,21 @@ function argolas(g: T.Group, m: T.Material, x: number, y: number) {
   for (const [r, dx, dy, gira] of [[0.026, 0, 0, 0.9], [0.03, 0.004, 0.045, 0.2], [0.095, 0.01, 0.16, 0.12]]) add(new T.TorusGeometry(r, r * 0.13, 14, 60), m, x + dx, y + dy, 0.01, g).rotation.y = gira;
 }
 
+const sombraDeVidro = new T.MeshDepthMaterial({ side: T.DoubleSide });
+sombraDeVidro.onBeforeCompile = s => {
+  s.fragmentShader = s.fragmentShader.replace("void main() {", "void main() {\n if (fract(dot(floor(gl_FragCoord.xy), vec2(.7548777, .5698403))) > .62) discard;");
+};
+
+function sombrearVidros(grupo: T.Group) {
+  grupo.traverse(o => {
+    const m = o as T.Mesh, material = m.material as T.MeshPhysicalMaterial | undefined;
+    if (!m.isMesh || !material?.transparent || material.map || material.opacity > 0.5) return;
+    m.castShadow = true;
+    m.receiveShadow = false;
+    m.customDepthMaterial = sombraDeVidro;
+  });
+}
+
 export function montarPeca(nome: string): T.Group {
   obj = new T.Group();
   const [peca, hex] = nome.split("~");
@@ -620,6 +635,7 @@ export function montarPeca(nome: string): T.Group {
   livre = hex ? `#${hex}` : /-breu$/.test(peca) ? "#141414" : /-base$/.test(peca) ? LOUCA : null;
   FAMILIAS[familia](tom, peca);
   livre = null;
+  sombrearVidros(obj);
   return obj;
 }
 

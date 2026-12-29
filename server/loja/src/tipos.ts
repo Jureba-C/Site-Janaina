@@ -67,7 +67,10 @@ export interface ConfigProduto {
   personalizacao: ConfigPersonalizacao;
   estampas?: { ativa: boolean; ids: string[]; obrigatoria: boolean; propria?: { padrao: boolean; imagem: boolean; preco: number } };
   tamanho?: { largura: number; altura: number } | null;
+  capa?: CapaDoProduto | null;
 }
+
+export interface CapaDoProduto { estampa: string | null; nome: string; letra: string | null; arte: string | null }
 
 export interface EstampaPublica {
   id: string;
@@ -104,6 +107,7 @@ export interface ProdutoResumo {
   cores: string[];
   tipo: string | null;
   estampaVitrine: EstampaPublica | null;
+  nomeDeExemplo: string;
 }
 
 export interface Produto extends ProdutoResumo {
@@ -271,6 +275,7 @@ export interface Personalizacao {
   aceiteResolucao?: boolean;
   arte?: string;
   estampa?: string;
+  fundoDaEstampa?: string;
   estampaPropria?: EstampaPropria;
   fotos?: FotoEnviada[];
   aprovarWhatsApp?: boolean;

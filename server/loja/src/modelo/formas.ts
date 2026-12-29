@@ -93,7 +93,7 @@ const DESCE = Math.sin(INCLINA);
 export const ENCOLHE = Math.cos(INCLINA);
 export const naTela = (y: number, z = 0) => 95 - 100 * (y * ENCOLHE - z * DESCE);
 
-export interface CorpoNaTela { cx: number; cy: number; raio: number; queda: number; altura: number; contorno: string }
+export interface CorpoNaTela { cx: number; cy: number; raio: number; queda: number; altura: number; contorno: string; lados: [number, number][] }
 
 function contornar(perfil: Ponto[], [de, ate]: [number, number]): [number, number][] {
   const passos = Array.from({ length: 40 }, (_, i) => de + ((ate - de) * i) / 39).map(y => ({ r: raioNaAltura(perfil, y) * 100, y: naTela(y) }));
@@ -108,10 +108,11 @@ const naTelaPorPeca = new Map<string, CorpoNaTela[] | undefined>();
 export function corposNaTela(peca: string): CorpoNaTela[] | undefined {
   if (!naTelaPorPeca.has(peca)) naTelaPorPeca.set(peca, corposDaPeca(peca)?.map(({ x, perfil, faixa }) => {
     const meio = (faixa[0] + faixa[1]) / 2, raio = raioNaAltura(perfil, meio), boca = raioNaAltura(perfil, faixa[1]) * 100, lado = contornar(perfil, faixa);
+    const lados = Array.from({ length: 30 }, (_, i) => faixa[1] - ((faixa[1] - faixa[0]) * i) / 29).map((y): [number, number] => [(meio - y) * 100 * ENCOLHE, raioNaAltura(perfil, y) / raio]);
     const pontos = [...lado.map(([y, m]) => [m, y]), ...lado.reverse().map(([y, m]) => [-m, y])].map(([m, y]) => `L${m.toFixed(1)} ${(y - naTela(meio, raio)).toFixed(1)}`).join("");
     const topo = (naTela(faixa[1]) - naTela(meio, raio)).toFixed(1);
     return {
-      cx: 55 + x * 100, cy: naTela(meio, raio), raio: raio * 100, queda: raio * 100 * DESCE, altura: (faixa[1] - faixa[0]) * 100 * ENCOLHE,
+      cx: 55 + x * 100, cy: naTela(meio, raio), raio: raio * 100, queda: raio * 100 * DESCE, altura: (faixa[1] - faixa[0]) * 100 * ENCOLHE, lados,
       contorno: `M${(-boca).toFixed(1)} ${topo}A${boca.toFixed(1)} ${(boca * DESCE).toFixed(1)} 0 0 0 ${boca.toFixed(1)} ${topo}${pontos}Z`,
     };
   }));

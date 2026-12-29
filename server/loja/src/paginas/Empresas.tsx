@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { linkWhatsApp } from "../compartilhado";
+import { enderecoDaFoto, linkWhatsApp } from "../compartilhado";
 import { CartaoProduto } from "../componentes/CartaoProduto";
 import { Icone } from "../componentes/Icone";
 import type { Loja, PaginaEmpresas } from "../tipos";
@@ -39,7 +39,7 @@ export function Empresas({ pagina, loja }: { pagina: PaginaEmpresas; loja: Loja 
         <div>
           <h1>Brindes com a marca da sua empresa</h1>
           <p>Diga o que você precisa. A {loja.responsavel} responde no WhatsApp com o valor e a prévia da arte.</p>
-          <img src="/img/estudio/capa_empresa.webp" alt="Garrafa e canecas com a marca Arte Canecas impressa" width={1456} height={952} fetchPriority="high" decoding="async" />
+          <img src={enderecoDaFoto("estudio", "capa_empresa")} alt="Garrafa e canecas com a marca Arte Canecas impressa" width={1456} height={952} fetchPriority="high" decoding="async" />
         </div>
         <form id="orcamento" className="orcamento" onSubmit={enviar}>
           <h2>Pedir orçamento</h2>

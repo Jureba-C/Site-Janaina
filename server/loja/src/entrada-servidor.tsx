@@ -1,6 +1,6 @@
 import { renderToStaticMarkup, renderToString } from "react-dom/server";
 import { App } from "./App";
-import { regras } from "./compartilhado";
+import { enderecoDaFoto, regras } from "./compartilhado";
 import { Arte, PecaSvg, coresDaPeca, usarMedidorDoServidor, type Lado, type MedidorDeTexto } from "./componentes/Previa";
 import { CenaPequena, PecaDoProduto, pecaDoProduto } from "./componentes/Peca3d";
 import { borrao, usarBorradas } from "./estado/borrao";
@@ -48,7 +48,7 @@ export function renderizarCenaDaPeca({ nome, cena, config, escolhas, lado, fotos
   const noPalco = cena === "palco" && pecaDoProduto(nome, config, escolhas, true);
   return comMedidor(medidor, () => renderToStaticMarkup(noPalco ? (
     <span className="cena cena-palco">
-      <img className="cena-fundo" src="/img/prateleira/palco_cinza.webp" alt="" style={borrao("palco_cinza")} />
+      <img className="cena-fundo" src={enderecoDaFoto("prateleira", "palco_cinza")} alt="" style={borrao("palco_cinza")} />
       <PecaDoProduto cena="palco" modo="larga" tamanhos="(max-width: 700px) 100vw, 50vw" {...arte} />
     </span>
   ) : <CenaPequena {...arte} />));

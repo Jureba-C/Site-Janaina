@@ -58,10 +58,12 @@ const ARTES_DE_FOTO = ["foto", "fotos"];
 
 function arteDeVitrine(config){
   const pers = config.personalizacao;
-  const arte = pers.artes[0] || "nome";
+  const padrao = regras.escolhasPadrao({ config }).personalizacao;
+  const arte = padrao.arte || "nome";
   return {
     arte,
-    letra: pers.letras[0] || "cursiva",
+    letra: padrao.letra || "cursiva",
+    nomeDeExemplo: config.capa?.nome || "",
     recebeNome: Boolean(pers.ativa && pers.campos.nome && pers.campos.nome.ativo && !ARTES_DE_FOTO.includes(arte) && !["foto", "nenhum"].includes(config.molde)),
   };
 }
@@ -94,7 +96,7 @@ function resumo(id, p){
     qtdEstampas: disponiveis.length,
     cores: coresDoProduto(p.config),
     tipo: p.config.categorias[0] || null,
-    estampaVitrine: disponiveis.length && p.config.estampas && p.config.estampas.obrigatoria ? disponiveis[0] : null,
+    estampaVitrine: disponiveis.find(e => e.id === regras.escolhasPadrao({ config: p.config, estampasDisponiveis: disponiveis }).personalizacao.estampa) || null,
   };
 }
 

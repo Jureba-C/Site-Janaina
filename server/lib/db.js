@@ -431,6 +431,7 @@ ensureColumn("product_overrides", "config_json", "TEXT");
 ensureColumn("custom_products", "config_json", "TEXT");
 ensureColumn("custom_categories", "grupo", "TEXT");
 ensureColumn("estampas", "moldes", "TEXT NOT NULL DEFAULT '[]'");
+ensureColumn("estampas", "fundo", "TEXT");
 
 db.exec(`
   CREATE TABLE IF NOT EXISTS personalizacao_fotos (
@@ -2265,7 +2266,7 @@ function hashCurto(texto){
   return h.toString(36);
 }
 
-const COLUNAS_DA_ESTAMPA = `id, nome, colecao, preco, ativa, exemplo, position, largura, altura, original_mime, moldes, created_at, updated_at`;
+const COLUNAS_DA_ESTAMPA = `id, nome, colecao, preco, ativa, exemplo, position, largura, altura, original_mime, moldes, fundo, created_at, updated_at`;
 const stmtListaEstampas = db.prepare(`SELECT ${COLUNAS_DA_ESTAMPA} FROM estampas ORDER BY position, created_at`);
 const stmtLeEstampa = db.prepare(`SELECT ${COLUNAS_DA_ESTAMPA} FROM estampas WHERE id = ?`);
 const stmtImagensDaEstampa = {
@@ -2274,8 +2275,8 @@ const stmtImagensDaEstampa = {
   miniatura: db.prepare(`SELECT 'image/webp' AS mime, miniatura AS data FROM estampas WHERE id = ?`),
 };
 const stmtInsereEstampa = db.prepare(
-  `INSERT INTO estampas (id, nome, colecao, preco, ativa, exemplo, position, largura, altura, original_mime, original, textura, miniatura, moldes, created_at, updated_at)
-   VALUES (?, ?, ?, ?, ?, ?, (SELECT IFNULL(MAX(position), -1) + 1 FROM estampas), ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+  `INSERT INTO estampas (id, nome, colecao, preco, ativa, exemplo, position, largura, altura, original_mime, original, textura, miniatura, moldes, fundo, created_at, updated_at)
+   VALUES (?, ?, ?, ?, ?, ?, (SELECT IFNULL(MAX(position), -1) + 1 FROM estampas), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
 );
 const stmtAtualizaEstampa = db.prepare(`UPDATE estampas SET nome = ?, colecao = ?, preco = ?, ativa = ?, moldes = COALESCE(?, moldes), updated_at = ? WHERE id = ?`);
 const stmtApagaEstampa = db.prepare(`DELETE FROM estampas WHERE id = ?`);
@@ -2301,7 +2302,7 @@ function imagemDaEstampa(id, tipo){
 }
 function inserirEstampa(e){
   const agora = Date.now();
-  stmtInsereEstampa.run(e.id, e.nome, e.colecao, e.preco || 0, e.ativa === false ? 0 : 1, e.exemplo ? 1 : 0, e.largura, e.altura, e.originalMime, e.original, e.textura, e.miniatura, JSON.stringify(e.moldes || []), agora, agora);
+  stmtInsereEstampa.run(e.id, e.nome, e.colecao, e.preco || 0, e.ativa === false ? 0 : 1, e.exemplo ? 1 : 0, e.largura, e.altura, e.originalMime, e.original, e.textura, e.miniatura, JSON.stringify(e.moldes || []), e.fundo || null, agora, agora);
 }
 function atualizarEstampa(id, campos){
   const moldes = Array.isArray(campos.moldes) ? JSON.stringify(campos.moldes) : null;

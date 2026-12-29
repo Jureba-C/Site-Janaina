@@ -30,7 +30,7 @@ const GRUDA_NA_PROXIMA = /^(de|do|da|dos|das|com|para|e|a|o|em|\d+)$/i;
 
 function pecasDaCena(html){
   const lugar = /--x:([\d.-]+)%;--y:([\d.-]+)%;--w:([\d.-]+)%/.exec(html);
-  const peca = /<img src="\/img\/prateleira\/(?:larga|mini|verso|estreita)-([^"]+)"/.exec(html)?.[1];
+  const peca = /<img src="\/img\/prateleira\/(?:larga|mini|verso|estreita)-([^"?]+)[^"]*"/.exec(html)?.[1];
   if(!lugar || !peca) return null;
   const [x, y, w] = lugar.slice(1).map(v => Number(v) / 100);
   const arte = /<svg viewBox="0 0 150 130"([^>]*)>([\s\S]*?)<\/svg>/.exec(html);
