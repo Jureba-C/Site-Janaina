@@ -143,6 +143,12 @@ foto, lista de produtos e preços, e as capturas de referência em
   com Node 22+, domínio. Chaves coladas pelo Caio direto na hospedagem.
 - Publicação seguindo `DEPLOY-HOSTINGER.md`.
 
+## Fase 8 — Cara nova, voltada para empresas 🔶 (exemplo pronto em `docs/superpowers/specs/2026-12-29-cara-nova/`, aguardando aprovação)
+
+- Pedido da Janaina em 2026-12-29: tirar o rosa e as flores, usar preto, visual
+  mais limpo e sério, com foco em empresas e pedidos em quantidade. Plano em
+  `docs/superpowers/plans/2026-12-29-cara-nova-para-empresas.md`.
+
 ## Decisões tomadas
 
 - 2026-10-26 — Fase 0 pela opção A: sessão no Mac do Caio, com o Claude in

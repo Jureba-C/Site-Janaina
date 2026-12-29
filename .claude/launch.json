@@ -1,6 +1,7 @@
 {
   "version": "0.0.1",
   "configurations": [
-    { "name": "ao-vivo", "runtimeExecutable": "npm", "runtimeArgs": ["--prefix", "server", "run", "ao-vivo"], "port": 3000 }
+    { "name": "ao-vivo", "runtimeExecutable": "npm", "runtimeArgs": ["--prefix", "server", "run", "ao-vivo"], "port": 3000 },
+    { "name": "exemplo-cara-nova", "runtimeExecutable": "python3", "runtimeArgs": ["-m", "http.server", "4610", "--bind", "127.0.0.1", "--directory", "docs/superpowers/specs/2026-12-29-cara-nova"], "port": 4610 }
   ]
 }
