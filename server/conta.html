@@ -18,11 +18,8 @@
 <link rel="stylesheet" href="css/fonts.css">
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/cliente.css">
-<link rel="preload" as="image" href="img/prateleira/entradaD_barro.webp" media="(min-width:900px)">
-<link rel="preload" as="image" href="img/prateleira/entradaM_barro.webp" media="(max-width:899px)">
 </head>
 <body class="cliente da-entrada">
-
 <header class="topo">
   <a class="voltar" href="/" aria-label="Voltar para a loja"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5 8 12l6.5 7"/></svg>Voltar</a>
   <a class="marca" href="/" aria-label="Arte Canecas, página inicial"><img src="img/logo.svg" alt="Arte Canecas" width="112" height="66"></a>
@@ -37,11 +34,10 @@
 </div>
 <div id="authForms" class="ficha" data-mode="login">
   <div class="painel">
-    <div class="caindo" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
     <div class="convites">
-      <div class="convite" data-para="login"><p class="mao">é a sua primeira vez por aqui?</p><p class="convite-titulo">Ainda não tem conta?</p><p>Crie a sua e acompanhe cada pedido de perto.</p><button type="button" data-auth-mode="register">Criar minha conta</button></div>
-      <div class="convite" data-para="register"><p class="mao">que bom te ver de novo</p><p class="convite-titulo">Já tem uma conta?</p><p>Entre para ver seus pedidos.</p><button type="button" data-auth-mode="login">Entrar</button></div>
-      <div class="convite" data-para="forgot"><p class="mao">calma, acontece</p><p class="convite-titulo">Lembrou a senha?</p><p>Volte e entre na sua conta.</p><button type="button" data-auth-mode="login">Voltar para entrar</button></div>
+      <div class="convite" data-para="login"><p class="convite-titulo">Ainda não tem conta?</p><p>Crie a sua e acompanhe cada pedido de perto.</p><button type="button" data-auth-mode="register">Criar minha conta</button></div>
+      <div class="convite" data-para="register"><p class="convite-titulo">Já tem uma conta?</p><p>Entre para ver seus pedidos.</p><button type="button" data-auth-mode="login">Entrar</button></div>
+      <div class="convite" data-para="forgot"><p class="convite-titulo">Lembrou a senha?</p><p>Volte e entre na sua conta.</p><button type="button" data-auth-mode="login">Voltar para entrar</button></div>
     </div>
   </div>
   <div class="troca" role="tablist" aria-label="Entrar ou criar conta">
@@ -49,7 +45,6 @@
     <button type="button" role="tab" id="abaCriar" aria-controls="painelCriar" aria-selected="false" data-auth-mode="register">Criar conta</button>
   </div>
   <div class="auth-pane auth-pane-login" id="painelEntrar" role="tabpanel" aria-labelledby="abaEntrar">
-    <p class="mao">que bom te ver de novo</p>
     <h1>Entrar</h1>
     <p class="apoio">Acesse sua conta para acompanhar seus pedidos.</p>
     <form id="loginForm" novalidate>
@@ -61,7 +56,6 @@
     </form>
   </div>
   <div class="auth-pane auth-pane-register" id="painelCriar" role="tabpanel" aria-labelledby="abaCriar">
-    <p class="mao">prazer em te conhecer</p>
     <h2>Criar conta</h2>
     <p class="apoio">Seus pedidos ficam salvos aqui.</p>
     <form id="registerForm" novalidate>
@@ -78,7 +72,6 @@
     </form>
   </div>
   <div class="auth-pane auth-pane-forgot">
-    <p class="mao">calma, acontece</p>
     <h2>Esqueci a senha</h2>
     <p class="apoio">Escreva o e-mail da sua conta. Mandamos um link para você criar uma senha nova.</p>
     <form id="forgotForm" novalidate>
@@ -90,7 +83,6 @@
     </form>
   </div>
   <div class="auth-pane auth-pane-twofactor">
-    <p class="mao">só mais um passo</p>
     <h2>Confirme que é você</h2>
     <div id="twoFactorChoiceStep">
       <div class="verify-choice-group">

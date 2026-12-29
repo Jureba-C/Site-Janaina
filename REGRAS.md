@@ -216,3 +216,5 @@ acumuladas"), com a data.
 - 2026-12-29 — **Vidro também faz sombra**: a sombra tem o formato da peça inteira, não só da tampa e do canudo.
 - 2026-12-29 — **Página inicial com vida ao descer**: animação ligada à rolagem que conta algo (peças pousam, uma caneca vira fileira, os três passos viram uma
   história). Nunca atrasa preço nem botão, e com movimento reduzido tudo aparece parado e completo.
+- 2026-12-29 — **Telas da cliente no visual novo**: resposta grande em palavras, uma ação principal e uma caneca com arte colorida no estúdio
+  cinza. Sem plaquinha, cordão, flor nem letra cursiva nos títulos.

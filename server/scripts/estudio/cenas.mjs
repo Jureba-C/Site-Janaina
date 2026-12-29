@@ -19,7 +19,8 @@ const CENAS = {
   cartao3_clientes: [["presente", 0.3, 0.98, -0.3, ""], ["caneca-preta", 0.7, 0.86, 0.2, "marcaEscura", 12]],
   capa_empresa: [["garrafa-inox", 0.17, 0.92, -0.3, "marcaPreta"], ["caneca-branca", 0.42, 0.88, 0.1, "marcaTerra", 40], ["caneca-branca", 0.75, 0.94, 0.35, "azulejo", 12]],
 };
-const SOLTAS = { remessa_fundo: "remessa-fundo", remessa_frente: "remessa-frente", remessa_fechada: "remessa-fechada", fileira_marca: "caneca-preta" };
+const SOLTAS = { remessa_fundo: "remessa-fundo", remessa_frente: "remessa-frente", remessa_fechada: "remessa-fechada", fileira_marca: "caneca-preta|marcaEscura",
+  recado_mosaico: "caneca-branca|azulejo", recado_laranja: "caneca-branca|marcaTerra", recado_sol: "caneca-amarela|sol| ", recado_azul: "caneca-azul|corrida| ", recado_verde: "caneca-verde|brasilia| " };
 for (const vista of ["palco", "cartao", "trio", "salao", "muralM"]) CENAS[`${vista}_cinza`] = [];
 const TOM = { equipe: "marinho", eventos: "grafite", clientes: "terra", empresa: "grafite" };
 
@@ -30,7 +31,7 @@ const so = new RegExp(process.argv[2] || "."), pedida = nome => so.test(nome);
 
 const fila = [
   ...Object.keys(CENAS).filter(pedida).map(nome => ({ nome, pecas: CENAS[nome] })),
-  ...Object.entries(SOLTAS).map(([nome, peca]) => ({ nome, peca, arte: nome.startsWith("fileira") ? "marcaEscura" : "", solta: true })),
+  ...Object.entries(SOLTAS).map(([nome, dados]) => { const [peca, ...arte] = dados.split("|"); return { nome, peca, arte: arte.join("|"), solta: true }; }),
   ...PECAS_3D.map(peca => ({ nome: `larga-${peca}`, peca })),
   ...PECAS_COM_VERSO.map(peca => ({ nome: `verso-${peca}`, peca, verso: true })),
   ...fs.readdirSync(PAINEL).filter(f => f.endsWith(".webp")).map(f => ({ nome: `painel-${f.slice(0, -5)}`, peca: f.slice(0, -5) })),

@@ -286,7 +286,7 @@ section[id], header[id]{ scroll-margin-top:calc(90px + var(--promo-h, 0px)); }
 .app-loading{
   position:fixed; inset:0; z-index:2000;
   display:flex; align-items:center; justify-content:center;
-  background:rgba(255,245,249,.92);
+  background:rgba(255,255,255,.92);
   backdrop-filter:blur(3px);
   opacity:0; visibility:hidden;
   transition:opacity var(--animation-normal) var(--ease-out), visibility var(--animation-normal);
@@ -331,7 +331,7 @@ body.app-loading-lock{ overflow:hidden; }
   position:fixed; inset:0; z-index:9999;
   display:flex; align-items:center; justify-content:center;
   padding:1.5rem;
-  background:rgba(80,40,20,.35);
+  background:rgba(0,0,0,.35);
   backdrop-filter:blur(4px);
   animation:error-boundary-fade-in .25s ease;
 }
@@ -371,5 +371,5 @@ body.app-loading-lock{ overflow:hidden; }
 
 h1[tabindex="-1"]:focus{ outline:none; }
 
-.aviso-rede { position: sticky; top: 0; z-index: 60; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 14px; min-height: 36px; padding: 6px 16px; background: #323230; color: #FFFCF8; font: 600 14.5px/1.3 "Josefin Sans", system-ui, sans-serif; text-align: center; }
-.aviso-rede button { min-height: 44px; padding: 0 18px; border: 0; border-radius: 99px; background: #FFFCF8; color: #323230; font: inherit; cursor: pointer; }
+.aviso-rede { position: sticky; top: 0; z-index: 60; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 14px; min-height: 36px; padding: 6px 16px; background: #151515; color: #fff; font: 600 14.5px/1.3 Figtree, system-ui, sans-serif; text-align: center; }
+.aviso-rede button { min-height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: #fff; color: #151515; font: inherit; cursor: pointer; }

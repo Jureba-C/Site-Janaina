@@ -87,8 +87,8 @@ e que nenhum dado da Adriana voltou.
 
 ## Cara nova (pasta `~/Códigos/Janaina - Cara Nova`)
 
-Nesta pasta a loja (início, `/empresas`, categoria, busca, produto e carrinho) já usa o visual novo. Conta, pedidos,
-pagamento, painel e e-mails ainda têm o antigo. Quando a tabela abaixo falar de fita, flores, plaquinha, prateleira das
+Nesta pasta a loja (início, `/empresas`, categoria, busca, produto e carrinho) e as telas da cliente (entrar, conta, pedidos,
+pagamento, avisos e regras) já usam o visual novo. Painel, e-mails e imagem do link ainda têm o antigo. Quando a tabela abaixo falar de fita, flores, plaquinha, prateleira das
 abas, `Desfile.tsx`, `estado/prateleira.ts` ou paredes rosa na loja, vale este quadro:
 
 | Assunto | Onde |
@@ -106,6 +106,10 @@ abas, `Desfile.tsx`, `estado/prateleira.ts` ou paredes rosa na loja, vale este q
 | Fotos das peças | estúdio em `server/scripts/estudio/` (`estudio.html` é a luz, `cenas.mjs` grava). Mudou o modelo de uma peça: `node scripts/estudio/cenas.mjs "(larga|verso)-torre"` e depois `node scripts/prateleira/borradas.js` e aumentar `VERSAO_DAS_FOTOS`. Nesta pasta não usar mais `scripts/prateleira/gerar.js` para peças: ele volta a luz antiga |
 | Centro da peça | o corpo fica no meio e a alça sobra para a direita (`noCentro` em `Peca3d.tsx`, `eixoDaPeca` em `modelo/formas.ts`); se a alça não couber, a peça diminui. Medidas em `modelo/caixas.json`, conferidas por `test/centro-das-pecas.test.js` |
 | Luz do 3D ao vivo | `Previa3D.tsx`, com os mesmos valores de `estudio.html`; a sombra do chão é `sombraMacia` |
+| Telas da cliente (HTML + `css/cliente.css`) | cores e letras são variáveis no começo de `.cliente`; valem só ali, porque `css/style.css` também é do painel. Todas usam as paredes `_cinza`, cartão branco no lugar da plaquinha e a frase grande em Archivo. O lugar de cada peça continua no `--xm`/`--ym` do palco |
+| Canecas dos avisos (404, sem internet, pagamento, senha…) | `recado_*` em `img/estudio/`, lista em `SOLTAS` de `scripts/estudio/cenas.mjs`: `node scripts/estudio/cenas.mjs "^recado_"`. Mosaico: 404 e sem pedidos; laranja: 429, manutenção e sem internet; sol: pagamento em análise e avaliar; azul: senha nova e perfil (com o nome dela); verde: segurança; preta (`fileira_marca`): pagamento recusado |
+| Entrar e criar conta | `.painel` com o mosaico da marca (`mosaico_marca`) e o convite num cartão branco; no celular o mosaico vira uma faixa em cima. Continua sem canecas |
+| Trocas e prazos | quatro respostas curtas em `.respostas` (`politica.html`) e o texto completo embaixo |
 | Paredes | `cartao`, `palco`, `trio`, `salao` e `muralM` com `_cinza` em `img/prateleira/`; imagem nova sempre com nome novo |
 
 Os geradores e as imagens do visual antigo continuam no projeto até o Caio aprovar a troca.

@@ -61,10 +61,8 @@
       ${passos.length ? `<ol class="passos">${passos.map(p => `<li class="${p.estado}"${p.estado === "agora" ? ' aria-current="step"' : ""}><b>${p.nome}</b>${p.texto ? `<span>${escapar(p.texto)}</span>` : ""}</li>`).join("")}</ol>` : ""}`;
 
     const salao = el("trackSalao");
-    salao.className = `salao ${s.cor}`;
-    salao.querySelector("source").srcset = `/img/prateleira/${order.items.length > 1 ? "trio" : "palco"}_${s.cor}.webp`;
+    salao.querySelector("source").srcset = `/img/prateleira/${order.items.length > 1 ? "trio" : "palco"}_cinza.webp`;
     salao.classList.toggle("varias", order.items.length > 1);
-    salao.querySelector(".fundo").src = `/img/prateleira/salao_${s.cor}.webp`;
     return s;
   }
 
