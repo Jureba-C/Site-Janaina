@@ -6,6 +6,7 @@ import { Rodape, WhatsAppFlutuante } from "./componentes/Rodape";
 import { Rolagem } from "./componentes/Rolagem";
 import { Busca } from "./paginas/Busca";
 import { Categoria } from "./paginas/Categoria";
+import { Empresas } from "./paginas/Empresas";
 import { Inicio } from "./paginas/Inicio";
 import { Produto } from "./paginas/Produto";
 import { useRevelar } from "./estado/revelar";
@@ -20,6 +21,7 @@ export function App({ dados, aoMontar }: { dados: DadosDaPagina; aoMontar?: () =
       <Cabecalho loja={loja} caminho={caminho} termo={pagina.tipo === "busca" ? pagina.termo : undefined} />
       <main id="conteudo" tabIndex={-1}>
         {pagina.tipo === "inicio" ? <Inicio pagina={pagina} loja={loja} /> : null}
+        {pagina.tipo === "empresas" ? <Empresas pagina={pagina} loja={loja} /> : null}
         {pagina.tipo === "categoria" ? <Categoria pagina={pagina} /> : null}
         {pagina.tipo === "busca" ? <Busca pagina={pagina} /> : null}
         {pagina.tipo === "produto" ? <Produto pagina={pagina} loja={loja} /> : null}

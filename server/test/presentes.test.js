@@ -57,19 +57,6 @@ test("cor esgotada não aparece na prateleira", () => {
   assert.ok(!ocasioes(lista).some(o => o.ideias.some(i => i.peca === "caneca-rosa")));
 });
 
-test("toda peça tem a imagem do computador e a do celular", () => {
-  const pasta = path.join(__dirname, "..", "img", "prateleira");
-  const nomes = ["presente_creme", "estreita_creme", ...["larga", "estreita"].flatMap(m => PECAS.map(p => `${m}-${p}`))];
-  assert.deepEqual(nomes.filter(n => !fs.existsSync(path.join(pasta, `${n}.webp`))), []);
-});
-
-test("cada frase da fita leva a uma categoria com produtos", () => {
-  const fita = fs.readFileSync(path.join(__dirname, "..", "loja", "src", "componentes", "Desfile.tsx"), "utf8");
-  const slugs = [...fita.matchAll(/\["par[^"]+", "([a-z-]+)"\]/g)].map(m => m[1]);
-  assert.equal(slugs.length, 8);
-  for(const slug of slugs) assert.ok(dados.paginaCategoria(slug, {})?.pagina.total > 2, slug);
-});
-
 test("a página da ocasião começa pelo que lembra a pessoa, sem perder nem repetir produto", () => {
   const produtos = slug => {
     const { paginas } = dados.paginaCategoria(slug, {}).pagina;

@@ -5,7 +5,7 @@ import { useSessao } from "../estado/sessao";
 import type { Categoria, Loja, ProdutoResumo } from "../tipos";
 import { Foto } from "./Foto";
 import { Icone } from "./Icone";
-import { Florzinha, Logo } from "./Marca";
+import { Logo } from "./Marca";
 import { CenaDoResumo } from "./CartaoProduto";
 
 function FaixaDoTopo({ loja }: { loja: Loja }) {
@@ -28,10 +28,8 @@ function FaixaDoTopo({ loja }: { loja: Loja }) {
       <ul className="faixa-trilho">
         {mensagens.map(([longa, curta], i) => (
           <li key={longa} className={i === atual ? "ativa" : undefined} aria-hidden={i !== atual}>
-            <Florzinha tamanho={14} traco={1.6} />
             <span className="so-largo">{longa}</span>
             <span className="so-curto">{curta}</span>
-            <Florzinha tamanho={14} traco={1.6} />
           </li>
         ))}
       </ul>
@@ -152,7 +150,8 @@ function MenuDeCategorias({ categorias, caminho }: { categorias: Categoria[]; ca
             </div>
           ) : null}
         </li>
-        {tipos.slice(0, 6).map(c => (
+        <li className="menu-item"><a className="menu-link" href="/empresas" aria-current={caminho === "/empresas" ? "page" : undefined}>Para empresas</a></li>
+        {tipos.slice(0, 5).map(c => (
           <li key={c.slug} className="menu-item"><a className="menu-link" href={`/categoria/${c.slug}`} aria-current={atual(c.slug)}>{c.nome}</a></li>
         ))}
       </ul>
@@ -181,6 +180,7 @@ function Gaveta({ loja, aberta, fechar }: { loja: Loja; aberta: boolean; fechar:
         <a className="gaveta-conta" href={usuario ? "/pedidos.html" : "/conta.html"}>
           <Icone nome="pessoa" />{usuario ? `Olá, ${usuario.primeiroNome} · Minha conta` : "Entrar ou cadastrar"}
         </a>
+        <a className="gaveta-conta" href="/empresas"><Icone nome="sacola" />Para empresas</a>
         <p className="gaveta-titulo">Por tipo</p>
         <ul className="gaveta-lista">{tipos.map(c => <li key={c.slug}><a href={`/categoria/${c.slug}`}>{c.nome}<span>{c.quantidade}</span></a></li>)}</ul>
         <p className="gaveta-titulo">Por ocasião</p>
@@ -256,6 +256,7 @@ export function Cabecalho({ loja, caminho, termo }: { loja: Loja; caminho: strin
         <div id="busca-celular-linha" className={`so-celular cabecalho-busca-celular${buscaAberta ? " aberta" : ""}`} hidden={!buscaAberta}><CampoDeBusca id="busca-celular" termoInicial={termo} /></div>
         <div className="so-computador"><MenuDeCategorias categorias={loja.categorias} caminho={caminho} /></div>
         <nav className="chips-categorias so-celular" aria-label="Categorias">
+          <a href="/empresas" aria-current={caminho === "/empresas" ? "page" : undefined}>Para empresas</a>
           {tipos.map(c => <a key={c.slug} href={`/categoria/${c.slug}`} aria-current={caminho === `/categoria/${c.slug}` ? "page" : undefined}>{c.nome}</a>)}
         </nav>
       </header>

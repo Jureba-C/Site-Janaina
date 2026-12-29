@@ -127,15 +127,8 @@
     if(campo?.value) try{ localStorage.setItem("arte_nome_v1", campo.value); }catch{}
   }
 
-  function levarCor(evento){
-    const link = evento.target.closest?.(".banner-nome .banner-botao");
-    const cor = link?.parentElement.querySelector('[name="cor-do-banner"]:checked');
-    if(cor) link.search = `?cor=${encodeURIComponent(cor.value)}`;
-  }
-
   vigiar(document);
   addEventListener("pagehide", levarNome);
-  addEventListener("click", levarCor, { capture: true });
   addEventListener("online", voltou);
   addEventListener("offline", atualizarBarra);
   for(const gesto of ["pointerdown", "keydown", "input"]) addEventListener(gesto, () => { mexeu = true; }, { capture: true, once: true });

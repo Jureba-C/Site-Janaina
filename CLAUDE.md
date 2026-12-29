@@ -85,6 +85,25 @@ e que nenhum dado da Adriana voltou.
 | `img/provisorias/*` | fotos tiradas do Instagram/catálogos; trocar pelas originais. Fotos de produto entram pelo **painel** (aba Produtos) |
 | banner que troca sozinho no topo da home (5 slides: foto, título, frase e botão) | textos em `TIPOS_DO_TOPO` (`server/lib/loja-dados.js`); peças e lugar de cada uma em `server/lib/cenas-do-banner.js` (`[centro, tamanho, mais à frente ou atrás]`; peça sem `larga` só aparece no celular). Parede e peças são **camadas separadas**: a parede vazia, com as flores, é `paredeD_*` (computador) e `paredeC_*` (celular), e as peças são as mesmas `mini-*`/`larga-*` da loja. Mudou uma posição ou peça, não precisa gerar nada; mudou a parede ou a flor, rodar `node scripts/prateleira/gerar.js paredeD_rosa paredeC_rosa ...` com nome novo, porque o aparelho da cliente guarda a imagem antiga por até 30 dias. Visual em `loja/src/componentes/BannerDoTopo.tsx`. Na troca a prateleira fica parada: a cor da parede e a flor mudam aos poucos (`banner-cor`), as peças deslizam em grupo com a sombra (`banner-parte` e, 0,14 s depois, `banner-chega`, com a mesma curva e o mesmo tempo: atraso diferente por peça faz uma bater na outra; `--percurso` é maior no celular para a sombra da última peça sair inteira da tela) e o texto novo assenta por último (`banner-assenta`), em `loja.css`. Do último para o primeiro continua para a frente. Tudo termina antes de `banner-cor` (1,6 s), que encerra a troca. No computador (a partir de 1100 px) a faixa é mais baixa que a cena: a parede aparece cortada em cima e as peças encolhem juntas (`scale` em `.banner-pecas`, apoiado na linha da madeira). Cor do título, da frase e do traço de cada banner: `--tinta-do-banner` e `--flor-do-banner` em `.banner-slide[data-cor=…]`; o botão fica dentro do campo do nome, e `--botao` é a largura dele em cada tela. A aba "Fotos do topo" saiu do painel |
 
+## Cara nova (pasta `~/Códigos/Janaina - Cara Nova`)
+
+Nesta pasta a loja (início, `/empresas`, categoria, busca, produto e carrinho) já usa o visual novo. Conta, pedidos,
+pagamento, painel e e-mails ainda têm o antigo. Quando a tabela abaixo falar de fita, flores, plaquinha, prateleira das
+abas, `Desfile.tsx`, `estado/prateleira.ts` ou paredes rosa na loja, vale este quadro:
+
+| Assunto | Onde |
+|---|---|
+| Banner do topo (3 cenas) | textos em `TIPOS_DO_TOPO` (`server/lib/loja-dados.js`); imagens `img/estudio/bannerD_*` (computador) e `bannerM_*` (celular); visual em `BannerDoTopo.tsx` |
+| Peças com arte colorida (`vestida-*`) | que arte vai em cada peça: `loja/src/modelo/vestidas.json` (`arte|nome|cor`); desenho das artes em `scripts/estudio/artes.mjs`; gerar com `node scripts/estudio/cenas.mjs "vestida-azulejo$"` (o filtro é uma expressão; sem filtro refaz tudo, uns 5 min). Aparecem só enquanto a cliente não escreve um nome |
+| Página para empresas | `loja/src/paginas/Empresas.tsx`; o orçamento abre o WhatsApp com a mensagem pronta |
+| Cores, letras e cantos | variáveis e última parte de `loja/src/estilos/loja.css`; Archivo nos títulos e Figtree nos textos |
+| Fotos das peças | estúdio em `server/scripts/estudio/` (`estudio.html` é a luz, `cenas.mjs` grava). Mudou o modelo de uma peça: `node scripts/estudio/cenas.mjs "(larga|verso|vestida)-torre"` e depois `node scripts/prateleira/borradas.js`. Nesta pasta não usar mais `scripts/prateleira/gerar.js` para peças: ele volta a luz antiga |
+| Centro da peça | o corpo fica no meio e a alça sobra para a direita (`noCentro` em `Peca3d.tsx`, `eixoDaPeca` em `modelo/formas.ts`); se a alça não couber, a peça diminui. Medidas em `modelo/caixas.json`, conferidas por `test/centro-das-pecas.test.js` |
+| Luz do 3D ao vivo | `Previa3D.tsx`, com os mesmos valores de `estudio.html`; a sombra do chão é `sombraMacia` |
+| Paredes | `cartao`, `palco`, `trio`, `salao` e `muralM` com `_cinza` em `img/prateleira/`; imagem nova sempre com nome novo |
+
+Os geradores e as imagens do visual antigo continuam no projeto até o Caio aprovar a troca.
+
 ## Onde mexer em cada assunto
 
 | Assunto | Onde |

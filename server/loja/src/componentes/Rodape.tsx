@@ -1,9 +1,8 @@
 import { useState, type ReactNode } from "react";
 import { linkWhatsApp } from "../compartilhado";
-import { borrao } from "../estado/borrao";
 import type { Loja } from "../tipos";
 import { Icone } from "./Icone";
-import { BordaRasgada } from "./Enfeites";
+import { Logo } from "./Marca";
 import { Novidades } from "./Novidades";
 
 function Grupo({ titulo, rotulo, children }: { titulo: string; rotulo?: string; children: ReactNode }) {
@@ -21,17 +20,13 @@ export function Rodape({ loja }: { loja: Loja }) {
     <footer className="rodape">
       <div className="rodape-novidades"><Novidades /></div>
       <div className="rodape-fundo">
-        <BordaRasgada className="rodape-borda" semente={31} />
         <div className="rodape-grade">
           <div className="rodape-marca">
-            <p className="rodape-logo">
-              {["galho-antes", "galho-depois"].map(lado => <img key={lado} className={lado} src="/img/prateleira/galho_rosa.webp" alt="" width={420} height={285} loading="lazy" decoding="async" style={borrao("galho_rosa")} />)}
-              <span>arte</span><span>Canecas</span>
-            </p>
-            <p>Transformando sentimentos em presentes.<br />{loja.cidade}</p>
+            <Logo />
+            <p>Canecas, garrafas e brindes personalizados.<br />{loja.cidade}</p>
           </div>
           <Grupo titulo="Loja" rotulo="Loja">
-            <ul>{tipos.map(c => <li key={c.slug}><a href={`/categoria/${c.slug}`}>{c.nome}</a></li>)}</ul>
+            <ul><li><a href="/empresas">Para empresas</a></li>{tipos.map(c => <li key={c.slug}><a href={`/categoria/${c.slug}`}>{c.nome}</a></li>)}</ul>
           </Grupo>
           <Grupo titulo="Ajuda" rotulo="Ajuda">
             <ul>

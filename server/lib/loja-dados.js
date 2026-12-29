@@ -6,7 +6,6 @@ const produtoUrl = require("../js/produto-url.js");
 const marca = require("../marca.json");
 const estampas = require("./estampas.js");
 const { ocasioesDePresente, idsDaOcasiao } = require("./presentes.js");
-const { PECAS_DO_BANNER } = require("./cenas-do-banner.js");
 
 const POR_PAGINA = 24;
 const NA_VITRINE = 8;
@@ -132,47 +131,17 @@ function dadosDaLoja(visiveis){
 }
 
 const TIPOS_DO_TOPO = [
-  {
-    src: "/img/provisorias/canecas-alca-colorida.jpg", legenda: "Canecas", link: "/categoria/canecas", titulo: "Canecas com o seu nome", frase: "do jeito que você imaginou", botao: "Criar a minha", exemplo: "Seu nome", parede: "rosa", pecas: PECAS_DO_BANNER.rosa,
-  },
-  {
-    src: "/img/provisorias/xicaras-casamento.jpg", legenda: "feito para eles", link: "/categoria/xicaras-e-kits", titulo: "Casamentos e padrinhos", frase: "lembrança que fica", botao: "Ver xícaras e kits", exemplo: "Os noivos", parede: "creme", pecas: PECAS_DO_BANNER.creme,
-  },
-  {
-    src: "/img/provisorias/garrafa-professores.jpg", legenda: "Garrafas", link: "/categoria/garrafas-e-termicos", titulo: "Garrafas personalizadas", frase: "para o dia a dia", botao: "Ver garrafas", exemplo: "Seu nome", parede: "salvia", pecas: PECAS_DO_BANNER.salvia,
-  },
-  {
-    src: "/img/provisorias/ipe-amarelo.jpg", legenda: "Ipês Brasília", link: "/categoria/ipes-brasilia", molde: "flor", titulo: "Ipês de Brasília", frase: "brasiliense de coração", botao: "Ver coleção", exemplo: "", parede: "azul", pecas: PECAS_DO_BANNER.azul,
-  },
-  {
-    src: "/img/provisorias/caneca-caixa-presente.jpg", legenda: "Presentes", link: "/categoria/acessorios-e-embalagens", molde: "caixa", titulo: "Presentes prontos", frase: "com laço e cartão", botao: "Ver presentes", exemplo: "Seu nome", parede: "caramelo", pecas: PECAS_DO_BANNER.caramelo,
-  },
+  { cena: "grafite", titulo: "Canecas e brindes com a sua marca", frase: "Valor especial a partir de 10 unidades", botao: "Pedir orçamento", link: "/empresas" },
+  { cena: "terra", titulo: "Uma caneca com o nome de quem vai ganhar", frase: "Veja pronta antes de comprar", botao: "Personalizar", link: "/categoria/canecas" },
+  { cena: "ambar", titulo: "Kits para equipes e eventos", frase: "Canecas, garrafas e caixa de presente", botao: "Ver peças", link: "/categoria/empresas" },
 ];
 
-function destaques(disponiveis){
-  return TIPOS_DO_TOPO.map(({ molde, ...destaque }) => {
-    if(!molde) return destaque;
-    const doTipo = comCategoria(disponiveis, destaque.link.split("/").pop()).filter(({ p }) => p.config.molde === molde);
-    if(!doTipo.length) return null;
-    const [foto] = doTipo.flatMap(({ p }) => fotosDaLoja(p));
-    return { ...destaque, src: foto || destaque.src };
-  }).filter(Boolean);
-}
-
 const CANECA_DO_BANNER = 2;
-const CORES_DO_BANNER = ["rosa", "azul", "verde", "amarelo"];
 
 function canecaDoBanner(disponiveis){
   const principal = disponiveis.find(({ id }) => id === CANECA_DO_BANNER);
-  const grupo = principal && principal.p.config.variacoes.find(g => g.previa === "alca");
-  const comCor = grupo ? grupo.opcoes.filter(o => o.hex && !o.esgotado) : [];
-  if(comCor.length){
-    const preferidas = CORES_DO_BANNER.map(id => comCor.find(o => o.id === id)).filter(Boolean);
-    const cores = [...new Set([...preferidas, ...comCor])].slice(0, CORES_DO_BANNER.length).map(({ id, nome, hex }) => ({ id, nome, hex }));
-    return { produto: resumo(principal.id, principal.p), cores, totalDeCores: comCor.length };
-  }
-  const outra = disponiveis.map(({ id, p }) => resumo(id, p)).find(r => r.molde === "caneca" && r.recebeNome);
-  return outra ? { produto: outra, cores: [], totalDeCores: 0 } : null;
+  const produto = principal ? resumo(principal.id, principal.p) : disponiveis.map(({ id, p }) => resumo(id, p)).find(r => r.molde === "caneca" && r.recebeNome);
+  return produto ? { produto } : null;
 }
 
 function comCategoria(visiveis, slug){
@@ -248,6 +217,14 @@ function avaliacoesDaHome(){
   };
 }
 
+const NA_PAGINA_DE_EMPRESAS = 8;
+
+function paginaEmpresas(){
+  const visiveis = todosVisiveis();
+  const produtos = comCategoria(visiveis.filter(({ p }) => !p.soldOut), "empresas").slice(0, NA_PAGINA_DE_EMPRESAS).map(({ id, p }) => resumo(id, p));
+  return { loja: dadosDaLoja(visiveis), pagina: { tipo: "empresas", produtos }, caminho: "/empresas" };
+}
+
 function paginaInicio(){
   const visiveis = todosVisiveis();
   const disponiveis = visiveis.filter(({ p }) => !p.soldOut);
@@ -255,7 +232,7 @@ function paginaInicio(){
     loja: dadosDaLoja(visiveis),
     pagina: {
       tipo: "inicio",
-      destaques: destaques(disponiveis),
+      destaques: TIPOS_DO_TOPO,
       canecaDoBanner: canecaDoBanner(disponiveis),
       ocasioes: ocasioesDePresente(disponiveis, resumo),
       vitrines: vitrines(visiveis),
@@ -410,4 +387,4 @@ function paginaProduto(id){
   };
 }
 
-module.exports = { TIPOS_DO_TOPO, paginaInicio, paginaBusca, paginaCategoria, paginaProduto, sugestoes, porIds, resumo, precoMinimo, normalizar };
+module.exports = { TIPOS_DO_TOPO, paginaInicio, paginaEmpresas, paginaBusca, paginaCategoria, paginaProduto, sugestoes, porIds, resumo, precoMinimo, normalizar };

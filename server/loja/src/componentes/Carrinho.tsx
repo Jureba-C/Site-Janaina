@@ -405,7 +405,7 @@ export function Carrinho({ loja }: { loja: Loja }) {
         </div>
 
         {!linhas.length ? (
-          <Vazio titulo="Seu carrinho está vazio" parede="rosa" estreito>
+          <Vazio titulo="Seu carrinho está vazio" estreito>
             <p>Escolha uma peça, escreva o nome e ela aparece aqui.</p>
             <a className="botao botao-cheio" href="/categoria/canecas" onClick={() => carrinho.fechar()}>Ver as canecas</a>
           </Vazio>

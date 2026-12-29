@@ -147,16 +147,12 @@ export interface Loja {
   gabaritoEm?: string[] | null;
 }
 
-export interface FotoDestaque {
-  src: string;
-  legenda: string;
-  link: string;
+export interface Destaque {
+  cena: string;
   titulo: string;
   frase: string;
   botao: string;
-  exemplo: string;
-  parede: string;
-  pecas: { peca: string; larga?: [number, number, number]; estreita: [number, number, number] }[];
+  link: string;
 }
 
 export interface Avaliacao {
@@ -177,8 +173,6 @@ export interface CartaoDeAvaliacao {
 
 export interface CanecaDoBanner {
   produto: ProdutoResumo;
-  cores: { id: string; nome: string; hex: string }[];
-  totalDeCores: number;
 }
 
 export interface Ocasiao {
@@ -191,7 +185,7 @@ export interface Ocasiao {
 
 export interface PaginaInicio {
   tipo: "inicio";
-  destaques: FotoDestaque[];
+  destaques: Destaque[];
   canecaDoBanner: CanecaDoBanner | null;
   ocasioes: Ocasiao[];
   vitrines: { id: string; nome: string; produtos: ProdutoResumo[] }[];
@@ -215,6 +209,11 @@ export interface PaginaCategoria {
   outras: Categoria[];
 }
 
+export interface PaginaEmpresas {
+  tipo: "empresas";
+  produtos: ProdutoResumo[];
+}
+
 export interface PaginaBusca {
   tipo: "busca";
   termo: string;
@@ -230,7 +229,7 @@ export interface PaginaProduto {
   avaliacoes: { total: number; media: number; itens: Avaliacao[] };
 }
 
-export type Pagina = PaginaInicio | PaginaCategoria | PaginaBusca | PaginaProduto;
+export type Pagina = PaginaInicio | PaginaCategoria | PaginaBusca | PaginaEmpresas | PaginaProduto;
 
 export interface DadosDaPagina {
   loja: Loja;

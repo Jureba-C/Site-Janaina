@@ -176,7 +176,7 @@ const torre = (nome: string, e: number) => {
   const corpos = corposDaPeca(nome)!, m = ceramica(LOUCA), arame = metal("#B9BEC3");
   louca(nome, m, m, 0.02 * e, 0.03);
   for (const c of corpos) alca(([[0.312, 0.385], [0.37, 0.4], [0.43, 0.38], [0.45, 0.31], [0.42, 0.24], [0.36, 0.215], [0.3, 0.215]] as Curva).map(([a, b]) => [a * e, b * e + c.perfil[1][1] - 0.012 * e]), 0.036 * e, 0.02 * e, m, c.x);
-  const x = corpos[0].x, r = 0.345 * e, alto = corpos[corpos.length - 1].perfil.at(-1)![1] + 0.03, grossura = 0.0085;
+  const x = corpos[0].x, r = 0.345 * e, alto = corpos[corpos.length - 1].perfil.at(-1)![1] + 0.022, grossura = 0.0085;
   const aro = (raio: number, y: number) => { const a = add(new T.TorusGeometry(raio, grossura, 12, 90), arame, x, y); a.rotation.x = Math.PI / 2; };
   aro(r * 1.3, 0.01);
   aro(r * 0.8, 0.03);
@@ -190,7 +190,7 @@ const copoDeBambu = (nome: string, m: T.Material, transparente: boolean) => {
   casco(nome, m).castShadow = !transparente;
   if (transparente) add(torno([[0, 0.004], [0.16, 0.004], [0.18, 0.014], [0.188, 0.045], [0.17, 0.075], [0, 0.08]]), vidro(0.5));
   tampa(0.186, 0.684, 0.732, bambu());
-  canudoDeVidro(0.78, 0.045);
+  canudoDeVidro(0.765, 0.045);
 };
 
 type Montador = (tom: string, nome: string) => void;

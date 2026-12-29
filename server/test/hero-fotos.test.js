@@ -38,34 +38,25 @@ after(() => {
   limpar();
 });
 
-test("a home usa as fotos fixas da loja no topo", async () => {
+test("só a cena do primeiro banner vem adiantada, com uma para o celular e outra para o computador", async () => {
   const home = await (await fetch(ORIGIN + "/")).text();
-  assert.match(home, /img\/provisorias\/canecas-alca-colorida\.jpg/);
-});
-
-test("só o cenário do primeiro banner vem adiantado, com um para o celular e outro para o computador", async () => {
-  const home = await (await fetch(ORIGIN + "/")).text();
-  const destaque = home.slice(home.indexOf('class="banner'), home.indexOf('class="desfile"'));
-  const adiantadas = destaque.match(/<img[^>]*fetchpriority="high"[^>]*>/gi) || [];
+  const topo = home.slice(home.indexOf('class="banner"'), home.indexOf('id="mais-pedidas"'));
+  const adiantadas = topo.match(/<img[^>]*fetchpriority="high"[^>]*>/gi) || [];
   assert.equal(adiantadas.length, 1);
-  assert.match(adiantadas[0], /prateleira\/paredeD_rosa\.webp/);
-  assert.match(destaque, /<source media="\(max-width: 599px\)" srcSet="\/img\/prateleira\/paredeC_rosa\.webp"/);
-  assert.equal((destaque.match(/class="banner-slide/g) || []).length, 5, "cinco slides no banner do topo");
-  assert.ok((destaque.match(/loading="lazy"/g) || []).length >= 1);
+  assert.match(adiantadas[0], /estudio\/bannerD_grafite\.webp/);
+  assert.match(topo, /<source media="\(max-width: 699px\)" srcSet="\/img\/estudio\/bannerM_grafite\.webp"/);
+  assert.equal((topo.match(/class="banner-slide/g) || []).length, 3);
 });
 
-test("os três passos chegam prontos do servidor, com o nome de exemplo na caneca e na conversa", async () => {
+test("os três passos chegam prontos do servidor", async () => {
   const home = await (await fetch(ORIGIN + "/")).text();
-  const secao = home.slice(home.indexOf('id="como-personalizar"'), home.indexOf('class="faixa-ipes"'));
-  assert.ok(secao.length > 0, "os três passos sumiram da home");
-  assert.equal((secao.match(/>Marina</g) || []).length, 2);
+  const secao = home.slice(home.indexOf('id="como-personalizar"'), home.indexOf('id="insta"'));
   assert.equal((secao.match(/<h3>/g) || []).length, 3);
 });
 
-test("a fita da página inicial mostra todos os tipos de produto e toda peça dela tem imagem", async () => {
-  const home = await (await fetch(ORIGIN + "/")).text();
-  const fita = home.slice(home.indexOf('class="desfile"'), home.indexOf('id="mais-pedidas"'));
-  const pecas = [...new Set([...fita.matchAll(/prateleira\/fita-([\w-]+)\.webp/g)].map(m => m[1]))];
-  for(const tipo of ["caneca", "garrafa", "xicara", "copo", "chopp", "azulejo", "botton", "chaveiro", "ipe", "buque", "presente"]) assert.ok(pecas.some(p => p.startsWith(tipo)), tipo);
-  for(const peca of pecas) assert.equal((await fetch(`${ORIGIN}/img/prateleira/fita-${peca}.webp`)).status, 200, peca);
+test("a página para empresas abre com o formulário e entra no mapa do site", async () => {
+  const resposta = await fetch(ORIGIN + "/empresas");
+  assert.equal(resposta.status, 200);
+  assert.match(await resposta.text(), /id="orcamento"/);
+  assert.match(await (await fetch(ORIGIN + "/sitemap.xml")).text(), /\/empresas<\/loc>/);
 });

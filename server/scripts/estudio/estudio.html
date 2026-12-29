@@ -1,0 +1,89 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0"><script type="importmap">{"imports":{"three":"http://cena.local/three/build/three.module.js","three/":"http://cena.local/three/"}}</script>
+<script type="module">
+import * as T from "three";
+import { montarPeca, luzDoEstudio, iluminar, ceramica } from "./modelo/pecas";
+import { corposDaPeca, raioNaAltura } from "./modelo/formas";
+const INCLINA = 12 * Math.PI / 180, SLOT = 2.63, CHAO = 0, SOL = new T.Vector3(-.62, 1.15, .72).normalize();
+const r = new T.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+r.shadowMap.enabled = true; r.shadowMap.type = T.PCFShadowMap; r.toneMapping = T.NoToneMapping; r.autoClear = false; document.body.append(r.domElement);
+const cena = new T.Scene();
+const luz = (forca, res) => { const l = new T.DirectionalLight("#fff", forca); l.castShadow = true; l.shadow.mapSize.set(res, res); l.shadow.bias = -.0004; l.shadow.normalBias = .004; cena.add(l, l.target); return l; };
+const sol = luz(2.7, 4096), ceu = luz(2.25, 1024);
+cena.add(new T.HemisphereLight("#fff", "#CFCFCE", .62));
+const perfil = [[14, 0], [-2.2, 0], ...Array.from({ length: 41 }, (_, i) => { const a = i / 40 * Math.PI / 2; return [-2.2 - Math.sin(a) * 5, (1 - Math.cos(a)) * 5]; }), [-7.2, 26]];
+const fundo = (() => {
+  const p = [], n = [], u = [], q = [];
+  perfil.forEach(([z, y], i) => { const a = i < 2 ? 0 : Math.min(1, (i - 2) / 40) * Math.PI / 2; for (const x of [-30, 30]) { p.push(x, y, z); n.push(0, Math.cos(a), Math.sin(a)); u.push(x / 60 + .5, i / perfil.length); } });
+  for (let i = 0; i < perfil.length - 1; i++) { const a = i * 2; q.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+  const g = new T.BufferGeometry(); g.setAttribute("position", new T.Float32BufferAttribute(p, 3)); g.setAttribute("normal", new T.Float32BufferAttribute(n, 3)); g.setAttribute("uv", new T.Float32BufferAttribute(u, 2)); g.setIndex(q);
+  const m = new T.Mesh(g, new T.MeshStandardMaterial({ roughness: 1, side: T.DoubleSide })); m.receiveShadow = true; cena.add(m); return m;
+})();
+const obj = new T.Group(); cena.add(obj);
+const ambiente = luzDoEstudio(r);
+const tela = new T.Scene(), q = new T.Mesh(new T.PlaneGeometry(2, 2)), oc = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1); tela.add(q);
+const vertice = "varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}";
+let cam, um, soma, W, H, somar, revelado;
+function enquadrar(L, A, base, PX) {
+  W = Math.round(L * PX); H = Math.round(A * PX); r.setSize(W, H); um?.dispose(); soma?.dispose();
+  um = new T.WebGLRenderTarget(W, H, { type: T.HalfFloatType, samples: 4 }); soma = new T.WebGLRenderTarget(W, H, { type: T.FloatType });
+  cam = new T.OrthographicCamera(-L / 2, L / 2, base, base - A, .1, 80); cam.position.set(0, Math.sin(INCLINA) * 30, Math.cos(INCLINA) * 30); cam.lookAt(0, 0, 0);
+  const t = Math.max(3.4, L / 2 + 1); for (const l of [sol, ceu]) { Object.assign(l.shadow.camera, { left: -t, right: t, top: t, bottom: -t, near: .5, far: 50 }); l.shadow.camera.updateProjectionMatrix(); }
+  somar = new T.ShaderMaterial({ uniforms: { t: { value: um.texture } }, vertexShader: vertice, fragmentShader: "varying vec2 u;uniform sampler2D t;void main(){gl_FragColor=vec4(texture2D(t,u).rgb,1.);}", blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneFactor, depthTest: false });
+}
+function revelar(N, luzNoFundo) {
+  r.setRenderTarget(soma); r.setClearColor(0, 0); r.clear();
+  const u1 = new T.Vector3(0, 1, 0).cross(SOL).normalize(), u2 = SOL.clone().cross(u1);
+  for (let i = 0; i < N; i++) {
+    const a = i * 2.39996, ra = Math.sqrt((i + .5) / N) * .52;
+    sol.position.copy(SOL).addScaledVector(u1, Math.cos(a) * ra).addScaledVector(u2, Math.sin(a) * ra).normalize().multiplyScalar(22);
+    const z = Math.sqrt(1 - (i + .5) / N * .96), rr = Math.sqrt(1 - z * z); ceu.position.set(Math.cos(a) * rr, Math.sin(a) * rr * .9 + .7, z).normalize().multiplyScalar(22);
+    r.setRenderTarget(um); r.clear(); r.render(cena, cam); q.material = somar; r.setRenderTarget(soma); r.render(tela, oc);
+  }
+  revelado?.dispose();
+  revelado = q.material = new T.ShaderMaterial({ uniforms: { t: { value: soma.texture }, foco: { value: luzNoFundo || new T.Vector4(.5, .5, 9, 0) }, lado: { value: W / H } }, vertexShader: vertice, fragmentShader: `varying vec2 u;uniform sampler2D t;uniform vec4 foco;uniform float lado;vec3 f(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}float grao(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453)-.5;}void main(){vec3 c=texture2D(t,u).rgb/${N}.0;vec2 d=(u-foco.xy)*vec2(lado,1.)/foco.z;c*=1.+foco.w*(exp(-dot(d,d))-.5);c=mix(min(c,1.),f(c*1.02),.45);gl_FragColor=vec4(pow(c,vec3(1./2.2))+grao(gl_FragCoord.xy)*1.2/255.,1.);}`, depthTest: false });
+  r.setRenderTarget(null); r.clear(); r.render(tela, oc);
+}
+const ler = () => { const c = document.createElement("canvas"); c.width = W; c.height = H; const g = c.getContext("2d", { willReadFrequently: true }); g.drawImage(r.domElement, 0, 0); return g.getImageData(0, 0, W, H).data; };
+async function vestir(nome, arte, giro = 0) {
+  const g = montarPeca(nome); g.rotation.y += giro * Math.PI / 180;
+  if (arte) for (const { x, perfil: forma, faixa: [de, ate] } of corposDaPeca(nome)) {
+    const pontos = Array.from({ length: 160 }, (_, i) => de + (ate - de) * i / 159).map(y => new T.Vector2(raioNaAltura(forma, y) + .003, y));
+    const mapa = await new T.TextureLoader().loadAsync(await window.pintar(arte, (ate - de) / (Math.PI * 2 * raioNaAltura(forma, (de + ate) / 2)))); mapa.colorSpace = T.SRGBColorSpace; mapa.anisotropy = 16;
+    const m = ceramica("#FFFFFF", { map: mapa, transparent: true, clearcoat: .22, clearcoatRoughness: .3, envMapIntensity: .3, side: T.FrontSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -40 });
+    const f = new T.Mesh(new T.LatheGeometry(pontos, 160, -Math.PI * 2 * 258 / 336 - giro * Math.PI / 180), m); f.position.x = x; f.receiveShadow = true; f.renderOrder = 5; g.add(f);
+  }
+  return g;
+}
+function esvaziar() { for (const g of [...obj.children]) { obj.remove(g); g.traverse(o => { o.geometry?.dispose(); for (const m of [].concat(o.material || [])) { m.map?.dispose(); m.dispose(); } }); } }
+window.cena = async (L, A, base, PX, cor, foco, pecas) => {
+  esvaziar(); enquadrar(L, A, base, PX); fundo.material.color.set(cor);
+  for (const [nome, x, e, z, arte, giro = 0] of pecas) { const g = await vestir(nome, arte, giro); g.scale.setScalar(SLOT * e); g.position.set((x - .5) * L - (corposDaPeca(nome)?.[0].x ?? 0) * SLOT * e, CHAO, z); obj.add(g); }
+  iluminar(obj, ambiente); revelar(128, new T.Vector4(...foco)); return r.domElement.toDataURL("image/png");
+};
+let vazio;
+window.recorte = async (nome, verso, arte) => {
+  const L = SLOT * 2.1, A = SLOT * 1.7, PX = 200, N = 72; esvaziar();
+  if (!vazio) { enquadrar(L, A, SLOT * 1.15, PX); fundo.material.color.set("#C6C6C4"); revelar(N); const B = ler(); fundo.material.color.multiplyScalar(.35); revelar(N); vazio = [B, ler()]; fundo.material.color.set("#C6C6C4"); }
+  const [B, B2] = vazio, g = await vestir(nome, arte); g.scale.set(verso ? -SLOT : SLOT, SLOT, SLOT); obj.add(g); iluminar(obj, ambiente);
+  revelar(N); const C = ler();
+  let vazado = false; g.traverse(o => { if (o.isMesh && [].concat(o.material).some(m => m.transparent && !m.map)) vazado = true; });
+  let C2; if (vazado) { fundo.material.color.multiplyScalar(.35); revelar(N); C2 = ler(); fundo.material.color.set("#C6C6C4"); }
+  const br = new T.MeshBasicMaterial({ color: "#fff", side: T.DoubleSide }), antes = []; fundo.visible = false; g.traverse(o => { if (o.isMesh) { antes.push(o.material); o.material = br; } });
+  r.setRenderTarget(null); r.setClearColor(0, 1); r.clear(); r.render(cena, cam); const M = ler(); fundo.visible = true; let k0 = 0; g.traverse(o => { if (o.isMesh) o.material = antes[k0++]; });
+  const sai = document.createElement("canvas"); sai.width = W; sai.height = H; const x2 = sai.getContext("2d"), im = x2.createImageData(W, H), esc = 38;
+  const cw = Math.round(1.5 * SLOT * PX), ch = Math.round(1.3 * SLOT * PX), x0 = Math.round(W / 2 - .55 * SLOT * PX), y0 = Math.round((1.15 - .95) * SLOT * PX), liso = x => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
+  let e = 1e9, d = 0, c = 1e9, b = 0;
+  for (let i = 0; i < M.length; i += 4) {
+    const px = i / 4 % W, py = Math.floor(i / 4 / W), m = M[i] / 255; let a = 0;
+    for (let k = 0; k < 3; k++) a += (B[i + k] - C[i + k]) / Math.max(20, B[i + k] - esc) / 3;
+    a = Math.max(0, (a - .012) / .988) * liso((px - x0) / cw / .06) * liso((x0 + cw - px) / cw / .1) * liso((y0 + ch - py) / ch / .06); let o = Math.min(1, Math.max(m, a));
+    if (vazado && m > .02) { let passa = 0, clara = 0; for (let k = 0; k < 3; k++) { passa += C[i + k] - C2[i + k]; clara += B[i + k] - B2[i + k]; } o = Math.min(1, Math.max(.02, 1 - passa / Math.max(1, clara))); }
+    if (o > 0) for (let k = 0; k < 3; k++) im.data[i + k] = m > .02 ? (C[i + k] - (1 - o) * B[i + k]) / o : esc; im.data[i + 3] = o * 255;
+    if (m > .5) { e = Math.min(e, px); d = Math.max(d, px + 1); c = Math.min(c, py); b = Math.max(b, py + 1); }
+  }
+  x2.putImageData(im, 0, 0);
+  const fim = document.createElement("canvas"); fim.width = cw; fim.height = ch; fim.getContext("2d").drawImage(sai, -x0, -y0);
+  return { png: fim.toDataURL("image/png"), caixa: [(e - x0) / cw, (c - y0) / ch, (d - x0) / cw, (b - y0) / ch].map(v => +v.toFixed(4)) };
+};
+window.pronto = true;
+</script>

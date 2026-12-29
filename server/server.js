@@ -408,7 +408,7 @@ const PUBLIC_TOP_LEVEL = new Set([
   "manutencao.html",
   "robots.txt", "sitemap.xml", "favicon.ico", "apple-touch-icon.png",
   "llms.txt", "sw.js", "sem-internet.html",
-  "laco", "produto", "categoria", "busca",
+  "laco", "produto", "categoria", "busca", "empresas",
 ]);
 function sendNotFound(req, res){
   if (req.originalUrl.startsWith("/api/")) {
@@ -547,6 +547,7 @@ function sitemapXml(){
   const overridesMap = getProductOverridesMap();
   const linhas = [
     `  <url>\n    <loc>${SITE_URL}/</loc>\n    <changefreq>weekly</changefreq>\n    <priority>1.0</priority>\n  </url>`,
+    `  <url>\n    <loc>${SITE_URL}/empresas</loc>\n    <changefreq>monthly</changefreq>\n    <priority>0.9</priority>\n  </url>`,
     `  <url>\n    <loc>${SITE_URL}/politica.html</loc>\n    <changefreq>yearly</changefreq>\n    <priority>0.3</priority>\n  </url>`,
   ];
   const categoriasUsadas = new Set();
@@ -651,6 +652,17 @@ app.get("/", (req, res) => enviarPaginaDaLoja(res, () => {
   },
   };
 }));
+
+app.get("/empresas", (req, res) => enviarPaginaDaLoja(res, () => ({
+  dados: lojaDados.paginaEmpresas(),
+  meta: {
+    titulo: "Brindes personalizados para empresas em Brasília — Arte Canecas",
+    descricao: "Canecas, garrafas, copos e kits com a marca da sua empresa. Valor especial a partir de 10 unidades. Peça o orçamento pelo WhatsApp.",
+    canonico: `${SITE_URL}/empresas`,
+    imagem: OG_IMAGEM_PADRAO,
+    jsonLd: [trilhaLd([{ nome: "Início", caminho: "/" }, { nome: "Para empresas", caminho: "/empresas" }])],
+  },
+})));
 
 app.get("/index.html", (req, res) => res.redirect(301, "/" + req.originalUrl.slice(req.path.length)));
 

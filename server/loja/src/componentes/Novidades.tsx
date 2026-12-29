@@ -29,8 +29,7 @@ export function Novidades() {
 
   return (
     <form className="novidades" onSubmit={enviar}>
-      <img className="novidades-carta" src="/img/painel/novidades.webp" alt="" width={560} height={485} loading="lazy" decoding="async" />
-      <label htmlFor="novidades-email"><strong>Um mimo na sua primeira compra</strong><span>Deixe seu e-mail e receba também as coleções novas.</span></label>
+      <label htmlFor="novidades-email"><strong>Desconto na sua primeira compra</strong><span>Deixe seu e-mail e receba o cupom.</span></label>
       <div className="novidades-linha">
         <input id="novidades-email" type="email" required autoComplete="email" placeholder="seu@email.com" value={email} onChange={e => setEmail(e.target.value)} disabled={estado === "ok"} />
         <button type="submit" className="botao botao-cheio" disabled={estado === "enviando" || estado === "ok"}>{estado === "enviando" ? "Enviando…" : "Quero receber"}</button>

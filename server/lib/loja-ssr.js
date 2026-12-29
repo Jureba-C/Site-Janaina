@@ -82,7 +82,7 @@ function montarDocumento({ dados, meta }){
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${escapar(meta.titulo)}</title>
 <meta name="description" content="${escapar(meta.descricao)}">
-<meta name="theme-color" content="#9E4A18">
+<meta name="theme-color" content="#151515">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 ${meta.indexar === false ? '<meta name="robots" content="noindex, follow">' : ""}
 <link rel="canonical" href="${escapar(meta.canonico)}">
@@ -105,8 +105,8 @@ ${(meta.produto ? [
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/img/icone.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="preload" href="/css/fonts/fraunces-500-800-pt.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/css/fonts/josefin-300-700-pt.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/css/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/css/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
 <script src="${scriptDaRede()}" async></script>
 ${css.map(href => `<link rel="stylesheet" href="${href}">`).join("\n")}
 ${jsonLd}

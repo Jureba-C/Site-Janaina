@@ -18,7 +18,7 @@ export function configDeVitrine(p: Pick<ProdutoResumo, "molde" | "corPeca" | "co
 
 export function CenaDoResumo({ produto, nome = "", fatias = 12, prioridade = false }: { produto: ProdutoResumo; nome?: string; fatias?: number; prioridade?: boolean }) {
   return (
-    <CenaPequena nome={produto.nome} parede={produto.id % 2 ? "creme" : "rosa"} config={configDeVitrine(produto)} escolhas={{ variacoes: {}, adicionais: [], personalizacao: { arte: produto.arte, letra: produto.letra, nome } }} lado="frente" aquecida={produto.magica} urlDaFoto={() => null} medir={false} fatias={produto.estampaVitrine ? 16 : fatias} estampa={produto.estampaVitrine} prioridade={prioridade} />
+    <CenaPequena nome={produto.nome} vestida={!nome && produto.personalizavel && !produto.estampaVitrine} config={configDeVitrine(produto)} escolhas={{ variacoes: {}, adicionais: [], personalizacao: { arte: produto.arte, letra: produto.letra, nome } }} lado="frente" aquecida={produto.magica} urlDaFoto={() => null} medir={false} fatias={produto.estampaVitrine ? 16 : fatias} estampa={produto.estampaVitrine} prioridade={prioridade} />
   );
 }
 

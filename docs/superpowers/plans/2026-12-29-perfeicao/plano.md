@@ -134,3 +134,9 @@ Cada etapa termina com teste, captura e o Caio vendo no navegador do app. Só de
 - Animação de rolagem em CSS: <https://web.dev/blog/web-platform-10-2026> e <https://webkit.org/blog/17101/a-guide-to-scroll-driven-animations-with-just-css/>
 - Comparação: <https://motion.dev/docs/gsap-vs-motion>
 - Ressalvas sobre Lenis: <https://thoughtworks.com/radar/languages-and-frameworks/lenis>
+
+## Para não esquecer antes de publicar
+
+- As fotos refeitas têm o mesmo nome das antigas, e o aparelho da cliente guarda imagem por até 30 dias. Na etapa 7, todo endereço de `/img/prateleira`
+  e `/img/painel` precisa mudar (pasta nova ou `?v=`), na loja, em `js/`, no `sw.js` e no servidor. Sem isso, quem já visitou o site vê peças antigas
+  misturadas com as novas.

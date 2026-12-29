@@ -6,7 +6,6 @@ import { Foto, urlDaFoto as urlDaFotoDoProduto } from "../componentes/Foto";
 import { Icone, type NomeIcone } from "../componentes/Icone";
 import { CenaPequena, PecaDoProduto, imagemDaPeca, pecaDoProduto } from "../componentes/Peca3d";
 import { voarParaSacola } from "../estado/voo";
-import { Florzinha } from "../componentes/Marca";
 import { MandarPrevia } from "../componentes/MandarPrevia";
 import { FONTES, PecaSvg, coresDaPeca, descricaoDaPrevia, useMedirTexto, type Lado } from "../componentes/Previa";
 import { CalculoDeFrete } from "../componentes/CalculoDeFrete";
@@ -369,7 +368,7 @@ function Galeria({ produto, escolhas, lado, setLado, aquecida, setAquecida, foto
           </div>
         ) : (
           <>
-            {noPalco ? <img className="cena-fundo" src="/img/prateleira/palco_rosa.webp" alt="" fetchPriority="high" style={borrao("palco_rosa")} /> : <ParedeDoEstudio className="estudio-galeria" />}
+            {noPalco ? <img className="cena-fundo" src="/img/prateleira/palco_cinza.webp" alt="" fetchPriority="high" style={borrao("palco_cinza")} /> : <ParedeDoEstudio className="estudio-galeria" />}
             {modo3d && noPalco ? (
               <Tentar3D aoFalhar={() => { setTresD(""); setFalhou3d(true); }}><Suspense fallback={<p className="previa-3d-aviso" role="status">Preparando o 3D…</p>}>
                 <Previa3D peca={noPalco} config={config} escolhas={escolhas} lado={lado} estampa={estampa} aquecida={aquecida} rotulo={`${descricao}, em 3D`} aoAbrir={() => setTresD(atual => (atual ? "aberto" : ""))} />
@@ -955,7 +954,7 @@ export function Produto({ pagina, loja }: { pagina: PaginaProduto; loja: Loja })
           <div className="mais-da-peca">
             {config.personalizacao.ativa ? (
               <a className="link-exclusiva" href={linkWhatsApp(loja.whatsapp, `Olá, ${loja.responsavel}! Quero uma arte 100% exclusiva para: ${produto.nome}.`)} target="_blank" rel="noopener noreferrer">
-                <Florzinha tamanho={20} /> Arte 100% exclusiva? Fale com a {loja.responsavel}
+                Arte 100% exclusiva? Fale com a {loja.responsavel}
               </a>
             ) : null}
             {temGuias(produto, loja) ? <Gabarito config={config} escolhas={escolhas} estampa={estampaDe(produto, escolhas)} /> : null}

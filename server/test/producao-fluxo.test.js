@@ -286,9 +286,9 @@ test("imagem da peça: a mesma cena da loja, com o texto da cliente escapado", a
   const ref = criar({ itens: [CANECA] });
   const ler = async (consulta, cookie = admin) => fetch(`${ORIGIN}/api/admin/pedidos/${ref}/itens/${consulta}`, { headers: { Cookie: cookie } });
   const html = await (await ler("0/cena.html")).text();
-  assert.match(html, /cartao_rosa\.webp/);
+  assert.match(html, /cartao_cinza\.webp/);
   assert.match(html, /Lara &lt;3/);
-  assert.match(await (await ler("0/cena.html?cena=palco&lado=verso")).text(), /palco_rosa\.webp/);
+  assert.match(await (await ler("0/cena.html?cena=palco&lado=verso")).text(), /palco_cinza\.webp/);
   assert.equal((await ler("9/cena.html")).status, 404);
   assert.notEqual((await ler("0/cena.html", cliente)).status, 200);
 });

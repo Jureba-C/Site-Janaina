@@ -17,7 +17,6 @@ usarDetalhe(256);
 
 const [LARGURA, ALTURA, BASE] = CENAS.palco;
 const ESCALA = 2.63 * 1.02;
-const FUNDO = 1.05;
 const FOLGA = 0.16;
 const VOLTA = Math.PI * 2;
 
@@ -40,6 +39,28 @@ function criarFaixa({ x, perfil, faixa: [de, ate] }: Corpo, textura: THREE.Textu
   faixa.position.x = x;
   faixa.renderOrder = 5;
   return faixa;
+}
+
+function sombraMacia(): THREE.ShadowMaterial {
+  const material = new THREE.ShadowMaterial({ color: "#262626", opacity: 0.36 });
+  material.onBeforeCompile = programa => {
+    programa.vertexShader = programa.vertexShader.replace("void main() {", "varying vec2 noChao;\nvoid main() {\n noChao = position.xy;");
+    programa.fragmentShader = programa.fragmentShader
+      .replace("void main() {", `varying vec2 noChao;
+        float macia() {
+          vec4 c = vDirectionalShadowCoord[0];
+          vec3 p = c.xyz / c.w;
+          float longe = max(0., length(noChao) - .8), abre = clamp(.006 + .085 * longe, .006, .1), vira = interleavedGradientNoise(gl_FragCoord.xy) * 6.2832, soma = 0.;
+          for (int i = 0; i < 40; i++) {
+            float a = float(i) * 2.39996 + vira;
+            soma += texture(directionalShadowMap[0], vec3(p.xy + vec2(cos(a), sin(a)) * sqrt((float(i) + .5) / 40.) * abre, p.z));
+          }
+          return mix(soma / 40., 1., smoothstep(.2, 2.2, longe));
+        }
+        void main() {`)
+      .replace("getShadowMask()", "macia()");
+  };
+  return material;
 }
 
 interface Palco {
@@ -142,26 +163,23 @@ export default function Previa3D({ peca, config, escolhas, lado, estampa = null,
     const camera = new THREE.OrthographicCamera(-LARGURA / 2, LARGURA / 2, BASE, BASE - ALTURA, 0.1, 40);
     camera.position.set(0, Math.sin(INCLINA) * 15, Math.cos(INCLINA) * 15);
     camera.lookAt(0, 0, 0);
-    const sol = new THREE.DirectionalLight("#FFE9D0", 2.55);
-    sol.position.set(-0.66, 0.56, 0.95).multiplyScalar(8);
+    const sol = new THREE.DirectionalLight("#FFFFFF", 2.7);
+    sol.position.set(-0.62, 1.15, 0.72).normalize().multiplyScalar(10);
     sol.castShadow = true;
     sol.shadow.mapSize.set(1024, 1024);
     Object.assign(sol.shadow.camera, { left: -3.2, right: 3.2, top: 3.2, bottom: -3.2, near: 0.5, far: 20 });
     sol.shadow.bias = -0.0006;
     sol.shadow.normalBias = 0.012;
-    sol.shadow.radius = 5;
-    const ceu = new THREE.HemisphereLight("#FFF3F0", "#000000", 1.41);
-    ceu.position.set(0, 0.35, 1);
-    mundo.add(sol, ceu, new THREE.HemisphereLight("#FFF6F2", "#DDB0A4", 0.7));
-    const sombra = new THREE.ShadowMaterial({ color: "#7A4238", opacity: 0.34 });
-    const chao = new THREE.Mesh(new THREE.PlaneGeometry(8, FUNDO * 2), sombra);
+    sol.shadow.radius = 9;
+    const ceu = new THREE.HemisphereLight("#FFFFFF", "#000000", 1.65);
+    ceu.position.set(0, 0.75, 0.6);
+    mundo.add(sol, ceu, new THREE.HemisphereLight("#FFFFFF", "#CFCFCE", 0.62));
+    const chao = new THREE.Mesh(new THREE.PlaneGeometry(8, 8), sombraMacia());
     chao.rotation.x = -Math.PI / 2;
-    const parede = new THREE.Mesh(new THREE.PlaneGeometry(8, 6), sombra);
-    parede.position.set(0, 3, -FUNDO);
-    chao.receiveShadow = parede.receiveShadow = true;
+    chao.receiveShadow = true;
     const grupo = new THREE.Group();
     grupo.scale.setScalar(ESCALA);
-    mundo.add(chao, parede, grupo);
+    mundo.add(chao, grupo);
 
     const canvas = document.createElement("canvas");
     const textura = new THREE.CanvasTexture(canvas);
@@ -247,14 +265,14 @@ export default function Previa3D({ peca, config, escolhas, lado, estampa = null,
     const luz = luzDoEstudio(renderizador);
     palco.current = { renderizador, grupo, luz, textura, canvas, redesenhar, girarPara };
     let fundo: THREE.Texture | null = null, desmontado = false;
-    carregarImagem("/img/prateleira/palco_rosa.webp").then(imagem => {
+    carregarImagem("/img/prateleira/palco_cinza.webp").then(imagem => {
       if (desmontado) return;
       fundo = new THREE.Texture(imagem);
       fundo.colorSpace = THREE.SRGBColorSpace;
       fundo.needsUpdate = true;
       mundo.background = fundo;
       redesenhar();
-    }).catch(() => { mundo.background = new THREE.Color("#EFC4BA"); });
+    }).catch(() => { mundo.background = new THREE.Color("#DCDCDB"); });
 
     return () => {
       desmontado = true;

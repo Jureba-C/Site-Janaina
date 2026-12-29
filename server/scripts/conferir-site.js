@@ -34,9 +34,9 @@ const TELAS_SEM_CAPTURA = [
   { nome: "notebook-1366", viewport: { width: 1366, height: 650 } },
 ];
 
-const PAGINAS_SEM_CAPTURA = ["inicio", "produto", "categoria", "busca", "conta", "minha-conta", "acompanhar", "politica"];
+const PAGINAS_SEM_CAPTURA = ["inicio", "empresas", "produto", "categoria", "busca", "conta", "minha-conta", "acompanhar", "politica"];
 
-const LOJA_SEM_ROLAGEM_LATERAL = ["inicio", "produto", "categoria", "busca"];
+const LOJA_SEM_ROLAGEM_LATERAL = ["inicio", "empresas", "produto", "categoria", "busca"];
 
 const CABEM_NA_TELA = ["conta", "minha-conta", "avaliar", "pix", "sucesso", "erro", "pendente", "nova-senha", "nao-encontrada"];
 
@@ -48,6 +48,7 @@ const PAGINAS = [
   ["categoria", "/categoria/canecas"],
   ["busca", "/busca?q=caneca"],
   ["conta", "/conta.html"],
+  ["empresas", "/empresas"],
   ["minha-conta", "/pedidos.html"],
   ["acompanhar", "/acompanhar-pedido.html"],
   ["avaliar", "/avaliar.html"],
@@ -166,7 +167,7 @@ async function conferirRede(navegador, tela, rotaProduto, problemas){
       await pagina.goto(ORIGEM + rotaProduto, { waitUntil: "load" });
       const guardou = () => pagina.evaluate(async () => {
         if(!navigator.serviceWorker.controller) return false;
-        return (await Promise.all(["/sem-internet.html", location.pathname, "/img/prateleira/palco_rosa.webp"].map(alvo => caches.match(alvo)))).every(Boolean);
+        return (await Promise.all(["/sem-internet.html", location.pathname, "/img/prateleira/palco_cinza.webp"].map(alvo => caches.match(alvo)))).every(Boolean);
       });
       const prazo = Date.now() + 20000;
       while(!(await guardou()) && Date.now() < prazo) await pagina.waitForTimeout(300);
@@ -404,8 +405,8 @@ async function conferirInteracoes(contexto, tela, rotaProduto, rotaMagica, probl
   await pagina.goto(ORIGEM + "/", { waitUntil: "networkidle" });
   await pagina.waitForTimeout(500);
   const slides = await pagina.locator(".banner-slide").count();
-  if(slides !== 5) anotar(`o banner do topo tem ${slides} slides, devia ter 5`);
-  const ponto = pagina.locator(".banner-pontos button").nth(1);
+  if(slides !== 3) anotar(`o banner do topo tem ${slides} slides, devia ter 3`);
+  const ponto = pagina.locator(".banner-ponto").nth(1);
   if(await ponto.count() && await clicar(pagina, ponto, anotar, "bolinha do banner")){
     if((await ponto.getAttribute("aria-current")) !== "true") anotar("a bolinha do banner não trocou o slide");
     const visiveis = await pagina.locator(".banner-slide").evaluateAll(l => l.filter(e => e.checkVisibility({ visibilityProperty: true })).length);
@@ -515,33 +516,33 @@ async function conferirBanner(navegador, tela, problemas){
   const segurar = async (rota) => { await new Promise(pronto => setTimeout(pronto, 1500)); await rota.continue().catch(() => {}); };
   await pagina.route("**/js/loja/parte-*.js", segurar);
   await pagina.goto(ORIGEM + "/", { waitUntil: "domcontentloaded" });
-  await pagina.locator("#nome-do-banner").fill("Lia");
-  await pagina.locator('.banner-cores input[aria-label="Verde"]').evaluate(e => { e.checked = true; });
-  await pagina.locator(".banner-nome .banner-botao").click();
+  await pagina.locator("#nome-da-vitrine").fill("Lia");
+  await pagina.locator(".cartao-produto-nome a").first().click();
   await pagina.waitForURL("**/produto/**", { waitUntil: "networkidle" });
   if((await pagina.locator("#pers-nome").inputValue()) !== "Lia") anotar("quem clicou antes de a página terminar de abrir perdeu o nome");
-  if(!(await pagina.locator('.cor[aria-pressed="true"][aria-label="Verde"]').count())) anotar("quem clicou antes de a página terminar de abrir perdeu a cor");
   await pagina.unroute("**/js/loja/parte-*.js", segurar);
   await pagina.evaluate(() => localStorage.removeItem("arte_nome_v1"));
   await pagina.goto(ORIGEM + "/", { waitUntil: "networkidle" });
   if(!(await pagina.locator('.cabecalho-grade a[href="/conta.html"]:visible').count())) anotar("o topo não mostra o botão de entrar na conta");
-  const nasPecas = () => pagina.locator(".banner-nome .nome-na-peca").allTextContents();
-  if((await nasPecas()).join("|") !== "Seu nome|Seu nome") anotar("sem nome, as canecas não mostram «Seu nome»");
-  await pagina.locator("#nome-do-banner").fill("Lara");
-  await pagina.locator('.banner-cores input[aria-label="Verde"]').evaluate(e => e.click());
-  if((await nasPecas()).join("|") !== "Lara|Lara") anotar("as canecas do banner não acompanharam o nome");
-  if(!(await pagina.locator('.banner-nome [data-peca="caneca-verde"]').count())) anotar("a caneca do banner não acompanhou a cor");
+  const altura = await pagina.locator(".banner").evaluate(e => e.offsetHeight);
+  if(altura > (opcoes.viewport.width < 700 ? 300 : 400)) anotar(`o banner ficou alto demais (${altura}px)`);
+  if(!(await pagina.locator('#vitrine-painel img[src*="vestida-"]').count())) anotar("sem nome, as peças da vitrine não mostram as artes de exemplo");
+  await pagina.locator("#nome-da-vitrine").fill("Lara");
+  await pagina.waitForTimeout(400);
   if(!(await pagina.locator("#vitrine-painel").textContent()).includes("Lara")) anotar("as peças da vitrine não acompanharam o nome");
-  if(opcoes.viewport.width === 360){
-    const fim = await pagina.locator(".banner-cores").evaluate(e => e.getBoundingClientRect().bottom + scrollY);
-    if(fim > 640) anotar(`as cores terminam em ${Math.round(fim)} px e não cabem em 360 × 640`);
-  }
-  await pagina.screenshot({ path: path.join(SAIDA, nomeDaTela, "banner-com-nome.png") });
-  await pagina.locator(".banner-nome .banner-botao").click();
+  await pagina.screenshot({ path: path.join(SAIDA, nomeDaTela, "vitrine-com-nome.png"), fullPage: true });
+  await pagina.locator(".cartao-produto-nome a").first().click();
   await pagina.waitForLoadState("networkidle");
   if(/lara/i.test(pagina.url())) anotar("o nome foi parar no endereço");
   if((await pagina.locator("#pers-nome").inputValue()) !== "Lara") anotar("o produto não abriu com o nome");
-  if(!(await pagina.locator('.cor[aria-pressed="true"][aria-label="Verde"]').count())) anotar("o produto não abriu com a cor escolhida");
+  await pagina.goto(ORIGEM + "/empresas", { waitUntil: "networkidle" });
+  await pagina.evaluate(() => { window.open = (link) => { window.pedido = decodeURIComponent(link); return true; }; });
+  await pagina.locator("#orcamento button[type=submit]").click();
+  if(!(await pagina.locator(".orcamento-erro").textContent())) anotar("o orçamento foi sem nenhuma peça marcada");
+  await pagina.getByLabel("Garrafas", { exact: true }).check();
+  await pagina.locator("#orcamento button[type=submit]").click();
+  const pedido = await pagina.evaluate(() => window.pedido || "");
+  if(!/Garrafas/.test(pedido) || !/Quantidade: 50/.test(pedido)) anotar("o orçamento não levou a peça e a quantidade para o WhatsApp");
   await contexto.close();
 }
 

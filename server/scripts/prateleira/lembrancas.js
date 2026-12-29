@@ -315,7 +315,7 @@ Object.assign(FAMILIAS, {
       add(caixa(p, a, L, 0.004), n, s * (L - p) / 2, a / 2, 0, c);
     }
     palha(c, L * 0.8, L * 0.8, a - 0.06, 360);
-    const t = sub(g, -0.26, 0.012, 0.1), w = 0.54;
+    const t = sub(g, -0.255, 0.012, 0.1), w = 0.54;
     t.rotation.x = -0.2;
     add(caixa(w, w, p, 0.004), m, 0, w / 2, 0, t);
     for (const s of [-1, 1]) {

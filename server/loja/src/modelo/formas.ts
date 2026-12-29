@@ -77,7 +77,9 @@ const NO_CORPO_DA_CANECA = /^(cheia-\w+|magica|(glow|perolada)-\w+|neon|espelhad
 
 export const corposDaPeca = (nome: string): Corpo[] | undefined => { const peca = nome.split("~")[0]; return FORMAS[NO_CORPO_DA_CANECA.test(peca) ? "caneca" : peca] ?? FORMAS[peca.split("-").slice(0, 2).join("-")] ?? FORMAS[peca.split("-")[0]]; };
 
-export const eixoDaPeca = (peca: string): number => corposDaPeca(peca)?.[0].x ?? (peca === "abridor" ? 0.045 : 0);
+const MEIO_DO_CONJUNTO: Record<string, number> = { "abridor": 0.045, "espelho": 0.044, "coador-madeira": 0.04, "infusor": 0.036, "coador-metal": 0.03, "tampa": 0.03, "ipe-roxo": 0.023 };
+
+export const eixoDaPeca = (peca: string): number => corposDaPeca(peca)?.[0].x ?? MEIO_DO_CONJUNTO[peca] ?? 0;
 
 export function raioNaAltura(perfil: Ponto[], y: number): number {
   const i = perfil.findIndex(([, a], k) => k > 0 && a >= y && perfil[k - 1][1] < y);

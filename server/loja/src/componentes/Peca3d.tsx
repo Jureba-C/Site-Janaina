@@ -4,11 +4,11 @@ import { borrao } from "../estado/borrao";
 import { useNome } from "../estado/nome";
 import { Arte, ArteCurva, EstampaCurva, PecaSvg, coresDaPeca, geometria, medidasDaEstampa, type PropsPeca } from "./Previa";
 import type { ConfigProduto, Escolhas } from "../tipos";
+import vestidas from "../modelo/vestidas.json";
 import { corposNaTela, eixoDaPeca, escalaDaArte, type CorpoNaTela } from "../modelo/formas";
 
 export const CENAS = {
-  bannerD: [11.2, 3.75, 3.25], bannerC: [3.8, 2.95, 2.02], pedidoD: [6.6, 7.6, 2.72], pedidoM: [4.1, 8, 2.72], muralM: [4.1, 9.6, 2.72],
-  trio: [6.4, 3.8, 3.3], cartao: [2.9, 2.75, 2.38], palco: [4.1, 3.56, 3.05], salao: [14, 6.9, 6.1], passos: [14, 4.6, 3.8],
+  muralM: [4.1, 9.6, 2.72], cartao: [2.9, 2.75, 2.38], palco: [4.1, 3.56, 3.05], salao: [14, 6.9, 6.1],
 } as const;
 
 export type NomeDaCena = keyof typeof CENAS;
@@ -25,9 +25,9 @@ function lugarNaCena(cena: NomeDaCena, [centro, escala, frente = 0]: Posicao): [
 const ALCANCE_DA_ALCA = /coracao/;
 
 export function noCentro(peca: string, cena: NomeDaCena, escala: number, verso = false): Posicao {
-  const porUnidade = (2.63 * escala) / CENAS[cena][0], sentido = verso ? -1 : 1;
-  const folga = Math.max(0, (ALCANCE_DA_ALCA.test(peca) ? 0.69 : 0.56) * porUnidade - 0.46);
-  return [0.5 - sentido * (folga + eixoDaPeca(peca) * porUnidade), escala];
+  const [largura] = CENAS[cena];
+  const cabe = Math.min(escala, (0.46 * largura) / (2.63 * (ALCANCE_DA_ALCA.test(peca) ? 0.69 : 0.56)));
+  return [0.5 - ((verso ? -1 : 1) * eixoDaPeca(peca) * 2.63 * cabe) / largura, cabe];
 }
 
 interface LugarDoNome { arco?: string; posicao?: string; largura: number; letra: number; claro?: boolean }
@@ -70,7 +70,7 @@ export function NomeNaPeca({ peca, nome }: { peca: string; nome: string }) {
   return (
     <svg className="nome-na-peca" viewBox="0 0 150 130" aria-hidden="true" focusable="false">
       {lugaresDoNome(peca).map((lugar, k) => {
-        const tamanho = Math.min(lugar.letra, lugar.largura / (letras * 0.4));
+        const tamanho = Math.min(lugar.letra * 0.72, lugar.largura / (letras * 0.62));
         return (
           <g key={k} className={lugar.claro ? "pr-nome pr-nome-claro" : "pr-nome"} transform={lugar.posicao} style={{ fontSize: `${tamanho.toFixed(2)}px` }}>
             {lugar.arco ? <path id={`${id}-${k}`} d={lugar.arco} fill="none" /> : null}
@@ -89,7 +89,7 @@ export function NomeNaPeca({ peca, nome }: { peca: string; nome: string }) {
   );
 }
 
-export const imagemDaPeca = (modo: "larga" | "estreita" | "mini" | "verso", peca: string) => `/img/prateleira/${modo}-${peca}.webp`;
+export const imagemDaPeca = (modo: "larga" | "mini" | "verso" | "vestida", peca: string) => `/img/prateleira/${modo}-${peca}.webp`;
 
 interface Lugar {
   peca: string;
@@ -109,7 +109,7 @@ export function LugarNaCena({ peca, cena, em, noCelular, classe = "", rotulo, ch
 }
 
 export function Peca({ modo = "mini", tamanhos, prioridade = false, children, ...lugar }: Lugar & {
-  modo?: "mini" | "larga" | "verso";
+  modo?: "mini" | "larga" | "verso" | "vestida";
   tamanhos?: string;
   prioridade?: boolean;
 }) {
@@ -143,7 +143,7 @@ const FACES: Record<string, NaFace> = {
   "mascara": { matriz: "translate(55 72.6) rotate(-1.7)", largura: 66, altura: 20, canto: 8 },
   "polaroid": { matriz: "matrix(.913 .004 0 1 52.1 55.6)", largura: 57, altura: 57, canto: 0 },
   "cesta": { matriz: "matrix(.971 .0495 0 .978 50.1 85.9)", largura: 76, altura: 18, canto: 0 },
-  "aberta": { matriz: "matrix(.98 .041 -.04 1 28.4 67.8)", largura: 48, altura: 48, canto: 0 },
+  "aberta": { matriz: "matrix(.98 .041 -.04 1 28.9 67.8)", largura: 48, altura: 48, canto: 0 },
   "caixinha": { matriz: "matrix(.976 .045 0 .978 57 84.8)", largura: 42, altura: 26, canto: 0 },
   "presente": { matriz: "translate(50 82) skewY(3)", largura: 44, altura: 24, canto: 0 },
   "ipe-amarelo": { matriz: "translate(55 92.5)", largura: 30, altura: 9, canto: 0 },
@@ -212,12 +212,13 @@ export function ArteNaPeca({ peca, config, escolhas, lado, aquecida, urlDaFoto, 
   );
 }
 
-export function PecaDoProduto({ nome, rotulo, cena, escala, modo, classe, prioridade, tamanhos, ...arte }: Omit<PropsArteNaPeca, "peca"> & {
+export function PecaDoProduto({ nome, rotulo, cena, escala, modo, vestida = false, classe, prioridade, tamanhos, ...arte }: Omit<PropsArteNaPeca, "peca"> & {
   nome: string;
   rotulo?: string;
   cena: NomeDaCena;
   escala?: number;
   modo?: "mini" | "larga";
+  vestida?: boolean;
   classe?: string;
   prioridade?: boolean;
   tamanhos?: string;
@@ -226,37 +227,38 @@ export function PecaDoProduto({ nome, rotulo, cena, escala, modo, classe, priori
   if (!peca) return null;
   const verso = arte.lado === "verso" && pecasComVerso.includes(peca.split("~")[0]);
   const tinta = coresDaPeca(arte.config, arte.escolhas, arte.aquecida).tinta;
+  const estampada = vestida && peca in vestidas;
   return (
-    <Peca peca={peca} cena={cena} em={noCentro(peca, cena, escala ?? (/^torre|coracao/.test(peca) ? 0.8 : ALTAS.test(peca) ? 0.92 : 0.85), verso)} modo={verso ? "verso" : modo} classe={classe} prioridade={prioridade} tamanhos={tamanhos} rotulo={rotulo}>
-      <svg viewBox="0 0 150 130" style={{ mixBlendMode: misturaDaArte(peca, tinta), filter: regras.tintaClara(tinta) ? "drop-shadow(0 0 1px rgba(30,26,24,.75)) drop-shadow(0 0 2px rgba(30,26,24,.55))" : undefined }} aria-hidden={rotulo ? undefined : true}>
+    <Peca peca={peca} cena={cena} em={noCentro(peca, cena, escala ?? (/^torre|coracao/.test(peca) ? 0.8 : ALTAS.test(peca) ? 0.92 : 0.85), verso)} modo={verso ? "verso" : estampada ? "vestida" : modo} classe={classe} prioridade={prioridade} tamanhos={tamanhos} rotulo={rotulo}>
+      {estampada ? null : <svg viewBox="0 0 150 130" style={{ mixBlendMode: misturaDaArte(peca, tinta), filter: regras.tintaClara(tinta) ? "drop-shadow(0 0 1px rgba(30,26,24,.75)) drop-shadow(0 0 2px rgba(30,26,24,.55))" : undefined }} aria-hidden={rotulo ? undefined : true}>
         <ArteNaPeca peca={peca} {...arte} />
-      </svg>
+      </svg>}
     </Peca>
   );
 }
 
-export function CenaPequena({ parede = "rosa", nome, prioridade = false, ...arte }: Omit<PropsArteNaPeca, "peca"> & { parede?: "rosa" | "creme"; nome: string; prioridade?: boolean }) {
+export function CenaPequena({ nome, prioridade = false, vestida, ...arte }: Omit<PropsArteNaPeca, "peca"> & { vestida?: boolean; nome: string; prioridade?: boolean }) {
   if (!pecaDoProduto(nome, arte.config, arte.escolhas, arte.aquecida)) {
     return <svg className="ilustracao-peca" viewBox="0 0 360 380" aria-hidden="true"><PecaSvg {...arte} /></svg>;
   }
   return (
     <span className="cena cena-cartao">
-      <img className="cena-fundo" src={`/img/prateleira/cartao_${parede}.webp`} alt="" width={638} height={605} fetchPriority={prioridade ? "high" : undefined} loading={prioridade ? "eager" : "lazy"} decoding="async" style={borrao(`cartao_${parede}`)} />
-      <PecaDoProduto nome={nome} cena="cartao" prioridade={prioridade} {...arte} />
+      <img className="cena-fundo" src="/img/prateleira/cartao_cinza.webp" alt="" width={638} height={605} fetchPriority={prioridade ? "high" : undefined} loading={prioridade ? "eager" : "lazy"} decoding="async" style={borrao("cartao_cinza")} />
+      <PecaDoProduto nome={nome} cena="cartao" vestida={vestida} prioridade={prioridade} {...arte} />
     </span>
   );
 }
 
-export function Vazio({ titulo, parede = "creme", estreito = false, children }: { titulo: string; parede?: "creme" | "rosa"; estreito?: boolean; children: ReactNode }) {
+export function Vazio({ titulo, estreito = false, children }: { titulo: string; estreito?: boolean; children: ReactNode }) {
   const nome = useNome() || "Seu nome";
-  const peca = parede === "creme" ? "caneca-rosa" : "caneca-branca";
-  const mural = `/img/prateleira/muralM_${parede}.webp`;
+  const peca = "caneca-clara";
+  const mural = "/img/prateleira/muralM_cinza.webp";
   return (
-    <section className={`vazio vazio-${parede}${estreito ? " vazio-estreito" : ""}`}>
+    <section className={`vazio${estreito ? " vazio-estreito" : ""}`}>
       <span className="vazio-cena" aria-hidden="true">
         <picture>
-          {estreito ? null : <source media="(min-width: 760px)" srcSet={`/img/prateleira/salao_${parede}.webp`} />}
-          <img className="cena-fundo" src={mural} alt="" decoding="async" loading={estreito ? "lazy" : undefined} style={borrao(`muralM_${parede}`)} />
+          {estreito ? null : <source media="(min-width: 760px)" srcSet="/img/prateleira/salao_cinza.webp" />}
+          <img className="cena-fundo" src={mural} alt="" decoding="async" loading={estreito ? "lazy" : undefined} style={borrao("muralM_cinza")} />
         </picture>
         <Peca modo="larga" tamanhos="400px" peca={peca} cena="salao" em={[0.29, 1.4]} noCelular={{ cena: "muralM", em: noCentro(peca, "muralM", 0.73) }}><NomeNaPeca peca={peca} nome={nome} /></Peca>
       </span>
@@ -265,18 +267,5 @@ export function Vazio({ titulo, parede = "creme", estreito = false, children }: 
         {children}
       </div>
     </section>
-  );
-}
-
-export function ParedeAteOFim({ larga, estreita, corte = 899 }: { larga: string; estreita: string; corte?: 759 | 899 }) {
-  return (
-    <>
-      {["cena-comeco", "cena-fim"].map(classe => (
-        <picture key={classe} className={classe}>
-          <source media={`(max-width: ${corte}px)`} srcSet={`/img/prateleira/${estreita}.webp`} />
-          <img src={`/img/prateleira/${larga}.webp`} alt="" loading="lazy" decoding="async" data-corte={corte} style={borrao(larga, estreita)} />
-        </picture>
-      ))}
-    </>
   );
 }

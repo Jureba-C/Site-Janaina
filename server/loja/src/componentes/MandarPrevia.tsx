@@ -3,7 +3,6 @@ import { pecasComVerso } from "../compartilhado";
 import { svgComoImagem } from "../estado/arteEmImagem";
 import { urlDaFotoEnviada } from "../estado/fotos";
 import type { Escolhas, EstampaPublica, Loja, Produto } from "../tipos";
-import { Folhas, RamoDeIpe } from "./Enfeites";
 import { Icone } from "./Icone";
 import { ArteNaPeca, imagemDaPeca, misturaDaArte, pecaDoProduto } from "./Peca3d";
 import { eixoDaPeca } from "../modelo/formas";
@@ -105,18 +104,17 @@ export function MandarPrevia({ produto, escolhas, lado, estampa, loja }: {
             ) : null}
           </div>
           <svg ref={cartaz} viewBox={`0 0 ${LARGURA} ${ALTURA}`} style={{ display: "none" }} aria-hidden="true">
-            <rect width={LARGURA} height={ALTURA} fill="#F6E1DE" />
-            <rect x="36" y="36" width="1008" height="1848" fill="none" stroke="#DFA1AC" strokeWidth="3" />
+            <rect width={LARGURA} height={ALTURA} fill="#EDEDEB" />
+            <rect x="36" y="36" width="1008" height="1848" fill="none" stroke="#C9C8C3" strokeWidth="3" />
             <image href="/img/logo.svg" x="335" y="110" width="410" height="242" />
-            <g transform="rotate(12 900 470)"><svg x="812" y="236" width="190" height="353" viewBox="0 0 70 130"><Folhas /></svg></g>
             <g transform="rotate(-2 540 960)">
-              <rect x="146" y="492" width="800" height="1000" rx="8" fill="#9E4A18" opacity="0.1" />
-              <rect x="136" y="472" width="808" height="1008" rx="8" fill="#9E4A18" opacity="0.08" />
-              <rect x="140" y="460" width="800" height="1000" rx="6" fill="#FFFCF8" />
-              <rect x="176" y="496" width="728" height="769" fill="#F3EBDF" />
+              <rect x="146" y="492" width="800" height="1000" rx="8" fill="#000000" opacity="0.1" />
+              <rect x="136" y="472" width="808" height="1008" rx="8" fill="#000000" opacity="0.08" />
+              <rect x="140" y="460" width="800" height="1000" rx="6" fill="#FFFFFF" />
+              <rect x="176" y="496" width="728" height="769" fill="#DCDCDB" />
               {peca ? (
                 <svg x="176" y="496" width="728" height="769" viewBox="-14 -9 123.7 130.67">
-                  <image href="/img/prateleira/cartao_rosa.webp" x="-22" y="-9" width="139" height="131" preserveAspectRatio="xMidYMax slice" />
+                  <image href="/img/prateleira/cartao_cinza.webp" x="-22" y="-9" width="139" height="131" preserveAspectRatio="xMidYMax slice" />
                   <image href={imagemDaPeca(verso ? "verso" : "larga", peca)} x={anda} y="0" width="150" height="130" />
                   <g transform={`translate(${anda} 0)`} style={{ mixBlendMode: misturaDaArte(peca, coresDaPeca(produto.config, escolhas, true).tinta) }}>
                     <ArteNaPeca peca={peca} config={produto.config} escolhas={escolhas} lado={lado} aquecida urlDaFoto={urlDaFotoEnviada} estampa={estampa} medir={medir} />
@@ -127,16 +125,15 @@ export function MandarPrevia({ produto, escolhas, lado, estampa, loja }: {
                   <PecaSvg config={produto.config} escolhas={escolhas} lado={lado} aquecida urlDaFoto={urlDaFotoEnviada} estampa={estampa} medir={medir} />
                 </svg>
               )}
-              <text x="560" y="1390" textAnchor="middle" fontFamily="Allura" fontSize={Math.min(98, 1560 / legenda.length)} fill="#9E4A18">{legenda}</text>
+              <text x="560" y="1390" textAnchor="middle" fontFamily="Archivo" fontWeight="700" fontSize={Math.min(70, 1120 / legenda.length)} fill="#151515">{legenda}</text>
               <g transform="rotate(-3 540 462)">
-                <rect x="410" y="404" width="260" height="70" fill="#E9B9C0" opacity="0.9" />
-                {[0, 1, 2, 3, 4, 5].map(i => <path key={i} d={`M${420 + i * 42} 474l22-70h18l-22 70z`} fill="#FFFCF8" opacity="0.4" />)}
+                <rect x="410" y="404" width="260" height="70" fill="#D3D2CD" opacity="0.9" />
+                {[0, 1, 2, 3, 4, 5].map(i => <path key={i} d={`M${420 + i * 42} 474l22-70h18l-22 70z`} fill="#FFFFFF" opacity="0.4" />)}
               </g>
             </g>
-            <g transform="rotate(-14 180 1440)"><svg x="40" y="1296" width="180" height="292" viewBox="0 0 80 130"><RamoDeIpe /></svg></g>
-            <text x="540" y="1668" textAnchor="middle" fontFamily="Fraunces" fontWeight="700" fontSize={Math.min(58, 1500 / produto.nome.length)} fill="#323230">{produto.nome}</text>
-            <text x="540" y="1746" textAnchor="middle" fontFamily="Josefin Sans" fontWeight="600" fontSize="44" fill="#9E4A18">@{loja.instagram.replace(/^@/, "")}</text>
-            <text x="540" y="1808" textAnchor="middle" fontFamily="Josefin Sans" fontSize="30" fill="#6B4A36">prévia ilustrativa</text>
+            <text x="540" y="1668" textAnchor="middle" fontFamily="Archivo" fontWeight="700" fontSize={Math.min(58, 1500 / produto.nome.length)} fill="#323230">{produto.nome}</text>
+            <text x="540" y="1746" textAnchor="middle" fontFamily="Figtree" fontWeight="600" fontSize="44" fill="#151515">@{loja.instagram.replace(/^@/, "")}</text>
+            <text x="540" y="1808" textAnchor="middle" fontFamily="Figtree" fontSize="30" fill="#5C5B58">prévia ilustrativa</text>
           </svg>
         </dialog>
       ) : null}
