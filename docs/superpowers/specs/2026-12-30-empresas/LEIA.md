@@ -48,3 +48,9 @@ Rodar **um Blender por vez** e combinar a hora com o Caio: a gravação longa tr
 ## Depende da Janaina
 
 Prazo por quantidade, nota fiscal, tabela de valores, e se a caneca de cor cheia e o rótulo de cor na garrafa saem em todas as cores.
+
+## Versão do zero (30/12/2026, à espera da aprovação)
+
+O Caio reprovou a página que está na loja de testes. O exemplo novo fica em `do-zero/`: `index.html`, `exemplo.css`, `exemplo.ts` (e o
+`exemplo.js` gerado). Os geradores das fotos estão em `do-zero/estudio/` com caminhos da pasta temporária desta máquina: ajustar antes de usar.
+Cada foto leva uns 5 segundos. Nomes e preços do exemplo foram copiados do catálogo à mão; na loja, voltam a sair dele.

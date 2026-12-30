@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Para empresas, do zero</title>
+<link rel="stylesheet" href="exemplo.css">
+</head>
+<body>
+<p class="faixa">10% de desconto no Pix</p>
+<header class="cabeca"><nav><a href="#momentos">Ocasiões</a><a href="#marca">Veja com a sua marca</a><a href="#pecas">Peças</a></nav><img src="img/logo.svg" alt="Arte Canecas" width="112" height="70"><a class="botao pequeno" href="#orcamento">Pedir orçamento</a></header>
+<main>
+<section class="topo">
+  <div class="topo-texto">
+    <h1>Canecas e brindes com a cara da sua empresa</h1>
+    <p>Canecas, garrafas e bottons com a sua marca e uma arte pensada para a ocasião. A partir de 10 peças, o valor é especial.</p>
+    <div class="acoes"><a class="botao" href="#orcamento">Pedir orçamento</a><a class="botao claro" href="#marca">Ver com a minha marca</a></div>
+  </div>
+  <picture><source media="(max-width: 859px)" srcset="img/nichosM.webp"><img src="img/nichos.webp" alt="Canecas e garrafa com artes diferentes, cada uma em um nicho de cor" width="2000" height="1275" fetchpriority="high"></picture>
+</section>
+<section class="momentos largura" id="momentos">
+  <h2>Uma arte para cada ocasião</h2>
+  <div class="trio" id="trio"></div>
+</section>
+<section class="marca" id="marca">
+  <div class="largura marca-topo">
+    <div><h2>Veja com a sua marca</h2><p>Escreva o nome ou coloque o logo. Ele fica só no seu aparelho.</p></div>
+    <div class="controles">
+      <label class="arquivo botao claro">Colocar logo<input type="file" accept="image/*" id="logo"></label>
+      <input type="text" id="nome" maxlength="24" placeholder="Nome da empresa" aria-label="Nome da empresa" autocomplete="organization">
+      <div class="cores" role="group" aria-label="Cor da empresa" id="cores"></div>
+    </div>
+    <p class="aviso" id="aviso" role="status"></p>
+  </div>
+  <canvas id="cena" role="img" aria-label="Canecas e garrafa com a marca escolhida"></canvas>
+</section>
+<section class="pecas largura" id="pecas">
+  <div class="linha"><h2>Escolha as peças</h2><p>Preço de uma unidade, com a personalização. De 10 em diante, o valor é especial.</p></div>
+  <div class="grade" id="grade"></div>
+</section>
+<section class="pedido" id="orcamento">
+  <div class="largura pedido-dentro">
+    <div>
+      <h2>Peça o seu orçamento</h2>
+      <ol>
+        <li><b>Você manda o pedido</b><span>O WhatsApp abre com tudo escrito. O logo vai na conversa.</span></li>
+        <li><b>A Janaina mostra a arte</b><span>Ela só produz depois do seu ok.</span></li>
+        <li><b>Você recebe pronto</b><span>Enviamos para todo o Brasil, ou você retira na Asa Norte.</span></li>
+      </ol>
+    </div>
+    <form id="form" novalidate>
+      <fieldset><legend>Peças</legend><p id="lista"></p></fieldset>
+      <fieldset><legend>Quantidade</legend><div class="qtd" id="qtd"></div></fieldset>
+      <label>Para quando? <small>opcional</small><input type="date" id="data"></label>
+      <label>Algum detalhe? <small>opcional</small><textarea id="detalhe" rows="2"></textarea></label>
+      <button class="botao verde" type="submit">Pedir pelo WhatsApp</button>
+      <p class="aviso" id="erro" role="alert"></p>
+    </form>
+  </div>
+</section>
+<section class="fim largura">
+  <div><h2>Antes de pedir</h2>
+    <details open><summary>Qual é o pedido mínimo?</summary><p>Uma peça. O valor especial começa em 10 unidades.</p></details>
+    <details><summary>Preciso ter a arte pronta?</summary><p>Não. Mande o logo e conte a ocasião. A Janaina monta a arte e mostra antes de produzir.</p></details>
+    <details><summary>Quanto tempo leva?</summary><p>Depende da quantidade. Diga a data no pedido e a Janaina responde se consegue entregar.</p></details>
+  </div>
+  <div><h2>Cadastro de fornecedor</h2>
+    <dl><dt>Nome empresarial</dt><dd>Janaina Rocha da Silva</dd><dt>CNPJ</dt><dd>53.393.446/0001-90</dd><dt>Endereço</dt><dd>CLN 215, Bloco B, Sala 210, Asa Norte, CEP 70874-520, Brasília/DF</dd><dt>E-mail</dt><dd>arte.canecasbsb@gmail.com</dd></dl>
+  </div>
+</section>
+</main>
+<a class="barra" href="#orcamento" id="barra" hidden></a>
+<script type="module" src="exemplo.js"></script>
+</body>
+</html>

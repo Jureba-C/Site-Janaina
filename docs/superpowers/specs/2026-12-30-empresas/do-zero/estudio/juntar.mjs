@@ -1,0 +1,3 @@
+import {createRequire} from "node:module";import fs from "node:fs";const R="/Users/caio/Códigos/Janaina - Cara Nova/",{rolldown}=createRequire(R+"server/package.json")("rolldown"),D=R+"docs/superpowers/specs/2026-12-30-empresas/do-zero/";
+const FOTO='export const enderecoDaFoto=(p,n)=>`img/${n.replace(/@\\w+-(?!foto)/,"-")}.webp`';
+const b=await rolldown({input:D+"exemplo.ts",plugins:[{name:"c",resolveId:i=>i.endsWith("/compartilhado")?"\0c":null,load:i=>i==="\0c"?{code:FOTO}:i.endsWith("/marca.ts")?{code:fs.readFileSync(i,"utf8").replace("<= 11","<= 8"),moduleType:"ts"}:null}]});await b.write({file:D+"exemplo.js",format:"esm",minify:true});

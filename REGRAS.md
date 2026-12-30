@@ -247,3 +247,6 @@ acumuladas"), com a data.
 - 2026-12-30 — **Sem caneca de chopp na página para empresas**, nem nas fotos nem na lista. E só entra em foto a peça que está à venda no
   catálogo, na cor em que ela existe (a garrafa preta saiu por isso: a térmica só vem em prata e branca).
 - 2026-12-30 — **Gravação 3D longa só na hora combinada**: ela ocupa a placa de vídeo e trava o Mac do Caio. Dizer quanto tempo leva e esperar o ok.
+- 2026-12-30 — **Página para empresas refeita do zero** (a versão cinza com o mesmo logo em tudo foi reprovada: "horrível, muito amadora"). Já
+  reprovados: peças pequenas em fundo cinza vazio e a mesma marca repetida em dezenas de miniaturas. Exemplo novo, à espera da aprovação:
+  `docs/superpowers/specs/2026-12-30-empresas/do-zero/`.
