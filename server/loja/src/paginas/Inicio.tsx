@@ -28,7 +28,7 @@ function Vitrine({ pagina }: { pagina: PaginaInicio }) {
       </div>
       <div className="vitrine-topo">
         <h2 id="mais-pedidas">{atual.nome}</h2>
-        <CampoNome id="nome-da-vitrine" exemplo="Seu nome nas peças" />
+        <CampoNome id="nome-da-vitrine" exemplo="Escreva um nome" />
       </div>
       <div key={atual.id} className={`grade-produtos vitrine-trilho${trocou ? " chegando" : ""}`} role="tabpanel" id="vitrine-painel" aria-labelledby={`aba-${atual.id}`}>
         {atual.produtos.map(p => <CartaoProduto key={p.id} produto={p} />)}

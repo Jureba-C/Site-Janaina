@@ -142,6 +142,8 @@ export interface Loja {
   instagram: string;
   email: string;
   cnpj: string | null;
+  razaoSocial: string;
+  endereco: string;
   cidade: string;
   prazoProducao: number | null;
   freteGratisAcima: number | null;

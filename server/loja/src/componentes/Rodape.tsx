@@ -50,7 +50,7 @@ export function Rodape({ loja }: { loja: Loja }) {
             <p>Pix com {pixDiscountPercent}% de desconto, cartão em até {interestFreeInstallments}x sem juros ou boleto</p>
             <p className="rodape-seguro"><Icone nome="cadeado" tamanho={16} />Compra segura pelo Mercado Pago</p>
           </div>
-          <span>{loja.nome}{loja.cnpj ? ` · CNPJ ${loja.cnpj}` : ""} · © {new Date().getFullYear()}</span>
+          <address>{loja.razaoSocial}{loja.cnpj ? ` · CNPJ ${loja.cnpj}` : ""}<br />{loja.endereco}<br />© {new Date().getFullYear()} {loja.nome}</address>
         </div>
       </div>
     </footer>

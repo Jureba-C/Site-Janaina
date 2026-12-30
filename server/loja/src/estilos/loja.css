@@ -1319,21 +1319,22 @@ h1, h2, h3, .produto-titulo { font-stretch: 112%; font-variation-settings: norma
 }
 @media (prefers-reduced-motion: reduce) { .banner.trocou .banner-slide, .banner.trocou .banner-slide.ativo, .banner-cena picture { transition: none; } }
 
-.vitrine { margin-top: 28px; }
+.secao.vitrine { margin-top: 16px; }
 .tipos { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
 .tipos button { display: grid; gap: 8px; padding: 0 0 10px; border: 0; border-bottom: 3px solid transparent; background: none; font-weight: 600; font-size: 15px; line-height: 1.2; cursor: pointer; }
-.tipos button > span { display: block; overflow: hidden; border-radius: var(--canto); background: #DCDCDB; aspect-ratio: 16 / 11; }
+.tipos button > span { display: block; overflow: hidden; border-radius: var(--canto); background: linear-gradient(#E4E4E2, #D3D3D1); aspect-ratio: 16 / 11; }
 .tipos .cena { width: auto; height: 108%; margin: -3% auto 0; overflow: visible; }
 .tipos .cena-fundo { opacity: 0; }
 .tipos .peca3d { transition: scale .3s ease; }
 .tipos [aria-selected="true"] { border-bottom-color: var(--laranja); }
 @media (hover: hover) { .tipos button:hover .peca3d { scale: 1.05; } }
-.vitrine-topo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 24px; margin-top: 30px; }
-.vitrine-topo .campo-nome { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
-.vitrine-topo .campo-nome label { margin: 0; }
-.vitrine-topo .campo-nome-caixa { flex: 1 1 260px; }
+.vitrine-topo { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 22px; }
+.vitrine-topo .campo-nome { flex: 0 1 300px; }
+.vitrine-topo .campo-nome label { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
+.vitrine-topo h2 { flex: none; }
 .campo-nome input { height: 48px; padding-left: 16px; border-radius: var(--canto); font-family: var(--fonte-texto); font-size: 17px; font-weight: 600; }
 .campo-nome input::placeholder { font-weight: 400; color: var(--tinta-suave); }
+.campo-nome input:placeholder-shown { padding-right: 12px; }
 .vitrine .grade-produtos { margin-top: 20px; }
 
 .grade-produtos { gap: 32px 20px; }
@@ -1477,6 +1478,7 @@ h1, h2, h3, .produto-titulo { font-stretch: 112%; font-variation-settings: norma
 .rodape-fundo { padding-top: 0; background: var(--tinta); }
 .rodape h2 { font-size: 15px; }
 .rodape-base { border-top-color: rgba(255, 255, 255, .2); }
+.rodape-base address { font-style: normal; line-height: 1.55; }
 
 @media (max-width: 899px) {
   .presente-lado .grade-produtos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -1496,11 +1498,12 @@ h1, h2, h3, .produto-titulo { font-stretch: 112%; font-variation-settings: norma
   .rodape-marca { padding-top: 0; }
   .rodape-base { align-items: flex-start; }
   .rodape-seguro { justify-content: flex-start; }
-  .vitrine { margin-top: 18px; }
+  .secao.vitrine { margin-top: 12px; }
   .tipos { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
   .tipos button { gap: 5px; padding-bottom: 7px; font-size: 14px; }
-  .vitrine-topo { margin-top: 20px; }
-  .vitrine-topo .campo-nome { width: 100%; }
+  .vitrine-topo { margin-top: 14px; gap: 14px; }
+  .vitrine-topo .campo-nome { flex: 1 1 0; }
+  .vitrine-topo .campo-nome input { padding-left: 13px; font-size: 16px; }
   .grade-produtos { gap: 24px 12px; }
   .quantidades ul { grid-template-columns: minmax(0, 1fr); gap: 0; margin-top: 12px; }
   .quantidades li { border-bottom: 1px solid var(--borda); }
@@ -1563,3 +1566,6 @@ h1, h2, h3, .produto-titulo { font-stretch: 112%; font-variation-settings: norma
 .chegando > :nth-child(n+4) { animation-delay: .15s; }
 @keyframes escolhe { 0% { transform: scale(.94); } 55% { transform: scale(1.05); } 100% { transform: none; } }
 :is(.estampa-opcao, .letra, .arte-opcao, .chip, .cor, .motivo).ativo, .momentos button[aria-pressed="true"] { animation: escolhe .34s ease-out; }
+@media (max-width: 380px) {
+  .vitrine-topo .campo-nome input:placeholder-shown { padding-inline: 10px 6px; }
+}

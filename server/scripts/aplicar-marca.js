@@ -10,7 +10,7 @@ const ARQUIVOS_IGNORADOS = new Set(["package-lock.json", "marca.json", "CLAUDE.m
 
 const CAMPOS = [
   "nomeLoja", "responsavel", "dominio", "email", "instagram", "whatsappDigitos",
-  "whatsappFormatado", "cnpj", "endereco", "nomeFatura", "nomeSemEspaco",
+  "whatsappFormatado", "cnpj", "endereco", "razaoSocial", "nomeFatura", "nomeSemEspaco",
 ];
 
 function validar(marca){

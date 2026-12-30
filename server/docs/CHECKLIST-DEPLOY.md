@@ -20,6 +20,7 @@ Nada vai para o ar sem o Caio dizer "pode subir". Antes disso:
 - [ ] `TURNSTILE_SITE_KEY` e `TURNSTILE_SECRET`.
 - [ ] `CRON_SECRET` e o cron-job.org chamando com `Authorization: Bearer`.
 - [ ] `DB_PATH` fora de `public_html`.
+- [ ] Mudou a hospedagem: trocar o nome dela em `politica.html` (hoje diz Render, em "Com quem compartilhamos" e "Dados guardados fora do Brasil").
 - [ ] Nenhuma variável de teste (`MP_API_URL`, `GOOGLE_TOKENINFO_URL`, `AUTH_RATE_LIMIT_MAX`) e `ADMIN_2FA_REDEFINIR` vazia.
 
 ## Depois de subir

@@ -231,3 +231,7 @@ acumuladas"), com a data.
 - 2026-12-29 — **No kit, a caixa chega fechada, pousa e só então abre.** Caneca encolhendo ou sendo engolida pela caixa ficou estranho.
 - 2026-12-29 — **Site inteiro com uma identidade só**: mesmas cores de fundo, mesmos títulos à esquerda, mesmos botões e um único aviso de cookies em
   todas as telas. "Pedir orçamento" só no banner e na faixa âmbar; os outros cartões dizem o que abrem.
+- 2026-12-29 — **Categorias da página inicial em quadrinhos separados**, com o nome embaixo. Já reprovados: prateleira única colada no banner,
+  cartão escuro na escolhida, cartões coloridos e cartões brancos saindo do banner.
+- 2026-12-29 — **Banner dos nomes com movimento de câmera e kit saindo de dentro da caixa** (muda a regra do aceno): caneca pulando, acenando ou crescendo
+  do nada ficou amador. As peças saem da caixa no tamanho real e pousam na frente dela.

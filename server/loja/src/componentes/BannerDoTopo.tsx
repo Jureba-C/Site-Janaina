@@ -3,10 +3,10 @@ import { enderecoDaFoto } from "../compartilhado";
 import type { PaginaInicio } from "../tipos";
 import { Icone } from "./Icone";
 
-const TEMPO = 4700;
-const TROCAS = [4.5, 8.75, 13.1];
-const ENTRADAS = [0, 5.2, 9.5];
-const DESCANSOS = [3.85, 8.35, 11.8];
+const TEMPO = 5000;
+const TROCAS = [4.5, 8.75, 13.65];
+const ENTRADAS = [0, 5.2, 9.1];
+const DESCANSOS = [3.85, 8.35, 12.9];
 
 export function BannerDoTopo({ pagina }: { pagina: PaginaInicio }) {
   const slides = pagina.destaques;
