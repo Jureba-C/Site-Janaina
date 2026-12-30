@@ -16,6 +16,8 @@ http.createServer(async (pedido, resposta) => {
   try {
     if (pedido.url === "/exemplo.js") return resposta.writeHead(200, { "content-type": "text/javascript" }).end(await montar());
     if (pedido.url === "/exemplo.css") return resposta.writeHead(200, { "content-type": "text/css" }).end(await readFile(path.join(AQUI, "exemplo.css")));
+    const direcao = pedido.url.match(/^\/direcoes\/([a-z]+\.webp)?$/);
+    if (direcao) return resposta.writeHead(200, { "content-type": direcao[1] ? "image/webp" : "text/html; charset=utf-8" }).end(await readFile(path.join(AQUI, "direcoes", direcao[1] || "index.html")));
     const abrir = pedido.url === "/", r = await fetch(LOJA + (abrir ? "/empresas" : pedido.url));
     const tipo = r.headers.get("content-type") || "application/octet-stream";
     if (!abrir) return resposta.writeHead(r.status, { "content-type": tipo }).end(Buffer.from(await r.arrayBuffer()));

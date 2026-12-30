@@ -39,3 +39,16 @@ e abrir `http://localhost:4650`.
 ## Depende da Janaina
 
 Prazo por quantidade, nota fiscal, tabela de valores e se a caneca de cor cheia sai em todas as cores.
+
+## Três caminhos para o topo (`direcoes/`)
+
+As versões anteriores pareciam colagem de peças 3D. Aqui a cena é fotografada no Blender (Cycles), com os mesmos modelos 3D da loja:
+A, mesa de trabalho (`mesa`); B, vitrine de estúdio (`sol`); C, produção em quantidade (`fila`). Ver em `http://localhost:4650/direcoes/`
+(com a loja na porta 4620 e `node servir.mjs`). Falta o Caio escolher.
+
+Refazer uma foto, com `PASTA` sendo uma pasta temporária:
+
+1. `node --no-warnings exportar.mjs PASTA` grava as peças e as artes.
+2. `blender -b --factory-startup -P foto.py -- PASTA mesa 2000 96` grava `PASTA/mesa.png` em uns 15 segundos.
+
+Fazer **uma foto por vez**: três juntas estouram a memória da placa de vídeo. Limite atual: o logo está gravado na foto, ainda não troca pelo da empresa.
