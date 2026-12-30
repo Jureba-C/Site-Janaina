@@ -44,7 +44,8 @@ Prazo por quantidade, nota fiscal, tabela de valores e se a caneca de cor cheia 
 
 As versões anteriores pareciam colagem de peças 3D. Aqui a cena é fotografada no Blender (Cycles), com os mesmos modelos 3D da loja:
 A, mesa de trabalho (`mesa`); B, vitrine de estúdio (`sol`); C, produção em quantidade (`fila`). Ver em `http://localhost:4650/direcoes/`
-(com a loja na porta 4620 e `node servir.mjs`). Falta o Caio escolher.
+(com a loja na porta 4620 e `node servir.mjs`). O Caio escolheu a B em cor mais neutra (30/12/2026):
+a página mostra `cinza` e `areia`. As fotos A, B laranja e C saíram da pasta; `foto.py` ainda refaz todas.
 
 Refazer uma foto, com `PASTA` sendo uma pasta temporária:
 

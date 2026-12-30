@@ -106,6 +106,12 @@ def madeira(clara, escura):
     liga(c.outputs['Object'], mp.inputs[0]); liga(mp.outputs[0], no.inputs['Vector']); liga(no.outputs[0], r.inputs[0]); liga(r.outputs[0], b.inputs['Base Color']); liga(no.outputs[0], bp.inputs['Height']); liga(bp.outputs[0], b.inputs['Normal'])
     return m
 
+VITRINES = {
+    'sol': ('#C2521C', '#EFE3D2', '#A84314', '#E9A53A'),
+    'areia': ('#CFC6BA', '#EFEAE2', '#B5A999', '#C2521C'),
+    'cinza': ('#CBCBC9', '#F0F0EE', '#A9A9A6', '#C2521C'),
+}
+
 if cena == 'mesa':
     plano(madeira('#A9774B', '#7A4E2C'), 30); plano(mat('#B9B2A8', .9), 40, (0, 7, 0), (math.pi / 2, 0, 0))
     peca('caneca-branca', 1.0, -.3, 0, 1, -6, 'azulejo'); peca('caneca-preta', 2.1, .35, 0, 1, 10, 'marcaEscura'); peca('caneca-branca', 3.1, -.2, 0, 1, -14, 'marcaTerra'); peca('garrafa-inox', 1.55, 1.15, 0, 1.5)
@@ -116,9 +122,10 @@ if cena == 'mesa':
     camera((1.0, -7.6, 1.75), (1.0, 0, .62), 48, 1.6, (1.2, -.65, .4), .005); mundo(.55, 'interior', 60); sol((-.75, -.35, .62), 4.2, 1.2)
     for dx, dz, l, a in [(-5.2, 0, 6, 14), (5.2, 0, 6, 14), (0, 4.8, 4.4, 6), (0, -4.8, 4.4, 6), (0, 0, .12, 3.6), (0, .36, 4.4, .12)]:
         q = caixa(-4.6 + dx, -2.4, 4.4 + dz - a / 2, l, .05, a, escuro, 0, .001); q.visible_camera = q.visible_glossy = False
-elif cena == 'sol':
-    ciclorama(mat('#C2521C', .9), 3.4, 1.4)
-    caixa(.55, .9, 0, 1.3, 1.1, .5, mat('#EFE3D2', .85), 0, .02); caixa(2.0, 1.35, 0, 1.5, 1.0, .75, mat('#A84314', .9), 0, .02); caixa(3.45, .7, 0, 1.25, 1.1, .32, mat('#E9A53A', .85), 0, .02)
+elif cena in VITRINES:
+    fundo, esquerda, meio, direita = [mat(t, .9) for t in VITRINES[cena]]
+    ciclorama(fundo, 3.4, 1.4)
+    caixa(.55, .9, 0, 1.3, 1.1, .5, esquerda, 0, .02); caixa(2.0, 1.35, 0, 1.5, 1.0, .75, meio, 0, .02); caixa(3.45, .7, 0, 1.25, 1.1, .32, direita, 0, .02)
     peca('caneca-branca', .55, .8, .5, 1, -8, 'azulejo'); peca('garrafa-inox', 1.72, 1.3, .75, 1.5, 0, 'marcaPreta'); peca('termica-breu', 2.28, 1.4, .75, 1.35); peca('caneca-preta', 1.42, -.3, 0, 1, 12, 'marcaEscura')
     peca('caneca-branca', 3.42, .6, .32, 1, -16, 'marca'); peca('caneca-branca', 2.5, -.45, 0, 1, -14, 'marcaTerra'); peca('presente', .42, -.2, 0, .95, 20)
     camera((1.0, -11.5, 3.9), (1.0, 0, .86), 60, 5, (1.8, -.2, .6), -.04, .035); mundo(.32, 'studio', 0); sol((-.62, -.5, .62), 3.4, 1.2)

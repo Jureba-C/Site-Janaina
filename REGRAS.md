@@ -240,3 +240,5 @@ acumuladas"), com a data.
   própria empresa. Nada de caneca com nome de família nessa página.
 - 2026-12-30 — **Página para empresas com cenário e arte de verdade**: peças num set de estúdio com blocos e sombra, na cor da marca, e com
   artes variadas. Já reprovados: canecas soltas em fundo cinza chapado, o mesmo logo pequeno em todas as peças e etapas feitas de colagem.
+- 2026-12-30 — **Topo da página para empresas: vitrine de estúdio com cara de foto, em cor neutra** (canecas, garrafas e presente em blocos, com sol
+  marcado). O laranja fica nas peças, não no fundo. Cenas fotografadas no Blender: `docs/superpowers/specs/2026-12-30-empresas/direcoes/`.
