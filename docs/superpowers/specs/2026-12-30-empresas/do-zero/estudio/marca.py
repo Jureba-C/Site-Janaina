@@ -144,22 +144,32 @@ def fila():
 
 TONS = {'azul': ('#2C50C4', '#1F3FA6'), 'verde': ('#2C6B55', '#17493A'), 'laranja': ('#E2622A', '#E9682B'), 'vinho': ('#A3202E', '#8F1D2C'), 'amarelo': ('#F0A93B', '#F0A93B'), 'preto': ('#3A3C42', '#1E1E20')}
 TOM = ['azul']
-def set_cor(blocos):
-    t, _ = TONS[TOM[0]]; ciclorama(mat(t, .92), 3.4, 1.4); mundo(.7, 'studio', 0); sol((-.75, -.7, .62), 4.2, 1.1)
-    for b in blocos: caixa(*b, mat(t, .92), 0, .02)
+def misturar(t, para, q):
+    a, b = [[int(h[i:i + 2], 16) for i in (1, 3, 5)] for h in (t, para)]; return '#' + ''.join(f'{round(x + (y - x) * q):02X}' for x, y in zip(a, b))
+def claro(q): return misturar(TONS[TOM[0]][0], '#FFFFFF', q)
+def escuro(q): return misturar(TONS[TOM[0]][0], '#000000', q)
 def alca(r):
     m = mat(TONS[TOM[0]][1], .1, 0, .6)
     for o in r.children:
         if o.name[0] == 'm' and not o.name.startswith('m0'): o.material_slots[0].material = m
+    return r
+def nicho(x, z, l, a, tom, p=1.0, e=.045):
+    c = mat(tom, .9); m = mat(TONS[TOM[0]][0], .9)
+    caixa(x, p, z, l, .05, a, c, 0, .004)
+    for q in [(x, p / 2, z, l, p, e), (x, p / 2, z + a - e, l, p, e), (x - l / 2 + e / 2, p / 2, z, e, p, a), (x + l / 2 - e / 2, p / 2, z, e, p, a)]: caixa(*q, m, 0, .006)
+def frente(l, a):
+    mundo(.95, 'studio', 0); sol((-.42, -1.0, .36), 5.2, 1.4); sc.view_settings.exposure = .5
+    camera((0, -26, a / 2 + .5), (0, 0, a / 2), 36 * 26 / l * 1.0, 22, (0, .4, a / 2)); sc.camera.data.sensor_fit = 'HORIZONTAL'
 def suamarca():
-    set_cor([(-1.6, .95, 0, 1.9, 1.3, .62), (2.6, 1.0, 0, 2.0, 1.3, .4)])
-    peca('caneca-branca', -1.7, .7, .62, 1.45, -6, 1); alca(peca('caneca-branca', -.55, -.4, 0, 1.6, -10, 2)); peca('caneca-preta', 1.5, -.3, 0, 1.6, -14, 3); peca('termica-breu', .68, .75, 0, 2.0, 0, 4); alca(peca('caneca-branca', 2.6, .75, .4, 1.45, -16, 5))
-    camera((.62, -11, 2.9), (.62, 0, .98), 69, 9, (0, -.6, .7)); return .5
+    nicho(-2.25, 0, 1.5, 3, claro(.0)); nicho(-.375, 0, 2.25, 1.5, claro(.72)); nicho(-.375, 1.5, 2.25, 1.5, escuro(.35)); nicho(1.875, 0, 2.25, 1.5, claro(.28)); nicho(1.875, 1.5, 2.25, 1.5, claro(.86))
+    peca('termica-breu', -2.25, .45, .045, 2.55, 0, 4)
+    alca(peca('caneca-branca', -.53, .42, .045, 1.55, -8, 2)); peca('caneca-branca', -.53, .42, 1.545, 1.55, -14, 1)
+    peca('caneca-preta', 1.72, .42, 1.545, 1.55, -12, 3); alca(peca('caneca-branca', 1.72, .42, .045, 1.55, -10, 5))
+    frente(6, 3); return .5
 def suamarca_m():
-    set_cor([(.1, 1.0, 0, 2.6, 1.2, .5)])
-    alca(peca('caneca-branca', -.72, -.3, 0, 1.6, -4, 2)); peca('caneca-preta', .92, -.45, 0, 1.5, -10, 3); peca('termica-breu', .3, .8, .5, 1.75, 0, 4); peca('caneca-branca', -.72, .95, .5, .01, 0, 1)
-    camera((.3, -11, 2.9), (.3, 0, 1.02), 116, 9, (0, -.6, .7)); return 1.0
-
+    nicho(-.9, 0, 1.2, 3, claro(.0)); nicho(.6, 0, 1.8, 1.5, claro(.72)); nicho(.6, 1.5, 1.8, 1.5, escuro(.35))
+    peca('termica-breu', -.9, .45, .045, 2.45, 0, 4); alca(peca('caneca-branca', .45, .42, .045, 1.5, -10, 5)); peca('caneca-preta', .45, .42, 1.545, 1.5, -12, 3)
+    frente(3, 3); return 1.0
 CENAS = {
     'sua': suamarca, 'suam': suamarca_m,
     'topo': topo, 'equipe': equipe, 'eventos': eventos, 'clientes': clientes, 'fila': fila,
@@ -209,7 +219,7 @@ def mapa(nome):
         for eixo, passo in ((0, 1), (0, -1), (1, 1), (1, -1)):
             vizinha = np.roll(vaga, passo, eixo); falta = (vaga == 0) & (vizinha > 0)
             v[falta] = np.roll(v, passo, eixo)[falta]; vaga[falta] = vizinha[falta]
-    n = vaga << 20 | np.clip(np.rint(v[..., 0] * 2047), 0, 2047).astype(np.uint32) << 9 | np.clip(np.rint(v[..., 1] * 511), 0, 511).astype(np.uint32)
+    n = vaga << 20 | np.clip(np.rint(v[..., 0] * 1023), 0, 1023).astype(np.uint32) << 10 | np.clip(np.rint(v[..., 1] * 1023), 0, 1023).astype(np.uint32)
     np.stack([n >> 16, n >> 8 & 255, n & 255], -1).astype(np.uint8).tofile(f'{A}/{nome}-mapa.bin')
 
 def macio(x): return x * x * x * (x * (6 * x - 15) + 10)

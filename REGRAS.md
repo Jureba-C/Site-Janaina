@@ -250,3 +250,5 @@ acumuladas"), com a data.
 - 2026-12-30 — **Página para empresas refeita do zero** (a versão cinza com o mesmo logo em tudo foi reprovada: "horrível, muito amadora"). Já
   reprovados: peças pequenas em fundo cinza vazio e a mesma marca repetida em dezenas de miniaturas. Exemplo novo, à espera da aprovação:
   `docs/superpowers/specs/2026-12-30-empresas/do-zero/`.
+- 2026-12-30 — **"Veja com a sua marca" é uma estante na cor da empresa**, com um nicho por peça e tons claros e escuros da mesma cor. Já reprovado:
+  peças soltas num fundo de uma cor só, com blocos que quase não aparecem.

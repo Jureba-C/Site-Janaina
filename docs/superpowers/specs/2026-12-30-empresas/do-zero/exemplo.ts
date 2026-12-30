@@ -54,7 +54,7 @@ const revelador = criarRevelador(folha, () => pintar());
 const LUGARES: [Arte, number, boolean][] = [["mosaico", 0.3465, true], ["lisa", 0.3465, true], ["logoClaro", 0.3465, true], ["logo", 0.453, true], ["faixa", 0.3465, true]];
 async function pintar() {
   if (!revelador || !marca) return;
-  const minha = ++vez, [cena, artes] = await Promise.all([revelador.abrirCena(`${estreita.matches ? "suam" : "sua"}@${CORES.find(([, c]) => c === cor)![0].toLowerCase()}`), Promise.all(LUGARES.map(([arte, p, curva]) => arteDaMarca(marca!, cor, arte, p, curva)))]);
+  const minha = ++vez, [cena, artes] = await Promise.all([revelador.abrirCena(`${estreita.matches ? "estanteM" : "estante"}@${CORES.find(([, c]) => c === cor)![0].toLowerCase()}`), Promise.all(LUGARES.map(([arte, p, curva]) => arteDaMarca(marca!, cor, arte, p, curva)))]);
   if (minha !== vez) return;
   revelador.revelar(cena, Math.min(2200, tela.clientWidth * Math.min(2, devicePixelRatio || 1)), { vagas: artes.map(atual => ({ atual, modo: "fundir" as const })) });
   tela.width = folha.width; tela.height = folha.height;
