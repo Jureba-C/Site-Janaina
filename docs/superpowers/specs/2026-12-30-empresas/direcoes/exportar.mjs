@@ -45,6 +45,6 @@ await pagina.route("http://cena.local/**", rota => {
 });
 await pagina.goto("http://cena.local/");
 await pagina.waitForFunction("window.pronto");
-for (const nome of ["caneca-branca", "caneca-preta", "garrafa-inox", "termica-breu", "basica", "chopp", "mousepad-retangular", "botton", "presente"])
+for (const nome of ["caneca-branca", "caneca-preta", "garrafa-inox", "termica-breu", "basica", "mousepad-retangular", "botton", "presente"])
   fs.writeFileSync(path.join(SAIDA, `${nome}.glb`), Buffer.from(await pagina.evaluate(n => window.exportar(n), nome), "base64"));
 await navegador.close();

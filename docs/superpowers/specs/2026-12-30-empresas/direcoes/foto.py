@@ -25,18 +25,15 @@ def mat(tom, rug=.5, metal=0, coat=0):
     return m
 
 LOUCA, PRETA, ACO, PAPEL, MARCA = mat('#F1EEE8', .1, 0, .6), mat('#17171A', .12, 0, .6), mat('#C9CCCF', .26, 1), mat('#F3EFE8', .8), mat('#A9A9A9', .35)
-BORRACHA, TECIDO, ESPUMA, CERVEJA, BRANCA, BREU = mat('#1E1D1C', .8), mat('#EEEBE6', .75), mat('#FBF3E2', .9), mat('#E08A12', .05), mat('#F4F2EE', .16, 0, .5), mat('#050505', .16, 0, .5)
-VIDRO, GOMO = mat('#FFFFFF', .02), mat('#FFFFFF', .4)
-for m, peso, indice in ((VIDRO, 1, 1.45), (GOMO, .55, 1.2), (CERVEJA, .75, 1.33)): m.node_tree.nodes['Principled BSDF'].inputs['Transmission Weight'].default_value = peso; m.node_tree.nodes['Principled BSDF'].inputs['IOR'].default_value = indice
+BORRACHA, TECIDO, BRANCA, BREU = mat('#1E1D1C', .8), mat('#EEEBE6', .75), mat('#F4F2EE', .16, 0, .5), mat('#050505', .16, 0, .5)
 FOSCA_BRANCA, FOSCA_BREU = mat('#F4F2EE', .85), mat('#050505', .85)
 modelos, marcadas, escondidas, canecas = {}, [], [], []
 
 def material(peca, parte):
     n = int(parte[1:]) if parte != 'arte' else 0
     if peca in ('garrafa-inox', 'basica'): return ACO
-    if peca == 'termica-breu': return PRETA if n == 0 else ACO
+    if peca == 'termica-breu': return LOUCA if n == 0 else ACO
     if peca == 'caneca-preta': return PRETA
-    if peca == 'chopp': return CERVEJA if n == 0 else ESPUMA if n == 1 else GOMO if 3 < n < 26 else VIDRO
     if peca == 'mousepad-retangular': return BORRACHA if n == 0 else TECIDO
     if peca == 'botton' and n == 1: return ACO
     if peca == 'presente': return PAPEL if n < 2 else MARCA
@@ -52,7 +49,7 @@ def peca(nome, x, y, z=0, e=1, giro=0, vaga=0, tinta=0):
         novos = [o for o in bpy.data.objects if o not in antes]
         modelos[nome] = [(o.data, o.matrix_world.copy(), o.name.split('.')[0]) for o in novos if o.type == 'MESH']
         for o in novos: bpy.data.objects.remove(o)
-    eixo = .1 if nome.startswith('caneca') or nome == 'chopp' else 0
+    eixo = .1 if nome.startswith('caneca') else 0
     raiz = bpy.data.objects.new(nome, None); sc.collection.objects.link(raiz)
     for malha, lugar, parte in modelos[nome]:
         if parte == 'arte' and not vaga: continue
@@ -127,8 +124,8 @@ def equipe():
 
 def eventos():
     estudio(); bloco(-.4, .5, 1.45, 1.1, .3, MEDIA, 3)
-    peca('chopp', -.42, .42, .3, 1.55, -10, 1); peca('botton', .62, .1, 0, .95, -8, 2); peca('botton', .1, -.62, 0, .74, -14, 2)
-    camera((.12, -9, 3.1), (.12, 0, .72), 118, 6, (0, -.3, .5)); return .75
+    peca('termica-breu', -.78, .5, .3, 1.5, 0, 1); peca('caneca-branca', -.12, .36, .3, 1.1, -8, 4); peca('botton', .68, .1, 0, .95, -8, 2); peca('botton', .1, -.62, 0, .74, -14, 2)
+    camera((.02, -9, 3.1), (.02, 0, .82), 104, 6, (0, -.3, .5)); return .75
 
 def clientes():
     estudio(); bloco(.42, .55, 1.35, 1.1, .36, MEDIA)
@@ -148,7 +145,7 @@ def fila():
 CENAS = {
     'topo': topo, 'equipe': equipe, 'eventos': eventos, 'clientes': clientes, 'fila': fila,
     'peca-branca': lambda: sozinha('caneca-branca', 1.5, .5, -.12), 'peca-alca': lambda: sozinha('caneca-branca', 1.5, .5, -.12, tinta=2), 'peca-preta': lambda: sozinha('caneca-preta', 1.5, .5, -.12),
-    'peca-inox': lambda: sozinha('garrafa-inox', 1.62, .74, 0, 0, lente=148), 'peca-basica': lambda: sozinha('basica', 1.6, .74, 0, 0, lente=148), 'peca-chopp': lambda: sozinha('chopp', 1.62, .62, -.12, lente=150),
+    'peca-inox': lambda: sozinha('garrafa-inox', 1.62, .74, 0, 0, lente=148), 'peca-basica': lambda: sozinha('basica', 1.6, .74, 0, 0, lente=148), 'peca-termica': lambda: sozinha('termica-breu', 1.62, .74, 0, 0, lente=148),
     'peca-mousepad': lambda: sozinha('mousepad-retangular', 1.6, .5, 0, -8), 'peca-botton': lambda: sozinha('botton', 1.6, .5, 0, -8),
 }
 

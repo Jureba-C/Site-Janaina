@@ -12,13 +12,13 @@ const PECAS: { cena: Cena; nome: string; medida: string; preco: number; desde?: 
   { cena: "peca-preta", nome: "Caneca 100% preta", medida: "325 ml", preco: 50 },
   { cena: "peca-inox", nome: "Garrafa inox prata", medida: "500 ml", preco: 60 },
   { cena: "peca-basica", nome: "Garrafa de alumínio básica", medida: "500 ml", preco: 55 },
-  { cena: "peca-chopp", nome: "Caneca de chopp", medida: "445 ml", preco: 60 },
+  { cena: "peca-termica", nome: "Garrafa térmica", medida: "500 ml", preco: 120 },
   { cena: "peca-mousepad", nome: "Mousepad personalizado", medida: "", preco: 25, desde: true },
   { cena: "peca-botton", nome: "Botton broche médio", medida: "4,4 cm", preco: 5, desde: true },
 ];
 const CONJUNTOS: { cena: Cena; nome: string; texto: string; itens: string[] }[] = [
   { cena: "equipe", nome: "Para a equipe", texto: "Caneca para a mesa e garrafa para o dia a dia.", itens: ["Caneca porcelana branca", "Caneca 100% preta", "Garrafa inox prata"] },
-  { cena: "eventos", nome: "Para eventos", texto: "Chopp na festa e botton para todo mundo usar.", itens: ["Caneca de chopp", "Botton broche médio"] },
+  { cena: "eventos", nome: "Para eventos", texto: "Garrafa e caneca para entregar, botton para todo mundo usar.", itens: ["Caneca porcelana branca", "Garrafa térmica", "Botton broche médio"] },
   { cena: "clientes", nome: "Para clientes", texto: "Um presente com a sua marca, que fica na mesa deles.", itens: ["Caneca porcelana branca", "Caneca 100% preta"] },
 ];
 const ETAPAS = [

@@ -1,16 +1,16 @@
 import { arteDaMarca, type Arte } from "./artes";
 import type { Marca } from "./marca";
 
-const PECAS = { caneca: [0.3465, true], garrafa: [0.453, true], basica: [0.4939, true], chopp: [0.325, true], mousepad: [0.63 / 0.78, false], botton: [1, false], cor: [0.5, false] } as const;
+const PECAS = { caneca: [0.3465, true], garrafa: [0.453, true], basica: [0.4939, true], mousepad: [0.63 / 0.78, false], botton: [1, false], cor: [0.5, false] } as const;
 type Lugar = [keyof typeof PECAS, Arte];
 
 export const TOPO: ([keyof typeof PECAS, ...Arte[]])[] = [
   ["caneca", "mosaico", "lisa"], ["caneca", "logoClaro"], ["caneca", "lisa", "mosaico"], ["caneca", "faixa", "logo"],
-  ["garrafa", "logo"], ["garrafa", "logoClaro"], ["cor", "tinta"],
+  ["garrafa", "logo"], ["garrafa", "logo"], ["cor", "tinta"],
 ];
 export const CENAS = {
   "equipe": [["garrafa", "rotulo"], ["caneca", "mosaico"], ["caneca", "logoClaro"]],
-  "eventos": [["chopp", "logoClaro"], ["botton", "lisa"], ["cor", "tinta"]],
+  "eventos": [["garrafa", "logo"], ["botton", "lisa"], ["cor", "tinta"], ["caneca", "logo"]],
   "clientes": [["caneca", "faixa"], ["cor", "tinta"], ["caneca", "logoClaro"]],
   "fila": [["caneca", "mosaico"], ["caneca", "lisa"]],
   "peca-branca": [["caneca", "mosaico"]],
@@ -18,7 +18,7 @@ export const CENAS = {
   "peca-preta": [["caneca", "logoClaro"]],
   "peca-inox": [["garrafa", "logo"]],
   "peca-basica": [["basica", "rotulo"]],
-  "peca-chopp": [["chopp", "logoClaro"]],
+  "peca-termica": [["garrafa", "logo"]],
   "peca-mousepad": [["mousepad", "mosaico"]],
   "peca-botton": [["botton", "lisa"]],
 } satisfies Record<string, Lugar[]>;

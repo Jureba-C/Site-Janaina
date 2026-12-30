@@ -244,3 +244,5 @@ acumuladas"), com a data.
   marcado). O laranja fica nas peças, não no fundo. Cenas fotografadas no Blender: `docs/superpowers/specs/2026-12-30-empresas/direcoes/`.
 - 2026-12-30 — **Página para empresas em cinza neutro** (areia reprovada) **e giro calmo**: uma caneca depois da outra, devagar, com a troca de
   arte escondida atrás da alça. Já reprovado: quatro canecas girando rápido quase juntas, com metade de cada arte à mostra.
+- 2026-12-30 — **Sem caneca de chopp na página para empresas**, nem nas fotos nem na lista. E só entra em foto a peça que está à venda no
+  catálogo, na cor em que ela existe (a garrafa preta saiu por isso: a térmica só vem em prata e branca).
