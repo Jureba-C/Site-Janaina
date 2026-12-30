@@ -235,3 +235,4 @@ acumuladas"), com a data.
   cartão escuro na escolhida, cartões coloridos e cartões brancos saindo do banner.
 - 2026-12-29 — **Banner dos nomes com movimento de câmera e kit saindo de dentro da caixa** (muda a regra do aceno): caneca pulando, acenando ou crescendo
   do nada ficou amador. As peças saem da caixa no tamanho real e pousam na frente dela.
+- 2026-12-30 — **Sempre usar as skills de design e as do superpowers** em mudança visual: referência, desenho aprovado e só então o código.
