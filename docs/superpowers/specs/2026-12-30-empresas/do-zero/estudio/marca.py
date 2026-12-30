@@ -12,7 +12,7 @@ p.compute_device_type = 'METAL'
 p.get_devices()
 for d in p.devices: d.use = d.type != 'CPU'
 sc.cycles.device = 'GPU'; sc.cycles.samples = amostras; sc.cycles.use_denoising = True; sc.cycles.max_bounces = 10
-sc.view_settings.view_transform = 'AgX'
+sc.view_settings.view_transform = 'AgX'; sc.render.dither_intensity = 0
 sc.view_settings.look = 'AgX - Punchy'
 
 def cor(h):
@@ -24,8 +24,8 @@ def mat(tom, rug=.5, metal=0, coat=0):
     for k, v in {'Base Color': cor(tom), 'Roughness': rug, 'Metallic': metal, 'Coat Weight': coat, 'Coat Roughness': .04}.items(): m.node_tree.nodes['Principled BSDF'].inputs[k].default_value = v
     return m
 
-LOUCA, PRETA, ACO, PAPEL, MARCA = mat('#F1EEE8', .1, 0, .6), mat('#17171A', .12, 0, .6), mat('#C9CCCF', .26, 1), mat('#F3EFE8', .8), mat('#A9A9A9', .35)
-BORRACHA, TECIDO, BRANCA, BREU = mat('#1E1D1C', .8), mat('#EEEBE6', .75), mat('#F4F2EE', .16, 0, .5), mat('#050505', .16, 0, .5)
+LOUCA, PRETA, ACO, PAPEL, MARCA = mat('#F1EEE8', .3), mat('#17171A', .32), mat('#C9CCCF', .26, 1), mat('#F3EFE8', .8), mat('#A9A9A9', .35)
+BORRACHA, TECIDO, BRANCA, BREU = mat('#1E1D1C', .8), mat('#EEEBE6', .75), mat('#F4F2EE', .3), mat('#050505', .3)
 FOSCA_BRANCA, FOSCA_BREU = mat('#F4F2EE', .85), mat('#050505', .85)
 modelos, marcadas, escondidas, canecas = {}, [], [], []
 
@@ -149,27 +149,50 @@ def misturar(t, para, q):
 def claro(q): return misturar(TONS[TOM[0]][0], '#FFFFFF', q)
 def escuro(q): return misturar(TONS[TOM[0]][0], '#000000', q)
 def alca(r):
-    m = mat(TONS[TOM[0]][1], .1, 0, .6)
+    m = mat(TONS[TOM[0]][1], .3)
     for o in r.children:
         if o.name[0] == 'm' and not o.name.startswith('m0'): o.material_slots[0].material = m
     return r
-def nicho(x, z, l, a, tom, p=1.0, e=.045):
-    c = mat(tom, .9); m = mat(TONS[TOM[0]][0], .9)
-    caixa(x, p, z, l, .05, a, c, 0, .004)
-    for q in [(x, p / 2, z, l, p, e), (x, p / 2, z + a - e, l, p, e), (x - l / 2 + e / 2, p / 2, z, e, p, a), (x + l / 2 - e / 2, p / 2, z, e, p, a)]: caixa(*q, m, 0, .006)
+def redondo(x0, z0, x1, z1, r, n=14):
+    return [(cx + r * math.cos(t), cz + r * math.sin(t)) for cx, cz, g in ((x1 - r, z1 - r, 0), (x0 + r, z1 - r, 90), (x0 + r, z0 + r, 180), (x1 - r, z0 + r, 270)) for t in [math.radians(g + 90 * i / n) for i in range(n + 1)]]
+def parede(vaos, tom, fundo=.95, r=.16):
+    c = bpy.data.curves.new('p', 'CURVE'); c.dimensions = '2D'; c.fill_mode = 'BOTH'; c.extrude = fundo / 2; c.bevel_depth = .016; c.bevel_resolution = 4
+    for pontos in [[(-12, -8), (12, -8), (12, 11), (-12, 11)]] + [redondo(*v[:4], r) for v in vaos]:
+        q = c.splines.new('POLY'); q.points.add(len(pontos) - 1); q.use_cyclic_u = True
+        for k, (x, z) in enumerate(pontos): q.points[k].co = (x, z, 0, 1)
+    c.materials.append(mat(tom, .75)); curva = bpy.data.objects.new('p', c); sc.collection.objects.link(curva); bpy.context.view_layer.update()
+    o = bpy.data.objects.new('p', bpy.data.meshes.new_from_object(curva.evaluated_get(bpy.context.evaluated_depsgraph_get()))); bpy.data.objects.remove(curva); sc.collection.objects.link(o); o.rotation_euler[0] = math.pi / 2; o.location[1] = fundo / 2
+    for x0, z0, x1, z1, t in vaos: caixa((x0 + x1) / 2, fundo + .03, z0 - .05, x1 - x0 + .1, .03, z1 - z0 + .1, mat(t, .8), 0, .001)
+def janela(alvo=(0, .3, 1.4), k=1):
+    w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True; w.node_tree.nodes['Background'].inputs[0].default_value = cor('#F4F6FA'); w.node_tree.nodes['Background'].inputs[1].default_value = .3
+    metais = bpy.data.collections.new('metais')
+    for o in sc.objects:
+        if o.type == 'MESH' and o.material_slots and (o.material_slots[0].material == ACO or o.material_slots[0].material.name.startswith('metal')): metais.objects.link(o)
+    def luz(de, l, a, forca, brilha, so_metal=False):
+        d = bpy.data.lights.new('j', 'AREA'); d.shape = 'RECTANGLE'; d.size = l; d.size_y = a; d.energy = forca * k; d.color = cor('#FFFBF5')[:3]; o = bpy.data.objects.new('j', d); mirar(o, de, alvo); o.visible_glossy = brilha
+        if so_metal: o.light_linking.receiver_collection = metais
+    luz((-4.2, -9, 6.2), 2.2, 2.2, 2900, False); luz((1.5, -11, 2.5), 8, 6, 850, False); luz((-11, -5.2, 3), 2.2, 6, 420, True)
+    luz((-6, -10, 4), 3, 8, 700, True, True); luz((7, -9, 3), 1.2, 8, 260, True, True)
 def frente(l, a):
-    mundo(.95, 'studio', 0); sol((-.42, -1.0, .36), 5.2, 1.4); sc.view_settings.exposure = .5
-    camera((0, -26, a / 2 + .5), (0, 0, a / 2), 36 * 26 / l * 1.0, 22, (0, .4, a / 2)); sc.camera.data.sensor_fit = 'HORIZONTAL'
+    janela((0, .3, a / 2)); sc.view_settings.exposure = .05; sc.view_settings.look = 'AgX - Punchy'
+    camera((0, -24, a / 2 + 2.6), (0, 0, a / 2), 36 * 24 / l, 22, (0, .4, a / 2)); sc.camera.data.sensor_fit = 'HORIZONTAL'
+def presente(x, y, z, e, giro):
+    for o in peca('presente', x, y, z, e, giro).children:
+        if int(o.name[1:2]) > 1: o.material_slots[0].material = mat(TONS[TOM[0]][1], .45)
 def suamarca():
-    nicho(-2.25, 0, 1.5, 3, claro(.0)); nicho(-.375, 0, 2.25, 1.5, claro(.72)); nicho(-.375, 1.5, 2.25, 1.5, escuro(.35)); nicho(1.875, 0, 2.25, 1.5, claro(.28)); nicho(1.875, 1.5, 2.25, 1.5, claro(.86))
-    peca('termica-breu', -2.25, .45, .045, 2.55, 0, 4)
-    alca(peca('caneca-branca', -.53, .42, .045, 1.55, -8, 2)); peca('caneca-branca', -.53, .42, 1.545, 1.55, -14, 1)
-    peca('caneca-preta', 1.72, .42, 1.545, 1.55, -12, 3); alca(peca('caneca-branca', 1.72, .42, .045, 1.55, -10, 5))
+    b, m, t = .1, 1.55, TONS[TOM[0]][0]
+    parede([(-2.9, b, -1.62, 2.9, claro(.12)), (-1.52, m, .42, 2.9, claro(.78)), (-1.52, b, .42, 1.45, claro(.38)), (.52, m, 2.9, 2.9, claro(.12)), (.52, b, 2.9, 1.45, claro(.78))], t, 1.25)
+    peca('termica-breu', -2.26, .62, b, 2.4, 0, 4)
+    alca(peca('caneca-branca', -.7, .64, m, 1.36, -4, 2)); peca('caneca-preta', -.7, .64, b, 1.36, -4, 3)
+    presente(1.08, .7, m, 1.4, 14); peca('caneca-branca', 2.05, .62, m, 1.36, -4, 1)
+    alca(peca('caneca-branca', 1.2, .64, b, 1.36, -4, 5)); peca('botton', 2.44, .5, b, 1.0, -8, 6)
     frente(6, 3); return .5
 def suamarca_m():
-    nicho(-.9, 0, 1.2, 3, claro(.0)); nicho(.6, 0, 1.8, 1.5, claro(.72)); nicho(.6, 1.5, 1.8, 1.5, escuro(.35))
-    peca('termica-breu', -.9, .45, .045, 2.45, 0, 4); alca(peca('caneca-branca', .45, .42, .045, 1.5, -10, 5)); peca('caneca-preta', .45, .42, 1.545, 1.5, -12, 3)
+    b, m, t = .08, 1.54, TONS[TOM[0]][0]
+    parede([(-1.42, b, -.36, 2.92, claro(.12)), (-.28, m, 1.42, 2.92, claro(.38)), (-.28, b, 1.42, 1.46, claro(.78))], t, 1.25)
+    peca('termica-breu', -.89, .6, b, 2.25, 0, 4); peca('caneca-preta', .45, .64, m, 1.34, -4, 3); alca(peca('caneca-branca', .45, .64, b, 1.34, -4, 5))
     frente(3, 3); return 1.0
+
 CENAS = {
     'sua': suamarca, 'suam': suamarca_m,
     'topo': topo, 'equipe': equipe, 'eventos': eventos, 'clientes': clientes, 'fila': fila,

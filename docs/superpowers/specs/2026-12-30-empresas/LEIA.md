@@ -56,6 +56,10 @@ O Caio reprovou a página que está na loja de testes. O exemplo novo fica em `d
 Cada foto leva uns 5 segundos. Nomes e preços do exemplo foram copiados do catálogo à mão; na loja, voltam a sair dele.
 
 A cena "Veja com a sua marca" é a estante (`suamarca` e `suamarca_m` em `estudio/marca.py`). Ordem: gravar `sua` e `suam` (azul, com as camadas), depois
-`sua@verde`, `sua@laranja`... e `suam@...`; `fotos-da-estante.mjs PASTA img` gera os arquivos `estante*` e `estanteM*`; `juntar.mjs` gera o `exemplo.js`.
+`sua@verde`, `sua@laranja`... e `suam@...`; `fotos-da-estante.mjs PASTA img` gera os arquivos `parede*` e `paredeM*`; `fotos-fixas.mjs PASTA img` gera as do topo, das ocasiões e das peças (final `-2`); `juntar.mjs` gera o `exemplo.js`.
 O mapa destes arquivos usa 10 bits para cada eixo (o da loja usa 11 e 9), por isso o `juntar.mjs` ajusta a leitura do `revelador.ts`. Ao passar para a
 loja, levar esse ajuste e os tamanhos de texto (`TROCAS`) para o próprio código.
+
+A luz de todas as fotos é a função `janela` (`estudio/marca.py`), que o `novo.py` também usa: uma luz grande de lado, uma de frente que não aparece no
+reflexo, um brilho largo na lateral e duas luzes só para o metal. A parede com nichos redondos precisa ser malha, não curva: como curva ela entra no mapa
+da arte e suja a parede com pontinhos.
