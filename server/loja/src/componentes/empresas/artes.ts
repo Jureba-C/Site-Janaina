@@ -1,11 +1,11 @@
 import type { Marca } from "./marca";
 
-export type Arte = "mosaico" | "faixa" | "lisa" | "preta" | "repetida" | "pretaRepetida" | "rotulo" | "logo" | "logoClaro" | "tinta";
+export type Arte = "mosaico" | "faixa" | "lisa" | "rotulo" | "logo" | "logoClaro" | "tinta";
 type Desenho = CanvasRenderingContext2D;
 
 const LARGURA = 1400, PRETO = "#1B1B1D", PAPEL = "#F6F4EF";
 const canais = (hex: string) => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
-export const claro = (hex: string) => canais(hex).reduce((s, v, i) => s + v * [0.3, 0.59, 0.11][i], 0) > 150;
+const claro = (hex: string) => canais(hex).reduce((s, v, i) => s + v * [0.3, 0.59, 0.11][i], 0) > 150;
 const misturar = (a: string, b: string, quanto: number) => `#${canais(a).map((v, i) => Math.round(v + (canais(b)[i] - v) * quanto).toString(16).padStart(2, "0")).join("")}`;
 
 const imagens = new Map<string, Promise<HTMLImageElement>>();
@@ -72,17 +72,11 @@ async function pintarArte(marca: Marca, cor: string, arte: Arte, proporcao: numb
   } else if (arte === "faixa") {
     encher("#FFFFFF"); encher(cor, 0.74, 0.26); encher(PRETO, 0.69, 0.026);
     await por("cor", frente * 0.72, a * 0.44, 0.36);
-  } else if (arte === "repetida" || arte === "pretaRepetida") {
-    const tom = arte === "repetida" ? segunda(cor) : PRETO;
-    encher(tom);
-    const foto = await abrir(marca[claro(tom) ? "preta" : "branca"]), passo = l / 7, w = Math.min(passo * 0.68, a * 0.24 * marca.proporcao), h = w / marca.proporcao, linhas = Math.max(3, Math.round(a / Math.max(h * 1.7, a / 5))), menor = reduzir(foto, w * 1.2);
-    for (let j = 0; j < linhas; j++) for (let i = -1; i < 8; i++) x.drawImage(menor, (i + (j % 2 ? 0.5 : 0)) * passo + passo / 2 - w / 2, (a * (j + 0.5)) / linhas - h / 2, w, h);
   } else if (arte === "rotulo") {
     encher(cor, 0.12, 0.74);
     await por(sobre, frente * 0.8, a * 0.42, 0.49);
   } else {
     if (arte === "lisa") encher(cor);
-    if (arte === "preta") encher(PRETO);
     await por(arte === "lisa" ? sobre : arte === "logo" ? "cor" : "branca", frente * 0.78, a * 0.6);
   }
   return tela;

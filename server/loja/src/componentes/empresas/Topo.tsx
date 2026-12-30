@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { enderecoDaFoto } from "../../compartilhado";
+import { movimentoReduzido } from "../../estado/revelar";
 import { pintarLugar, TOPO } from "./cenas";
 import type { Marca } from "./marca";
 import { criarRevelador, type Revelador, type Vaga } from "./revelador";
@@ -7,12 +9,14 @@ const DURA = 1.9, ATRASO = 0.9, FIM = 3.77, ESPERA = 8500, POR_SEGUNDO = 30, GIR
 const macio = (x: number) => { const t = Math.min(1, Math.max(0, x)); return t * t * t * (t * (6 * t - 15) + 10); };
 const voltaEm = (t: number, n: number) => GIRAM.includes(n) ? macio((t - GIRAM.indexOf(n) * ATRASO) / DURA) : macio((t - 0.3) / 0.9);
 
-export function Topo({ marca, cor, vez, children }: { marca: Marca | null; cor: string; vez: number; children: ReactNode }) {
+const semAnimacao = () => movimentoReduzido() || Boolean((navigator as { connection?: { saveData?: boolean } }).connection?.saveData);
+
+export function Topo({ marca, cor, vez, personalizada, children }: { marca: Marca | null; cor: string; vez: number; personalizada: boolean; children: ReactNode }) {
   const tela = useRef<HTMLCanvasElement>(null), filme = useRef<HTMLVideoElement>(null), motor = useRef<{ vestir: (m: Marca, c: string, volta: number, girar: boolean) => Promise<void> } | null>(null), antes = useRef("");
   const [volta, setVolta] = useState(0), [pausado, setPausado] = useState(false);
 
   useEffect(() => {
-    const quadro = tela.current!, video = filme.current!, parado = matchMedia("(prefers-reduced-motion: reduce)");
+    const quadro = tela.current!, video = filme.current!;
     let vagas: Vaga[] = [], pedido = 0, chamada = 0, vale = true, inicio = 0, comFilme = false, instante = 0, cena: Parameters<Revelador["revelar"]>[0] | undefined;
     const r = criarRevelador(quadro, () => { r!.abrirCena("topo").then(c => { cena = c; pintar(); }).catch(() => {}); });
     if (!r) return;
@@ -39,7 +43,7 @@ export function Topo({ marca, cor, vez, children }: { marca: Marca | null; cor: 
       if (!vale || minha !== chamada) return;
       cena = aberta;
       const quietas = vagas.map(v => v.proxima ?? v.atual);
-      if (!girar || !quietas.length || parado.matches) { video.pause(); vagas = artes.map((atual, n) => ({ atual, modo: TOPO[n][0] === "cor" ? "tinta" : "fundir" })); pedir(); return; }
+      if (!girar || !quietas.length || semAnimacao()) { video.pause(); vagas = artes.map((atual, n) => ({ atual, modo: TOPO[n][0] === "cor" ? "tinta" : "fundir" })); pedir(); return; }
       comFilme = false;
       if (video.readyState >= 3) {
         video.currentTime = instante = 0;
@@ -55,19 +59,20 @@ export function Topo({ marca, cor, vez, children }: { marca: Marca | null; cor: 
     if ("requestVideoFrameCallback" in video) video.requestVideoFrameCallback(seguir);
     const tamanho = new ResizeObserver(pedir);
     tamanho.observe(quadro);
-    if ("requestVideoFrameCallback" in video && !parado.matches && !(navigator as { connection?: { saveData?: boolean } }).connection?.saveData) { video.src = "/foto/topo-giro.mp4"; video.load(); }
+    if ("requestVideoFrameCallback" in video && !semAnimacao()) { video.src = enderecoDaFoto("empresas", "topo-giro").replace(".webp", ".mp4"); video.load(); }
     return () => { vale = false; cancelAnimationFrame(pedido); tamanho.disconnect(); video.pause(); };
   }, []);
 
   useEffect(() => {
     if (!marca) return;
+    if (!personalizada && semAnimacao() && !antes.current) return;
     const chave = `${vez}|${volta}`, girar = antes.current !== chave && antes.current !== "";
     antes.current = chave;
     motor.current?.vestir(marca, cor, volta, girar).catch(() => {});
-  }, [marca, cor, volta, vez]);
+  }, [marca, cor, volta, vez, personalizada]);
 
   useEffect(() => {
-    if (pausado || !marca || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (pausado || !marca || semAnimacao()) return;
     let visivel = true;
     const olho = new IntersectionObserver(([e]) => { visivel = e.isIntersecting; });
     olho.observe(tela.current!);
@@ -78,7 +83,7 @@ export function Topo({ marca, cor, vez, children }: { marca: Marca | null; cor: 
   return (
     <section className="pe-topo">
       <div className="pe-palco">
-        <img src="/foto/topo-foto.webp" alt="Canecas, garrafas e caixa de presente com a marca da empresa" />
+        <img src={enderecoDaFoto("empresas", "topo-marca")} srcSet={`${enderecoDaFoto("empresas", "topo-marca-m")} 1300w, ${enderecoDaFoto("empresas", "topo-marca")} 2000w`} sizes="(max-width: 1099px) 171vw, 100vw" alt="Canecas, garrafas e caixa de presente com a marca da empresa" width={2000} height={880} fetchPriority="high" decoding="async" />
         <canvas ref={tela} aria-hidden="true" />
         <video ref={filme} muted playsInline preload="auto" aria-hidden="true" tabIndex={-1} />
         <button type="button" className="pe-pausa" aria-label={pausado ? "Continuar a animação" : "Pausar a animação"} onClick={() => setPausado(!pausado)}>

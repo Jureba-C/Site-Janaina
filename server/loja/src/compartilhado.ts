@@ -121,7 +121,7 @@ interface GeradorDeEstampa {
 
 interface Pecas3d {
   PECAS_COM_VERSO: string[];
-  enderecoDaFoto(pasta: "prateleira" | "estudio", nome: string): string;
+  enderecoDaFoto(pasta: "prateleira" | "estudio" | "empresas", nome: string): string;
   pecaEm3d(p: { nome: string; molde: Molde; formato: string; corPeca: string; corAlca: string | null; magica?: boolean; modelo?: string }): string | null;
 }
 

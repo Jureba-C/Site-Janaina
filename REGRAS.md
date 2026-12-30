@@ -241,8 +241,9 @@ acumuladas"), com a data.
 - 2026-12-30 — **Página para empresas com cenário e arte de verdade**: peças num set de estúdio com blocos e sombra, na cor da marca, e com
   artes variadas. Já reprovados: canecas soltas em fundo cinza chapado, o mesmo logo pequeno em todas as peças e etapas feitas de colagem.
 - 2026-12-30 — **Topo da página para empresas: vitrine de estúdio com cara de foto, em cor neutra** (canecas, garrafas e presente em blocos, com sol
-  marcado). O laranja fica nas peças, não no fundo. Cenas fotografadas no Blender: `docs/superpowers/specs/2026-12-30-empresas/direcoes/`.
+  marcado). O laranja fica nas peças, não no fundo. Cenas fotografadas no Blender: `server/scripts/empresas/`.
 - 2026-12-30 — **Página para empresas em cinza neutro** (areia reprovada) **e giro calmo**: uma caneca depois da outra, devagar, com a troca de
   arte escondida atrás da alça. Já reprovado: quatro canecas girando rápido quase juntas, com metade de cada arte à mostra.
 - 2026-12-30 — **Sem caneca de chopp na página para empresas**, nem nas fotos nem na lista. E só entra em foto a peça que está à venda no
   catálogo, na cor em que ela existe (a garrafa preta saiu por isso: a térmica só vem em prata e branca).
+- 2026-12-30 — **Gravação 3D longa só na hora combinada**: ela ocupa a placa de vídeo e trava o Mac do Caio. Dizer quanto tempo leva e esperar o ok.

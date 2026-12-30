@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { createRequire, stripTypeScriptTypes } from "node:module";
 
-const SERVIDOR = path.join(import.meta.dirname, "../../../../../server"), SAIDA = process.argv[2];
+const SERVIDOR = path.join(import.meta.dirname, "../.."), SAIDA = process.argv[2];
 const pedir = createRequire(path.join(SERVIDOR, "package.json")), { chromium } = pedir("playwright");
 const EXTRAS = ["prateleira/objetos-do-painel.js", "prateleira/lembrancas.js", "estudio/objetos.js"].map(a => fs.readFileSync(path.join(SERVIDOR, "scripts", a), "utf8")).join("\n");
 const PAGINA = `<script type="importmap">{"imports":{"three":"http://cena.local/three/build/three.module.js","three/":"http://cena.local/three/"}}</script><script type="module">

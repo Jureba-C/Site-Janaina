@@ -551,10 +551,13 @@ async function conferirBanner(navegador, tela, problemas){
   await pagina.evaluate(() => { window.open = (link) => { window.pedido = decodeURIComponent(link); return true; }; });
   await pagina.locator("#orcamento button[type=submit]").click();
   if(!(await pagina.locator(".orcamento-erro").textContent())) anotar("o orçamento foi sem nenhuma peça marcada");
-  await pagina.getByLabel("Garrafas", { exact: true }).check();
+  await pagina.getByLabel("Garrafa térmica").check();
+  await pagina.getByLabel("Nome da empresa").fill("Padaria Sol");
+  await pagina.locator(".pe-cartao").first().scrollIntoViewIfNeeded();
+  await pagina.locator(".pe-cartao canvas[data-pronta]").first().waitFor({ timeout: 15000 }).catch(() => anotar("o nome da empresa não apareceu nas peças"));
   await pagina.locator("#orcamento button[type=submit]").click();
   const pedido = await pagina.evaluate(() => window.pedido || "");
-  if(!/Garrafas/.test(pedido) || !/Quantidade: 50/.test(pedido)) anotar("o orçamento não levou a peça e a quantidade para o WhatsApp");
+  if(!/Garrafa térmica/.test(pedido) || !/Quantidade: 30/.test(pedido) || !/Padaria Sol/.test(pedido)) anotar("o orçamento não levou a peça e a quantidade para o WhatsApp");
   await contexto.close();
 }
 

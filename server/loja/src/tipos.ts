@@ -221,9 +221,19 @@ export interface PaginaCategoria {
   outras: Categoria[];
 }
 
+export type CenaDaPeca = "peca-branca" | "peca-alca" | "peca-preta" | "peca-inox" | "peca-basica" | "peca-termica" | "peca-mousepad" | "peca-botton";
+
+export interface PecaParaEmpresas {
+  cena: CenaDaPeca;
+  nome: string;
+  medida: string;
+  preco: number;
+  aPartirDe: boolean;
+}
+
 export interface PaginaEmpresas {
   tipo: "empresas";
-  produtos: ProdutoResumo[];
+  pecas: PecaParaEmpresas[];
 }
 
 export interface PaginaBusca {

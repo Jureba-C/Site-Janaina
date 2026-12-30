@@ -56,12 +56,17 @@ test("as canecas dos três passos são combinações que dá para comprar", asyn
   }
 });
 
-test("a página para empresas traz só peças à venda da categoria empresas", () => {
+test("a página para empresas mostra nome e preço do catálogo, e só o que está à venda", () => {
+  const todas = dados.paginaEmpresas().pagina.pecas;
+  assert.equal(todas.length, 8);
+  for(const { cena } of todas) for(const parte of ["foto", "marca", "camadas", "mapa"]) assert.ok(fs.existsSync(path.join(__dirname, "..", "img", "empresas", `${cena}-${parte}.webp`)), `${cena}-${parte}`);
+  assert.doesNotMatch(JSON.stringify(todas), /chopp/i);
   mudancas[1] = { soldOut: true };
-  const { produtos } = dados.paginaEmpresas().pagina;
-  assert.equal(produtos.length, 8);
-  const daCategoria = new Set(catalogo.getAllProductIds().filter(id => original(id, catalogo.getProductOverridesMap()).config.categorias.includes("empresas")));
-  assert.ok(produtos.every(p => p.id !== 1 && daCategoria.has(p.id)));
+  mudancas[3] = { price: 57.5, name: "Caneca preta nova" };
+  const { pecas } = dados.paginaEmpresas().pagina;
+  assert.ok(!pecas.some(p => p.cena === "peca-branca"));
+  const preta = pecas.find(p => p.cena === "peca-preta");
+  assert.deepEqual([preta.nome, preta.preco], ["Caneca preta nova", 57.5]);
 });
 
 test("nenhum print provisório sobra na loja", () => {

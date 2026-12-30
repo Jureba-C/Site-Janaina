@@ -3,8 +3,8 @@ import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { createRequire } from "node:module";
 
-const sharp = createRequire(path.join(import.meta.dirname, "../../../../../server/package.json"))("sharp");
-const [DE, PARA, so] = [process.argv[2], path.join(import.meta.dirname, "../foto"), process.argv[3]];
+const sharp = createRequire(path.join(import.meta.dirname, "../../package.json"))("sharp");
+const [DE, PARA, so] = [process.argv[2], path.join(import.meta.dirname, "../../img/empresas"), process.argv[3]];
 fs.mkdirSync(PARA, { recursive: true });
 for (const nome of fs.readdirSync(DE).filter(a => a.endsWith("-mapa.bin")).map(a => a.slice(0, -9)).filter(n => !so || n === so)) {
   const foto = sharp(path.join(DE, `${nome}-foto.png`)), { width, height } = await foto.metadata(), mapa = fs.readFileSync(path.join(DE, `${nome}-mapa.bin`)), l = Math.floor(width / 2);

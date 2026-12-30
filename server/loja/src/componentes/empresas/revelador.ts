@@ -1,8 +1,10 @@
+import { enderecoDaFoto } from "../../compartilhado";
+
 export type Modo = "girar" | "fundir" | "tinta";
 export interface Vaga { atual: HTMLCanvasElement; proxima?: HTMLCanvasElement; modo: Modo }
 export interface Quadro { vagas: Vaga[]; voltas?: number[]; passos?: number[]; filme?: HTMLVideoElement; misto?: number }
 
-const VAGAS = 8, ARTE = [1024, 512], FOTOS = "/foto/";
+const VAGAS = 8, ARTE = [1024, 512];
 const VERTICE = `#version 300 es
 in vec2 canto; out vec2 p;
 void main() { p = vec2(canto.x, 1. - canto.y); gl_Position = vec4(canto * 2. - 1., 0., 1.); }`;
@@ -56,7 +58,7 @@ void main() {
   saida.rgb = fundo * (1. - tinta.a * area) + pintada * area;
 }`;
 
-const carregar = (nome: string) => { const i = new Image(); i.src = `${FOTOS}${nome}.webp`; return i.decode().then(() => i); };
+const carregar = (nome: string) => { const i = new Image(); i.src = enderecoDaFoto("empresas", nome); return i.decode().then(() => i); };
 
 export function criarRevelador(tela: HTMLCanvasElement, aoVoltar = () => {}) {
   const gl = tela.getContext("webgl2", { alpha: false, antialias: false })!;

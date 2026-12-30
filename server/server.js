@@ -658,7 +658,7 @@ app.get("/empresas", (req, res) => enviarPaginaDaLoja(res, () => ({
   dados: lojaDados.paginaEmpresas(),
   meta: {
     titulo: "Brindes personalizados para empresas em Brasília — Arte Canecas",
-    descricao: "Canecas, garrafas, copos e kits com a marca da sua empresa. Valor especial a partir de 10 unidades. Peça o orçamento pelo WhatsApp.",
+    descricao: "Canecas, garrafas, mousepads e bottons com a marca da sua empresa. Valor especial a partir de 10 unidades. Peça o orçamento pelo WhatsApp.",
     canonico: `${SITE_URL}/empresas`,
     imagem: OG_IMAGEM_PADRAO,
     jsonLd: [trilhaLd([{ nome: "Início", caminho: "/" }, { nome: "Para empresas", caminho: "/empresas" }])],

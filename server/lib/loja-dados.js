@@ -230,12 +230,16 @@ function avaliacoesDaHome(){
   };
 }
 
-const NA_PAGINA_DE_EMPRESAS = 8;
+const PECAS_PARA_EMPRESAS = [[1, "peca-branca"], [2, "peca-alca"], [3, "peca-preta"], [40, "peca-inox"], [37, "peca-basica"], [42, "peca-termica"], [59, "peca-mousepad"], [64, "peca-botton"]];
 
 function paginaEmpresas(){
   const visiveis = todosVisiveis();
-  const produtos = comCategoria(visiveis.filter(({ p }) => !p.soldOut), "empresas").slice(0, NA_PAGINA_DE_EMPRESAS).map(({ id, p }) => resumo(id, p));
-  return { loja: dadosDaLoja(visiveis), pagina: { tipo: "empresas", produtos }, caminho: "/empresas" };
+  const aVenda = new Map(visiveis.filter(({ p }) => !p.soldOut && p.config.categorias.includes("empresas")).map(({ id, p }) => [Number(id), p]));
+  const pecas = PECAS_PARA_EMPRESAS.filter(([id]) => aVenda.has(id)).map(([id, cena]) => {
+    const p = aVenda.get(id), minimo = precoMinimo(p);
+    return { cena, nome: p.name, medida: p.config.medida, preco: minimo.valor, aPartirDe: minimo.aPartirDe };
+  });
+  return { loja: dadosDaLoja(visiveis), pagina: { tipo: "empresas", pecas }, caminho: "/empresas" };
 }
 
 function paginaInicio(){

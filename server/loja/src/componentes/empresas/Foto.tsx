@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { enderecoDaFoto } from "../../compartilhado";
 import { CENAS, pintarLugar, type Cena } from "./cenas";
 import type { Marca } from "./marca";
 import { criarRevelador, type Revelador } from "./revelador";
@@ -10,9 +11,10 @@ const revelador = () => comum === undefined ? comum = criarRevelador(folha = doc
 export function Foto({ cena, marca, cor, descricao = "", proporcao = 1 }: { cena: Cena; marca: Marca | null; cor: string; descricao?: string; proporcao?: number }) {
   const tela = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
-    if (!marca) return;
+    const quadro = tela.current!;
+    if (!marca) { delete quadro.dataset.pronta; return; }
     let vale = true;
-    const quadro = tela.current!, pintar = async () => {
+    const pintar = async () => {
       const r = revelador();
       if (!r || !quadro.clientWidth) return;
       const [aberta, artes] = await Promise.all([r.abrirCena(cena), Promise.all(CENAS[cena].map(l => pintarLugar(marca, cor, l)))]);
@@ -27,5 +29,5 @@ export function Foto({ cena, marca, cor, descricao = "", proporcao = 1 }: { cena
     olho.observe(quadro);
     return () => { vale = false; olho.disconnect(); repintar.delete(tentar); };
   }, [cena, marca, cor]);
-  return <span className="pe-foto" style={{ aspectRatio: 1 / proporcao }}><img src={`/foto/${cena}-foto.webp`} alt={descricao} loading="lazy" /><canvas ref={tela} width={1} height={1} aria-hidden="true" /></span>;
+  return <span className="pe-foto" style={{ aspectRatio: 1 / proporcao }}><img src={enderecoDaFoto("empresas", `${cena}-marca`)} alt={descricao} loading="lazy" decoding="async" /><canvas ref={tela} width={1} height={1} aria-hidden="true" /></span>;
 }
