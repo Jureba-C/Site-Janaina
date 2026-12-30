@@ -53,7 +53,7 @@ export async function marcaDoNome(nome: string): Promise<Marca | null> {
   const palavras = nome.trim().split(/\s+/), linhas: string[] = [];
   for (const p of palavras) {
     const ultima = linhas.at(-1);
-    if (ultima && `${ultima} ${p}`.length <= 11) linhas[linhas.length - 1] = `${ultima} ${p}`;
+    if (ultima && `${ultima} ${p}`.length <= 8) linhas[linhas.length - 1] = `${ultima} ${p}`;
     else linhas.push(p);
   }
   const tela = document.createElement("canvas"), ctx = tela.getContext("2d")!;

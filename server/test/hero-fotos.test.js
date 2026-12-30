@@ -63,7 +63,7 @@ test("a página para empresas abre com o formulário e entra no mapa do site", a
   assert.match(pagina, /id="orcamento"/);
   const adiantadas = pagina.match(/<img[^>]*fetchpriority="high"[^>]*>/gi) || [];
   assert.equal(adiantadas.length, 1);
-  assert.match(adiantadas[0], /empresas\/topo-marca\.webp/);
+  assert.match(adiantadas[0], /empresas\/topo\.webp/);
   for(const endereco of new Set(pagina.match(/\/img\/empresas\/[\w-]+\.webp/g))) assert.equal((await fetch(ORIGIN + endereco)).status, 200, endereco);
   assert.match(await (await fetch(ORIGIN + "/sitemap.xml")).text(), /\/empresas<\/loc>/);
 });

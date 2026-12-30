@@ -1,19 +1,18 @@
-import bpy, sys, math, os, glob
+import bpy, sys, math
 import numpy as np
 from mathutils import Matrix, Vector
 
 A, pedidas, larg, amostras = sys.argv[-4], sys.argv[-3].split(','), int(sys.argv[-2]), int(sys.argv[-1])
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene
-os.makedirs(f'{A}/filme', exist_ok=True)
 sc.render.engine = 'CYCLES'
 p = bpy.context.preferences.addons['cycles'].preferences
 p.compute_device_type = 'METAL'
 p.get_devices()
 for d in p.devices: d.use = d.type != 'CPU'
 sc.cycles.device = 'GPU'; sc.cycles.samples = amostras; sc.cycles.use_denoising = True; sc.cycles.max_bounces = 10
-sc.view_settings.view_transform = 'AgX'; sc.render.dither_intensity = 0
-sc.view_settings.look = 'AgX - Punchy'
+VISTA = 'Khronos PBR Neutral'
+sc.view_settings.view_transform = VISTA; sc.view_settings.look = 'None'; sc.render.dither_intensity = 0
 
 def cor(h):
     v = [int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)]
@@ -27,7 +26,7 @@ def mat(tom, rug=.5, metal=0, coat=0):
 LOUCA, PRETA, ACO, PAPEL, MARCA = mat('#F8F8F6', .07, 0, .5), mat('#111114', .08, 0, .5), mat('#C9CCCF', .26, 1), mat('#F3EFE8', .8), mat('#A9A9A9', .35)
 BORRACHA, TECIDO, BRANCA, BREU = mat('#1E1D1C', .8), mat('#EEEBE6', .75), mat('#F8F8F6', .07, 0, .5), mat('#050505', .07, 0, .5)
 FOSCA_BRANCA, FOSCA_BREU = mat('#F4F2EE', .85), mat('#050505', .85)
-modelos, marcadas, escondidas, canecas = {}, [], [], []
+modelos, marcadas, escondidas = {}, [], []
 
 def material(peca, parte):
     n = int(parte[1:]) if parte != 'arte' else 0
@@ -59,7 +58,6 @@ def peca(nome, x, y, z=0, e=1, giro=0, vaga=0, tinta=0):
         elif tinta and (nome == 'presente' and int(parte[1:]) > 1 or nome.startswith('caneca') and parte != 'm0'): o.material_slots[0].material = MARCA; marcar(o, tinta, True)
         elif nome.startswith('caneca') and parte == 'm2': escondidas.append(o)
     raiz.location = (x + eixo * e * math.cos(math.radians(giro)), y + eixo * e * math.sin(math.radians(giro)), z); raiz.scale = (e,) * 3; raiz.rotation_euler = (0, 0, math.radians(giro))
-    if nome == 'caneca-branca': canecas.append((raiz, math.radians(giro)))
     return raiz
 
 def caixa(x, y, z, l, p, a, m, giro=0, canto=.012):
@@ -67,9 +65,6 @@ def caixa(x, y, z, l, p, a, m, giro=0, canto=.012):
     o.scale = (l, p, a); bpy.ops.object.transform_apply(location=False, rotation=False, scale=True); o.rotation_euler[2] = math.radians(giro)
     b = o.modifiers.new('b', 'BEVEL'); b.width = canto; b.segments = 4; o.data.materials.append(m)
     return o
-
-def plano(m, tam, loc=(0, 0, 0), rot=(0, 0, 0)):
-    bpy.ops.mesh.primitive_plane_add(size=tam, location=loc, rotation=rot); bpy.context.object.data.materials.append(m)
 
 def ciclorama(m, atras, r):
     curva = [(-14, 0), (atras - r, 0)] + [(atras - r + math.sin(i / 24 * math.pi / 2) * r, r - math.cos(i / 24 * math.pi / 2) * r) for i in range(1, 25)] + [(atras, 14)]
@@ -85,62 +80,9 @@ def camera(de, para, lente, f, foco, dx=0, dy=0):
     c.lens = lente; c.shift_x = dx; c.shift_y = dy; c.dof.use_dof = True; c.dof.aperture_fstop = f
     c.dof.focus_distance = (Vector(foco) - Vector(de)).dot((Vector(para) - Vector(de)).normalized()); sc.camera = o
 
-def sol(de, forca, angulo):
-    l = bpy.data.lights.new('s', 'SUN'); l.energy = forca; l.angle = math.radians(angulo); l.color = cor('#FFFCF8')[:3]
-    mirar(bpy.data.objects.new('s', l), de, (0, 0, 0))
-
-def softbox(de, para, tam, forca):
-    l = bpy.data.lights.new('a', 'AREA'); l.energy = forca; l.size = tam; l.color = cor('#FFFFFF')[:3]
-    mirar(bpy.data.objects.new('a', l), de, para)
-
-def mundo(forca, nome, giro):
-    w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True; t = w.node_tree
-    e, m, c = [t.nodes.new('ShaderNode' + x) for x in ('TexEnvironment', 'Mapping', 'TexCoord')]
-    e.image = bpy.data.images.load(glob.glob(f'/Applications/Blender.app/Contents/Resources/*/datafiles/studiolights/world/{nome}.exr')[0])
-    m.inputs['Rotation'].default_value[2] = math.radians(giro); t.nodes['Background'].inputs[1].default_value = forca
-    t.links.new(c.outputs['Generated'], m.inputs[0]); t.links.new(m.outputs[0], e.inputs[0]); t.links.new(e.outputs[0], t.nodes['Background'].inputs[0])
-
 def bloco(x, y, l, p, a, tom, vaga=0, z=0, giro=0):
     o = caixa(x, y, z, l, p, a, mat(tom, .9), giro, .02)
     if vaga: marcar(o, vaga, True)
-
-FUNDO, CLARA, MEDIA = '#CBCBCB', '#F0F0F0', '#A9A9A9'
-
-def estudio(forca=3.4, atras=3.4):
-    ciclorama(mat(FUNDO, .9), atras, 1.4); mundo(.32, 'studio', 0); sol((-.62, -.5, .62), forca, 1.2)
-
-def topo():
-    estudio()
-    bloco(.55, .9, 1.3, 1.1, .5, CLARA); bloco(2.0, 1.35, 1.5, 1.0, .75, MEDIA); bloco(3.45, .7, 1.25, 1.1, .32, MEDIA, 7)
-    peca('caneca-branca', .55, .8, .5, 1, -8, 1); peca('caneca-preta', 1.42, -.3, 0, 1, 12, 2); peca('caneca-branca', 2.5, -.45, 0, 1, -14, 3); peca('caneca-branca', 3.42, .6, .32, 1, -16, 4)
-    peca('garrafa-inox', 1.72, 1.3, .75, 1.5, 0, 5); peca('termica-breu', 2.28, 1.4, .75, 1.35, 0, 6); peca('presente', .42, -.2, 0, .95, 20, 0, 7)
-    camera((1.0, -11.5, 3.9), (1.0, 0, .86), 60, 5, (1.8, -.2, .6), -.04, .035)
-    return .44
-
-def equipe():
-    estudio(); bloco(-.55, .55, 1.4, 1.1, .42, CLARA)
-    peca('garrafa-inox', -.72, .4, .42, 1.5, 0, 1); peca('caneca-branca', -.02, -.4, 0, 1.12, -4, 2); peca('caneca-preta', 1.12, .12, 0, 1.08, -12, 3)
-    camera((.22, -9, 3.1), (.22, 0, .84), 104, 6, (.1, -.6, .5)); return .75
-
-def eventos():
-    estudio(); bloco(-.4, .5, 1.45, 1.1, .3, MEDIA, 3)
-    peca('termica-breu', -.78, .5, .3, 1.5, 0, 1); peca('caneca-branca', -.12, .36, .3, 1.1, -8, 4); peca('botton', .68, .1, 0, .95, -8, 2); peca('botton', .1, -.62, 0, .74, -14, 2)
-    camera((.02, -9, 3.1), (.02, 0, .82), 104, 6, (0, -.3, .5)); return .75
-
-def clientes():
-    estudio(); bloco(.42, .55, 1.35, 1.1, .36, MEDIA)
-    peca('presente', -.55, -.02, 0, 1.6, 18, 0, 2); peca('caneca-branca', .3, .5, .36, 1.15, -6, 1); peca('caneca-preta', 1.02, -.42, 0, 1.0, -14, 3)
-    camera((.3, -9, 3.1), (.3, 0, .74), 102, 6, (0, -.4, .5)); return .75
-
-def sozinha(nome, e, alto, x=0, giro=-10, vaga=1, tinta=0, lente=165):
-    estudio(); peca(nome, x, 0, 0, e, giro, vaga, tinta)
-    camera((0, -9, 2.6), (0, 0, alto), lente, 11, (0, -.3, .5)); return 1
-
-def fila():
-    estudio(3.0, 16)
-    for i in range(9):
-        for j in range(2): peca('caneca-branca', .95 + i * .34 + j * 1.18, -.6 + i * 1.12 - j * .1, 0, 1, -10, 1 + (i + j) % 2)
-    camera((1.9, -7.4, 2.4), (1.9, 0, .72), 74, 2, (1.2, -.95, .4), .0, .0); return .66
 
 TONS = {'azul': ('#1450B4', '#1147A2'), 'verde': ('#1F5C48', '#123D30'), 'laranja': ('#DB5A22', '#C94F1B'), 'vinho': ('#861826', '#741320'), 'amarelo': ('#E39A2C', '#CF861C'), 'preto': ('#3A3C42', '#1E1E20')}
 TOM = ['azul']
@@ -164,7 +106,6 @@ def parede(vaos, tom, fundo=.95, r=.16):
     o = bpy.data.objects.new('p', bpy.data.meshes.new_from_object(curva.evaluated_get(bpy.context.evaluated_depsgraph_get()))); bpy.data.objects.remove(curva); sc.collection.objects.link(o); o.rotation_euler[0] = math.pi / 2; o.location[1] = fundo / 2
     for v in vaos: lampada(*v[:4])
     for x0, z0, x1, z1, t in vaos: caixa((x0 + x1) / 2, fundo + .03, z0 - .05, x1 - x0 + .1, .03, z1 - z0 + .1, mat(t, .8), 0, .001)
-VISTA = 'Khronos PBR Neutral'
 def janela(alvo=(0, .3, 1.4), k=1):
     w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True; w.node_tree.nodes['Background'].inputs[0].default_value = cor('#F4F6FA'); w.node_tree.nodes['Background'].inputs[1].default_value = .24
     for o in sc.objects:
@@ -215,13 +156,7 @@ def suamarca_m():
     peca('termica-breu', -.89, .6, b, 2.25, 0, 4); peca('caneca-preta', .45, .64, m, 1.34, -4, 3); alca(peca('caneca-branca', .45, .64, b, 1.34, -4, 5))
     frente(3, 3); return 1.0
 
-CENAS = {
-    'sua': suamarca, 'suam': suamarca_m,
-    'topo': topo, 'equipe': equipe, 'eventos': eventos, 'clientes': clientes, 'fila': fila,
-    'peca-branca': lambda: sozinha('caneca-branca', 1.5, .5, -.12), 'peca-alca': lambda: sozinha('caneca-branca', 1.5, .5, -.12, tinta=2), 'peca-preta': lambda: sozinha('caneca-preta', 1.5, .5, -.12),
-    'peca-inox': lambda: sozinha('garrafa-inox', 1.62, .74, 0, 0, lente=148), 'peca-basica': lambda: sozinha('basica', 1.6, .74, 0, 0, lente=148), 'peca-termica': lambda: sozinha('termica-breu', 1.62, .74, 0, 0, lente=148),
-    'peca-mousepad': lambda: sozinha('mousepad-retangular', 1.6, .5, 0, -8), 'peca-botton': lambda: sozinha('botton', 1.6, .5, 0, -8),
-}
+CENAS = {'vitrine': suamarca, 'vitrineM': suamarca_m}
 
 def emissao(vaga, plana):
     m = bpy.data.materials.new('e'); m.use_nodes = True; t = m.node_tree; t.nodes.clear()
@@ -267,37 +202,19 @@ def mapa(nome):
     n = vaga << 20 | np.clip(np.rint(v[..., 0] * 1023), 0, 1023).astype(np.uint32) << 10 | np.clip(np.rint(v[..., 1] * 1023), 0, 1023).astype(np.uint32)
     np.stack([n >> 16, n >> 8 & 255, n & 255], -1).astype(np.uint8).tofile(f'{A}/{nome}-mapa.bin')
 
-def macio(x): return x * x * x * (x * (6 * x - 15) + 10)
-
-QUADROS, POR_SEGUNDO, DURA, ATRASO, PASSO = 114, 30, 1.9, .9, int(os.environ.get('PASSO', 1))
-
-def girar():
-    sc.render.fps = POR_SEGUNDO; sc.frame_start = 0; sc.frame_end = QUADROS - 1; sc.render.use_motion_blur = True; sc.render.motion_blur_shutter = .5
-    for n, (raiz, giro) in enumerate(canecas):
-        for q in range(-1, QUADROS + 1): raiz.rotation_euler[2] = giro + math.tau * macio(min(1, max(0, (q / POR_SEGUNDO - n * ATRASO) / DURA))); raiz.keyframe_insert('rotation_euler', frame=q)
-
-def filmar(prefixo):
-    for q in range(0, QUADROS, PASSO): sc.frame_set(q); gravar(f'{A}/filme/{prefixo}{q:03d}')
-
 for nome in pedidas:
     nome, _, tom = nome.partition('@'); TOM[0] = tom or 'azul'
-    filme = nome == 'filme'; so_mapa = nome.startswith('mapa:'); nome = nome.removeprefix('mapa:')
     for o in list(bpy.data.objects): bpy.data.objects.remove(o)
-    marcadas.clear(); escondidas.clear(); canecas.clear()
-    quanto = CENAS['topo' if filme else nome]()
-    sc.render.resolution_x = larg; sc.render.resolution_y = int(larg * quanto); tecnica(False); sc.render.use_persistent_data = not filme
-    if so_mapa: mapa(nome); continue
+    marcadas.clear(); escondidas.clear()
+    quanto = CENAS[nome]()
+    sc.render.resolution_x = larg; sc.render.resolution_y = int(larg * quanto); tecnica(False); sc.render.use_persistent_data = True
     de_antes = {o.name: o.material_slots[0].material for o in sc.objects if o.type == 'MESH' and o.material_slots}
     vagas = {o.name: plana for o, _, plana in marcadas}
-    if filme: girar(); filmar('c')
-    else:
-        gravar(f'{A}/{nome}@{TOM[0]}-foto')
-        if tom: continue
+    gravar(f'{A}/{nome}-{TOM[0]}')
+    if tom: continue
+    aparecer(True)
+    for passo, brilhante, fosca in (('luz', BRANCA, FOSCA_BRANCA), ('brilho', BREU, FOSCA_BREU)):
+        vestir(lambda o: de_antes[o.name] if o.name not in vagas else fosca if vagas[o.name] else brilhante); gravar(f'{A}/{nome}-{passo}')
     branco, preto = lisa(1), lisa(0)
-    if not filme:
-        aparecer(True)
-        for passo, brilhante, fosca in (('luz', BRANCA, FOSCA_BRANCA), ('brilho', BREU, FOSCA_BREU)):
-            vestir(lambda o: de_antes[o.name] if o.name not in vagas else fosca if vagas[o.name] else brilhante); gravar(f'{A}/{nome}-{passo}')
-    aparecer(True); vestir(lambda o: branco if o.name in vagas else preto); tecnica(True)
-    if filme: filmar('a')
-    else: gravar(f'{A}/{nome}-area'); mapa(nome)
+    vestir(lambda o: branco if o.name in vagas else preto); tecnica(True)
+    gravar(f'{A}/{nome}-area'); mapa(nome)

@@ -236,20 +236,20 @@ acumuladas"), com a data.
 - 2026-12-29 — **Banner dos nomes com movimento de câmera e kit saindo de dentro da caixa** (muda a regra do aceno): caneca pulando, acenando ou crescendo
   do nada ficou amador. As peças saem da caixa no tamanho real e pousam na frente dela.
 - 2026-12-30 — **Sempre usar as skills de design e as do superpowers** em mudança visual: referência, desenho aprovado e só então o código.
-- 2026-12-30 — **Página para empresas com a animação do primeiro banner**: canecas que giram e voltam com outra arte, com o logo da
+- 2026-12-30 — (o giro não vale mais; o resto continua) **Página para empresas com a animação do primeiro banner**: canecas que giram e voltam com outra arte, com o logo da
   própria empresa. Nada de caneca com nome de família nessa página.
 - 2026-12-30 — **Página para empresas com cenário e arte de verdade**: peças num set de estúdio com blocos e sombra, na cor da marca, e com
   artes variadas. Já reprovados: canecas soltas em fundo cinza chapado, o mesmo logo pequeno em todas as peças e etapas feitas de colagem.
-- 2026-12-30 — **Topo da página para empresas: vitrine de estúdio com cara de foto, em cor neutra** (canecas, garrafas e presente em blocos, com sol
+- 2026-12-30 — (não vale mais: a página foi refeita em cores) **Topo da página para empresas: vitrine de estúdio com cara de foto, em cor neutra** (canecas, garrafas e presente em blocos, com sol
   marcado). O laranja fica nas peças, não no fundo. Cenas fotografadas no Blender: `server/scripts/empresas/`.
-- 2026-12-30 — **Página para empresas em cinza neutro** (areia reprovada) **e giro calmo**: uma caneca depois da outra, devagar, com a troca de
+- 2026-12-30 — (não vale mais: a página foi refeita em cores) **Página para empresas em cinza neutro** (areia reprovada) **e giro calmo**: uma caneca depois da outra, devagar, com a troca de
   arte escondida atrás da alça. Já reprovado: quatro canecas girando rápido quase juntas, com metade de cada arte à mostra.
 - 2026-12-30 — **Sem caneca de chopp na página para empresas**, nem nas fotos nem na lista. E só entra em foto a peça que está à venda no
   catálogo, na cor em que ela existe (a garrafa preta saiu por isso: a térmica só vem em prata e branca).
 - 2026-12-30 — **Gravação 3D longa só na hora combinada**: ela ocupa a placa de vídeo e trava o Mac do Caio. Dizer quanto tempo leva e esperar o ok.
 - 2026-12-30 — **Página para empresas refeita do zero** (a versão cinza com o mesmo logo em tudo foi reprovada: "horrível, muito amadora"). Já
-  reprovados: peças pequenas em fundo cinza vazio e a mesma marca repetida em dezenas de miniaturas. Exemplo novo, à espera da aprovação:
-  `docs/superpowers/specs/2026-12-30-empresas/do-zero/`.
+  reprovados: peças pequenas em fundo cinza vazio e a mesma marca repetida em dezenas de miniaturas. A versão nova foi
+  aprovada e está na loja: fotos coloridas com artes variadas, ocasiões e a estante com a marca.
 - 2026-12-30 — **"Veja com a sua marca" é uma estante na cor da empresa**, com um nicho por peça e tons claros e escuros da mesma cor. Já reprovado:
   peças soltas num fundo de uma cor só, com blocos que quase não aparecem.
 - 2026-12-30 — **Fotos da página para empresas com vida**: cor forte, branco limpo, louça brilhando como porcelana, luz de lado que dá volume e

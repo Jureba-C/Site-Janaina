@@ -1,20 +1,27 @@
 import fs from "node:fs";
 import path from "node:path";
-import { execFileSync } from "node:child_process";
 import { createRequire } from "node:module";
 
-const sharp = createRequire(path.join(import.meta.dirname, "../../package.json"))("sharp");
-const [DE, PARA, so] = [process.argv[2], path.join(import.meta.dirname, "../../img/empresas"), process.argv[3]];
-fs.mkdirSync(PARA, { recursive: true });
-for (const nome of fs.readdirSync(DE).filter(a => a.endsWith("-mapa.bin")).map(a => a.slice(0, -9)).filter(n => !so || n === so)) {
-  const foto = sharp(path.join(DE, `${nome}-foto.png`)), { width, height } = await foto.metadata(), mapa = fs.readFileSync(path.join(DE, `${nome}-mapa.bin`)), l = Math.floor(width / 2);
-  const pontos = await foto.removeAlpha().raw().toBuffer();
-  for (let i = 0; i < pontos.length; i++) pontos[i] = Math.min(255, Math.max(0, pontos[i] + Math.round((Math.random() + Math.random() + Math.random() - 1.5) * 3.2)));
-  await sharp(pontos, { raw: { width, height, channels: 3 } }).webp({ quality: 93, smartSubsample: true }).toFile(path.join(PARA, `${nome}-foto.webp`));
-  const partes = await Promise.all(["area", "luz", "brilho"].map(p => sharp(path.join(DE, `${nome}-${p}.png`)).greyscale().raw().toBuffer()));
-  await sharp(Buffer.concat(partes), { raw: { width, height: height * 3, channels: partes[0].length / width / height } }).webp({ quality: 86 }).toFile(path.join(PARA, `${nome}-camadas.webp`));
-  await sharp(mapa, { raw: { width: l, height: mapa.length / 3 / l, channels: 3 } }).webp({ lossless: true, effort: 6 }).toFile(path.join(PARA, `${nome}-mapa.webp`));
+const SERVIDOR = path.join(import.meta.dirname, "../.."), DE = process.argv[2], PARA = path.join(SERVIDOR, "img/empresas");
+const sharp = createRequire(path.join(SERVIDOR, "package.json"))("sharp");
+const CORES = ["azul", "verde", "laranja", "vinho", "amarelo", "preto"];
+const FOTOS = ["topo", "topoM", "ocasiao-chegada", "ocasiao-evento", "ocasiao-fim-de-ano", ...["branca", "alca", "preta", "inox", "basica", "termica", "mousepad", "botton"].map(p => `peca-${p}`)];
+const de = nome => path.join(DE, nome), para = nome => path.join(PARA, `${nome}.webp`);
+
+async function comGrao(nome) {
+  const foto = sharp(de(`${nome}.png`)), { width, height } = await foto.metadata(), p = await foto.removeAlpha().raw().toBuffer();
+  for (let i = 0; i < p.length; i += 3) { const g = Math.random() + Math.random() - 1; for (let k = i; k < i + 3; k++) p[k] = Math.min(255, Math.max(0, Math.round(p[k] + g))); }
+  await sharp(p, { raw: { width, height, channels: 3 } }).webp({ quality: 91, smartSubsample: true }).toFile(para(nome));
 }
-const quadros = path.join(DE, "filme");
-if (fs.existsSync(path.join(quadros, "a113.png"))) execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-framerate", "30", "-i", path.join(quadros, "c%03d.png"), "-framerate", "30", "-i", path.join(quadros, "a%03d.png"),
-  "-filter_complex", "[0][1]vstack,scale=out_color_matrix=bt709:out_range=tv,format=yuv420p", "-c:v", "libx264", "-preset", "veryslow", "-crf", "21", "-g", "114", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv", "-movflags", "+faststart", path.join(PARA, "topo-giro.mp4")]);
+async function camadas(cena) {
+  const { width, height } = await sharp(de(`${cena}-azul.png`)).metadata(), l = width >> 1, mapa = fs.readFileSync(de(`${cena}-mapa.bin`));
+  const partes = await Promise.all(["area", "luz", "brilho"].map(n => sharp(de(`${cena}-${n}.png`)).greyscale().raw().toBuffer()));
+  await sharp(Buffer.concat(partes), { raw: { width, height: height * 3, channels: partes[0].length / width / height } }).webp({ quality: 86 }).toFile(para(`${cena}-camadas`));
+  await sharp(mapa, { raw: { width: l, height: mapa.length / 3 / l, channels: 3 } }).webp({ lossless: true, effort: 6 }).toFile(para(`${cena}-mapa`));
+}
+
+const tem = nome => fs.existsSync(de(nome));
+await Promise.all([
+  ...FOTOS.filter(n => tem(`${n}.png`)).map(n => sharp(de(`${n}.png`)).webp({ quality: 88, smartSubsample: true }).toFile(para(n))),
+  ...["vitrine", "vitrineM"].flatMap(v => [...CORES.map(c => `${v}-${c}`).filter(n => tem(`${n}.png`)).map(comGrao), ...(tem(`${v}-mapa.bin`) ? [camadas(v)] : [])]),
+]);

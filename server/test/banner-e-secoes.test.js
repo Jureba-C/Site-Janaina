@@ -59,7 +59,8 @@ test("as canecas dos três passos são combinações que dá para comprar", asyn
 test("a página para empresas mostra nome e preço do catálogo, e só o que está à venda", () => {
   const todas = dados.paginaEmpresas().pagina.pecas;
   assert.equal(todas.length, 8);
-  for(const { cena } of todas) for(const parte of ["foto", "marca", "camadas", "mapa"]) assert.ok(fs.existsSync(path.join(__dirname, "..", "img", "empresas", `${cena}-${parte}.webp`)), `${cena}-${parte}`);
+  const vitrine = ["vitrine", "vitrineM"].flatMap(v => ["marca", "camadas", "mapa", "azul", "verde", "laranja", "vinho", "amarelo", "preto"].map(p => `${v}-${p}`));
+  for(const foto of [...todas.map(p => p.cena), ...vitrine]) assert.ok(fs.existsSync(path.join(__dirname, "..", "img", "empresas", `${foto}.webp`)), foto);
   assert.doesNotMatch(JSON.stringify(todas), /chopp/i);
   mudancas[1] = { soldOut: true };
   mudancas[3] = { price: 57.5, name: "Caneca preta nova" };

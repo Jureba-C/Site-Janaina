@@ -1,6 +1,6 @@
 import type { Marca } from "./marca";
 
-export type Arte = "mosaico" | "faixa" | "lisa" | "rotulo" | "logo" | "logoClaro" | "tinta";
+export type Arte = "mosaico" | "faixa" | "lisa" | "logo" | "logoClaro";
 type Desenho = CanvasRenderingContext2D;
 
 const LARGURA = 1400, PRETO = "#1B1B1D", PAPEL = "#F6F4EF";
@@ -34,7 +34,7 @@ function reduzir(foto: HTMLCanvasElement | HTMLImageElement, largura: number) {
   return atual;
 }
 
-const segunda = (cor: string) => cor === "#C2521C" ? "#E9A53A" : misturar(cor, "#FFFFFF", 0.52);
+const segunda = (cor: string) => misturar(cor, "#FFFFFF", 0.52);
 
 function mosaico(x: Desenho, l: number, a: number, cor: string) {
   const linhas = 4, colunas = Math.max(2, Math.round(l / (a / linhas))), w = l / colunas, h = a / linhas, r = Math.PI;
@@ -63,21 +63,17 @@ async function pintarArte(marca: Marca, cor: string, arte: Arte, proporcao: numb
   };
   const encher = (tom: string, y = 0, h = 1) => { x.fillStyle = tom; x.fillRect(0, a * y, l, a * h + 1); };
   const sobre = claro(cor) ? "preta" as const : "branca" as const;
-  if (arte === "tinta") encher(cor);
-  else if (arte === "mosaico") {
+  if (arte === "mosaico") {
     mosaico(x, l, a, cor);
     const w = Math.min(frente * 0.62, a * 0.42 * marca.proporcao), h = w / marca.proporcao, folga = a * 0.075;
     x.fillStyle = "#fff"; x.fillRect(meio - w / 2 - folga, a / 2 - h / 2 - folga, w + folga * 2, h + folga * 2);
     await por("cor", w, h);
   } else if (arte === "faixa") {
     encher("#FFFFFF"); encher(cor, 0.74, 0.26); encher(PRETO, 0.69, 0.026);
-    await por("cor", frente * 0.72, a * 0.44, 0.36);
-  } else if (arte === "rotulo") {
-    encher(cor, 0.12, 0.74);
-    await por(sobre, frente * 0.8, a * 0.42, 0.49);
+    await por("cor", frente * 0.64, a * 0.44, 0.36);
   } else {
     if (arte === "lisa") encher(cor);
-    await por(arte === "lisa" ? sobre : arte === "logo" ? "cor" : "branca", frente * 0.78, a * 0.6);
+    await por(arte === "lisa" ? sobre : arte === "logo" ? "cor" : "branca", frente * 0.66, a * 0.6);
   }
   return tela;
 }

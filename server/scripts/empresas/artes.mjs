@@ -1,5 +1,7 @@
-const R="/Users/caio/Códigos/Janaina - Cara Nova/server/",{chromium}=require(R+"node_modules/playwright"),fs=require("fs"),S=__dirname;
-const f=n=>fs.readFileSync(R+"css/fonts/"+n+".woff2").toString("base64");
+import fs from "node:fs";import path from "node:path";import{createRequire}from"node:module";
+const R=path.join(import.meta.dirname,"../.."),{chromium}=createRequire(R+"/package.json")("playwright"),S=process.argv[2];
+fs.mkdirSync(S+"/arte",{recursive:true});
+const f=n=>fs.readFileSync(R+"/css/fonts/"+n+".woff2").toString("base64");
 const L=2400,H=832,M=L/2;
 const t=(txt,y,s,c,o="")=>`<text x="${M}" y="${y}" text-anchor="middle" font-size="${s}" fill="${c}" ${o}>${txt}</text>`;
 const fundo=c=>`<rect width="${L}" height="${H}" fill="${c}"/>`;
@@ -15,7 +17,7 @@ const A={
  marca:fundo("#1450B4")+`<rect x="${M-330}" y="216" width="660" height="400" rx="200" fill="none" stroke="#fff" stroke-width="14"/>`+t("sua",390,150,"#fff",AR)+t("marca",530,150,"#fff",AR),
  obrigado:fundo("#C2521C")+t("Obrigado",430,200,"#FFF3E2",AL)+t("por este ano",600,80,"#FFF3E2",AR),
 };
-const G={ // garrafa 1:0.453
+const G={
  agua:`<rect width="2400" height="1087" fill="#E9682B"/>`+t("beba",430,210,"#fff",AR)+t("água",620,210,"#fff",AR)+`<circle cx="1200" cy="800" r="70" fill="#F6C443"/>`,
  folhas:`<rect width="2400" height="1087" fill="#F3EDE1"/>`+rep(300,272,(i,j)=>`<path d="M20 252C20 120 120 20 280 20C280 150 180 252 20 252Z" fill="${["#17493A","#E9682B","#F0A93B"][((i+j*2)%3+3)%3]}"/>`),
  logo:t("sua",470,190,"#17181A",AR)+t("marca",640,190,"#17181A",AR),
@@ -25,4 +27,4 @@ const B={sol2:`<rect width="1200" height="1200" fill="#F3EDE1"/><g transform="sc
 (async()=>{const n=await chromium.launch(),p=await n.newPage();
 await p.setContent(`<style>@font-face{font-family:Archivo;font-weight:100 900;src:url(data:font/woff2;base64,${f("archivo")})}@font-face{font-family:Fraunces;font-weight:500 800;src:url(data:font/woff2;base64,${f("fraunces-500-800-latin")})}@font-face{font-family:Allura;src:url(data:font/woff2;base64,${f("allura-400-latin")})}body{margin:0}</style><div id=x></div><p style="font:700 9px Archivo">a</p><p style="font:700 9px Fraunces">a</p><p style="font:9px Allura">a</p>`);
 for(const[g,w,h]of[[A,L,H],[G,2400,1087],[B,1200,1200]])for(const[k,s]of Object.entries(g)){await p.setViewportSize({width:w,height:h+200});await p.evaluate(([s,w,h])=>{x.innerHTML=`<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${s}</svg>`;return document.fonts.ready},[s,w,h]);await p.locator("svg").screenshot({path:`${S}/arte/${k}.png`,omitBackground:true})}
-await p.setViewportSize({width:1500,height:1000});await p.setContent(`<body style="margin:0;display:flex;flex-wrap:wrap;gap:8px;background:#888">`+fs.readdirSync(S+"/arte").map(a=>`<img height=240 src="data:image/png;base64,${fs.readFileSync(S+"/arte/"+a).toString("base64")}">`).join(""));await p.screenshot({path:S+"/artes.png"});await n.close()})()
+await n.close()})()

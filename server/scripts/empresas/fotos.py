@@ -1,5 +1,5 @@
 import os
-fonte=open('/private/tmp/claude-501/s/579616909602/scratchpad/novo/marca.py').read().split('CENAS = {')[0]
+fonte=open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'vitrine.py')).read().split('CENAS = {')[0]
 exec(fonte)
 sc.render.dither_intensity=0
 def arte(img,base,rug=.08):
@@ -37,19 +37,19 @@ def caixa_redonda(x,z,W,H,tom):
         q=c.splines.new('POLY');q.points.add(len(pts)-1);q.use_cyclic_u=True
         for k,(a,b) in enumerate(pts):q.points[k].co=(a,b,0,1)
     o=bpy.data.objects.new('p',c);sc.collection.objects.link(o);o.rotation_euler[0]=math.pi/2;o.location[1]=.6;c.materials.append(mat(tom,.75));caixa(x,1.23,z,W,.03,H,mat(tom,.8),0,.001)
-def nichos():return muro([[('bomdia',LAR),('ondas',VER),('folhas',AZU)],[('boasvindas',AMB),('arcos',VIN),('anos',CRE)]])
-def nichosM():return muro([[('bomdia',LAR),('folhas',AZU)],[('boasvindas',AMB),('arcos',VIN)]])
+def topo():return muro([[('bomdia',LAR),('ondas',VER),('folhas',AZU)],[('boasvindas',AMB),('arcos',VIN),('anos',CRE)]])
+def topoM():return muro([[('bomdia',LAR),('folhas',AZU)],[('boasvindas',AMB),('arcos',VIN)]])
 def mundinho(tom,atras=3.2):ciclorama(mat(tom,.85),atras,1.4)
-def boas():
+def ocasiao_chegada():
     mundinho('#2C6B55');bloco(.1,.9,2.6,1.3,.55,'#23594A');p1('boasvindas',-.32,-.35,0,1.5,-8);peca('presente',.95,.75,.55,1.35,16,0,0);p1('folhas',-.35,1.0,.55,1.35,0)
     for o in sc.objects:
         if o.parent and o.parent.name.startswith('presente') and int(o.name[1:2])>1:o.material_slots[0].material=mat(AMB,.4)
     camera((.2,-9,2.7),(.2,0,1.0),112,8,(-.2,-.9,.7));janela((0,.3,1),.95);return 1.25
-def evento():
+def ocasiao_evento():
     mundinho('#1753BD');bloco(-.45,.95,1.7,1.3,.7,'#124AA8');p1('bomdia',-.55,.75,.7,1.4,-8);p1('agua',.92,.55,0,1.6,0)
     for im,x,y,e,g in (('sol',-.62,-.7,1.05,-16),('time',.38,-.6,1.05,-12)):põe('botton',im,x,y,0,e,g,'#F1EEE8')
     camera((.15,-9,2.7),(.15,0,1.02),112,8,(0,-.6,.6));janela((0,.3,1),.95);return 1.25
-def ano():
+def ocasiao_fim_de_ano():
     mundinho('#E2622A');bloco(.55,.95,1.7,1.3,.45,'#C9531F');p1('obrigado',-.35,-.4,0,1.5,-8);peca('presente',.62,.8,.45,1.6,14,0,0);p1('xadrez',-.72,1.5,0,1.5,4)
     for o in sc.objects:
         if o.parent and o.parent.name.startswith('presente') and int(o.name[1:2])>1:o.material_slots[0].material=mat('#A3202E',.4)
@@ -62,9 +62,9 @@ def um(im,tom,e=1.5,nome=None,base=None,alca=None,alto=.78,lente=170,giro=-10):
         else:p1(im,0 if TIPOS[im][0][0]=='t' else -.1,0,0,e,giro)
         camera((0,-9,2.5),(0,0,alto),lente,11,(0,-.4,.6));janela((0,.3,.7),.95);return 1
     return f
-u_branca=um('arcos',VER,nome='caneca-branca',alto=.68,lente=168);u_alca=um('bomdia',LAR,alto=.68,lente=168);u_preta=um('anos',AZU,alto=.68,lente=168)
-u_inox=um('logo',CRE,1.62,'garrafa-inox','#C9CCCF',None,.72,180,0);u_basica=um('logo',ROS,1.6,'basica','#C9CCCF',None,.72,180,0);u_termica=um('agua',AMB,1.42,alto=.72,lente=190,giro=0)
-u_mousepad=um('sol2',VIN,1.75,'mousepad-retangular',alto=.6,lente=165,giro=-10);u_botton=um('time',LAR,1.7,'botton',alto=.6,lente=175,giro=-14)
+peca_branca=um('arcos',VER,nome='caneca-branca',alto=.68,lente=168);peca_alca=um('bomdia',LAR,alto=.68,lente=168);peca_preta=um('anos',AZU,alto=.68,lente=168)
+peca_inox=um('logo',CRE,1.62,'garrafa-inox','#C9CCCF',None,.72,180,0);peca_basica=um('logo',ROS,1.6,'basica','#C9CCCF',None,.72,180,0);peca_termica=um('agua',AMB,1.42,alto=.72,lente=190,giro=0)
+peca_mousepad=um('sol2',VIN,1.75,'mousepad-retangular',alto=.6,lente=165,giro=-10);peca_botton=um('time',LAR,1.7,'botton',alto=.6,lente=175,giro=-14)
 for nome in pedidas:
     for o in list(bpy.data.objects):bpy.data.objects.remove(o)
-    marcadas.clear();q=globals()[nome]();sc.render.resolution_x=larg;sc.render.resolution_y=int(larg*q);sc.render.filepath=f'{A}/{nome}.png';bpy.ops.render.render(write_still=True)
+    marcadas.clear();q=globals()[nome.replace('-','_')]();sc.render.resolution_x=larg;sc.render.resolution_y=int(larg*q);sc.render.filepath=f'{A}/{nome}.png';bpy.ops.render.render(write_still=True)
