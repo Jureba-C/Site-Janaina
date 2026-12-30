@@ -238,3 +238,5 @@ acumuladas"), com a data.
 - 2026-12-30 — **Sempre usar as skills de design e as do superpowers** em mudança visual: referência, desenho aprovado e só então o código.
 - 2026-12-30 — **Página para empresas com a animação do primeiro banner**: canecas que giram e voltam com outra arte, com o logo da
   própria empresa. Nada de caneca com nome de família nessa página.
+- 2026-12-30 — **Página para empresas com cenário e arte de verdade**: peças num set de estúdio com blocos e sombra, na cor da marca, e com
+  artes variadas. Já reprovados: canecas soltas em fundo cinza chapado, o mesmo logo pequeno em todas as peças e etapas feitas de colagem.

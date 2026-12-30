@@ -7,23 +7,22 @@ e abrir `http://localhost:4650`.
 
 ## O que muda
 
-1. **Topo no formato do primeiro banner:** três canecas (duas no celular) giram uma volta e voltam com outra arte: branca, na cor
-   da marca e preta, sempre com o logo da empresa. Trocar o logo ou a cor também faz girar. Botão de pausar; com movimento
-   reduzido, fica parado. A empresa coloca o logo ou escreve o nome, e o arquivo não sai do aparelho.
-   O fundo branco do arquivo some sozinho e a cor principal do logo entra como primeira opção.
-2. **Peças e orçamento juntos:** oito peças com a marca da empresa no lugar das canecas com "Vovô", "Mãe" e "Bia".
-   Tocar escolhe a peça e ela aparece no orçamento.
-3. **Do logo até a entrega:** três quadros com a marca da própria empresa.
-4. **Antes de pedir:** cinco respostas, só com o que já está confirmado no site.
+1. **Topo:** set de estúdio em 3D, com blocos e sombra, e a parede na cor da empresa. Três canecas (duas no celular) giram e
+   voltam com outra arte: mosaico, faixa, preta, logo repetido e cor lisa. Ao lado, a garrafa com rótulo. Até a empresa
+   escolher uma cor, a parede passa por terracota, âmbar e grafite. Tem botão de pausar; com movimento reduzido, fica parado.
+2. **Veja com a sua marca:** logo, nome ou cor. Muda a página inteira na hora, e o arquivo não sai do aparelho.
+3. **Por onde começar:** equipe, eventos e clientes. "Colocar no orçamento" marca as peças daquele conjunto.
+4. **Escolha as peças e Seu orçamento:** cada peça com uma arte; as escolhidas aparecem com foto no orçamento, que abre o WhatsApp.
+5. **Do logo até a entrega:** logo na cor da marca, conversa no celular e caixa aberta com as canecas dentro.
+6. **Antes de pedir** e **dados para cadastro de fornecedor**, com botão de copiar.
 
-5. **Dados para cadastro de fornecedor:** nome empresarial, CNPJ, endereço e e-mail, com botão de copiar.
+## Como funciona
 
-## Como o giro funciona
-
-`node scripts/estudio/cenas.mjs "^giro_"` (na pasta `server`) grava 36 quadros da caneca lisa girando, com o desfoque do
-movimento, em `img/estudio/giro_caneca.webp`, e em `giro_caneca_area.webp` a área que a alça não cobre em cada quadro.
-`CanecasQueGiram.tsx` põe a cor e o logo nessa área, coluna por coluna, com a mesma curva da peça (`corposNaTela`).
-O tempo do giro é o do banner (1,15 s, com 0,18 s entre uma caneca e outra).
+- `node scripts/estudio/cenas.mjs "^palco._empresa"` (na pasta `server`) grava o set vazio, em cinza (`palcoD_` no computador,
+  `palcoM_` no celular). A página multiplica esse cinza pela cor da parede. Mudou um bloco em `PALCOS`, mudar também
+  `LUGARES` em `CenaDaMarca.tsx`, que diz onde cada peça pousa.
+- `node scripts/estudio/cenas.mjs "^giro_"` grava os 36 quadros da caneca girando e a área que a alça não cobre.
+- `artes.ts` desenha as artes a partir do logo e da cor e as enrola na peça, com a mesma curva de `corposNaTela`.
 
 ## Caminhos pensados
 
