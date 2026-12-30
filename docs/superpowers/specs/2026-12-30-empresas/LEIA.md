@@ -7,7 +7,7 @@ e abrir `http://localhost:4650`.
 
 ## O que tem na página
 
-1. **Topo:** vitrine de estúdio em areia (escolha do Caio em 30/12/2026), com quatro canecas, duas garrafas e um presente. As canecas giram e
+1. **Topo:** vitrine de estúdio em cinza neutro (a versão em areia foi reprovada em 30/12/2026), com quatro canecas, duas garrafas e um presente. Três canecas brancas giram devagar, uma depois da outra (a preta fica parada), e
    voltam com outra arte. Tem botão de pausar; com movimento reduzido, fica parado.
 2. **Veja com a sua marca:** logo, nome ou cor. Muda todas as fotos na hora, e o arquivo não sai do aparelho.
 3. **Por onde começar:** equipe, eventos e clientes. "Colocar no orçamento" marca as peças daquela foto.
@@ -26,7 +26,7 @@ As cenas são fotografadas no Blender (Cycles) com os mesmos modelos 3D da loja.
 `revelador.ts` junta tudo no aparelho da cliente (WebGL 2). `cenas.ts` diz que arte vai em cada peça e `artes.ts` desenha as artes a
 partir do logo e da cor. Sem WebGL 2, aparece a foto com as peças lisas.
 
-O giro é um filme de 1,9 segundo (`topo-giro.mp4`): em cima a cena, embaixo onde a arte aparece. Ele só toca na troca; parado, a página
+O giro é um filme de 3,8 segundos (`topo-giro.mp4`): em cima a cena, embaixo onde a arte aparece. Ele só toca na troca; parado, a página
 mostra a foto. Os tempos de `Topo.tsx` (`DURA`, `ATRASO`) são os mesmos de `foto.py`: mudou um, mudar o outro.
 
 ## Refazer as fotos
@@ -49,3 +49,6 @@ Rodar **um Blender por vez**: três juntos estouram a memória da placa de víde
 ## Depende da Janaina
 
 Prazo por quantidade, nota fiscal, tabela de valores, e se a caneca de cor cheia e o rótulo de cor na garrafa saem em todas as cores.
+
+Para o giro não ficar feio de novo: a arte antiga só vira a nova atrás da alça (nunca uma caneca metade de cada cor), a arte anda no mesmo
+quadro do filme (`requestVideoFrameCallback`; sem ele a troca é só suave) e o primeiro e o último quadro batem com a foto parada.

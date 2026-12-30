@@ -242,3 +242,5 @@ acumuladas"), com a data.
   artes variadas. Já reprovados: canecas soltas em fundo cinza chapado, o mesmo logo pequeno em todas as peças e etapas feitas de colagem.
 - 2026-12-30 — **Topo da página para empresas: vitrine de estúdio com cara de foto, em cor neutra** (canecas, garrafas e presente em blocos, com sol
   marcado). O laranja fica nas peças, não no fundo. Cenas fotografadas no Blender: `docs/superpowers/specs/2026-12-30-empresas/direcoes/`.
+- 2026-12-30 — **Página para empresas em cinza neutro** (areia reprovada) **e giro calmo**: uma caneca depois da outra, devagar, com a troca de
+  arte escondida atrás da alça. Já reprovado: quatro canecas girando rápido quase juntas, com metade de cada arte à mostra.

@@ -48,11 +48,11 @@ void main() {
   else if (funde[n]) tinta = mix(textureGrad(artes, vec3(uv, camada), dx, dy), textureGrad(artes, vec3(uv, camada + 1.), dx, dy), voltas[n]);
   else for (int i = 0; i < 8; i++) {
     float u = uv.x - voltas[n] - passos[n] * (float(i) / 7. - .5);
-    tinta += textureGrad(artes, vec3(u, uv.y, camada + step(u, .25)), dx, dy) / 8.;
+    tinta += textureGrad(artes, vec3(u, uv.y, camada + step(u, -.25)), dx, dy) / 8.;
   }
   float luz = texture(camadas, vec2(p.x, (1. + p.y) / 3.)).r, brilho = texture(camadas, vec2(p.x, (2. + p.y) / 3.)).r;
   if (cheia[n]) { luz = mix(luz, min(1., dot(fundo, vec3(.3, .59, .11)) * 1.2), misto); brilho = mix(brilho, .1, misto); }
-  vec3 pintada = tinta.rgb * luz * vec3(1.02, 1., .97) + brilho * (tinta.a - dot(tinta.rgb, vec3(.3, .59, .11)));
+  vec3 pintada = tinta.rgb * luz + brilho * (tinta.a - dot(tinta.rgb, vec3(.3, .59, .11)));
   saida.rgb = fundo * (1. - tinta.a * area) + pintada * area;
 }`;
 

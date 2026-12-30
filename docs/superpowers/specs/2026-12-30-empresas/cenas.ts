@@ -5,7 +5,7 @@ const PECAS = { caneca: [0.3465, true], garrafa: [0.453, true], basica: [0.4939,
 type Lugar = [keyof typeof PECAS, Arte];
 
 export const TOPO: ([keyof typeof PECAS, ...Arte[]])[] = [
-  ["caneca", "mosaico", "lisa", "repetida"], ["caneca", "logoClaro", "pretaRepetida", "logoClaro"], ["caneca", "lisa", "repetida", "mosaico"], ["caneca", "faixa", "mosaico", "lisa"],
+  ["caneca", "mosaico", "lisa"], ["caneca", "logoClaro"], ["caneca", "lisa", "mosaico"], ["caneca", "faixa", "logo"],
   ["garrafa", "logo"], ["garrafa", "logoClaro"], ["cor", "tinta"],
 ];
 export const CENAS = {

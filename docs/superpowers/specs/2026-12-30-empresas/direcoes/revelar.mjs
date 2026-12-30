@@ -16,5 +16,5 @@ for (const nome of fs.readdirSync(DE).filter(a => a.endsWith("-mapa.bin")).map(a
   await sharp(mapa, { raw: { width: l, height: mapa.length / 3 / l, channels: 3 } }).webp({ lossless: true, effort: 6 }).toFile(path.join(PARA, `${nome}-mapa.webp`));
 }
 const quadros = path.join(DE, "filme");
-if (fs.existsSync(path.join(quadros, "a056.png"))) execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-framerate", "30", "-i", path.join(quadros, "c%03d.png"), "-framerate", "30", "-i", path.join(quadros, "a%03d.png"),
-  "-filter_complex", "[0][1]vstack,scale=out_color_matrix=bt709:out_range=tv,format=yuv420p", "-c:v", "libx264", "-preset", "veryslow", "-crf", "21", "-g", "57", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv", "-movflags", "+faststart", path.join(PARA, "topo-giro.mp4")]);
+if (fs.existsSync(path.join(quadros, "a113.png"))) execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-framerate", "30", "-i", path.join(quadros, "c%03d.png"), "-framerate", "30", "-i", path.join(quadros, "a%03d.png"),
+  "-filter_complex", "[0][1]vstack,scale=out_color_matrix=bt709:out_range=tv,format=yuv420p", "-c:v", "libx264", "-preset", "veryslow", "-crf", "21", "-g", "114", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv", "-movflags", "+faststart", path.join(PARA, "topo-giro.mp4")]);

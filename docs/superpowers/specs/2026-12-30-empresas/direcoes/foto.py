@@ -24,10 +24,10 @@ def mat(tom, rug=.5, metal=0, coat=0):
     for k, v in {'Base Color': cor(tom), 'Roughness': rug, 'Metallic': metal, 'Coat Weight': coat, 'Coat Roughness': .04}.items(): m.node_tree.nodes['Principled BSDF'].inputs[k].default_value = v
     return m
 
-LOUCA, PRETA, ACO, PAPEL, MARCA = mat('#F1EEE8', .1, 0, .6), mat('#17171A', .12, 0, .6), mat('#C9CCCF', .26, 1), mat('#F3EFE8', .8), mat('#B5A999', .35)
+LOUCA, PRETA, ACO, PAPEL, MARCA = mat('#F1EEE8', .1, 0, .6), mat('#17171A', .12, 0, .6), mat('#C9CCCF', .26, 1), mat('#F3EFE8', .8), mat('#A9A9A9', .35)
 BORRACHA, TECIDO, ESPUMA, CERVEJA, BRANCA, BREU = mat('#1E1D1C', .8), mat('#EEEBE6', .75), mat('#FBF3E2', .9), mat('#E08A12', .05), mat('#F4F2EE', .16, 0, .5), mat('#050505', .16, 0, .5)
-VIDRO = mat('#FFFFFF', .02)
-for m, peso, indice in ((VIDRO, 1, 1.45), (CERVEJA, .75, 1.33)): m.node_tree.nodes['Principled BSDF'].inputs['Transmission Weight'].default_value = peso; m.node_tree.nodes['Principled BSDF'].inputs['IOR'].default_value = indice
+VIDRO, GOMO = mat('#FFFFFF', .02), mat('#FFFFFF', .4)
+for m, peso, indice in ((VIDRO, 1, 1.45), (GOMO, .55, 1.2), (CERVEJA, .75, 1.33)): m.node_tree.nodes['Principled BSDF'].inputs['Transmission Weight'].default_value = peso; m.node_tree.nodes['Principled BSDF'].inputs['IOR'].default_value = indice
 FOSCA_BRANCA, FOSCA_BREU = mat('#F4F2EE', .85), mat('#050505', .85)
 modelos, marcadas, escondidas, canecas = {}, [], [], []
 
@@ -36,7 +36,7 @@ def material(peca, parte):
     if peca in ('garrafa-inox', 'basica'): return ACO
     if peca == 'termica-breu': return PRETA if n == 0 else ACO
     if peca == 'caneca-preta': return PRETA
-    if peca == 'chopp': return CERVEJA if n == 0 else ESPUMA if n == 1 else VIDRO
+    if peca == 'chopp': return CERVEJA if n == 0 else ESPUMA if n == 1 else GOMO if 3 < n < 26 else VIDRO
     if peca == 'mousepad-retangular': return BORRACHA if n == 0 else TECIDO
     if peca == 'botton' and n == 1: return ACO
     if peca == 'presente': return PAPEL if n < 2 else MARCA
@@ -62,7 +62,7 @@ def peca(nome, x, y, z=0, e=1, giro=0, vaga=0, tinta=0):
         elif tinta and (nome == 'presente' and int(parte[1:]) > 1 or nome.startswith('caneca') and parte != 'm0'): o.material_slots[0].material = MARCA; marcar(o, tinta, True)
         elif nome.startswith('caneca') and parte == 'm2': escondidas.append(o)
     raiz.location = (x + eixo * e * math.cos(math.radians(giro)), y + eixo * e * math.sin(math.radians(giro)), z); raiz.scale = (e,) * 3; raiz.rotation_euler = (0, 0, math.radians(giro))
-    if nome.startswith('caneca'): canecas.append((raiz, math.radians(giro)))
+    if nome == 'caneca-branca': canecas.append((raiz, math.radians(giro)))
     return raiz
 
 def caixa(x, y, z, l, p, a, m, giro=0, canto=.012):
@@ -89,11 +89,11 @@ def camera(de, para, lente, f, foco, dx=0, dy=0):
     c.dof.focus_distance = (Vector(foco) - Vector(de)).dot((Vector(para) - Vector(de)).normalized()); sc.camera = o
 
 def sol(de, forca, angulo):
-    l = bpy.data.lights.new('s', 'SUN'); l.energy = forca; l.angle = math.radians(angulo); l.color = cor('#FFF3E2')[:3]
+    l = bpy.data.lights.new('s', 'SUN'); l.energy = forca; l.angle = math.radians(angulo); l.color = cor('#FFFCF8')[:3]
     mirar(bpy.data.objects.new('s', l), de, (0, 0, 0))
 
 def softbox(de, para, tam, forca):
-    l = bpy.data.lights.new('a', 'AREA'); l.energy = forca; l.size = tam; l.color = cor('#FFF6EA')[:3]
+    l = bpy.data.lights.new('a', 'AREA'); l.energy = forca; l.size = tam; l.color = cor('#FFFFFF')[:3]
     mirar(bpy.data.objects.new('a', l), de, para)
 
 def mundo(forca, nome, giro):
@@ -107,10 +107,10 @@ def bloco(x, y, l, p, a, tom, vaga=0, z=0, giro=0):
     o = caixa(x, y, z, l, p, a, mat(tom, .9), giro, .02)
     if vaga: marcar(o, vaga, True)
 
-AREIA, CLARA, MEDIA = '#CFC6BA', '#EFEAE2', '#B5A999'
+FUNDO, CLARA, MEDIA = '#CBCBCB', '#F0F0F0', '#A9A9A9'
 
 def estudio(forca=3.4, atras=3.4):
-    ciclorama(mat(AREIA, .9), atras, 1.4); mundo(.32, 'studio', 0); sol((-.62, -.5, .62), forca, 1.2)
+    ciclorama(mat(FUNDO, .9), atras, 1.4); mundo(.32, 'studio', 0); sol((-.62, -.5, .62), forca, 1.2)
 
 def topo():
     estudio()
@@ -198,7 +198,7 @@ def mapa(nome):
 
 def macio(x): return x * x * x * (x * (6 * x - 15) + 10)
 
-QUADROS, POR_SEGUNDO, DURA, ATRASO, PASSO = 57, 30, 1.35, .17, int(os.environ.get('PASSO', 1))
+QUADROS, POR_SEGUNDO, DURA, ATRASO, PASSO = 114, 30, 1.9, .9, int(os.environ.get('PASSO', 1))
 
 def girar():
     sc.render.fps = POR_SEGUNDO; sc.frame_start = 0; sc.frame_end = QUADROS - 1; sc.render.use_motion_blur = True; sc.render.motion_blur_shutter = .5
