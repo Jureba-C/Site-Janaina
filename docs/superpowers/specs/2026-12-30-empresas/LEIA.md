@@ -7,12 +7,23 @@ e abrir `http://localhost:4650`.
 
 ## O que muda
 
-1. **Topo:** a empresa coloca o logo ou escreve o nome, escolhe a cor e vê na garrafa e nas canecas. O logo não sai do aparelho.
+1. **Topo no formato do primeiro banner:** três canecas (duas no celular) giram uma volta e voltam com outra arte: branca, na cor
+   da marca e preta, sempre com o logo da empresa. Trocar o logo ou a cor também faz girar. Botão de pausar; com movimento
+   reduzido, fica parado. A empresa coloca o logo ou escreve o nome, e o arquivo não sai do aparelho.
    O fundo branco do arquivo some sozinho e a cor principal do logo entra como primeira opção.
 2. **Peças e orçamento juntos:** oito peças com a marca da empresa no lugar das canecas com "Vovô", "Mãe" e "Bia".
    Tocar escolhe a peça e ela aparece no orçamento.
 3. **Do logo até a entrega:** três quadros com a marca da própria empresa.
 4. **Antes de pedir:** cinco respostas, só com o que já está confirmado no site.
+
+5. **Dados para cadastro de fornecedor:** nome empresarial, CNPJ, endereço e e-mail, com botão de copiar.
+
+## Como o giro funciona
+
+`node scripts/estudio/cenas.mjs "^giro_"` (na pasta `server`) grava 36 quadros da caneca lisa girando, com o desfoque do
+movimento, em `img/estudio/giro_caneca.webp`, e em `giro_caneca_area.webp` a área que a alça não cobre em cada quadro.
+`CanecasQueGiram.tsx` põe a cor e o logo nessa área, coluna por coluna, com a mesma curva da peça (`corposNaTela`).
+O tempo do giro é o do banner (1,15 s, com 0,18 s entre uma caneca e outra).
 
 ## Caminhos pensados
 

@@ -236,3 +236,5 @@ acumuladas"), com a data.
 - 2026-12-29 — **Banner dos nomes com movimento de câmera e kit saindo de dentro da caixa** (muda a regra do aceno): caneca pulando, acenando ou crescendo
   do nada ficou amador. As peças saem da caixa no tamanho real e pousam na frente dela.
 - 2026-12-30 — **Sempre usar as skills de design e as do superpowers** em mudança visual: referência, desenho aprovado e só então o código.
+- 2026-12-30 — **Página para empresas com a animação do primeiro banner**: canecas que giram e voltam com outra arte, com o logo da
+  própria empresa. Nada de caneca com nome de família nessa página.

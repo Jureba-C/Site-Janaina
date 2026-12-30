@@ -51,7 +51,7 @@ const HISTORIA = {
     caixaQueDesce(KIT_M),
   ],
 };
-const QUADROS = 30;
+const QUADROS = 30, GIRO = { quadros: 36, colunas: 6, largura: 420, altura: 364 };
 const TOM = { equipe: "grafite", eventos: "cinza", clientes: "terra", empresa: "grafite" };
 
 const SERVIDOR = path.join(import.meta.dirname, "../.."), PRATELEIRA = path.join(SERVIDOR, "img/prateleira"), ESTUDIO = path.join(SERVIDOR, "img/estudio"), PAINEL = path.join(SERVIDOR, "img/painel");
@@ -61,6 +61,7 @@ const so = new RegExp(process.argv[2] || "."), pedida = nome => so.test(nome);
 
 const fila = [
   ...Object.keys(CENAS).filter(pedida).map(nome => ({ nome, pecas: CENAS[nome] })),
+  { nome: "giro_caneca", giro: "caneca-branca" },
   ...["animaD", "animaM"].map(nome => ({ nome, historia: true })),
   ...Object.entries(SOLTAS).map(([nome, dados]) => { const [peca, ...arte] = dados.split("|"); return { nome, peca, arte: arte.join("|"), solta: true }; }),
   ...PECAS_3D.map(peca => ({ nome: `larga-${peca}`, peca })),
@@ -105,6 +106,15 @@ async function filmar(pagina, vista) {
   await fim;
 }
 
+async function girar(pagina, nome, peca) {
+  const { quadros, colunas, largura, altura } = GIRO, folhas = [[], []];
+  for (let i = 0; i < quadros; i++) {
+    const { png, mascara } = await pagina.evaluate(a => window.recorte(...a), [peca, false, "", [i / quadros, 0.6 / quadros]]);
+    for (const [k, foto] of [png, mascara].entries()) folhas[k].push({ input: await imagem(foto).resize(largura, altura, { fit: "fill" }).png().toBuffer(), left: (i % colunas) * largura, top: Math.floor(i / colunas) * altura });
+  }
+  for (const [k, fim] of ["", "_area"].entries()) await sharp({ create: { width: colunas * largura, height: Math.ceil(quadros / colunas) * altura, channels: 4, background: "#0000" } }).composite(folhas[k]).webp({ quality: k ? 60 : 80, alphaQuality: 88 }).toFile(path.join(ESTUDIO, `${nome}${fim}.webp`));
+}
+
 async function trabalhar() {
   const pagina = await navegador.newPage(), erros = [];
   pagina.on("pageerror", e => erros.push(e.message));
@@ -115,6 +125,7 @@ async function trabalhar() {
   for (let vez; (vez = fila.shift());) {
     const { nome, pecas, peca, verso = false, arte = "", solta = false } = vez;
     if (vez.historia) { await filmar(pagina, nome); continue; }
+    if (vez.giro) { await girar(pagina, nome, vez.giro); continue; }
     if (pecas) {
       const [vista, resto] = nome.split("_"), tom = TOM[resto] || resto, vazia = !pecas.length;
       const foco = vazia ? [0.5, 1 - VISTAS[vista][2] / VISTAS[vista][1] + 0.9 / VISTAS[vista][1], vista === "salao" ? 0.7 : 0.42 * Math.max(1, VISTAS[vista][0] / VISTAS[vista][1]), 0.1] : [vista === "bannerD" ? 0.72 : 0.6, 0.6, vista === "bannerD" ? 1.5 : 0.8, 0.45];

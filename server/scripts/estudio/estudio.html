@@ -114,17 +114,22 @@ window.quadro = (t, passo) => {
   return r.domElement.toDataURL("image/jpeg", .96);
 };
 let vazio;
-window.recorte = async (nome, verso, arte) => {
+window.recorte = async (nome, verso, arte, volta) => {
+  const gira = volta !== undefined, meio = gira ? .75 : .55; let virar;
   const L = SLOT * 2.1, A = SLOT * 1.7, PX = 200, N = 72; esvaziar();
   if (!vazio) { enquadrar(L, A, SLOT * 1.15, PX); fundo.material.color.set("#C6C6C4"); revelar(N); const B = ler(); fundo.material.color.multiplyScalar(.35); revelar(N); vazio = [B, ler()]; fundo.material.color.set("#C6C6C4"); }
-  const [B, B2] = vazio, g = await vestir(nome, arte); g.scale.set(verso ? -SLOT : SLOT, SLOT, SLOT); obj.add(g); iluminar(obj, ambiente);
-  revelar(N); const C = ler();
+  const [B, B2] = vazio, g = await vestir(nome, arte); g.scale.set(verso ? -SLOT : SLOT, SLOT, SLOT);
+  if (gira) { const eixo = new T.Group(); g.position.x = -corposDaPeca(nome)[0].x * SLOT; virar = parte => { eixo.rotation.y = macio(volta[0] + (parte - .5) * volta[1]) * Math.PI * 2; }; eixo.add(g); obj.add(eixo); } else obj.add(g);
+  iluminar(obj, ambiente);
+  revelar(N, null, virar); const C = ler();
   let vazado = false; g.traverse(o => { if (o.isMesh && [].concat(o.material).some(m => m.transparent && !m.map)) vazado = true; });
   let C2; if (vazado) { fundo.material.color.multiplyScalar(.35); revelar(N); C2 = ler(); fundo.material.color.set("#C6C6C4"); }
   const br = new T.MeshBasicMaterial({ color: "#fff", side: T.DoubleSide }), antes = []; fundo.visible = false; g.traverse(o => { if (o.isMesh) { antes.push(o.material); o.material = br; } });
-  r.setRenderTarget(null); r.setClearColor(0, 1); r.clear(); r.render(cena, cam); const M = ler(); fundo.visible = true; let k0 = 0; g.traverse(o => { if (o.isMesh) o.material = antes[k0++]; });
+  r.setRenderTarget(null); r.setClearColor(0, 1);
+  const media = () => { if (!gira) { r.clear(); r.render(cena, cam); return ler(); } const conta = new Float32Array(W * H * 4), V = 16; for (let i = 0; i < V; i++) { virar((i + .5) / V); r.clear(); r.render(cena, cam); ler().forEach((v, j) => { conta[j] += v / V; }); } return conta; };
+  const M = media(); let area; if (gira) { const { x, perfil: forma, faixa: [de, ate] } = corposDaPeca(nome)[0], f = new T.Mesh(new T.LatheGeometry(Array.from({ length: 80 }, (_, i) => de + (ate - de) * i / 79).map(y => new T.Vector2(raioNaAltura(forma, y) + .004, y)), 160), new T.MeshBasicMaterial({ color: "#fff" })); f.position.x = x; br.color.set("#000"); g.add(f); area = media(); g.remove(f); } fundo.visible = true; let k0 = 0; g.traverse(o => { if (o.isMesh) o.material = antes[k0++]; });
   const sai = document.createElement("canvas"); sai.width = W; sai.height = H; const x2 = sai.getContext("2d"), im = x2.createImageData(W, H), esc = 38;
-  const cw = Math.round(1.5 * SLOT * PX), ch = Math.round(1.3 * SLOT * PX), x0 = Math.round(W / 2 - .55 * SLOT * PX), y0 = Math.round((1.15 - .95) * SLOT * PX), liso = x => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
+  const cw = Math.round(1.5 * SLOT * PX), ch = Math.round(1.3 * SLOT * PX), x0 = Math.round(W / 2 - meio * SLOT * PX), y0 = Math.round((1.15 - .95) * SLOT * PX), liso = x => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
   let e = 1e9, d = 0, c = 1e9, b = 0;
   for (let i = 0; i < M.length; i += 4) {
     const px = i / 4 % W, py = Math.floor(i / 4 / W), m = M[i] / 255; let a = 0;
@@ -136,7 +141,9 @@ window.recorte = async (nome, verso, arte) => {
   }
   x2.putImageData(im, 0, 0);
   const fim = document.createElement("canvas"); fim.width = cw; fim.height = ch; fim.getContext("2d").drawImage(sai, -x0, -y0);
-  return { png: fim.toDataURL("image/png"), caixa: [(e - x0) / cw, (c - y0) / ch, (d - x0) / cw, (b - y0) / ch].map(v => +v.toFixed(4)) };
+  let mascara;
+  if (gira) { for (let i = 0; i < area.length; i += 4) { im.data[i] = im.data[i + 1] = im.data[i + 2] = 255; im.data[i + 3] = area[i]; } x2.putImageData(im, 0, 0); const outra = document.createElement("canvas"); outra.width = cw; outra.height = ch; outra.getContext("2d").drawImage(sai, -x0, -y0); mascara = outra.toDataURL("image/png"); }
+  return { png: fim.toDataURL("image/png"), mascara, caixa: [(e - x0) / cw, (c - y0) / ch, (d - x0) / cw, (b - y0) / ch].map(v => +v.toFixed(4)) };
 };
 window.pronto = true;
 </script>
