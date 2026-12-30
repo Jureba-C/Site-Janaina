@@ -1,7 +1,7 @@
 .pe { --areia: #F3F0EB; }
 .pe h2, .pe-pecas legend { font-family: var(--fonte-titulo); font-size: var(--titulo-secao); font-weight: 740; line-height: 1.1; }
 
-.pe-topo { position: relative; overflow: hidden; background: #C1BBB2; color: var(--tinta); }
+.pe-topo { position: relative; overflow: hidden; background: #C2BDB4; color: var(--tinta); }
 .pe-palco { position: absolute; inset: 0; }
 .pe-palco :is(img, canvas) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 96% 60%; }
 .pe-palco canvas, .pe-foto canvas { opacity: 0; transition: opacity .35s ease; }
@@ -11,7 +11,7 @@
 .pe-topo h1 { max-width: 11em; font-family: var(--fonte-titulo); font-size: clamp(30px, 3.3vw, 48px); font-weight: 680; line-height: 1.08; letter-spacing: -.02em; text-wrap: balance; }
 .pe-topo p { max-width: 31ch; margin-top: 14px; font-size: 17px; text-wrap: pretty; }
 .pe-ir { width: auto; min-height: 52px; margin-top: 22px; padding-inline: 26px; background: var(--tinta); color: #fff; pointer-events: auto; }
-.pe-pausa { position: absolute; z-index: 1; left: 4px; bottom: 6px; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; }
+.pe-pausa { position: absolute; z-index: 1; left: 4px; bottom: 0; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; }
 
 .pe-foto { position: relative; display: block; overflow: hidden; border-radius: var(--canto); background: #C1BBB2; }
 .pe-foto :is(img, canvas) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
@@ -97,7 +97,7 @@
   .pe-topo-dentro { order: -1; width: 100%; min-height: 0; padding-block: 28px 20px; }
   .pe-topo p { margin-top: 10px; font-size: 16px; }
   .pe-ir { margin-top: 18px; }
-  .pe-palco { position: relative; aspect-ratio: 4 / 3; max-height: 560px; }
+  .pe-palco { position: relative; aspect-ratio: 4 / 3; max-height: 560px; mask-image: linear-gradient(transparent, #000 64px); }
   .pe-palco :is(img, canvas) { object-position: 98% 60%; }
   .pe-como { grid-template-columns: minmax(0, 1fr); }
   .pe-marca-dentro { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
