@@ -16,6 +16,11 @@ http.createServer(async (pedido, resposta) => {
   try {
     if (pedido.url === "/exemplo.js") return resposta.writeHead(200, { "content-type": "text/javascript" }).end(await montar());
     if (pedido.url === "/exemplo.css") return resposta.writeHead(200, { "content-type": "text/css" }).end(await readFile(path.join(AQUI, "exemplo.css")));
+    const foto = pedido.url.match(/^\/foto\/([a-z-]+\.(webp|mp4))$/);
+    if (foto) {
+      const arquivo = await readFile(path.join(AQUI, "foto", foto[1])), parte = pedido.headers.range?.match(/^bytes=(\d+)-(\d*)$/), de = Number(parte?.[1] || 0), ate = Number(parte?.[2] || arquivo.length - 1);
+      return resposta.writeHead(parte ? 206 : 200, { "content-type": foto[2] === "mp4" ? "video/mp4" : "image/webp", "accept-ranges": "bytes", "content-length": ate - de + 1, ...(parte && { "content-range": `bytes ${de}-${ate}/${arquivo.length}` }) }).end(arquivo.subarray(de, ate + 1));
+    }
     const direcao = pedido.url.match(/^\/direcoes\/([a-z]+\.webp)?$/);
     if (direcao) return resposta.writeHead(200, { "content-type": direcao[1] ? "image/webp" : "text/html; charset=utf-8" }).end(await readFile(path.join(AQUI, "direcoes", direcao[1] || "index.html")));
     const abrir = pedido.url === "/", r = await fetch(LOJA + (abrir ? "/empresas" : pedido.url));

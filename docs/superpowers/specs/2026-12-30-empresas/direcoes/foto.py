@@ -1,9 +1,11 @@
 import bpy, sys, math, os, glob
-from mathutils import Vector
+import numpy as np
+from mathutils import Matrix, Vector
 
-A, cena, larg, amostras = sys.argv[-4], sys.argv[-3], int(sys.argv[-2]), int(sys.argv[-1])
+A, pedidas, larg, amostras = sys.argv[-4], sys.argv[-3].split(','), int(sys.argv[-2]), int(sys.argv[-1])
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene
+os.makedirs(f'{A}/filme', exist_ok=True)
 sc.render.engine = 'CYCLES'
 p = bpy.context.preferences.addons['cycles'].preferences
 p.compute_device_type = 'METAL'
@@ -22,41 +24,46 @@ def mat(tom, rug=.5, metal=0, coat=0):
     for k, v in {'Base Color': cor(tom), 'Roughness': rug, 'Metallic': metal, 'Coat Weight': coat, 'Coat Roughness': .04}.items(): m.node_tree.nodes['Principled BSDF'].inputs[k].default_value = v
     return m
 
-LOUCA, PRETA, ACO, PAPEL, FITA = mat('#F1EEE8', .1, 0, .6), mat('#17171A', .12, 0, .6), mat('#C9CCCF', .26, 1), mat('#F3EFE8', .8), mat('#C2521C', .35)
-artes, modelos = {}, {}
-
-def impressa(nome):
-    if nome in artes: return artes[nome]
-    m = mat('#FFFFFF', .2, 0, .5); t = m.node_tree; n = t.nodes; liga = t.links.new; b = n['Principled BSDF']
-    i, uv, mp, vazio, mx = [n.new('ShaderNode' + x) for x in ('TexImage', 'TexCoord', 'Mapping', 'BsdfTransparent', 'MixShader')]
-    i.image = bpy.data.images.load(f'{A}/{nome}.png'); i.interpolation = 'Cubic'
-    mp.inputs['Scale'].default_value = (1, -1, 1); mp.inputs['Location'].default_value = (0, 1, 0)
-    liga(uv.outputs['UV'], mp.inputs[0]); liga(mp.outputs[0], i.inputs['Vector']); liga(i.outputs['Color'], b.inputs['Base Color'])
-    liga(i.outputs['Alpha'], mx.inputs[0]); liga(vazio.outputs[0], mx.inputs[1]); liga(b.outputs[0], mx.inputs[2]); liga(mx.outputs[0], n['Material Output'].inputs[0])
-    artes[nome] = m
-    return m
+LOUCA, PRETA, ACO, PAPEL, MARCA = mat('#F1EEE8', .1, 0, .6), mat('#17171A', .12, 0, .6), mat('#C9CCCF', .26, 1), mat('#F3EFE8', .8), mat('#B5A999', .35)
+BORRACHA, TECIDO, ESPUMA, CERVEJA, BRANCA, BREU = mat('#1E1D1C', .8), mat('#EEEBE6', .75), mat('#FBF3E2', .9), mat('#E08A12', .05), mat('#F4F2EE', .16, 0, .5), mat('#050505', .16, 0, .5)
+VIDRO = mat('#FFFFFF', .02)
+for m, peso, indice in ((VIDRO, 1, 1.45), (CERVEJA, .75, 1.33)): m.node_tree.nodes['Principled BSDF'].inputs['Transmission Weight'].default_value = peso; m.node_tree.nodes['Principled BSDF'].inputs['IOR'].default_value = indice
+FOSCA_BRANCA, FOSCA_BREU = mat('#F4F2EE', .85), mat('#050505', .85)
+modelos, marcadas, escondidas, canecas = {}, [], [], []
 
 def material(peca, parte):
-    if peca == 'caneca-branca': return LOUCA
+    n = int(parte[1:]) if parte != 'arte' else 0
+    if peca in ('garrafa-inox', 'basica'): return ACO
+    if peca == 'termica-breu': return PRETA if n == 0 else ACO
     if peca == 'caneca-preta': return PRETA
-    if peca == 'garrafa-inox': return ACO
-    if peca == 'termica-breu': return PRETA if parte == 'm0' else ACO
-    return PAPEL if parte in ('m0', 'm1') else FITA
+    if peca == 'chopp': return CERVEJA if n == 0 else ESPUMA if n == 1 else VIDRO
+    if peca == 'mousepad-retangular': return BORRACHA if n == 0 else TECIDO
+    if peca == 'botton' and n == 1: return ACO
+    if peca == 'presente': return PAPEL if n < 2 else MARCA
+    return LOUCA
 
-def peca(nome, x, y, z=0, e=1, giro=0, arte=None):
+def marcar(o, vaga, plana=False):
+    marcadas.append((o, vaga, plana))
+
+def peca(nome, x, y, z=0, e=1, giro=0, vaga=0, tinta=0):
     if nome not in modelos:
         antes = set(bpy.data.objects)
         bpy.ops.import_scene.gltf(filepath=f'{A}/{nome}.glb'); bpy.context.view_layer.update()
         novos = [o for o in bpy.data.objects if o not in antes]
         modelos[nome] = [(o.data, o.matrix_world.copy(), o.name.split('.')[0]) for o in novos if o.type == 'MESH']
         for o in novos: bpy.data.objects.remove(o)
+    eixo = .1 if nome.startswith('caneca') or nome == 'chopp' else 0
     raiz = bpy.data.objects.new(nome, None); sc.collection.objects.link(raiz)
     for malha, lugar, parte in modelos[nome]:
-        if parte == 'arte' and not arte: continue
-        o = bpy.data.objects.new(parte, malha); sc.collection.objects.link(o); o.parent = raiz; o.matrix_local = lugar
-        if nome.startswith('caneca'): o.matrix_local.translation.x += .1
-        o.material_slots[0].link = 'OBJECT'; o.material_slots[0].material = impressa(arte) if parte == 'arte' else material(nome, parte)
-    raiz.location = (x, y, z); raiz.scale = (e,) * 3; raiz.rotation_euler = (0, 0, math.radians(giro))
+        if parte == 'arte' and not vaga: continue
+        o = bpy.data.objects.new(parte, malha); sc.collection.objects.link(o); o.parent = raiz; o.matrix_local = Matrix.Translation((eixo, 0, 0)) @ lugar
+        o.material_slots[0].link = 'OBJECT'; o.material_slots[0].material = material(nome, parte)
+        if parte == 'arte': o.visible_camera = o.visible_shadow = o.visible_glossy = o.visible_diffuse = o.visible_transmission = False; marcar(o, vaga)
+        elif tinta and (nome == 'presente' and int(parte[1:]) > 1 or nome.startswith('caneca') and parte != 'm0'): o.material_slots[0].material = MARCA; marcar(o, tinta, True)
+        elif nome.startswith('caneca') and parte == 'm2': escondidas.append(o)
+    raiz.location = (x + eixo * e * math.cos(math.radians(giro)), y + eixo * e * math.sin(math.radians(giro)), z); raiz.scale = (e,) * 3; raiz.rotation_euler = (0, 0, math.radians(giro))
+    if nome.startswith('caneca'): canecas.append((raiz, math.radians(giro)))
+    return raiz
 
 def caixa(x, y, z, l, p, a, m, giro=0, canto=.012):
     bpy.ops.mesh.primitive_cube_add(size=1, location=(x, y, z + a / 2)); o = bpy.context.object
@@ -96,43 +103,127 @@ def mundo(forca, nome, giro):
     m.inputs['Rotation'].default_value[2] = math.radians(giro); t.nodes['Background'].inputs[1].default_value = forca
     t.links.new(c.outputs['Generated'], m.inputs[0]); t.links.new(m.outputs[0], e.inputs[0]); t.links.new(e.outputs[0], t.nodes['Background'].inputs[0])
 
-def madeira(clara, escura):
-    m = mat(clara, .38, 0, .15); t = m.node_tree; b = t.nodes['Principled BSDF']; liga = t.links.new
-    c, mp, no, r, bp = [t.nodes.new('ShaderNode' + x) for x in ('TexCoord', 'Mapping', 'TexNoise', 'ValToRGB', 'Bump')]
-    mp.inputs['Scale'].default_value = (.35, 5, 5)
-    for k, v in {'Scale': 2.2, 'Detail': 9, 'Roughness': .62, 'Distortion': .5}.items(): no.inputs[k].default_value = v
-    for ponto, onde, tom in zip(r.color_ramp.elements, (.32, .68), (escura, clara)): ponto.position = onde; ponto.color = cor(tom)
-    bp.inputs['Strength'].default_value = .08
-    liga(c.outputs['Object'], mp.inputs[0]); liga(mp.outputs[0], no.inputs['Vector']); liga(no.outputs[0], r.inputs[0]); liga(r.outputs[0], b.inputs['Base Color']); liga(no.outputs[0], bp.inputs['Height']); liga(bp.outputs[0], b.inputs['Normal'])
-    return m
+def bloco(x, y, l, p, a, tom, vaga=0, z=0, giro=0):
+    o = caixa(x, y, z, l, p, a, mat(tom, .9), giro, .02)
+    if vaga: marcar(o, vaga, True)
 
-VITRINES = {
-    'sol': ('#C2521C', '#EFE3D2', '#A84314', '#E9A53A'),
-    'areia': ('#CFC6BA', '#EFEAE2', '#B5A999', '#C2521C'),
-    'cinza': ('#CBCBC9', '#F0F0EE', '#A9A9A6', '#C2521C'),
+AREIA, CLARA, MEDIA = '#CFC6BA', '#EFEAE2', '#B5A999'
+
+def estudio(forca=3.4, atras=3.4):
+    ciclorama(mat(AREIA, .9), atras, 1.4); mundo(.32, 'studio', 0); sol((-.62, -.5, .62), forca, 1.2)
+
+def topo():
+    estudio()
+    bloco(.55, .9, 1.3, 1.1, .5, CLARA); bloco(2.0, 1.35, 1.5, 1.0, .75, MEDIA); bloco(3.45, .7, 1.25, 1.1, .32, MEDIA, 7)
+    peca('caneca-branca', .55, .8, .5, 1, -8, 1); peca('caneca-preta', 1.42, -.3, 0, 1, 12, 2); peca('caneca-branca', 2.5, -.45, 0, 1, -14, 3); peca('caneca-branca', 3.42, .6, .32, 1, -16, 4)
+    peca('garrafa-inox', 1.72, 1.3, .75, 1.5, 0, 5); peca('termica-breu', 2.28, 1.4, .75, 1.35, 0, 6); peca('presente', .42, -.2, 0, .95, 20, 0, 7)
+    camera((1.0, -11.5, 3.9), (1.0, 0, .86), 60, 5, (1.8, -.2, .6), -.04, .035)
+    return .44
+
+def equipe():
+    estudio(); bloco(-.55, .55, 1.4, 1.1, .42, CLARA)
+    peca('garrafa-inox', -.72, .4, .42, 1.5, 0, 1); peca('caneca-branca', -.02, -.4, 0, 1.12, -4, 2); peca('caneca-preta', 1.12, .12, 0, 1.08, -12, 3)
+    camera((.22, -9, 3.1), (.22, 0, .84), 104, 6, (.1, -.6, .5)); return .75
+
+def eventos():
+    estudio(); bloco(-.4, .5, 1.45, 1.1, .3, MEDIA, 3)
+    peca('chopp', -.42, .42, .3, 1.55, -10, 1); peca('botton', .62, .1, 0, .95, -8, 2); peca('botton', .1, -.62, 0, .74, -14, 2)
+    camera((.12, -9, 3.1), (.12, 0, .72), 118, 6, (0, -.3, .5)); return .75
+
+def clientes():
+    estudio(); bloco(.42, .55, 1.35, 1.1, .36, MEDIA)
+    peca('presente', -.55, -.02, 0, 1.6, 18, 0, 2); peca('caneca-branca', .3, .5, .36, 1.15, -6, 1); peca('caneca-preta', 1.02, -.42, 0, 1.0, -14, 3)
+    camera((.3, -9, 3.1), (.3, 0, .74), 102, 6, (0, -.4, .5)); return .75
+
+def sozinha(nome, e, alto, x=0, giro=-10, vaga=1, tinta=0, lente=165):
+    estudio(); peca(nome, x, 0, 0, e, giro, vaga, tinta)
+    camera((0, -9, 2.6), (0, 0, alto), lente, 11, (0, -.3, .5)); return 1
+
+def fila():
+    estudio(3.0, 16)
+    for i in range(9):
+        for j in range(2): peca('caneca-branca', .95 + i * .34 + j * 1.18, -.6 + i * 1.12 - j * .1, 0, 1, -10, 1 + (i + j) % 2)
+    camera((1.9, -7.4, 2.4), (1.9, 0, .72), 74, 2, (1.2, -.95, .4), .0, .0); return .66
+
+CENAS = {
+    'topo': topo, 'equipe': equipe, 'eventos': eventos, 'clientes': clientes, 'fila': fila,
+    'peca-branca': lambda: sozinha('caneca-branca', 1.5, .5, -.12), 'peca-alca': lambda: sozinha('caneca-branca', 1.5, .5, -.12, tinta=2), 'peca-preta': lambda: sozinha('caneca-preta', 1.5, .5, -.12),
+    'peca-inox': lambda: sozinha('garrafa-inox', 1.62, .74, 0, 0, lente=148), 'peca-basica': lambda: sozinha('basica', 1.6, .74, 0, 0, lente=148), 'peca-chopp': lambda: sozinha('chopp', 1.62, .62, -.12, lente=150),
+    'peca-mousepad': lambda: sozinha('mousepad-retangular', 1.6, .5, 0, -8), 'peca-botton': lambda: sozinha('botton', 1.6, .5, 0, -8),
 }
 
-if cena == 'mesa':
-    plano(madeira('#A9774B', '#7A4E2C'), 30); plano(mat('#B9B2A8', .9), 40, (0, 7, 0), (math.pi / 2, 0, 0))
-    peca('caneca-branca', 1.0, -.3, 0, 1, -6, 'azulejo'); peca('caneca-preta', 2.1, .35, 0, 1, 10, 'marcaEscura'); peca('caneca-branca', 3.1, -.2, 0, 1, -14, 'marcaTerra'); peca('garrafa-inox', 1.55, 1.15, 0, 1.5)
-    caixa(3.3, 1.7, 0, 1.7, 1.15, .09, mat('#202023', .6), 14); caixa(3.25, 1.68, .09, 1.4, 1.0, .07, mat('#C2521C', .6), 6); peca('termica-breu', 3.35, 1.7, .16, 1.35)
-    escuro, claro, terra = mat('#6E655A', .8), mat('#E9E4DA', .8), mat('#C2521C', .7)
-    for x, l, a, m in [(-2.6, .28, 1.5, escuro), (-2.3, .24, 1.7, claro), (-2.02, .3, 1.4, terra), (-1.7, .22, 1.62, escuro), (-1.45, .26, 1.55, claro)]: caixa(x, 5.6, .9, l, 1, a, m)
-    caixa(-1.2, 5.6, .8, 4.6, 1.2, .1, escuro); caixa(4.9, 5.8, .8, 2.4, 1.2, .1, escuro)
-    camera((1.0, -7.6, 1.75), (1.0, 0, .62), 48, 1.6, (1.2, -.65, .4), .005); mundo(.55, 'interior', 60); sol((-.75, -.35, .62), 4.2, 1.2)
-    for dx, dz, l, a in [(-5.2, 0, 6, 14), (5.2, 0, 6, 14), (0, 4.8, 4.4, 6), (0, -4.8, 4.4, 6), (0, 0, .12, 3.6), (0, .36, 4.4, .12)]:
-        q = caixa(-4.6 + dx, -2.4, 4.4 + dz - a / 2, l, .05, a, escuro, 0, .001); q.visible_camera = q.visible_glossy = False
-elif cena in VITRINES:
-    fundo, esquerda, meio, direita = [mat(t, .9) for t in VITRINES[cena]]
-    ciclorama(fundo, 3.4, 1.4)
-    caixa(.55, .9, 0, 1.3, 1.1, .5, esquerda, 0, .02); caixa(2.0, 1.35, 0, 1.5, 1.0, .75, meio, 0, .02); caixa(3.45, .7, 0, 1.25, 1.1, .32, direita, 0, .02)
-    peca('caneca-branca', .55, .8, .5, 1, -8, 'azulejo'); peca('garrafa-inox', 1.72, 1.3, .75, 1.5, 0, 'marcaPreta'); peca('termica-breu', 2.28, 1.4, .75, 1.35); peca('caneca-preta', 1.42, -.3, 0, 1, 12, 'marcaEscura')
-    peca('caneca-branca', 3.42, .6, .32, 1, -16, 'marca'); peca('caneca-branca', 2.5, -.45, 0, 1, -14, 'marcaTerra'); peca('presente', .42, -.2, 0, .95, 20)
-    camera((1.0, -11.5, 3.9), (1.0, 0, .86), 60, 5, (1.8, -.2, .6), -.04, .035); mundo(.32, 'studio', 0); sol((-.62, -.5, .62), 3.4, 1.2)
-else:
-    ciclorama(mat('#E4E2DE', .4), 16, 4)
-    for i in range(9):
-        for j in range(2): peca('caneca-branca', .95 + i * .34 + j * 1.18, -.6 + i * 1.12 - j * .1, 0, 1, -10, 'azulejo' if (i + j) % 2 == 0 else 'marcaTerra')
-    camera((1.0, -7.4, 2.2), (1.0, 0, .55), 54, 1.1, (1.2, -.95, .4)); mundo(1.05, 'studio', 120); softbox((-5, -1.5, 4.5), (1.5, 0, .3), 3.2, 560)
-sc.render.resolution_x = larg; sc.render.resolution_y = int(larg * .44); sc.render.filepath = f'{A}/{cena}.png'
-bpy.ops.render.render(write_still=True)
+def emissao(vaga, plana):
+    m = bpy.data.materials.new('e'); m.use_nodes = True; t = m.node_tree; t.nodes.clear()
+    s, e = t.nodes.new('ShaderNodeOutputMaterial'), t.nodes.new('ShaderNodeEmission'); t.links.new(e.outputs[0], s.inputs[0])
+    if vaga is None or plana: e.inputs[0].default_value = (0, 0, 0 if vaga is None else vaga / 16, 1); return m
+    uv, sp, cb = [t.nodes.new('ShaderNode' + n) for n in ('TexCoord', 'SeparateXYZ', 'CombineXYZ')]
+    cb.inputs[2].default_value = vaga / 16
+    t.links.new(uv.outputs['UV'], sp.inputs[0]); t.links.new(sp.outputs[0], cb.inputs[0]); t.links.new(sp.outputs[1], cb.inputs[1]); t.links.new(cb.outputs[0], e.inputs[0])
+    return m
+
+def lisa(valor):
+    m = emissao(None, True); m.node_tree.nodes['Emission'].inputs[0].default_value = (valor,) * 3 + (1,); return m
+
+def gravar(arquivo, exr=False):
+    f = sc.render.image_settings; f.file_format = 'OPEN_EXR' if exr else 'PNG'; f.color_depth = '32' if exr else '8'; f.color_mode = 'RGB'
+    sc.render.filepath = arquivo + ('.exr' if exr else '.png'); bpy.ops.render.render(write_still=True)
+
+def tecnica(ligada, amostras_dela=16):
+    c = sc.cycles; c.use_denoising = not ligada; c.samples = amostras_dela if ligada else amostras
+    sc.view_settings.view_transform = 'Raw' if ligada else 'AgX'; sc.view_settings.look = 'None' if ligada else 'AgX - Medium High Contrast'
+
+def vestir(escolher):
+    for o in sc.objects:
+        if o.type == 'MESH' and o.material_slots: o.material_slots[0].link = 'OBJECT'; o.material_slots[0].material = escolher(o)
+
+def aparecer(sim):
+    for o, _, plana in marcadas:
+        if not plana: o.visible_camera = sim
+
+def mapa(nome):
+    vestir(lambda o, v={o.name: emissao(*r) for o, *r in marcadas}, n=emissao(None, True): v.get(o.name, n)); aparecer(True)
+    for o in escondidas: o.hide_render = True
+    c = sc.cycles; tecnica(True, 1); c.pixel_filter_type = 'BOX'; c.filter_width = .01; sc.camera.data.dof.use_dof = False; sc.render.resolution_percentage = 50
+    gravar(f'{A}/{nome}-mapa', True)
+    c.pixel_filter_type = 'BLACKMAN_HARRIS'; c.filter_width = 1.5; sc.camera.data.dof.use_dof = True; sc.render.resolution_percentage = 100
+    for o in escondidas: o.hide_render = False
+    i = bpy.data.images.load(f'{A}/{nome}-mapa.exr'); l, a = i.size; v = np.empty(l * a * i.channels, np.float32); i.pixels.foreach_get(v)
+    v = v.reshape(a, l, i.channels)[::-1, :, :3].copy(); vaga = np.rint(v[..., 2] * 16).astype(np.uint32)
+    for _ in range(4):
+        for eixo, passo in ((0, 1), (0, -1), (1, 1), (1, -1)):
+            vizinha = np.roll(vaga, passo, eixo); falta = (vaga == 0) & (vizinha > 0)
+            v[falta] = np.roll(v, passo, eixo)[falta]; vaga[falta] = vizinha[falta]
+    n = vaga << 20 | np.clip(np.rint(v[..., 0] * 2047), 0, 2047).astype(np.uint32) << 9 | np.clip(np.rint(v[..., 1] * 511), 0, 511).astype(np.uint32)
+    np.stack([n >> 16, n >> 8 & 255, n & 255], -1).astype(np.uint8).tofile(f'{A}/{nome}-mapa.bin')
+
+def macio(x): return x * x * x * (x * (6 * x - 15) + 10)
+
+QUADROS, POR_SEGUNDO, DURA, ATRASO, PASSO = 57, 30, 1.35, .17, int(os.environ.get('PASSO', 1))
+
+def girar():
+    sc.render.fps = POR_SEGUNDO; sc.frame_start = 0; sc.frame_end = QUADROS - 1; sc.render.use_motion_blur = True; sc.render.motion_blur_shutter = .5
+    for n, (raiz, giro) in enumerate(canecas):
+        for q in range(-1, QUADROS + 1): raiz.rotation_euler[2] = giro + math.tau * macio(min(1, max(0, (q / POR_SEGUNDO - n * ATRASO) / DURA))); raiz.keyframe_insert('rotation_euler', frame=q)
+
+def filmar(prefixo):
+    for q in range(0, QUADROS, PASSO): sc.frame_set(q); gravar(f'{A}/filme/{prefixo}{q:03d}')
+
+for nome in pedidas:
+    filme = nome == 'filme'; so_mapa = nome.startswith('mapa:'); nome = nome.removeprefix('mapa:')
+    for o in list(bpy.data.objects): bpy.data.objects.remove(o)
+    marcadas.clear(); escondidas.clear(); canecas.clear()
+    quanto = CENAS['topo' if filme else nome]()
+    sc.render.resolution_x = larg; sc.render.resolution_y = int(larg * quanto); tecnica(False); sc.render.use_persistent_data = not filme
+    if so_mapa: mapa(nome); continue
+    de_antes = {o.name: o.material_slots[0].material for o in sc.objects if o.type == 'MESH' and o.material_slots}
+    vagas = {o.name: plana for o, _, plana in marcadas}
+    if filme: girar(); filmar('c')
+    else: gravar(f'{A}/{nome}-foto')
+    branco, preto = lisa(1), lisa(0)
+    if not filme:
+        aparecer(True)
+        for passo, brilhante, fosca in (('luz', BRANCA, FOSCA_BRANCA), ('brilho', BREU, FOSCA_BREU)):
+            vestir(lambda o: de_antes[o.name] if o.name not in vagas else fosca if vagas[o.name] else brilhante); gravar(f'{A}/{nome}-{passo}')
+    aparecer(True); vestir(lambda o: branco if o.name in vagas else preto); tecnica(True)
+    if filme: filmar('a')
+    else: gravar(f'{A}/{nome}-area'); mapa(nome)

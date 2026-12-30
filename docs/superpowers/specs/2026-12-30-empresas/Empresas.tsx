@@ -1,25 +1,30 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { enderecoDaFoto, linkWhatsApp } from "../../../../server/loja/src/compartilhado";
+import { linkWhatsApp } from "../../../../server/loja/src/compartilhado";
 import { Icone } from "../../../../server/loja/src/componentes/Icone";
-import { claro, type Arte } from "./artes";
-import { CenaDaMarca } from "./CenaDaMarca";
-import { PecaVestida } from "./PecaVestida";
+import type { Cena } from "./cenas";
+import { Foto } from "./Foto";
+import { Topo } from "./Topo";
 import { marcaDaImagem, marcaDoNome, type Marca } from "./marca";
 
-const PECAS: { peca: string; arte: Arte; nome: string; medida: string; preco: number; desde?: boolean; alca?: boolean }[] = [
-  { peca: "caneca-branca", arte: "mosaico", nome: "Caneca porcelana branca", medida: "325 ml", preco: 40 },
-  { peca: "caneca-base", arte: "logo", nome: "Caneca alça e dentro colorida", medida: "325 ml", preco: 45, alca: true },
-  { peca: "caneca-preta", arte: "logoClaro", nome: "Caneca 100% preta", medida: "325 ml", preco: 50 },
-  { peca: "garrafa-inox", arte: "rotulo", nome: "Garrafa inox prata", medida: "500 ml", preco: 60 },
-  { peca: "basica", arte: "rotulo", nome: "Garrafa de alumínio básica", medida: "500 ml", preco: 55 },
-  { peca: "chopp", arte: "logo", nome: "Caneca de chopp", medida: "445 ml", preco: 60 },
-  { peca: "mousepad-retangular", arte: "mosaico", nome: "Mousepad personalizado", medida: "", preco: 25, desde: true },
-  { peca: "botton", arte: "lisa", nome: "Botton broche médio", medida: "4,4 cm", preco: 5, desde: true },
+const PECAS: { cena: Cena; nome: string; medida: string; preco: number; desde?: boolean }[] = [
+  { cena: "peca-branca", nome: "Caneca porcelana branca", medida: "325 ml", preco: 40 },
+  { cena: "peca-alca", nome: "Caneca alça e dentro colorida", medida: "325 ml", preco: 45 },
+  { cena: "peca-preta", nome: "Caneca 100% preta", medida: "325 ml", preco: 50 },
+  { cena: "peca-inox", nome: "Garrafa inox prata", medida: "500 ml", preco: 60 },
+  { cena: "peca-basica", nome: "Garrafa de alumínio básica", medida: "500 ml", preco: 55 },
+  { cena: "peca-chopp", nome: "Caneca de chopp", medida: "445 ml", preco: 60 },
+  { cena: "peca-mousepad", nome: "Mousepad personalizado", medida: "", preco: 25, desde: true },
+  { cena: "peca-botton", nome: "Botton broche médio", medida: "4,4 cm", preco: 5, desde: true },
 ];
-const CONJUNTOS: { nome: string; texto: string; fundo: string; itens: string[]; cena: [string, Arte | undefined, string][] }[] = [
-  { nome: "Para a equipe", texto: "Caneca para a mesa e garrafa para o dia a dia.", fundo: "grafite", itens: ["Caneca porcelana branca", "Garrafa inox prata"], cena: [["garrafa-inox", "rotulo", "esquerda"], ["caneca-branca", "mosaico", "direita"]] },
-  { nome: "Para eventos", texto: "Chopp na festa e botton para todo mundo usar.", fundo: "cinza", itens: ["Caneca de chopp", "Botton broche médio"], cena: [["chopp", "logo", "esquerda"], ["botton", "lisa", "direita"]] },
-  { nome: "Para clientes", texto: "Um presente com a sua marca, que fica na mesa deles.", fundo: "marca", itens: ["Caneca 100% preta"], cena: [["presente", undefined, "esquerda"], ["caneca-preta", "logoClaro", "direita"]] },
+const CONJUNTOS: { cena: Cena; nome: string; texto: string; itens: string[] }[] = [
+  { cena: "equipe", nome: "Para a equipe", texto: "Caneca para a mesa e garrafa para o dia a dia.", itens: ["Caneca porcelana branca", "Caneca 100% preta", "Garrafa inox prata"] },
+  { cena: "eventos", nome: "Para eventos", texto: "Chopp na festa e botton para todo mundo usar.", itens: ["Caneca de chopp", "Botton broche médio"] },
+  { cena: "clientes", nome: "Para clientes", texto: "Um presente com a sua marca, que fica na mesa deles.", itens: ["Caneca porcelana branca", "Caneca 100% preta"] },
+];
+const ETAPAS = [
+  ["Você manda o logo", "Diga as peças, a quantidade e a data. O arquivo vai na conversa do WhatsApp."],
+  ["Você aprova a arte", "A Janaina mostra a marca na peça e só produz depois do seu ok."],
+  ["Você recebe pronto", "Enviamos para todo o Brasil, ou você retira na Asa Norte."],
 ];
 const CORES = [["Terracota", "#C2521C"], ["Amarelo", "#F2B632"], ["Verde", "#1E6B4A"], ["Azul", "#1F4A8C"], ["Preto", "#1E1E20"]];
 const QUANTIDADES = [10, 30, 50, 100];
@@ -35,7 +40,7 @@ const PERGUNTAS = [
 export function Empresas({ whatsapp }: { whatsapp: string }) {
   const [marca, setMarca] = useState<Marca | null>(null), [nome, setNome] = useState(""), [arquivo, setArquivo] = useState("");
   const [escolhidas, setEscolhidas] = useState<string[]>([]), [quantidade, setQuantidade] = useState("30"), [erro, setErro] = useState(""), [aviso, setAviso] = useState(""), [escolhida, setEscolhida] = useState<string | null>(null), [giro, setGiro] = useState(0), [copiado, setCopiado] = useState(false);
-  const cor = escolhida ?? CORES[0][1], comAlca = (p: { peca: string; alca?: boolean }) => p.alca ? `${p.peca}~${cor.slice(1).toLowerCase()}` : p.peca;
+  const cor = escolhida ?? CORES[0][1];
   const daLoja = useRef<Marca | null>(null), vez = useRef(0);
 
   useEffect(() => { marcaDaImagem("/img/logo.svg").then(m => { daLoja.current = m; if (!vez.current) setMarca(m); }); }, []);
@@ -43,7 +48,7 @@ export function Empresas({ whatsapp }: { whatsapp: string }) {
   async function trocar(buscar: () => Promise<Marca | null>, girar = true) {
     const minha = ++vez.current;
     const nova = await buscar().catch(() => null);
-    if (minha === vez.current) { if (nova) { setMarca(nova); if (girar) setGiro(g => g + 1); if (nova.tom) setEscolhida(nova.tom); } setAviso(nova ? "" : "Não consegui abrir esse arquivo. Tente um PNG ou JPG."); }
+    if (minha === vez.current) { if (nova) { setMarca(nova); if (girar) setGiro(g => g + 1); if (nova.tom) setEscolhida(nova.tom); } else setArquivo(""); setAviso(nova ? "" : "Não consegui abrir esse arquivo. Tente um PNG ou JPG."); }
   }
   function abrirArquivo(foto?: File) {
     if (!foto) return;
@@ -77,18 +82,18 @@ export function Empresas({ whatsapp }: { whatsapp: string }) {
 
   return (
     <div className="pe">
-      <CenaDaMarca marca={marca} cor={escolhida} vez={giro}>
+      <Topo marca={marca} cor={cor} vez={giro}>
         <h1>Brindes com a marca da sua empresa</h1>
         <p>Canecas, garrafas e bottons com o seu logo. A partir de 10 peças, o valor é especial.</p>
-        <a className="botao pe-ir" href="#orcamento">Pedir orçamento</a>
-      </CenaDaMarca>
+        <a className="botao pe-ir" href="#pe-pedido">Pedir orçamento</a>
+      </Topo>
       <section className="pe-marca" aria-labelledby="pe-marca">
           <div className="envolve pe-marca-dentro">
             <h2 id="pe-marca">Veja com a sua marca</h2>
             {arquivo ? <p className="pe-arquivo"><span>{arquivo}</span><button type="button" onClick={tirarLogo}>Tirar</button></p>
               : <label className="botao pe-enviar"><Icone nome="foto" tamanho={20} />Colocar meu logo<input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" onChange={e => { abrirArquivo(e.target.files?.[0]); e.target.value = ""; }} /></label>}
             <input className="pe-nome" value={nome} onChange={e => escrever(e.target.value)} maxLength={28} placeholder={arquivo ? "Nome da empresa (opcional)" : "ou escreva o nome da empresa"} aria-label="Nome da empresa" autoComplete="organization" />
-            <div className="pe-cores" role="group" aria-label="Cor da caneca">
+            <div className="pe-cores" role="group" aria-label="Cor das peças">
               {[...(marca?.tom ? [["Cor do seu logo", marca.tom]] : []), ...CORES].map(([n, c]) => <button key={n} type="button" aria-label={n} aria-pressed={escolhida === c} onClick={() => { setEscolhida(c); setGiro(g => g + 1); }}><i style={{ background: c }} /></button>)}
             </div>
             <small role="status">{aviso || "O logo fica só no seu aparelho."}</small>
@@ -100,7 +105,7 @@ export function Empresas({ whatsapp }: { whatsapp: string }) {
         <ul>
           {CONJUNTOS.map(c => (
             <li key={c.nome}>
-              <span className={`pe-cenario pe-${c.fundo}`} style={c.fundo === "marca" ? { backgroundColor: cor } : undefined}>{c.cena.map(([p, a, lado]) => <PecaVestida key={p} peca={p} arte={a} marca={marca} cor={cor} classe={`pe-${lado} pe-e-${p}`} />)}</span>
+              <Foto cena={c.cena} marca={marca} cor={cor} proporcao={0.75} />
               <h3>{c.nome}</h3><p>{c.texto}</p>
               <button type="button" className="pe-comecar" onClick={() => comecarPor(c.itens)}>Colocar no orçamento<Icone nome="setaDireita" tamanho={18} traco={2} /></button>
             </li>
@@ -108,14 +113,14 @@ export function Empresas({ whatsapp }: { whatsapp: string }) {
         </ul>
       </section>
 
-      <form className="envolve pe-pedido" onSubmit={enviar}>
+      <form className="envolve pe-pedido" id="pe-pedido" onSubmit={enviar}>
         <fieldset className="pe-pecas">
           <legend>Escolha as peças</legend>
           <div className="pe-grade">
             {PECAS.map(p => (
-              <label key={p.peca} className="pe-cartao">
+              <label key={p.cena} className="pe-cartao">
                 <input type="checkbox" checked={escolhidas.includes(p.nome)} onChange={() => marcar(p.nome)} />
-                <span className="pe-foto"><PecaVestida peca={comAlca(p)} arte={p.arte} marca={marca} cor={cor} classe={`pe-e-${p.peca}`} /><i aria-hidden="true"><Icone nome="check" tamanho={18} traco={2.6} /></i></span>
+                <span className="pe-escolha"><Foto cena={p.cena} marca={marca} cor={cor} /><i aria-hidden="true"><Icone nome="check" tamanho={18} traco={2.6} /></i></span>
                 <b>{p.nome}</b>
                 <small>{p.medida ? <>{p.medida}<br /></> : null}{p.desde ? "Avulso a partir de " : "Avulsa por "}{p.preco.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</small>
               </label>
@@ -126,7 +131,7 @@ export function Empresas({ whatsapp }: { whatsapp: string }) {
 
         <div className="pe-orcamento" id="orcamento">
           <h2>Seu orçamento</h2>
-          {escolhidas.length ? <ul className="pe-lista">{PECAS.filter(p => escolhidas.includes(p.nome)).map(p => <li key={p.peca}><span><PecaVestida peca={comAlca(p)} arte={p.arte} marca={marca} cor={cor} classe={`pe-e-${p.peca}`} /></span>{p.nome}<button type="button" aria-label={`Tirar ${p.nome}`} onClick={() => marcar(p.nome)}><Icone nome="fechar" tamanho={18} /></button></li>)}</ul> : <p className="pe-resumo">Marque as peças que interessam.</p>}
+          {escolhidas.length ? <ul className="pe-lista">{PECAS.filter(p => escolhidas.includes(p.nome)).map(p => <li key={p.cena}><Foto cena={p.cena} marca={marca} cor={cor} />{p.nome}<button type="button" aria-label={`Tirar ${p.nome}`} onClick={() => marcar(p.nome)}><Icone nome="fechar" tamanho={18} /></button></li>)}</ul> : <p className="pe-resumo">Marque as peças que interessam.</p>}
           <div className="pe-quantas">
             <label htmlFor="pe-quantidade">Quantas peças?</label>
             <div>
@@ -143,21 +148,11 @@ export function Empresas({ whatsapp }: { whatsapp: string }) {
       </form>
 
       <section className="secao envolve pe-como" aria-labelledby="pe-como">
-        <h2 id="pe-como">Do logo até a entrega</h2>
-        <ol>
-          <li>
-            <span className="pe-cenario pe-logo" style={{ backgroundColor: cor }}>{marca ? <img src={claro(cor) ? marca.preta : marca.branca} alt="" /> : null}</span>
-            <h3>Você manda o logo</h3><p>Diga as peças, a quantidade e a data. O arquivo vai na conversa do WhatsApp.</p>
-          </li>
-          <li>
-            <span className="pe-cenario pe-cinza"><span className="pe-celular"><img src="/img/painel/conferencia.webp" alt="" /><PecaVestida peca="caneca-branca" arte="mosaico" marca={marca} cor={cor} /></span></span>
-            <h3>Você aprova a arte</h3><p>A Janaina mostra a marca na peça e só produz depois do seu ok.</p>
-          </li>
-          <li>
-            <span className="pe-cenario pe-grafite"><span className="pe-remessa"><img src={enderecoDaFoto("estudio", "remessa_fundo")} alt="" /><PecaVestida peca="caneca-branca" arte="lisa" marca={marca} cor={cor} classe="pe-dentro-a" /><PecaVestida peca="caneca-branca" arte="mosaico" marca={marca} cor={cor} classe="pe-dentro-b" /><img src={enderecoDaFoto("estudio", "remessa_frente")} alt="" /></span></span>
-            <h3>Você recebe pronto</h3><p>Enviamos para todo o Brasil, ou você retira na Asa Norte.</p>
-          </li>
-        </ol>
+        <Foto cena="fila" marca={marca} cor={cor} proporcao={0.66} descricao="Duas fileiras de canecas prontas com a marca da empresa" />
+        <div>
+          <h2 id="pe-como">Do logo até a entrega</h2>
+          <ol>{ETAPAS.map(([titulo, texto]) => <li key={titulo}><h3>{titulo}</h3><p>{texto}</p></li>)}</ol>
+        </div>
       </section>
 
       <section className="secao envolve pe-perguntas" aria-labelledby="pe-perguntas">

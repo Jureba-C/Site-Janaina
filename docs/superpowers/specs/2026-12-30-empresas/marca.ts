@@ -31,7 +31,9 @@ function vestir(tela: HTMLCanvasElement): Marca | null {
     return saida.toDataURL("image/png");
   };
   const clara = soma / peso > 205;
-  return { cor: pintar(clara ? 23 : null), branca: pintar(255), preta: pintar(23), proporcao: (x1 - x0 + 1) / (y1 - y0 + 1), tom };
+  const cor = pintar(clara ? 23 : null);
+  if (!clara) for (let i = 0; i < d.length; i += 4) d[i + 3] *= Math.min(1, Math.max(0, (245 - Math.min(d[i], d[i + 1], d[i + 2])) / 40));
+  return { cor, branca: pintar(255), preta: pintar(23), proporcao: (x1 - x0 + 1) / (y1 - y0 + 1), tom };
 }
 
 export async function marcaDaImagem(endereco: string): Promise<Marca | null> {
