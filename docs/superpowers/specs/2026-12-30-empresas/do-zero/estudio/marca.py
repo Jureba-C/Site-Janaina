@@ -24,8 +24,8 @@ def mat(tom, rug=.5, metal=0, coat=0):
     for k, v in {'Base Color': cor(tom), 'Roughness': rug, 'Metallic': metal, 'Coat Weight': coat, 'Coat Roughness': .04}.items(): m.node_tree.nodes['Principled BSDF'].inputs[k].default_value = v
     return m
 
-LOUCA, PRETA, ACO, PAPEL, MARCA = mat('#F1EEE8', .3), mat('#17171A', .32), mat('#C9CCCF', .26, 1), mat('#F3EFE8', .8), mat('#A9A9A9', .35)
-BORRACHA, TECIDO, BRANCA, BREU = mat('#1E1D1C', .8), mat('#EEEBE6', .75), mat('#F4F2EE', .3), mat('#050505', .3)
+LOUCA, PRETA, ACO, PAPEL, MARCA = mat('#F8F8F6', .07, 0, .5), mat('#111114', .08, 0, .5), mat('#C9CCCF', .26, 1), mat('#F3EFE8', .8), mat('#A9A9A9', .35)
+BORRACHA, TECIDO, BRANCA, BREU = mat('#1E1D1C', .8), mat('#EEEBE6', .75), mat('#F8F8F6', .07, 0, .5), mat('#050505', .07, 0, .5)
 FOSCA_BRANCA, FOSCA_BREU = mat('#F4F2EE', .85), mat('#050505', .85)
 modelos, marcadas, escondidas, canecas = {}, [], [], []
 
@@ -142,14 +142,14 @@ def fila():
         for j in range(2): peca('caneca-branca', .95 + i * .34 + j * 1.18, -.6 + i * 1.12 - j * .1, 0, 1, -10, 1 + (i + j) % 2)
     camera((1.9, -7.4, 2.4), (1.9, 0, .72), 74, 2, (1.2, -.95, .4), .0, .0); return .66
 
-TONS = {'azul': ('#2C50C4', '#1F3FA6'), 'verde': ('#2C6B55', '#17493A'), 'laranja': ('#E2622A', '#E9682B'), 'vinho': ('#A3202E', '#8F1D2C'), 'amarelo': ('#F0A93B', '#F0A93B'), 'preto': ('#3A3C42', '#1E1E20')}
+TONS = {'azul': ('#1450B4', '#1147A2'), 'verde': ('#1F5C48', '#123D30'), 'laranja': ('#DB5A22', '#C94F1B'), 'vinho': ('#861826', '#741320'), 'amarelo': ('#E39A2C', '#CF861C'), 'preto': ('#3A3C42', '#1E1E20')}
 TOM = ['azul']
 def misturar(t, para, q):
     a, b = [[int(h[i:i + 2], 16) for i in (1, 3, 5)] for h in (t, para)]; return '#' + ''.join(f'{round(x + (y - x) * q):02X}' for x, y in zip(a, b))
 def claro(q): return misturar(TONS[TOM[0]][0], '#FFFFFF', q)
 def escuro(q): return misturar(TONS[TOM[0]][0], '#000000', q)
 def alca(r):
-    m = mat(TONS[TOM[0]][1], .3)
+    m = mat(TONS[TOM[0]][1], .08, 0, .5)
     for o in r.children:
         if o.name[0] == 'm' and not o.name.startswith('m0'): o.material_slots[0].material = m
     return r
@@ -162,19 +162,41 @@ def parede(vaos, tom, fundo=.95, r=.16):
         for k, (x, z) in enumerate(pontos): q.points[k].co = (x, z, 0, 1)
     c.materials.append(mat(tom, .75)); curva = bpy.data.objects.new('p', c); sc.collection.objects.link(curva); bpy.context.view_layer.update()
     o = bpy.data.objects.new('p', bpy.data.meshes.new_from_object(curva.evaluated_get(bpy.context.evaluated_depsgraph_get()))); bpy.data.objects.remove(curva); sc.collection.objects.link(o); o.rotation_euler[0] = math.pi / 2; o.location[1] = fundo / 2
+    for v in vaos: lampada(*v[:4])
     for x0, z0, x1, z1, t in vaos: caixa((x0 + x1) / 2, fundo + .03, z0 - .05, x1 - x0 + .1, .03, z1 - z0 + .1, mat(t, .8), 0, .001)
+VISTA = 'Khronos PBR Neutral'
 def janela(alvo=(0, .3, 1.4), k=1):
-    w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True; w.node_tree.nodes['Background'].inputs[0].default_value = cor('#F4F6FA'); w.node_tree.nodes['Background'].inputs[1].default_value = .3
+    w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True; w.node_tree.nodes['Background'].inputs[0].default_value = cor('#F4F6FA'); w.node_tree.nodes['Background'].inputs[1].default_value = .24
+    for o in sc.objects:
+        if o.type not in ('MESH', 'CURVE') or o.parent or not o.data.materials: continue
+        t = o.data.materials[0].node_tree; e = t.nodes['Principled BSDF'].inputs['Base Color']
+        if e.is_linked: continue
+        c = tuple(e.default_value); cinza = c[0] * .3 + c[1] * .59 + c[2] * .11; x, raio = t.nodes.new('ShaderNodeMix'), t.nodes.new('ShaderNodeLightPath'); x.data_type = 'RGBA'
+        x.inputs[6].default_value = c; x.inputs[7].default_value = tuple(v + (cinza - v) * .72 for v in c[:3]) + (1,); t.links.new(raio.outputs['Is Diffuse Ray'], x.inputs[0]); t.links.new(x.outputs[2], e)
     metais = bpy.data.collections.new('metais')
     for o in sc.objects:
         if o.type == 'MESH' and o.material_slots and (o.material_slots[0].material == ACO or o.material_slots[0].material.name.startswith('metal')): metais.objects.link(o)
-    def luz(de, l, a, forca, brilha, so_metal=False):
-        d = bpy.data.lights.new('j', 'AREA'); d.shape = 'RECTANGLE'; d.size = l; d.size_y = a; d.energy = forca * k; d.color = cor('#FFFBF5')[:3]; o = bpy.data.objects.new('j', d); mirar(o, de, alvo); o.visible_glossy = brilha
+    sc.view_settings.look = 'None'; sc.view_settings.view_transform = VISTA; sc.view_settings.exposure = 0
+    def luz(de, l, a, forca, tom='#FFFDFA', so_metal=False):
+        d = bpy.data.lights.new('j', 'AREA'); d.shape = 'RECTANGLE'; d.size = l; d.size_y = a; d.energy = forca * k; d.color = cor(tom)[:3]; o = bpy.data.objects.new('j', d); mirar(o, de, alvo); o.visible_glossy = so_metal
         if so_metal: o.light_linking.receiver_collection = metais
-    luz((-4.2, -9, 6.2), 2.2, 2.2, 2900, False); luz((1.5, -11, 2.5), 8, 6, 850, False); luz((-11, -5.2, 3), 2.2, 6, 420, True)
-    luz((-6, -10, 4), 3, 8, 700, True, True); luz((7, -9, 3), 1.2, 8, 260, True, True)
+    luz((-8.2, -7.4, 6.4), 1.3, 1.3, 2300); luz((4, -12, 3), 7, 5, 190, '#EEF3FF'); luz((-5.4, -10, 4), 2.6, 9, 620, '#FFFFFF', True); luz((6.5, -9, 3), 1, 9, 260, '#FFFFFF', True)
+    def refletor(de, l, a, forca):
+        bpy.ops.mesh.primitive_plane_add(size=1); o = bpy.context.object; o.scale = (l, a, 1); o.location = de; o.rotation_euler = (Vector(alvo) - Vector(de)).to_track_quat('Z', 'Y').to_euler()
+        m = bpy.data.materials.new('refletor'); m.use_nodes = True; t = m.node_tree; t.nodes.clear(); n = lambda q: t.nodes.new('ShaderNode' + q)
+        e, sai, uv, sep = n('Emission'), n('OutputMaterial'), n('TexCoord'), n('SeparateXYZ'); t.links.new(uv.outputs['UV'], sep.inputs[0]); lados = []
+        for eixo in (0, 1):
+            p = n('Math'); p.operation = 'PINGPONG'; p.inputs[1].default_value = .5; r = n('MapRange'); r.interpolation_type = 'SMOOTHERSTEP'; r.inputs[2].default_value = .5 if eixo == 0 else .22
+            t.links.new(sep.outputs[eixo], p.inputs[0]); t.links.new(p.outputs[0], r.inputs[0]); lados.append(r)
+        v = n('Math'); v.operation = 'MULTIPLY'; t.links.new(lados[0].outputs[0], v.inputs[0]); t.links.new(lados[1].outputs[0], v.inputs[1])
+        g = n('Math'); g.operation = 'MULTIPLY'; g.inputs[1].default_value = forca; t.links.new(v.outputs[0], g.inputs[0]); t.links.new(g.outputs[0], e.inputs[1]); t.links.new(e.outputs[0], sai.inputs[0]); o.data.materials.append(m)
+        o.visible_camera = o.visible_diffuse = o.visible_shadow = o.visible_transmission = False; o.name = 'refletor'
+    refletor((-10, -8.2, 3.4), 3.6, 9, 3.4)
+def lampada(x0, z0, x1, z1):
+    d = bpy.data.lights.new('l', 'AREA'); d.shape = 'RECTANGLE'; d.size = x1 - x0 - .3; d.size_y = .12; d.energy = 21 * (x1 - x0); d.color = cor('#FFF8EE')[:3]
+    o = bpy.data.objects.new('l', d); mirar(o, ((x0 + x1) / 2, .5, z1 - .03), ((x0 + x1) / 2, .95, z0)); o.visible_glossy = False
 def frente(l, a):
-    janela((0, .3, a / 2)); sc.view_settings.exposure = .05; sc.view_settings.look = 'AgX - Punchy'
+    janela((0, .3, a / 2))
     camera((0, -24, a / 2 + 2.6), (0, 0, a / 2), 36 * 24 / l, 22, (0, .4, a / 2)); sc.camera.data.sensor_fit = 'HORIZONTAL'
 def presente(x, y, z, e, giro):
     for o in peca('presente', x, y, z, e, giro).children:
@@ -219,11 +241,11 @@ def gravar(arquivo, exr=False):
 
 def tecnica(ligada, amostras_dela=16):
     c = sc.cycles; c.use_denoising = not ligada; c.samples = amostras_dela if ligada else amostras
-    sc.view_settings.view_transform = 'Raw' if ligada else 'AgX'; sc.view_settings.look = 'None' if ligada else 'AgX - Punchy'
+    sc.view_settings.look = 'None'; sc.view_settings.view_transform = 'Raw' if ligada else VISTA
 
 def vestir(escolher):
     for o in sc.objects:
-        if o.type == 'MESH' and o.material_slots: o.material_slots[0].link = 'OBJECT'; o.material_slots[0].material = escolher(o)
+        if o.type == 'MESH' and o.material_slots and not o.name.startswith('refletor'): o.material_slots[0].link = 'OBJECT'; o.material_slots[0].material = escolher(o)
 
 def aparecer(sim):
     for o, _, plana in marcadas:

@@ -252,5 +252,6 @@ acumuladas"), com a data.
   `docs/superpowers/specs/2026-12-30-empresas/do-zero/`.
 - 2026-12-30 — **"Veja com a sua marca" é uma estante na cor da empresa**, com um nicho por peça e tons claros e escuros da mesma cor. Já reprovado:
   peças soltas num fundo de uma cor só, com blocos que quase não aparecem.
-- 2026-12-30 — **Luz de janela nas fotos da página para empresas**: grande e suave, louça acetinada, sombra macia encostada na peça. Já reprovados:
-  faixa branca de reflexo na frente da caneca e sombra dura em formato de caixa.
+- 2026-12-30 — **Fotos da página para empresas com vida**: cor forte, branco limpo, louça brilhando como porcelana, luz de lado que dá volume e
+  nicho aceso por dentro, como vitrine. Já reprovados: faixa branca de reflexo na frente da caneca, sombra dura em formato de caixa e louça fosca com
+  luz igual em todo lado ("morto, não dá vontade de comprar").

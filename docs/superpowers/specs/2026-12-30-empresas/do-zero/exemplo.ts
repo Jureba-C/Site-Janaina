@@ -20,8 +20,8 @@ const maisPerto = (tom: string) => CORES.map(([, c]) => [c, canais(c).reduce((s,
 const escolhidas = new Set<string>();
 let quantidade = "30", cor = CORES[0][1], marca: Marca | null = null, vez = 0;
 
-$("trio").innerHTML = MOMENTOS.map(([foto, nome, texto], i) => `<div><img src="img/${foto}-2.webp" alt="" width="1000" height="1250" loading="lazy"><h3>${nome}</h3><p>${texto}</p><button type="button" data-momento="${i}">Pedir este conjunto</button></div>`).join("");
-$("grade").innerHTML = PECAS.map(([id, nome, medida, preco]) => `<label class="peca"><input type="checkbox" value="${id}"><span><img src="img/u_${id}-2.webp" alt="" width="640" height="640" loading="lazy"></span><b>${nome}</b><small>${[medida, preco].filter(Boolean).join(", ")}</small></label>`).join("");
+$("trio").innerHTML = MOMENTOS.map(([foto, nome, texto], i) => `<div><img src="img/${foto}-3.webp" alt="" width="1000" height="1250" loading="lazy"><h3>${nome}</h3><p>${texto}</p><button type="button" data-momento="${i}">Pedir este conjunto</button></div>`).join("");
+$("grade").innerHTML = PECAS.map(([id, nome, medida, preco]) => `<label class="peca"><input type="checkbox" value="${id}"><span><img src="img/u_${id}-3.webp" alt="" width="640" height="640" loading="lazy"></span><b>${nome}</b><small>${[medida, preco].filter(Boolean).join(", ")}</small></label>`).join("");
 $("cores").innerHTML = CORES.map(([nome, tom]) => `<button type="button" style="--c:${tom}" data-cor="${tom}" aria-label="${nome}" aria-pressed="${tom === cor}"></button>`).join("");
 $("qtd").innerHTML = ["10", "30", "50", "100"].map(q => `<button type="button" data-q="${q}" aria-pressed="${q === quantidade}">${q}</button>`).join("") + `<input inputmode="numeric" maxlength="5" placeholder="Outra" aria-label="Outra quantidade" id="outra">`;
 
@@ -54,7 +54,7 @@ const revelador = criarRevelador(folha, () => pintar());
 const LUGARES: [Arte, number, boolean][] = [["mosaico", 0.3465, true], ["lisa", 0.3465, true], ["logoClaro", 0.3465, true], ["logo", 0.453, true], ["faixa", 0.3465, true], ["lisa", 1, false]];
 async function pintar() {
   if (!revelador || !marca) return;
-  const minha = ++vez, [cena, artes] = await Promise.all([revelador.abrirCena(`${estreita.matches ? "paredeM" : "parede"}@${CORES.find(([, c]) => c === cor)![0].toLowerCase()}`), Promise.all(LUGARES.map(([arte, p, curva]) => arteDaMarca(marca!, cor, arte, p, curva)))]);
+  const minha = ++vez, [cena, artes] = await Promise.all([revelador.abrirCena(`${estreita.matches ? "vitrineM" : "vitrine"}@${CORES.find(([, c]) => c === cor)![0].toLowerCase()}`), Promise.all(LUGARES.map(([arte, p, curva]) => arteDaMarca(marca!, cor, arte, p, curva)))]);
   if (minha !== vez) return;
   revelador.revelar(cena, Math.min(2200, tela.clientWidth * Math.min(2, devicePixelRatio || 1)), { vagas: artes.map(atual => ({ atual, modo: "fundir" as const })) });
   tela.width = folha.width; tela.height = folha.height;
