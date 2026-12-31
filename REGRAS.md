@@ -255,3 +255,5 @@ acumuladas"), com a data.
 - 2026-12-30 — **Fotos da página para empresas com vida**: cor forte, branco limpo, louça brilhando como porcelana, luz de lado que dá volume e
   nicho aceso por dentro, como vitrine. Já reprovados: faixa branca de reflexo na frente da caneca, sombra dura em formato de caixa e louça fosca com
   luz igual em todo lado ("morto, não dá vontade de comprar").
+- 2026-12-31 — **A caneca que acompanha a personalização é grande e bonita**: a cliente precisa ver como está ficando. A versão menor foi reprovada. Mudança de
+  visual é mostrada na página de antes e depois, sem mexer na loja antes da aprovação.

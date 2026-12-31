@@ -476,6 +476,17 @@ async function conferirInteracoes(contexto, tela, rotaProduto, rotaMagica, probl
     await pagina.unroute("**/js/loja/*.js", atrasar);
     await pagina.goto(ORIGEM + rotaProduto, { waitUntil: "networkidle" });
     await pagina.waitForTimeout(500);
+    if(await pagina.locator("#pers-nome").count()){
+      const antes = await pagina.locator("#pers-nome").inputValue();
+      await pagina.locator("#pers-nome").focus();
+      await pagina.evaluate(() => addEventListener("input", () => document.fonts.dispatchEvent(new Event("loadingdone")), { capture: true, once: true }));
+      await pagina.keyboard.press("End");
+      await pagina.keyboard.type("B");
+      await pagina.waitForTimeout(150);
+      if((await pagina.locator("#pers-nome").inputValue()) !== antes + "B") anotar("uma letra digitada se perdeu enquanto a página se redesenhava");
+      await pagina.locator("#pers-nome").fill(antes);
+      await pagina.evaluate(() => { document.activeElement.blur(); window.scrollTo(0, 0); });
+    }
     if(celular && await pagina.locator("#pers-nome").count()){
       const topo = await pagina.locator("#pers-nome").evaluate(e => Math.round(e.getBoundingClientRect().top + scrollY));
       if(tela.viewport.width < 700 && topo > 1150) anotar(`o campo do nome só aparece em ${topo}px, longe da foto`);

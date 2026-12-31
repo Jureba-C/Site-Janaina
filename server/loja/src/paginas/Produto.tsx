@@ -299,7 +299,7 @@ function MiniPrevia({ produto, escolhas, lado, aquecida }: { produto: TipoProdut
     observador.observe(palco);
     const daCaixa = new IntersectionObserver(([e]) => { editando = e.isIntersecting; atualizar(); }, { rootMargin: "-250px 0px 0px 0px" });
     daCaixa.observe(caixa);
-    const mexeu = () => { mexendo = true; atualizar(); };
+    const mexeu = () => { mexendo = true; setTimeout(atualizar); };
     caixa.addEventListener("focusin", mexeu);
     caixa.addEventListener("input", mexeu);
     caixa.addEventListener("click", mexeu);

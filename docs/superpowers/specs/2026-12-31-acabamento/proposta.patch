@@ -77,22 +77,25 @@ index 26f6ba1..20becf5 100644
          </dialog>
        ) : null}
 diff --git a/server/loja/src/estilos/loja.css b/server/loja/src/estilos/loja.css
-index 4222611..9295055 100644
+index 4222611..1e2ed53 100644
 --- a/server/loja/src/estilos/loja.css
 +++ b/server/loja/src/estilos/loja.css
-@@ -614,9 +614,9 @@ svg.galeria-previa { position: absolute; left: 50%; top: 84px; width: 380px; hei
- .confianca li { display: flex; align-items: center; gap: 10px; }
- .confianca svg { flex: none; color: var(--tinta); }
- .confianca strong { color: var(--tinta); font-weight: 600; }
--.mini-previa { position: fixed; top: calc(var(--topo-livre, 0px) + 10px); right: 12px; z-index: 30; width: clamp(132px, 39vw, 184px); padding: 6px 6px 0; border-radius: var(--canto); border: 0; background: #FFFFFF; box-shadow: 0 0 0 1px rgba(72, 72, 72, .12), 0 18px 34px -12px rgba(56, 56, 56, .5); cursor: pointer; display: grid; justify-items: center; animation: mini-entra .35s cubic-bezier(.2, .7, .2, 1); }
-+.mini-previa { position: fixed; top: calc(var(--topo-livre, 0px) + 10px); right: 12px; z-index: 30; width: clamp(104px, 29vw, 150px); padding: 5px 5px 0; border-radius: var(--canto); border: 0; background: #FFFFFF; box-shadow: 0 0 0 1px rgba(72, 72, 72, .12), 0 18px 34px -12px rgba(56, 56, 56, .5); cursor: pointer; display: grid; justify-items: center; animation: mini-entra .35s cubic-bezier(.2, .7, .2, 1); }
- .mini-previa .ilustracao-peca { width: 100%; height: auto; }
--.mini-previa-nome { display: flex; align-items: center; gap: 6px; min-height: 32px; font-size: 14px; font-weight: 600; color: var(--tinta); }
-+.mini-previa-nome { display: flex; align-items: center; justify-content: center; gap: 5px; min-height: 32px; font-size: 14px; font-weight: 600; color: var(--tinta); }
- @keyframes mini-entra { from { opacity: 0; transform: translateY(-10px) scale(.92); } to { opacity: 1; transform: none; } }
- .quantidade { display: flex; align-items: center; border: 1.5px solid var(--borda-forte); border-radius: var(--canto); background: var(--branco); }
- .quantidade button { width: 48px; height: 52px; border: 0; background: transparent; color: var(--tinta); cursor: pointer; display: grid; place-items: center; border-radius: var(--canto); }
-@@ -1364,7 +1364,7 @@ h1, h2, h3, .produto-titulo { font-stretch: 112%; font-variation-settings: norma
+@@ -1165,6 +1165,14 @@ img[alt=""][data-falhou] { content: url("data:image/gif;base64,R0lGODlhAQABAIAAA
+ .busca-miniatura .cena-cartao > *, .busca-miniatura .cena-cartao svg { object-fit: cover; }
+ .mini-previa .cena-cartao { width: 100%; border-radius: var(--canto); }
+ .mini-previa .cena-cartao svg { width: 100%; height: 100%; }
++@media (max-width: 1099px) and (min-height: 521px) {
++  .mini-previa { --palco: clamp(172px, 28svh, 270px); top: var(--topo-livre, 0px); left: 0; right: 0; width: auto; height: var(--palco); padding: 0; grid-template: 100% / 100%; place-items: center; overflow: hidden; border-radius: 0; background: linear-gradient(#EAEAE8, #DCDCDA 70%, #D2D2D0); box-shadow: 0 14px 26px -16px rgba(21, 21, 21, .45); animation-name: palco-entra; }
++  .mini-previa .cena-cartao { width: auto; height: calc(var(--palco) * 1.2); overflow: visible; border-radius: 0; background: none; transform: translateY(-7%); }
++  .mini-previa.alta .cena-cartao { height: var(--palco); transform: none; }
++  .mini-previa .cena-fundo, .mini-previa-nome { display: none; }
++  .mini-previa .ilustracao-peca { width: auto; height: 94%; }
++}
++@keyframes palco-entra { from { transform: translateY(-100%); } to { transform: none; } }
+ .arte-amostra { overflow: hidden; }
+ .arte-amostra .cena-cartao { height: 100%; width: auto; margin: 0 auto; min-width: 100%; }
+ 
+@@ -1364,7 +1372,7 @@ h1, h2, h3, .produto-titulo { font-stretch: 112%; font-variation-settings: norma
  .fileira img:nth-child(7) { --x: 90.8%; --b: 16%; --l: 23%; z-index: 1; }
  .quantidades ul { list-style: none; margin-block: 28px 0; padding-block: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
  .quantidades li a { display: block; color: var(--tinta); text-decoration: none; }
@@ -101,7 +104,7 @@ index 4222611..9295055 100644
  .quantidades h3 { margin-top: 14px; font-family: var(--fonte-titulo); font-size: var(--titulo-cartao); font-weight: 740; line-height: 1.15; }
  .quantidades li p { margin-top: 4px; color: var(--tinta-suave); }
  .quantidades-acao { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
-@@ -1489,10 +1489,10 @@ h1, h2, h3, .produto-titulo { font-stretch: 112%; font-variation-settings: norma
+@@ -1489,10 +1497,10 @@ h1, h2, h3, .produto-titulo { font-stretch: 112%; font-variation-settings: norma
    .grade-produtos { gap: 24px 12px; }
    .quantidades ul { grid-template-columns: minmax(0, 1fr); gap: 0; margin-top: 12px; }
    .quantidades li { border-bottom: 1px solid var(--borda); }
@@ -140,3 +143,25 @@ index 0c8dcda..24f7023 100644
                <h3>{p.titulo}</h3>
                <p>{p.texto}</p>
                <span className="quantidades-acao">{p.acao}<Icone nome="setaDireita" tamanho={18} traco={2} /></span>
+diff --git a/server/loja/src/paginas/Produto.tsx b/server/loja/src/paginas/Produto.tsx
+index 6645561..784932b 100644
+--- a/server/loja/src/paginas/Produto.tsx
++++ b/server/loja/src/paginas/Produto.tsx
+@@ -295,7 +295,7 @@ function MiniPrevia({ produto, escolhas, lado, aquecida }: { produto: TipoProdut
+       document.documentElement.style.setProperty("--topo-livre", `${Math.max(0, Math.round(topo))}px`);
+       setMostrar(estreita.matches && mexendo && editando && !palcoVisivel);
+     };
+-    const observador = new IntersectionObserver(([e]) => { palcoVisivel = e.isIntersecting; atualizar(); }, { threshold: 0.2 });
++    const observador = new IntersectionObserver(([e]) => { palcoVisivel = e.isIntersecting; atualizar(); }, { rootMargin: "-72px 0px 0px 0px", threshold: 0.45 });
+     observador.observe(palco);
+     const daCaixa = new IntersectionObserver(([e]) => { editando = e.isIntersecting; atualizar(); }, { rootMargin: "-250px 0px 0px 0px" });
+     daCaixa.observe(caixa);
+@@ -315,7 +315,7 @@ function MiniPrevia({ produto, escolhas, lado, aquecida }: { produto: TipoProdut
+   }, []);
+   if (!mostrar) return null;
+   return (
+-    <button type="button" className="mini-previa" onClick={() => document.querySelector(".galeria-palco")?.scrollIntoView({ behavior: "smooth", block: "center" })} aria-label="Ver a prévia grande">
++    <button type="button" className={`mini-previa${["garrafa", "copo"].includes(produto.config.molde) ? " alta" : ""}`} onClick={() => document.querySelector(".galeria-palco")?.scrollIntoView({ behavior: "smooth", block: "center" })} aria-label="Ver a prévia grande">
+       <CenaPequena nome={produto.nome} config={produto.config} escolhas={escolhas} lado={lado} aquecida={aquecida} urlDaFoto={urlDaFotoEnviada} estampa={estampaDe(produto, escolhas)} medir={medir} fatias={24} />
+       <span className="mini-previa-nome"><Icone nome="busca" tamanho={15} traco={2} />Ver maior</span>
+     </button>
