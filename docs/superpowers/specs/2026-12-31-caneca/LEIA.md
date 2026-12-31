@@ -5,6 +5,9 @@ Proposta de 2026-12-31, ainda fora da loja.
 - A caneca da foto fica presa no topo do celular e do tablet e encolhe junto com a rolagem (`useCanecaQueAcompanha`). No celular deitado (até 520 px de altura) continua o quadrinho no canto.
 - Foto da peça com 1262 px, sombra com o dobro de amostras, brilho do estúdio por cima da estampa (`brilho-caneca.webp`) e etiqueta do nome com cantos suaves.
 - O 3D ao vivo passa a ter fundo transparente e usa o mesmo fundo da página.
+- Quem não escreveu o nome vê o aviso "Sua peça está sem nome" antes da conferência, com o botão que leva ao campo (`semNome` e `escreverNome`). Não impede a compra.
+- Cada passo já visto ganha um sinal (`feito`); em Nome, só quando há algo escrito. As abas se soltam no fim dos passos (`.passos-escolhas`).
+- A barra de comprar fica presa embaixo também no tablet e no computador.
 
 ## Para pôr na loja
 

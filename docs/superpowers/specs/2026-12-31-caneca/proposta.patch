@@ -92,7 +92,7 @@ index 1622626..d851af4 100644
        luz.dispose();
        sol.dispose();
 diff --git a/server/loja/src/estilos/loja.css b/server/loja/src/estilos/loja.css
-index 6a132fc..7b90c63 100644
+index 6a132fc..8a777b5 100644
 --- a/server/loja/src/estilos/loja.css
 +++ b/server/loja/src/estilos/loja.css
 @@ -1162,13 +1162,6 @@ img[alt=""][data-falhou] { content: url("data:image/gif;base64,R0lGODlhAQABAIAAA
@@ -166,7 +166,7 @@ index 6a132fc..7b90c63 100644
    .produto-nome { display: block; line-height: 1.12; }
    .produto-nome .produto-titulo { display: inline; }
    .produto-nome .sobretitulo { float: right; margin: 0; padding-top: 32px; font-size: 14px; }
-@@ -1757,3 +1751,26 @@ h1, h2, h3, .produto-titulo { font-stretch: 112%; font-variation-settings: norma
+@@ -1757,3 +1751,40 @@ h1, h2, h3, .produto-titulo { font-stretch: 112%; font-variation-settings: norma
    .passos-abas button { min-height: 46px; }
    .passo-painel > :first-child { margin-top: 15px; }
  }
@@ -193,8 +193,22 @@ index 6a132fc..7b90c63 100644
 +}
 +@media (min-width: 1100px) { .galeria-palco.baixa { --ampliar: 1.3; } }
 +.galeria-palco.alca-larga { --ampliar: 1.04; }
++.passo-nome { position: relative; }
++.passo-nome svg { position: absolute; left: 100%; top: -2px; margin-left: 2px; color: var(--ok); }
++.sem-nome { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin-top: 20px; padding: 14px 16px; border-radius: var(--canto); background: var(--papel-2); font-size: 15px; line-height: 1.4; }
++.sem-nome p { flex: 1 1 220px; margin: 0; }
++.sem-nome strong { display: block; }
++.sem-nome .botao { flex: 0 0 auto; min-height: 44px; font-size: 15px; }
++.sem-nome + .caixa-aceite { margin-top: 12px; }
++@media (min-width: 641px) {
++  .produto-info .comprar { position: sticky; bottom: 0; z-index: 5; flex-wrap: nowrap; padding: 12px 0 16px; background: var(--branco); box-shadow: 0 -10px 18px var(--branco); }
++  .produto-info .botao-comprar { flex: 1 1 auto; }
++  .produto-info :is(input, textarea, button, a) { scroll-margin-bottom: 100px; }
++}
++@media (max-width: 1439px) { body:has(.produto-info .comprar) .whatsapp-flutuante { display: none; } }
++@media (max-width: 480px) { .passos-abas button { flex: 1 1 auto; } .passo-nome { margin-right: 8px; } }
 diff --git a/server/loja/src/paginas/Produto.tsx b/server/loja/src/paginas/Produto.tsx
-index 9026b8b..e21ecab 100644
+index 9026b8b..6980c53 100644
 --- a/server/loja/src/paginas/Produto.tsx
 +++ b/server/loja/src/paginas/Produto.tsx
 @@ -1,4 +1,4 @@
@@ -298,6 +312,79 @@ index 9026b8b..e21ecab 100644
            </>
          )}
        </div>
+@@ -569,8 +630,13 @@ function Personalizar({ cores: coresDaPecaToda, nomeDasCores, produto, escolhas,
+   const atual = passos.some(([id]) => id === aberto) ? aberto : passos[0]?.[0];
+   const seguinte = passos[passos.findIndex(([id]) => id === atual) + 1];
+   const caixa = useRef<HTMLDivElement>(null);
++  const [vistos, setVistos] = useState<string[]>([]);
++  const escreveu = [p.frase, ...(soFoto ? [] : [p.nome, p.data])].some(texto => texto?.trim());
++  const feito = (id: string) => (id === "nome" ? escreveu : vistos.includes(id) && !(id === "arte" && comFotos && !p.fotos?.length));
++  const marcarVisto = () => { if (atual) setVistos(v => [...v, atual]); };
+ 
+   function abrir(id: string) {
++    marcarVisto();
+     setAberto(id);
+     const topo = caixa.current?.getBoundingClientRect().top;
+     if (topo === undefined || !window.matchMedia("(max-width: 1099px)").matches) return;
+@@ -600,9 +666,10 @@ function Personalizar({ cores: coresDaPecaToda, nomeDasCores, produto, escolhas,
+     <div className="caixa-personalizar" ref={caixa}>
+       <span className="faixa-medida" aria-hidden="true" />
+       <h2>Personalize {produto.config.molde === "caneca" ? "a sua" : "do seu jeito"}</h2>
++      <div className="passos-escolhas">
+       {passos.length > 1 ? (
+         <div className="passos-abas" role="tablist" aria-label="Partes da personalização" onKeyDown={andar}>
+-          {passos.map(([id, nome]) => <button key={id} id={`aba-${id}`} type="button" role="tab" aria-selected={atual === id} aria-controls={`painel-${id}`} tabIndex={atual === id ? 0 : -1} onClick={() => abrir(id)}>{nome}</button>)}
++          {passos.map(([id, nome]) => <button key={id} id={`aba-${id}`} type="button" role="tab" aria-selected={atual === id} aria-controls={`painel-${id}`} tabIndex={atual === id ? 0 : -1} onClick={() => abrir(id)}><span className="passo-nome">{nome}{feito(id) ? <><Icone nome="check" tamanho={12} traco={3} /><span className="visualmente-oculto">, feito</span></> : null}</span></button>)}
+         </div>
+       ) : null}
+       {temEstampas(produto) ? <div {...painel("estampa")}><SeletorDeEstampa produto={produto} escolhas={escolhas} aoEscolher={aoEscolherEstampa} aoEscolherPropria={aoEscolherPropria} risco={risco} /></div> : null}
+@@ -681,9 +748,11 @@ function Personalizar({ cores: coresDaPecaToda, nomeDasCores, produto, escolhas,
+       {passos.length > 1 ? (
+         <button type="button" className="botao botao-vazado passo-seguinte" onClick={() => {
+           if (seguinte) return abrir(seguinte[0]);
+-          document.querySelector(".caixa-aceite, .comprar")?.scrollIntoView({ block: "center", behavior: movimentoReduzido() ? "instant" : "smooth" });
++          marcarVisto();
++          document.querySelector(".sem-nome, .caixa-aceite, .comprar")?.scrollIntoView({ block: "center", behavior: movimentoReduzido() ? "instant" : "smooth" });
+         }}>{seguinte ? `Continuar para ${seguinte[1].toLowerCase()}` : "Conferir a peça"}</button>
+       ) : null}
++      </div>
+       {campos.observacoes ? <details className="recado" open={p.observacoes ? true : undefined}><summary>Deixar um recado para a Janaina</summary><CampoDeTexto id="observacoes" campo={campos.observacoes} valor={p.observacoes || ""} aoMudar={v => mudar({ observacoes: v })} multilinha /></details> : null}
+       <label className="marcar">
+         <input type="checkbox" checked={p.aprovarWhatsApp !== false} onChange={e => mudar({ aprovarWhatsApp: e.target.checked })} />
+@@ -866,6 +935,11 @@ export function Produto({ pagina, loja }: { pagina: PaginaProduto; loja: Loja })
+     setTimeout(() => setAdicionado(false), 2500);
+   }
+ 
++  function escreverNome() {
++    flushSync(() => document.getElementById("aba-nome")?.click());
++    document.getElementById("pers-nome")?.focus({ preventScroll: window.matchMedia("(max-width: 1099px)").matches });
++  }
++
+   const [origem, setOrigem] = useState("");
+   useEffect(() => setOrigem(window.location.origin), []);
+ 
+@@ -883,6 +957,8 @@ export function Produto({ pagina, loja }: { pagina: PaginaProduto; loja: Loja })
+ 
+   const podeArrastar = usaFotos(produto, escolhas) && (escolhas.personalizacao.fotos || []).some(f => f.zoom > 1);
+   const qtdMinima = config.qtdMinima || 1;
++  const { ativa, campos, artes } = config.personalizacao;
++  const semNome = ativa && Boolean(campos.nome) && (escolhas.personalizacao.arte || artes[0]) !== "foto" && !escolhas.personalizacao.nome?.trim();
+   const categoria = produto.categoriaPrincipal;
+   const noPasso = config.personalizacao.ativa && temEstampas(produto) ? config.variacoes.filter(g => g.opcoes.every(o => o.hex)) : [];
+   const variacao = (grupo: ConfigProduto["variacoes"][number]) => {
+@@ -966,6 +1042,12 @@ export function Produto({ pagina, loja }: { pagina: PaginaProduto; loja: Loja })
+               <ul>{erros.map(e => <li key={e}>{e}</li>)}</ul>
+             </div>
+           ) : null}
++          {semNome && !produto.esgotado ? (
++            <div className="sem-nome">
++              <p><strong>Sua peça está sem nome.</strong> “{config.capa?.nome || "Seu nome"}” é só um exemplo e não será impresso.</p>
++              <button type="button" className="botao botao-vazado" onClick={escreverNome}>Escrever o nome</button>
++            </div>
++          ) : null}
+           {regras.precisaDeAceite(config) && !produto.esgotado ? <CaixaDeAceite marcado={conferido === paraConferir} mudar={sim => setConferido(sim ? paraConferir : "")} /> : null}
+ 
+           <div className="comprar">
 diff --git a/server/scripts/estudio/estudio.html b/server/scripts/estudio/estudio.html
 index b0b29c0..79d62e1 100644
 --- a/server/scripts/estudio/estudio.html
