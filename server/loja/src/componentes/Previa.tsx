@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type PointerEvent as EventoPonteiro, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type PointerEvent as EventoPonteiro, type ReactNode, type RefObject } from "react";
 import { regras } from "../compartilhado";
 import { BandejaNoSvg } from "./Estudio";
 import type { ConfigProduto, Escolhas, EstampaPublica, FotoEnviada, Molde } from "../tipos";
@@ -804,8 +804,7 @@ function fecharComOCorpo(reta: HTMLCanvasElement, m: MedidasDaCurva): HTMLCanvas
   return canvas;
 }
 
-async function entortarEstampa(textura: string, m: MedidasDaCurva): Promise<string | null> {
-  const imagem = await imagemDaCurva(textura);
+function entortarEstampa(imagem: HTMLImageElement, m: MedidasDaCurva): string | null {
   const largura = Math.round(2 * m.raio * PIXELS_POR_UNIDADE);
   const alturaDaColuna = Math.max(1, Math.round(m.alturaDaImagem * PIXELS_POR_UNIDADE));
   const canvas = document.createElement("canvas");
@@ -843,31 +842,55 @@ async function entortarEstampa(textura: string, m: MedidasDaCurva): Promise<stri
   }
 }
 
-function useEstampaCurva(textura: string, m: MedidasDaCurva): string | null {
+const curvasPedidas = new Map<string, Promise<string | null>>();
+let vez: Promise<unknown> = Promise.resolve();
+
+function pedirCurva(chave: string, textura: string, m: MedidasDaCurva): Promise<string | null> {
+  let pedido = curvasPedidas.get(chave);
+  if (!pedido) {
+    pedido = imagemDaCurva(textura).then(imagem => {
+      const feita = vez.then(() => new Promise(seguir => setTimeout(seguir))).then(() => entortarEstampa(imagem, m)).catch(() => null);
+      vez = feita;
+      return feita;
+    }).catch(() => null).then(url => {
+      if (curvasProntas.size > 40) curvasProntas.clear();
+      curvasProntas.set(chave, url);
+      curvasPedidas.delete(chave);
+      return url;
+    });
+    curvasPedidas.set(chave, pedido);
+  }
+  return pedido;
+}
+
+function useEstampaCurva(textura: string, m: MedidasDaCurva, desenho: RefObject<SVGGElement | null>): string | null {
   const chave = `${textura}|${m.raio}|${m.larguraDaImagem.toFixed(2)}|${m.alturaDaImagem.toFixed(2)}|${m.inicio.toFixed(2)}|${(m.queda ?? 0).toFixed(2)}|${(m.lados ?? []).map(([, quanto]) => quanto.toFixed(3)).join()}`;
   const [pronta, setPronta] = useState<string | null>(() => curvasProntas.get(chave) ?? null);
   useEffect(() => {
     const guardada = curvasProntas.get(chave);
     if (guardada !== undefined) { setPronta(guardada); return; }
     let viva = true;
-    entortarEstampa(textura, m)
-      .catch(() => null)
-      .then(url => {
-        if (curvasProntas.size > 40) curvasProntas.clear();
-        curvasProntas.set(chave, url);
-        if (viva) setPronta(url);
-      });
-    return () => { viva = false; };
+    const fazer = () => pedirCurva(chave, textura, m).then(url => { if (viva) setPronta(url); });
+    const lugar = desenho.current?.ownerSVGElement;
+    if (!lugar || lugar.closest("dialog")) { fazer(); return () => { viva = false; }; }
+    const perto = new IntersectionObserver(vistos => {
+      if (!vistos.some(v => v.isIntersecting)) return;
+      perto.disconnect();
+      fazer();
+    }, { rootMargin: "700px" });
+    perto.observe(lugar);
+    return () => { viva = false; perto.disconnect(); };
   }, [chave]);
   return pronta;
 }
 
 export function EstampaCurva({ superficie, estampa, medidas, idBase, fatias }: { superficie: Superficie; estampa: EstampaPublica; medidas: MedidasDaCurva; idBase: string; fatias: number }) {
-  const curva = useEstampaCurva(estampa.textura, medidas);
+  const desenho = useRef<SVGGElement>(null);
+  const curva = useEstampaCurva(estampa.textura, medidas, desenho);
   const { raio: r, larguraDaImagem, alturaDaImagem, inicio, queda = 0 } = medidas;
   const meia = r * maisAberto(medidas);
   return (
-    <g>
+    <g ref={desenho}>
       <defs><clipPath id={`${idBase}-corpo`}><path d={superficie.forma} transform={superficie.escalaDaForma ? `scale(${superficie.escalaDaForma})` : undefined} /></clipPath></defs>
       <g clipPath={`url(#${idBase}-corpo)`}>
         {curva ? (

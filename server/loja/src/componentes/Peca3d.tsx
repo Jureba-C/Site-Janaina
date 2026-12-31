@@ -273,7 +273,7 @@ export function Vazio({ titulo, estreito = false, children }: { titulo: string; 
           {estreito ? null : <source media="(min-width: 760px)" srcSet={enderecoDaFoto("prateleira", "salao_cinza")} />}
           <img className="cena-fundo" src={mural} alt="" decoding="async" loading={estreito ? "lazy" : undefined} style={borrao("muralM_cinza")} />
         </picture>
-        <LugarNaCena peca={peca} cena="salao" em={[0.29, 1.4]} noCelular={{ cena: "muralM", em: noCentro(peca, "muralM", 0.73) }}><img src={enderecoDaFoto("estudio", "recado_mosaico")} alt="" width={789} height={684} decoding="async" /></LugarNaCena>
+        <LugarNaCena peca={peca} cena="salao" em={[0.29, 1.4]} noCelular={{ cena: "muralM", em: noCentro(peca, "muralM", 0.73) }}><img src={enderecoDaFoto("estudio", "recado_mosaico")} alt="" width={789} height={684} decoding="async" loading={estreito ? "lazy" : undefined} /></LugarNaCena>
       </span>
       <div className="vazio-texto">
         <h2>{titulo}</h2>
