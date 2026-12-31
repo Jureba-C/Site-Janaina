@@ -259,3 +259,5 @@ acumuladas"), com a data.
   faixa no topo do celular, com as opções passando por baixo. Mudança de visual é mostrada na página de antes e depois, sem mexer na loja antes da aprovação.
 - 2026-12-31 — **Na página do produto, a estampa é a primeira coisa a escolher**; a cor da alça vem por último (muda a ordem de 2026-12-23). O fundo da caneca que
   acompanha clareia até o branco da página: faixa cinza com sombra dura foi reprovada.
+- 2026-12-31 — **Página do produto em passos, um por vez** (Estampa, Nome, Arte, Letra e Alça), com a caneca sempre à vista. Texto nunca encosta em botão ou lista,
+  nem com o nome de estampa mais comprido no celular pequeno.

@@ -56,6 +56,7 @@ async function comparar(contexto, id, nome, lado){
       await aba.click();
     }
     const campo = pagina.locator("#pers-nome");
+    if(await pagina.locator("#aba-nome").count()) await pagina.locator("#aba-nome").click();
     if(await campo.count()) await campo.fill("Marina");
     await pagina.addStyleTag({ content: ESCONDER });
     await pagina.waitForTimeout(500);

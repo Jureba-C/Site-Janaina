@@ -40,7 +40,7 @@ const LOJA_SEM_ROLAGEM_LATERAL = ["inicio", "empresas", "produto", "categoria", 
 
 const CABEM_NA_TELA = ["conta", "minha-conta", "avaliar", "pix", "sucesso", "erro", "pendente", "nova-senha", "nao-encontrada"];
 
-const BARRAS_FIXAS = /\b(fazer|faixa-topo|cabecalho|simple-header|comprar|aviso-cookies|whatsapp-flutuante)\b/;
+const BARRAS_FIXAS = /\b(fazer|faixa-topo|cabecalho|simple-header|comprar|aviso-cookies|whatsapp-flutuante|passos-abas)\b/;
 
 const PAGINAS = [
   ["inicio", "/"],
@@ -133,7 +133,7 @@ async function conferirRede(navegador, tela, rotaProduto, problemas){
         else if(!(await pagina.locator(".galeria-nota[role=status]").count())) anotar("o 3D sem internet não explicou o que houve");
       }
       const antes = await pagina.locator(".galeria-palco .peca3d > img").getAttribute("src");
-      await pagina.evaluate(() => document.querySelector("button.cor[aria-pressed=false], button.cor[aria-checked=false]")?.click());
+      await pagina.evaluate(() => document.querySelector("button.cor:is([aria-pressed=false], [aria-checked=false]):not(#painel-letra *)")?.click());
       await pagina.waitForTimeout(400);
       if(antes === await pagina.locator(".galeria-palco .peca3d > img").getAttribute("src")) anotar("a cor não trocou sem internet");
       for(const p of await pecas(pagina)) if(!p.chegou && !p.borrao) anotar(`trocar a cor sem internet deixou ${p.src} vazia`);
@@ -345,6 +345,7 @@ async function conferirCarrinho(contexto, tela, problemas){
   await cartao.click();
   await pagina.waitForLoadState("networkidle");
   const nome = pagina.locator("#pers-nome");
+  await abrirPasso(pagina, "nome");
   if(await nome.count()) await nome.fill("Teste");
   const botao = pagina.locator(".botao-comprar");
   if(!(await botao.count())){ anotar("a página do produto não tem o botão de adicionar"); await pagina.close(); return; }
@@ -370,6 +371,7 @@ async function conferirCarrinho(contexto, tela, problemas){
     await pagina.waitForLoadState("networkidle");
     await pagina.waitForTimeout(300);
     if((await nome.inputValue()) !== "Teste") anotar("Editar abriu o produto sem o nome escolhido");
+    await abrirPasso(pagina, "nome");
     await nome.fill("Outro");
     await aceite.check();
     await botao.click();
@@ -391,6 +393,11 @@ async function conferirCarrinho(contexto, tela, problemas){
     } else anotar("nenhuma entrega apareceu para o CEP");
   }
   await pagina.close();
+}
+
+async function abrirPasso(pagina, id){
+  const aba = pagina.locator(`#aba-${id}`);
+  if(await aba.count()) await aba.click();
 }
 
 async function clicar(pagina, alvo, anotar, descricao){
@@ -466,17 +473,20 @@ async function conferirInteracoes(contexto, tela, rotaProduto, rotaMagica, probl
     await pagina.route("**/js/loja/*.js", atrasar);
     await pagina.goto(ORIGEM + rotaProduto, { waitUntil: "domcontentloaded" });
     if(await pagina.locator("#pers-nome").count()){
-      await pagina.locator("#pers-nome").fill("Cedo");
+      await abrirPasso(pagina, "nome");
+      await pagina.locator("#pers-nome").evaluate(e => { e.value = "Cedo"; e.dispatchEvent(new Event("input", { bubbles: true })); });
       await pagina.locator(".caixa-personalizar .marcar input").last().click();
       await pagina.waitForLoadState("networkidle");
       await pagina.waitForTimeout(600);
       if((await pagina.locator("#pers-nome").inputValue()) !== "Cedo" || !(await pagina.locator("#nome-ajuda").textContent()).startsWith("4 ")) anotar("o nome digitado antes de a página terminar de abrir se perdeu");
       if(await pagina.locator(".caixa-personalizar .marcar input").last().isChecked()) anotar("a opção desmarcada antes de a página terminar de abrir voltou");
+      if(!(await pagina.locator("#pers-nome").isVisible())) anotar("o passo tocado antes de a página terminar de abrir não abriu");
     }
     await pagina.unroute("**/js/loja/*.js", atrasar);
     await pagina.goto(ORIGEM + rotaProduto, { waitUntil: "networkidle" });
     await pagina.waitForTimeout(500);
     if(await pagina.locator("#pers-nome").count()){
+      await abrirPasso(pagina, "nome");
       const antes = await pagina.locator("#pers-nome").inputValue();
       await pagina.locator("#pers-nome").focus();
       await pagina.evaluate(() => addEventListener("input", () => document.fonts.dispatchEvent(new Event("loadingdone")), { capture: true, once: true }));
@@ -488,8 +498,9 @@ async function conferirInteracoes(contexto, tela, rotaProduto, rotaMagica, probl
       await pagina.evaluate(() => { document.activeElement.blur(); window.scrollTo(0, 0); });
     }
     if(celular && await pagina.locator("#pers-nome").count()){
-      const topo = await pagina.locator("#pers-nome").evaluate(e => Math.round(e.getBoundingClientRect().top + scrollY));
-      if(tela.viewport.width < 700 && topo > 1150) anotar(`o campo do nome só aparece em ${topo}px, longe da foto`);
+      const topo = await pagina.locator(".caixa-personalizar").evaluate(e => Math.round(e.getBoundingClientRect().top + scrollY));
+      if(tela.viewport.width < 700 && topo > 900) anotar(`a personalização só começa em ${topo}px, longe da foto`);
+      await abrirPasso(pagina, "arte");
       const soFoto = pagina.locator(".arte-opcao", { hasText: "Só foto" });
       if(await soFoto.count()){
         await soFoto.scrollIntoViewIfNeeded();
@@ -506,6 +517,18 @@ async function conferirInteracoes(contexto, tela, rotaProduto, rotaMagica, probl
       if((await verso.getAttribute("aria-selected")) !== "true") anotar("o botão Verso não virou a prévia");
     }
     const campoNome = pagina.locator("#pers-nome");
+    await abrirPasso(pagina, "estampa");
+    for(const estampa of await pagina.locator(".estampa-opcao").all()){
+      await estampa.click();
+      const encosta = await pagina.evaluate(() => {
+        const lista = document.querySelector(".colecao")?.getBoundingClientRect();
+        const texto = document.createRange();
+        texto.selectNodeContents(document.querySelector(".seletor-estampa legend"));
+        return lista && [...texto.getClientRects()].some(t => t.right > lista.left && t.bottom > lista.top && t.top < lista.bottom);
+      });
+      if(encosta) anotar(`o nome da estampa «${(await estampa.textContent()).trim()}» encosta na lista de coleções`);
+    }
+    await abrirPasso(pagina, "nome");
     if(await campoNome.count()) await campoNome.fill("Madrinha Lara");
     const tresD = pagina.getByRole("button", { name: "Ver em 3D" });
     if(await tresD.count() && await clicar(pagina, tresD, anotar, "Ver em 3D")){

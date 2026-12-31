@@ -1,4 +1,4 @@
-import { Component, Suspense, lazy, useEffect, useRef, useState, type ChangeEvent, type PointerEvent as EventoPonteiro, type ReactNode } from "react";
+import { Component, Suspense, lazy, useEffect, useRef, useState, type ChangeEvent, type KeyboardEvent as EventoTeclado, type PointerEvent as EventoPonteiro, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { dinheiro, enderecoDaFoto, escolhasPadrao, geradorDeEstampa, linkWhatsApp, parcelas, pecasComVerso, precoNoPix, precoUnitario, regras, resumoDasEscolhas, validarEscolhas } from "../compartilhado";
 import { CartaoProduto } from "../componentes/CartaoProduto";
@@ -17,6 +17,7 @@ import { carrinho } from "../estado/carrinho";
 import { nomeGuardado } from "../estado/nome";
 import { enviarFoto, urlDaFotoEnviada, lembrarFotoLocal } from "../estado/fotos";
 import { estampaPropriaPublica, lembrarFotoDaEstampa } from "../estado/estampa-propria";
+import { movimentoReduzido } from "../estado/revelar";
 import { inclinacao, soltarFaiscas } from "../componentes/efeitos/efeitos";
 import type { ConfigProduto, Escolhas, EstampaPropria, EstampaPublica, FotoDaEstampa, FotoEnviada, IdCampo, Loja, PaginaProduto, Personalizacao, Produto as TipoProduto } from "../tipos";
 import { Voltar } from "../componentes/Rolagem";
@@ -77,10 +78,6 @@ function estampaDe(produto: TipoProduto, escolhas: Escolhas, paraGuardar = false
 function temEstampas(produto: TipoProduto): boolean {
   const permitida = regras.estampaPropriaPermitida(produto.config);
   return Boolean(produto.config.estampas?.ativa && (produto.estampasDisponiveis?.length || permitida.padrao || permitida.imagem));
-}
-
-function Passo({ numero }: { numero?: number }) {
-  return numero ? <span className="passo-numero" aria-hidden="true">{numero}</span> : null;
 }
 
 async function prepararFoto(arquivo: File | undefined): Promise<{ foto: FotoDaEstampa; arquivo: File }> {
@@ -206,7 +203,7 @@ function EnvioDaImagem({ produto, escolhas, aoEscolher }: { produto: TipoProduto
   );
 }
 
-function SeletorDeEstampa({ produto, escolhas, aoEscolher, aoEscolherPropria, risco, numero }: { produto: TipoProduto; risco: RiscoAceito; escolhas: Escolhas; aoEscolher: (id: string | undefined) => void; aoEscolherPropria: (e: EstampaPropria | undefined) => void; numero?: number }) {
+function SeletorDeEstampa({ produto, escolhas, aoEscolher, aoEscolherPropria, risco }: { produto: TipoProduto; risco: RiscoAceito; escolhas: Escolhas; aoEscolher: (id: string | undefined) => void; aoEscolherPropria: (e: EstampaPropria | undefined) => void }) {
   const lista = produto.estampasDisponiveis || [];
   const permitida = regras.estampaPropriaPermitida(produto.config);
   const propria = escolhas.personalizacao.estampaPropria;
@@ -234,7 +231,7 @@ function SeletorDeEstampa({ produto, escolhas, aoEscolher, aoEscolherPropria, ri
   }
   return (
     <fieldset className="grupo-escolha seletor-estampa">
-      <legend><Passo numero={numero} />Estampa: <span>{escolhida ? escolhida.nome : "sem estampa"}</span></legend>
+      <legend>Estampa: <span>{escolhida ? escolhida.nome : "sem estampa"}</span></legend>
       {abas.length > 1 ? (
         <div className="abas-estampa" role="group" aria-label="Como escolher a estampa">
           {abas.map(a => <button key={a} type="button" className={`aba-estampa${atual === a ? " ativo" : ""}`} aria-pressed={atual === a} onClick={() => trocarAba(a)}>{NOMES[a]}</button>)}
@@ -244,10 +241,10 @@ function SeletorDeEstampa({ produto, escolhas, aoEscolher, aoEscolherPropria, ri
       {atual === "loja" ? (
         <>
           {colecoes.length > 1 ? (
-            <div className="chips chips-colecao" role="group" aria-label="Coleções de estampa">
-              <button type="button" className={`chip${colecao ? "" : " ativo"}`} aria-pressed={!colecao} onClick={() => setColecao("")}>Todas</button>
-              {colecoes.map(c => <button key={c} type="button" className={`chip${colecao === c ? " ativo" : ""}`} aria-pressed={colecao === c} onClick={() => setColecao(c)}>{c}</button>)}
-            </div>
+            <select className="colecao" aria-label="Coleção de estampas" value={colecao} onChange={e => setColecao(e.target.value)}>
+              <option value="">Todas</option>
+              {colecoes.map(c => <option key={c} value={c}>{c}</option>)}
+            </select>
           ) : null}
           <div className="estampas-grade">
             {obrigatoria ? null : (
@@ -359,7 +356,7 @@ function Galeria({ produto, escolhas, lado, setLado, aquecida, setAquecida, foto
   const modo3d = tresD !== "" && pode3d;
   return (
     <div className="galeria">
-      <div className={`galeria-palco${mostrandoFoto ? " com-foto" : noPalco ? " cena-palco" : ""}`}>
+      <div className={`galeria-palco${["garrafa", "copo"].includes(config.molde) ? "" : " baixa"}${mostrandoFoto ? " com-foto" : noPalco ? " cena-palco" : ""}`}>
         {mostrandoFoto && !produto.fotos.length ? (
           <div className="galeria-sem-foto" role="img" aria-label={produto.nome}><span className="cursiva">{produto.nome}</span></div>
         ) : mostrandoFoto && produto.fotos[indiceFoto] ? (
@@ -537,7 +534,9 @@ function EnvioDeFotos({ produto, fotos, setFotos, selecionada, setSelecionada }:
   );
 }
 
-function Personalizar({ produto, escolhas, mudar, fotoSelecionada, setFotoSelecionada, setLado, aoEscolherEstampa, aoEscolherPropria, risco }: {
+function Personalizar({ cores: coresDaPecaToda, nomeDasCores, produto, escolhas, mudar, fotoSelecionada, setFotoSelecionada, setLado, aoEscolherEstampa, aoEscolherPropria, risco }: {
+  cores: ReactNode;
+  nomeDasCores: string;
   produto: TipoProduto;
   risco: RiscoAceito;
   escolhas: Escolhas;
@@ -555,15 +554,41 @@ function Personalizar({ produto, escolhas, mudar, fotoSelecionada, setFotoSeleci
   const estampa = estampaDe(produto, escolhas);
   const soFoto = (p.arte || pers.artes[0]) === "foto";
   const temTexto = Boolean(campos.frase || (!soFoto && (campos.nome || campos.data)));
-  let passo = 0;
-  const numeroTexto = temTexto ? ++passo : undefined;
-  const numeroEstampa = temEstampas(produto) ? ++passo : undefined;
-  const numeroArte = pers.artes.length > 1 ? ++passo : undefined;
-  const numeroLetra = pers.letras.length > 1 ? ++passo : undefined;
   const cores = regras.coresDoTexto(produto.config, escolhas);
-  const numeroCor = cores.length > 1 && !soFoto ? ++passo : undefined;
+  const temCor = cores.length > 1 && !soFoto;
   const corAtual = cores.find(c => c.id === p.corTexto);
-  const numerar = passo > 1;
+  const comFotos = usaFotos(produto, escolhas);
+  const passos = ([
+    temEstampas(produto) && ["estampa", "Estampa"],
+    temTexto && ["nome", "Nome"],
+    (pers.artes.length > 1 || comFotos) && ["arte", pers.artes.length > 1 ? "Arte" : "Fotos"],
+    (pers.letras.length > 1 || temCor) && ["letra", pers.letras.length > 1 ? "Letra" : "Cor do texto"],
+    coresDaPecaToda !== null && ["cor", nomeDasCores],
+  ] as (false | [string, string])[]).filter(x => x !== false);
+  const [aberto, setAberto] = useState("");
+  const atual = passos.some(([id]) => id === aberto) ? aberto : passos[0]?.[0];
+  const seguinte = passos[passos.findIndex(([id]) => id === atual) + 1];
+  const caixa = useRef<HTMLDivElement>(null);
+
+  function abrir(id: string) {
+    setAberto(id);
+    const topo = caixa.current?.getBoundingClientRect().top;
+    if (topo === undefined || !window.matchMedia("(max-width: 1099px)").matches) return;
+    const faixa = document.querySelector(".faixa-medida")?.getBoundingClientRect().height ?? 0;
+    const cabecalho = document.querySelector(".cabecalho")?.getBoundingClientRect().height ?? 0;
+    window.scrollTo({ top: topo + window.scrollY - cabecalho - faixa, behavior: movimentoReduzido() ? "instant" : "smooth" });
+  }
+
+  function andar(evento: EventoTeclado<HTMLElement>) {
+    const passo = evento.key === "ArrowRight" ? 1 : evento.key === "ArrowLeft" ? -1 : 0;
+    if (!passo) return;
+    evento.preventDefault();
+    const novo = passos[(passos.findIndex(([id]) => id === atual) + passo + passos.length) % passos.length][0];
+    abrir(novo);
+    document.getElementById(`aba-${novo}`)?.focus({ preventScroll: true });
+  }
+
+  const painel = (id: string) => ({ id: `painel-${id}`, className: "passo-painel", hidden: atual !== id, ...(passos.length > 1 ? { role: "tabpanel", "aria-labelledby": `aba-${id}` } : {}) });
 
   function trocarArte(id: string, botao: HTMLElement) {
     const antes = botao.getBoundingClientRect().top;
@@ -572,11 +597,19 @@ function Personalizar({ produto, escolhas, mudar, fotoSelecionada, setFotoSeleci
   }
 
   return (
-    <div className="caixa-personalizar">
+    <div className="caixa-personalizar" ref={caixa}>
+      <span className="faixa-medida" aria-hidden="true" />
       <h2>Personalize {produto.config.molde === "caneca" ? "a sua" : "do seu jeito"}</h2>
+      {passos.length > 1 ? (
+        <div className="passos-abas" role="tablist" aria-label="Partes da personalização" onKeyDown={andar}>
+          {passos.map(([id, nome]) => <button key={id} id={`aba-${id}`} type="button" role="tab" aria-selected={atual === id} aria-controls={`painel-${id}`} tabIndex={atual === id ? 0 : -1} onClick={() => abrir(id)}>{nome}</button>)}
+        </div>
+      ) : null}
+      {temEstampas(produto) ? <div {...painel("estampa")}><SeletorDeEstampa produto={produto} escolhas={escolhas} aoEscolher={aoEscolherEstampa} aoEscolherPropria={aoEscolherPropria} risco={risco} /></div> : null}
       {temTexto ? (
+        <div {...painel("nome")}>
         <fieldset className="grupo-escolha">
-          {numerar ? <legend><Passo numero={numeroTexto} />Escreva</legend> : null}
+          <legend className="visualmente-oculto">O que vai escrito</legend>
           <div className="campos-duplos">
             {campos.nome && !soFoto ? <CampoDeTexto id="nome" campo={campos.nome} valor={p.nome || ""} aoMudar={v => { mudar({ nome: v }); setLado("frente"); }} /> : null}
             {campos.frase ? <CampoDeTexto id="frase" campo={campos.frase} valor={p.frase || ""} aoMudar={v => { mudar({ frase: v }); if (pers.verso) setLado("verso"); }} /> : null}
@@ -584,11 +617,12 @@ function Personalizar({ produto, escolhas, mudar, fotoSelecionada, setFotoSeleci
           </div>
           {campos.nome && !soFoto && !p.nome?.trim() && produto.config.capa?.nome ? <p className="dica">“{produto.config.capa.nome}” é só um exemplo. Sem nome, a peça sai {estampa ? "só com a estampa" : "sem esse texto"}.</p> : null}
         </fieldset>
+        </div>
       ) : null}
-      <SeletorDeEstampa produto={produto} escolhas={escolhas} aoEscolher={aoEscolherEstampa} aoEscolherPropria={aoEscolherPropria} risco={risco} numero={numerar ? numeroEstampa : undefined} />
+      <div {...painel("arte")}>
       {pers.artes.length > 1 ? (
         <fieldset className="grupo-escolha">
-          <legend><Passo numero={numerar ? numeroArte : undefined} />Arte: <span>{regras.nomeDaArte(p.arte || pers.artes[0])}</span></legend>
+          <legend>Arte: <span>{regras.nomeDaArte(p.arte || pers.artes[0])}</span></legend>
           <div className={`artes-grade artes-${pers.artes.length}`}>
             {pers.artes.map(id => {
               const ativo = (p.arte || pers.artes[0]) === id;
@@ -604,13 +638,15 @@ function Personalizar({ produto, escolhas, mudar, fotoSelecionada, setFotoSeleci
           </div>
         </fieldset>
       ) : null}
-      {usaFotos(produto, escolhas) ? (
+      {comFotos ? (
         <EnvioDeFotos produto={produto} fotos={p.fotos || []} setFotos={fotos => mudar({ fotos })} selecionada={fotoSelecionada} setSelecionada={setFotoSelecionada} />
       ) : null}
-      {usaFotos(produto, escolhas) ? <AvisoDeResolucao config={produto.config} escolhas={escolhas} onde="foto" {...risco} /> : null}
+      {comFotos ? <AvisoDeResolucao config={produto.config} escolhas={escolhas} onde="foto" {...risco} /> : null}
+      </div>
+      <div {...painel("letra")}>
       {pers.letras.length > 1 ? (
         <fieldset className="grupo-escolha">
-          <legend><Passo numero={numerar ? numeroLetra : undefined} />Estilo da letra</legend>
+          <legend>Estilo da letra</legend>
           <div className="letras">
             {pers.letras.map(id => {
               const f = FONTES[id];
@@ -624,9 +660,9 @@ function Personalizar({ produto, escolhas, mudar, fotoSelecionada, setFotoSeleci
           </div>
         </fieldset>
       ) : null}
-      {numeroCor ? (
+      {temCor ? (
         <fieldset className="grupo-escolha">
-          <legend><Passo numero={numerar ? numeroCor : undefined} />Cor do texto: <span>{corAtual?.nome ?? "automática"}</span></legend>
+          <legend>Cor do texto: <span>{corAtual?.nome ?? "automática"}</span></legend>
           <div className="cores">
             <button type="button" className={`cor cor-automatica${corAtual ? "" : " ativo"}`} aria-pressed={!corAtual} aria-label="Automática, a que mais aparece nesta peça" title="Automática" onClick={() => mudar({ corTexto: undefined })}>
               <span style={{ background: regras.tintaDoTexto(produto.config, { ...escolhas, personalizacao: {} }) }}>A</span>
@@ -640,7 +676,15 @@ function Personalizar({ produto, escolhas, mudar, fotoSelecionada, setFotoSeleci
           <p className="dica">Só aparecem as cores que dão boa leitura nesta peça.{corAtual?.id === "dourado" ? " O dourado é impresso em tom chapado, sem brilho de metal." : ""}</p>
         </fieldset>
       ) : null}
-      {campos.observacoes ? <CampoDeTexto id="observacoes" campo={campos.observacoes} valor={p.observacoes || ""} aoMudar={v => mudar({ observacoes: v })} multilinha /> : null}
+      </div>
+      {coresDaPecaToda ? <div {...painel("cor")}>{coresDaPecaToda}</div> : null}
+      {passos.length > 1 ? (
+        <button type="button" className="botao botao-vazado passo-seguinte" onClick={() => {
+          if (seguinte) return abrir(seguinte[0]);
+          document.querySelector(".caixa-aceite, .comprar")?.scrollIntoView({ block: "center", behavior: movimentoReduzido() ? "instant" : "smooth" });
+        }}>{seguinte ? `Continuar para ${seguinte[1].toLowerCase()}` : "Conferir a peça"}</button>
+      ) : null}
+      {campos.observacoes ? <details className="recado" open={p.observacoes ? true : undefined}><summary>Deixar um recado para a Janaina</summary><CampoDeTexto id="observacoes" campo={campos.observacoes} valor={p.observacoes || ""} aoMudar={v => mudar({ observacoes: v })} multilinha /></details> : null}
       <label className="marcar">
         <input type="checkbox" checked={p.aprovarWhatsApp !== false} onChange={e => mudar({ aprovarWhatsApp: e.target.checked })} />
         <span>Quero <strong>aprovar a arte pelo WhatsApp</strong> antes da produção<small>A prévia é ilustrativa. A Janaina ajusta a arte à mão.</small></span>
@@ -840,6 +884,33 @@ export function Produto({ pagina, loja }: { pagina: PaginaProduto; loja: Loja })
   const podeArrastar = usaFotos(produto, escolhas) && (escolhas.personalizacao.fotos || []).some(f => f.zoom > 1);
   const qtdMinima = config.qtdMinima || 1;
   const categoria = produto.categoriaPrincipal;
+  const noPasso = config.personalizacao.ativa && temEstampas(produto) ? config.variacoes.filter(g => g.opcoes.every(o => o.hex)) : [];
+  const variacao = (grupo: ConfigProduto["variacoes"][number]) => {
+    const escolhida = grupo.opcoes.find(o => o.id === escolhas.variacoes[grupo.id]);
+    const comCor = grupo.opcoes.every(o => o.hex);
+    return (
+      <fieldset key={grupo.id} className="grupo-escolha">
+        <legend>{grupo.nome}: <span>{escolhida?.nome}</span></legend>
+        <div className={comCor ? "cores" : "chips"}>
+          {grupo.opcoes.filter(o => regras.opcaoExiste(config, escolhas.variacoes, grupo, o)).map(o => {
+            const ativo = escolhas.variacoes[grupo.id] === o.id;
+            const semEstoque = o.esgotado || Boolean(regras.combinacaoParada(config, { variacoes: regras.trocarVariacao(config, escolhas.variacoes, grupo.id, o.id), adicionais: [], personalizacao: {} }));
+            const rotulo = `${o.nome}${o.preco ? ` (${o.preco > 0 ? "+" : ""}${dinheiro(o.preco)})` : ""}${semEstoque ? ", esgotado" : ""}`;
+            const aoEscolher = () => setEscolhas(e => comCorQueAparece(config, { ...e, variacoes: regras.trocarVariacao(config, e.variacoes, grupo.id, o.id) }));
+            return comCor ? (
+              <button key={o.id} type="button" className={`cor${ativo ? " ativo" : ""}${semEstoque ? " parada" : ""}`} aria-pressed={ativo} aria-label={rotulo} title={rotulo} disabled={o.esgotado} onClick={aoEscolher}>
+                <span style={{ background: o.hex }} />
+              </button>
+            ) : (
+              <button key={o.id} type="button" className={`chip${ativo ? " ativo" : ""}${semEstoque ? " parada" : ""}`} aria-pressed={ativo} disabled={o.esgotado} onClick={aoEscolher}>
+                {o.nome}{o.preco ? <small> {o.preco > 0 ? "+" : ""}{dinheiro(o.preco)}</small> : null}{semEstoque ? <small> esgotado</small> : null}
+              </button>
+            );
+          })}
+        </div>
+      </fieldset>
+    );
+  };
 
   return (
     <div className="envolve pagina-produto">
@@ -868,35 +939,10 @@ export function Produto({ pagina, loja }: { pagina: PaginaProduto; loja: Loja })
             {qtd > 1 ? <p className="produto-preco-unidade">{dinheiro(unitario)} cada{config.faixas.length ? ` · a partir de ${config.faixas[0].min} unidades: ${dinheiro(config.faixas[0].preco)} cada` : ""}</p> : config.faixas.length ? <p className="produto-preco-unidade">A partir de {config.faixas[0].min} unidades: {dinheiro(config.faixas[0].preco)} cada</p> : null}
           </div>
 
-          {config.variacoes.map(grupo => {
-            const escolhida = grupo.opcoes.find(o => o.id === escolhas.variacoes[grupo.id]);
-            const comCor = grupo.opcoes.every(o => o.hex);
-            return (
-              <fieldset key={grupo.id} className="grupo-escolha">
-                <legend>{grupo.nome}: <span>{escolhida?.nome}</span></legend>
-                <div className={comCor ? "cores" : "chips"}>
-                  {grupo.opcoes.filter(o => regras.opcaoExiste(config, escolhas.variacoes, grupo, o)).map(o => {
-                    const ativo = escolhas.variacoes[grupo.id] === o.id;
-                    const semEstoque = o.esgotado || Boolean(regras.combinacaoParada(config, { variacoes: regras.trocarVariacao(config, escolhas.variacoes, grupo.id, o.id), adicionais: [], personalizacao: {} }));
-                    const rotulo = `${o.nome}${o.preco ? ` (${o.preco > 0 ? "+" : ""}${dinheiro(o.preco)})` : ""}${semEstoque ? ", esgotado" : ""}`;
-                    const aoEscolher = () => setEscolhas(e => comCorQueAparece(config, { ...e, variacoes: regras.trocarVariacao(config, e.variacoes, grupo.id, o.id) }));
-                    return comCor ? (
-                      <button key={o.id} type="button" className={`cor${ativo ? " ativo" : ""}${semEstoque ? " parada" : ""}`} aria-pressed={ativo} aria-label={rotulo} title={rotulo} disabled={o.esgotado} onClick={aoEscolher}>
-                        <span style={{ background: o.hex }} />
-                      </button>
-                    ) : (
-                      <button key={o.id} type="button" className={`chip${ativo ? " ativo" : ""}${semEstoque ? " parada" : ""}`} aria-pressed={ativo} disabled={o.esgotado} onClick={aoEscolher}>
-                        {o.nome}{o.preco ? <small> {o.preco > 0 ? "+" : ""}{dinheiro(o.preco)}</small> : null}{semEstoque ? <small> esgotado</small> : null}
-                      </button>
-                    );
-                  })}
-                </div>
-              </fieldset>
-            );
-          })}
+          {config.variacoes.filter(g => !noPasso.includes(g)).map(variacao)}
 
           {config.personalizacao.ativa ? (
-            <Personalizar key={editando ? "editando" : "nova"} produto={produto} escolhas={escolhas} mudar={mudarPers} fotoSelecionada={fotoSelecionada} setFotoSelecionada={setFotoSelecionada} setLado={setLado} aoEscolherEstampa={escolherEstampa} aoEscolherPropria={escolherPropria} risco={risco} />
+            <Personalizar cores={noPasso.length ? noPasso.map(variacao) : null} nomeDasCores={noPasso.every(g => g.previa === "alca") ? "Alça" : "Cor"} key={editando ? "editando" : "nova"} produto={produto} escolhas={escolhas} mudar={mudarPers} fotoSelecionada={fotoSelecionada} setFotoSelecionada={setFotoSelecionada} setLado={setLado} aoEscolherEstampa={escolherEstampa} aoEscolherPropria={escolherPropria} risco={risco} />
           ) : (
             <SeletorDeEstampa key={editando ? "editando" : "nova"} produto={produto} escolhas={escolhas} aoEscolher={escolherEstampa} aoEscolherPropria={escolherPropria} risco={risco} />
           )}
@@ -930,7 +976,7 @@ export function Produto({ pagina, loja }: { pagina: PaginaProduto; loja: Loja })
             </div>
             <button type="button" className={`botao botao-cheio botao-comprar${adicionado ? " feito" : ""}`} onClick={e => { soltarFaiscas(e); adicionar(); }} disabled={produto.esgotado || Boolean(parada)}>
               <Icone nome={adicionado ? "check" : "sacola"} tamanho={20} traco={1.8} />
-              {produto.esgotado || parada ? "Esgotado" : adicionado ? <><span className="so-largo">Adicionado ao carrinho</span><span className="so-curto">Adicionado</span></> : editando ? <><span className="so-largo">Salvar mudanças · {dinheiro(total)}</span><span className="so-curto">Salvar · {dinheiro(total)}</span></> : <><span className="so-largo">Adicionar ao carrinho · {dinheiro(total)}</span><span className="so-curto">Adicionar · {dinheiro(total)}</span></>}
+              {produto.esgotado || parada ? "Esgotado" : adicionado ? <><span className="so-largo">Adicionado ao carrinho</span><span className="so-curto">Adicionado</span></> : <span className="comprar-texto">{editando ? "Salvar mudanças" : "Adicionar ao carrinho"}{" "}<small>{dinheiro(precoNoPix(total))} no Pix<span className="no-cartao"> ou {dinheiro(total)} no cartão</span></small></span>}
             </button>
           </div>
           {qtdMinima > 1 ? <p className="dica">Pedido mínimo de {qtdMinima} unidades.</p> : null}
@@ -971,10 +1017,12 @@ export function Produto({ pagina, loja }: { pagina: PaginaProduto; loja: Loja })
             <h3>{config.molde === "caneca" ? "A caneca" : "A peça"}</h3>
             <p>{produto.descricao || `${produto.nome}${produto.medida ? `, ${produto.medida}` : ""}. ${config.personalizacao.ativa ? "Peça personalizada pela Janaina, em Brasília." : "Enviada de Brasília pela Janaina."}`}</p>
           </div>
-          <div className="cartao-texto">
-            <h3>Como personalizar</h3>
-            <p>{config.personalizacao.ativa ? "Escreva o nome e a frase, escolha a arte e o estilo da letra. Arte 100% exclusiva? Combine com a Janaina pelo WhatsApp." : "Este item vai como está. Para combinar com uma peça personalizada, adicione os dois ao carrinho."}</p>
-          </div>
+          {config.personalizacao.ativa ? null : (
+            <div className="cartao-texto">
+              <h3>Como vai</h3>
+              <p>Este item vai como está. Para combinar com uma peça personalizada, adicione os dois ao carrinho.</p>
+            </div>
+          )}
           <div className="cartao-texto">
             <h3>Cuidados</h3>
             <Cuidados nome={produto.nome} config={config} escolhas={escolhas} />
