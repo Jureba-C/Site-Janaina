@@ -10,6 +10,7 @@ Proposta de 2026-12-31, ainda fora da loja.
 - A barra de comprar fica presa embaixo também no tablet e no computador.
 - Acessibilidade: a barra de comprar não cobre o que está em foco no teclado, o quadrinho da caneca não cobre os passos em janela baixa, a descrição da prévia diz a estampa, botões com 44 px e contornos com contraste de campo.
 - Crítica de design: "Ver todas as estampas" virou link, artes alinhadas à esquerda, letra escolhida com contorno preto e nomes com 13 px. `--faixa-real` guarda a altura verdadeira da caneca presa, para os passos encostarem nela em qualquer tela. Tentado e desfeito: fundo da foto sumindo pelos quatro lados (parecia mancha).
+- "A sua arte, aberta" em "Sobre a peça": `Gabarito` agora mostra sempre a área de impressão com a arte da cliente, e o link liga só as guias. "Cuidados" some quando a Janaina ainda não preencheu (antes aparecia o texto provisório).
 
 ## Para pôr na loja
 

@@ -1,16 +1,89 @@
 diff --git a/server/loja/src/componentes/Conferencia.tsx b/server/loja/src/componentes/Conferencia.tsx
-index a6befe9..4e31150 100644
+index a6befe9..d79ba2b 100644
 --- a/server/loja/src/componentes/Conferencia.tsx
 +++ b/server/loja/src/componentes/Conferencia.tsx
-@@ -65,7 +65,7 @@ export function Gabarito({ config, escolhas, estampa }: { config: ConfigProduto;
+@@ -56,6 +56,8 @@ export function Gabarito({ config, escolhas, estampa }: { config: ConfigProduto;
+   const volta = regras.voltaDaPeca(config.molde);
+   const lados = config.personalizacao.ativa ? (config.personalizacao.verso ? ["frente", "verso"] as const : ["frente"] as const) : [];
+   const { largura: w, altura: h } = g;
++  const p = escolhas.personalizacao;
++  const vazia = !estampa && !p.fotos?.length && !["flor", "brasilia"].includes(p.arte ?? "") && ![p.nome, p.frase, p.data].some(texto => texto?.trim());
+   const linha = Math.max(w, h) / 260;
+   const guia = (recuo: number, cor: string, tracos: string) => {
+     const props = { fill: "none", stroke: cor, strokeWidth: linha, strokeDasharray: tracos };
+@@ -64,13 +66,12 @@ export function Gabarito({ config, escolhas, estampa }: { config: ConfigProduto;
+       : <rect x={recuo} y={recuo} width={w - 2 * recuo} height={h - 2 * recuo} {...props} />;
    };
    return (
-     <div className="gabarito">
+-    <div className="gabarito">
 -      <button type="button" className="botao-link" aria-expanded={aberto} aria-controls={`${id}-guias`} onClick={() => setAberto(!aberto)}>
-+      <button type="button" className="botao-link" aria-expanded={aberto} aria-controls={aberto ? `${id}-guias` : undefined} onClick={() => setAberto(!aberto)}>
-         {aberto ? "Esconder as guias de impressão" : g.volta ? "Ver corte, margem de segurança e posição da alça" : "Ver corte e margem de segurança"}
-       </button>
-       {aberto ? (
+-        {aberto ? "Esconder as guias de impressão" : g.volta ? "Ver corte, margem de segurança e posição da alça" : "Ver corte e margem de segurança"}
+-      </button>
+-      {aberto ? (
++    <div className={`gabarito${g.volta ? "" : " de-frente"}`}>
++      <h3>{g.volta ? "A sua arte, aberta" : "A sua arte"}</h3>
++      <p>{vazia ? "A arte aparece aqui quando você personalizar a peça." : `Área de impressão de ${w} × ${h} mm${g.alca ? ", de um lado ao outro da alça" : g.volta ? ", dando a volta na peça" : ""}. Só aparece o que você escolheu e escreveu.`}</p>
++      {vazia && !aberto ? null : (
+         <figure id={`${id}-guias`}>
+-          <svg viewBox={`${-linha} ${-linha} ${w + 2 * linha} ${h + 2 * linha}`} role="img" aria-label={`Área de impressão aberta, ${w} por ${h} milímetros, com as guias`}>
++          <svg viewBox={`${-linha} ${-linha} ${w + 2 * linha} ${h + 2 * linha}`} role="img" aria-label={`Área de impressão aberta, ${w} por ${h} milímetros${aberto ? ", com as guias" : ""}`}>
+             <clipPath id={`${id}-peca`}>{g.redonda ? <circle cx={w / 2} cy={h / 2} r={Math.min(w, h) / 2} /> : <rect width={w} height={h} />}</clipPath>
+             <g clipPath={`url(#${id}-peca)`}>
+               <rect width={w} height={h} fill={cores.peca} />
+@@ -81,21 +82,27 @@ export function Gabarito({ config, escolhas, estampa }: { config: ConfigProduto;
+                 </g>
+               ))}
+             </g>
++            {aberto ? <>
+             {g.volta ? [0, w - g.seguranca].map(x => <rect key={x} x={x} y={0} width={g.seguranca} height={h} fill="#C2566E" fillOpacity={0.28} />) : null}
+             {guia(0, "#323230", "none")}
+             {guia(g.corte, "#A3261E", `${linha * 4} ${linha * 3}`)}
+             {guia(g.seguranca, "#2F6B4F", `${linha * 1.5} ${linha * 2}`)}
++            </> : null}
+           </svg>
+-          <figcaption>
++          {g.volta && lados.length > 1 ? <div className="gabarito-lados" aria-hidden="true"><span style={{ left: `${volta.centroDoVerso * 100}%` }}>Verso</span><span style={{ left: `${volta.centroDaFrente * 100}%` }}>Frente</span></div> : null}
++          {aberto ? <figcaption>
+             <ul>
+               <li className="guia-corte">Até {String(g.corte).replace(".", ",")} mm da borda pode ser cortado</li>
+               <li className="guia-seguranca">Deixe rostos e textos dentro da linha verde</li>
+               {g.volta ? <li className="guia-alca">{g.alca ? "Aqui fica a alça e a emenda da impressão" : "Aqui fica a emenda da impressão"}</li> : null}
+             </ul>
+-            <p>{w} × {h} mm, a peça aberta. As guias não são impressas.</p>
+-          </figcaption>
++            <p>As guias não são impressas.</p>
++          </figcaption> : null}
+         </figure>
+-      ) : null}
++      )}
++      <button type="button" className="botao-link" aria-expanded={aberto} aria-controls={vazia && !aberto ? undefined : `${id}-guias`} onClick={() => setAberto(!aberto)}>
++        {aberto ? "Esconder as guias de impressão" : g.volta ? "Ver corte, margem de segurança e posição da alça" : "Ver corte e margem de segurança"}
++      </button>
+     </div>
+   );
+ }
+@@ -111,8 +118,10 @@ export function CaixaDeAceite({ marcado, mudar }: { marcado: boolean; mudar: (si
+ 
+ export function Cuidados({ nome, config, escolhas }: { nome: string; config: ConfigProduto; escolhas: Escolhas }) {
+   const { avisos, texto } = regras.cuidadosDaPeca(nome, config, escolhas);
++  if (!avisos.length && !texto) return null;
+   return (
+-    <>
++    <div className="cartao-texto">
++      <h3>Cuidados</h3>
+       {avisos.length ? (
+         <ul className="cuidados">
+           {avisos.map(a => (
+@@ -120,7 +129,7 @@ export function Cuidados({ nome, config, escolhas }: { nome: string; config: Con
+           ))}
+         </ul>
+       ) : null}
+-      <p>{texto || "[orientações de lavagem e uso da Janaina]"}</p>
+-    </>
++      {texto ? <p>{texto}</p> : null}
++    </div>
+   );
+ }
 diff --git a/server/loja/src/componentes/Peca3d.tsx b/server/loja/src/componentes/Peca3d.tsx
 index 738848c..95133dc 100644
 --- a/server/loja/src/componentes/Peca3d.tsx
@@ -119,7 +192,7 @@ index 1622626..d851af4 100644
        luz.dispose();
        sol.dispose();
 diff --git a/server/loja/src/estilos/loja.css b/server/loja/src/estilos/loja.css
-index 6a132fc..e067ceb 100644
+index 6a132fc..93bf1f8 100644
 --- a/server/loja/src/estilos/loja.css
 +++ b/server/loja/src/estilos/loja.css
 @@ -1162,13 +1162,6 @@ img[alt=""][data-falhou] { content: url("data:image/gif;base64,R0lGODlhAQABAIAAA
@@ -202,7 +275,7 @@ index 6a132fc..e067ceb 100644
    .produto-nome { display: block; line-height: 1.12; }
    .produto-nome .produto-titulo { display: inline; }
    .produto-nome .sobretitulo { float: right; margin: 0; padding-top: 32px; font-size: 14px; }
-@@ -1757,3 +1749,58 @@ h1, h2, h3, .produto-titulo { font-stretch: 112%; font-variation-settings: norma
+@@ -1757,3 +1749,73 @@ h1, h2, h3, .produto-titulo { font-stretch: 112%; font-variation-settings: norma
    .passos-abas button { min-height: 46px; }
    .passo-painel > :first-child { margin-top: 15px; }
  }
@@ -261,8 +334,23 @@ index 6a132fc..e067ceb 100644
 +.letra.ativo { background: var(--branco); box-shadow: inset 0 0 0 1px var(--tinta); }
 +.letra-nome { font-size: 13px; }
 +.letra.ativo .letra-nome { font-weight: 700; color: var(--tinta); }
++.gabarito { min-width: 0; }
++.gabarito h3 { font: 700 17px/1.2 var(--fonte-titulo); }
++.gabarito > p { margin-top: 8px; font-size: 15px; line-height: 1.45; color: var(--tinta-media); text-wrap: pretty; }
++.gabarito figure { margin: 18px 0 0; padding: 0; border: 0; }
++.gabarito svg { max-height: 380px; filter: drop-shadow(0 1px 1px rgba(56, 56, 56, .2)) drop-shadow(0 14px 18px rgba(56, 56, 56, .14)); }
++.gabarito-lados { position: relative; height: 22px; margin-top: 14px; font-size: 13px; color: var(--tinta-media); }
++.gabarito-lados span { position: absolute; translate: -50% 0; }
++.gabarito > .botao-link { margin-top: 6px; }
++.gabarito { grid-column: 1 / -1; }
++.gabarito.de-frente svg { max-width: 300px; margin: 0; }
++@media (min-width: 900px) {
++  .sobre-grade.com-arte { grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: 56px; }
++  .sobre-grade.com-arte .gabarito { grid-column: 1; grid-row: 1 / span 3; }
++  .sobre-grade.com-arte .gabarito + .cartao-texto { padding-top: 0; border-top: 0; }
++}
 diff --git a/server/loja/src/paginas/Produto.tsx b/server/loja/src/paginas/Produto.tsx
-index 9026b8b..724d527 100644
+index 9026b8b..ca72026 100644
 --- a/server/loja/src/paginas/Produto.tsx
 +++ b/server/loja/src/paginas/Produto.tsx
 @@ -1,4 +1,4 @@
@@ -454,6 +542,36 @@ index 9026b8b..724d527 100644
            {regras.precisaDeAceite(config) && !produto.esgotado ? <CaixaDeAceite marcado={conferido === paraConferir} mudar={sim => setConferido(sim ? paraConferir : "")} /> : null}
  
            <div className="comprar">
+@@ -1004,7 +1087,6 @@ export function Produto({ pagina, loja }: { pagina: PaginaProduto; loja: Loja })
+                 Arte 100% exclusiva? Fale com a {loja.responsavel}
+               </a>
+             ) : null}
+-            {temGuias(produto, loja) ? <Gabarito config={config} escolhas={escolhas} estampa={estampaDe(produto, escolhas)} /> : null}
+             {config.codigo ? <p className="produto-codigo">Cód. {config.codigo}</p> : null}
+           </div>
+         </div>
+@@ -1012,7 +1094,8 @@ export function Produto({ pagina, loja }: { pagina: PaginaProduto; loja: Loja })
+ 
+       <section className="secao-produto sobre-peca" aria-labelledby="sobre">
+         <h2 id="sobre">Sobre a peça</h2>
+-        <div className="sobre-grade">
++        <div className={`sobre-grade${temGuias(produto, loja) ? " com-arte" : ""}`}>
++          {temGuias(produto, loja) ? <Gabarito config={config} escolhas={escolhas} estampa={estampaDe(produto, escolhas)} /> : null}
+           <div className="cartao-texto">
+             <h3>{config.molde === "caneca" ? "A caneca" : "A peça"}</h3>
+             <p>{produto.descricao || `${produto.nome}${produto.medida ? `, ${produto.medida}` : ""}. ${config.personalizacao.ativa ? "Peça personalizada pela Janaina, em Brasília." : "Enviada de Brasília pela Janaina."}`}</p>
+@@ -1023,10 +1106,7 @@ export function Produto({ pagina, loja }: { pagina: PaginaProduto; loja: Loja })
+               <p>Este item vai como está. Para combinar com uma peça personalizada, adicione os dois ao carrinho.</p>
+             </div>
+           )}
+-          <div className="cartao-texto">
+-            <h3>Cuidados</h3>
+-            <Cuidados nome={produto.nome} config={config} escolhas={escolhas} />
+-          </div>
++          <Cuidados nome={produto.nome} config={config} escolhas={escolhas} />
+         </div>
+       </section>
+ 
 diff --git a/server/scripts/estudio/estudio.html b/server/scripts/estudio/estudio.html
 index b0b29c0..79d62e1 100644
 --- a/server/scripts/estudio/estudio.html
