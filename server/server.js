@@ -4408,7 +4408,7 @@ function estampaDoItem(escolhas, tamanho, bruta = false){
   const imagem = db.imagemDaEstampa(id, tamanho);
   if(!meta || !imagem) return null;
   if(bruta) return imagem;
-  return { ...estampas.estampaPublica(meta), textura: `data:${imagem.mime};base64,${Buffer.from(imagem.data).toString("base64")}` };
+  return { ...estampas.estampaPublica(meta), leve: undefined, textura: `data:${imagem.mime};base64,${Buffer.from(imagem.data).toString("base64")}` };
 }
 
 function fotosDoItem(pedido, item, original){
@@ -4954,12 +4954,12 @@ app.get("/api/estampas", (req, res) => {
 
 const TEXTURAS_LEVES = new Map();
 
-async function texturaLeve(id, versao, imagem){
-  const chave = `${id}:${versao}`;
+async function texturaLeve(id, versao, imagem, largura){
+  const chave = `${id}:${versao}:${largura}`;
   if(TEXTURAS_LEVES.has(chave)) return TEXTURAS_LEVES.get(chave);
-  const data = await filaDeImagens.comVaga(() => sharp(Buffer.from(imagem.data)).resize({ width: estampas.LARGURA_DA_LOJA, withoutEnlargement: true }).jpeg({ quality: 82, mozjpeg: true }).toBuffer());
-  if(TEXTURAS_LEVES.size >= 40) TEXTURAS_LEVES.delete(TEXTURAS_LEVES.keys().next().value);
-  const pronta = { mime: "image/jpeg", data };
+  const data = await filaDeImagens.comVaga(() => sharp(Buffer.from(imagem.data)).resize({ width: largura, withoutEnlargement: true }).toFormat(...(largura === estampas.LARGURA_LEVE ? ["webp", { quality: 70 }] : ["jpeg", { quality: 82, mozjpeg: true }])).toBuffer());
+  if(TEXTURAS_LEVES.size >= 80) TEXTURAS_LEVES.delete(TEXTURAS_LEVES.keys().next().value);
+  const pronta = { mime: largura === estampas.LARGURA_LEVE ? "image/webp" : "image/jpeg", data };
   TEXTURAS_LEVES.set(chave, pronta);
   return pronta;
 }
@@ -4971,8 +4971,9 @@ app.get("/api/estampas/:id/:tipo", async (req, res) => {
   if(!estampa || (!estampa.ativa && !req.user?.adminVerificado)) return res.status(404).end();
   let imagem = db.imagemDaEstampa(req.params.id, tipo);
   if(!imagem) return res.status(404).end();
-  if(tipo === "textura" && req.query.w === String(estampas.LARGURA_DA_LOJA)){
-    try{ imagem = await texturaLeve(req.params.id, estampa.updated_at || 0, imagem); }
+  const largura = [estampas.LARGURA_DA_LOJA, estampas.LARGURA_LEVE].find(w => req.query.w === String(w));
+  if(tipo === "textura" && largura){
+    try{ imagem = await texturaLeve(req.params.id, estampa.updated_at || 0, imagem, largura); }
     catch(err){ console.error("Não foi possível reduzir a textura:", registro.resumoDeErro(err)); }
   }
   res.setHeader("Content-Type", imagem.mime);

@@ -191,7 +191,7 @@ export function ArteNaPeca({ peca, config, escolhas, lado, aquecida, urlDaFoto, 
               {estampa ? (
                 <>
                   <defs><clipPath id={`${id}-face`}><rect x={-l.largura / 2} y={-l.altura / 2} width={l.largura} height={l.altura} rx={l.canto} /></clipPath></defs>
-                  <image href={estampa.textura} x={-l.largura / 2} y={-l.altura / 2} width={l.largura} height={l.altura} preserveAspectRatio="xMidYMid slice" clipPath={`url(#${id}-face)`} />
+                  <image href={estampa.leve ?? estampa.textura} x={-l.largura / 2} y={-l.altura / 2} width={l.largura} height={l.altura} preserveAspectRatio="xMidYMid slice" clipPath={`url(#${id}-face)`} />
                 </>
               ) : null}
               <g key={chave} className="arte-entra" transform={`scale(${escala.toFixed(4)})`}>{arte(k)}</g>

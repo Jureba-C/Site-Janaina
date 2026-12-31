@@ -264,3 +264,4 @@ acumuladas"), com a data.
 - 2026-12-31 — **Barra de comprar limpa**: contador e botão com a mesma altura e os mesmos cantos, uma frase curta e o preço grande. Reprovado: duas linhas de
   letra miúda dentro do botão laranja.
 - 2026-12-31 — **"Botton" e "Bottons"** em todo texto do site e do painel; o endereço `/categoria/botons` não muda.
+- 2026-12-31 — **Internet lenta também precisa ser rápida**: texto, preço e foto principal primeiro, depois os botões, e só então fotos distantes e filme. Medir em internet de 400 kbps antes de colocar algo pesado.

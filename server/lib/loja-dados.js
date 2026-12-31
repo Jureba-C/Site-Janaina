@@ -389,7 +389,7 @@ function paginaProduto(id){
         fotos: fotosDaLoja(p),
         descricao: p.description || null,
         config: p.config,
-        estampasDisponiveis: estampas.estampasDisponiveis(p.config),
+        estampasDisponiveis: estampas.estampasDisponiveis(p.config).map(({ leve, ...e }) => e),
         categoriaPrincipal: principal ? { slug: principal.slug, nome: principal.label } : null,
       },
       extras,

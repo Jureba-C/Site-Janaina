@@ -78,6 +78,35 @@ Sem testar: trocar as imagens para AVIF ou comprimir mais, pelo risco com cópia
 - **Mudou `sw.js` de um jeito que não combina com o que está guardado:** troque o número no nome das gavetas (`paginas-1` vira `paginas-2`), e o aparelho apaga as antigas. Para desligar de vez, publique um `sw.js` que só apague as gavetas e chame `self.registration.unregister()`; apagar o arquivo não basta.
 - O navegador de dentro do Instagram no iPhone pode não aceitar o `sw.js`. Lá continuam valendo a peça borrada, as novas tentativas e o aviso.
 
+## Rodada de 31/12/2026: travamento e internet muito lenta
+
+Celular simulado de 390 px. "Travado" é o tempo em que a tela não responde logo depois de abrir (internet de 1,6 Mbps, processador 4 vezes mais lento). "Botões" é quando o programa da loja assume a página numa internet de 400 kbps com 400 ms de espera.
+
+| Tela | Travado (ms) | Botões (s) |
+|---|---|---|
+| Início | 717 → 138 | 27,7 → 15,8 |
+| Categoria | 780 → 307 | não medido antes → 13,0 |
+| Produto | 644 → 71 | 14,3 → 11,8 |
+
+No início, na categoria e no produto, o texto e a imagem principal aparecem em 3,6 a 3,9 s nessa internet de 400 kbps. Em `/empresas` o texto vem em 3,3 s e a foto do topo em 6,2 s.
+
+| Mudança | Onde |
+|---|---|
+| A estampa é curvada uma por vez, só perto da tela (700 px) e nunca duas vezes | `pedirCurva` e `useEstampaCurva` em `Previa.tsx`; dentro de janela (`dialog`) é na hora |
+| O programa da loja não espera mais todas as imagens | `quandoForPreciso` em `entrada-cliente.tsx` |
+| Foto a mais de uma tela de distância espera o programa chegar ou a cliente rolar | `segurarFotosDistantes` em `entrada-cliente.tsx` |
+| Estampa leve (480 px, `&w=480`) nas listas; a grande só perto da tela. Página do produto, imagem da prévia, imagem do link e arquivo de produção usam sempre a grande | `leve` em `lib/estampas.js` |
+| Filme do banner, animações da rolagem e miniaturas borradas só depois que a página carrega | `carregou` em `loja/src/estado/carregou.ts` |
+| Sem filme em 2G, 3G fraco, economia de dados ou quando a página leva mais de 8 s para carregar (vale para iPhone, que não informa a internet) | `INTERNET_LENTA` em `BannerDoTopo.tsx` |
+| Letra dos títulos com os pesos 700 a 800 e as larguras 100% a 112,5%: 103 → 45 KB | `css/fonts/archivo-titulos.woff2` |
+
+Título com peso fora de 700 a 800 ou largura fora de 100% a 112,5% sai errado: refaça a letra antes. A medição usa HTTP/1.1; na hospedagem com HTTP/2 a ordem dos arquivos pode ser melhor. Dividir o programa por página não foi feito: mais da metade dele é o React.
+
+```bash
+fonttools varLib.instancer css/fonts/archivo.woff2 wght=700:800 wdth=100:112.5 -o /tmp/a.ttf
+pyftsubset /tmp/a.ttf --unicodes='*' --layout-features='*' --flavor=woff2 --output-file=css/fonts/archivo-titulos.woff2
+```
+
 ## Refazer as letras
 
 Trocou uma letra, refaça o `-pt` a partir do `-latin` com o fonttools:

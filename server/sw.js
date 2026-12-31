@@ -3,7 +3,7 @@
 const PAGINAS = "paginas-1";
 const ARQUIVOS = "arquivos-1";
 const IMAGENS = "imagens-1";
-const BASE = "base-6";
+const BASE = "base-7";
 const LIMITES = { [PAGINAS]: 40, [ARQUIVOS]: 80, [IMAGENS]: 300, [BASE]: 1 };
 const SEM_INTERNET = "/sem-internet.html";
 const ESPERA_DA_PAGINA = 10000;

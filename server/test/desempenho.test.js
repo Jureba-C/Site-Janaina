@@ -55,3 +55,24 @@ test("o arquivo de letras do português cobre o alfabeto e o completo só vem pa
     }
   }
 });
+
+test("as listas usam a estampa leve e a página do produto só a grande", async () => {
+  await require("../lib/estampas-prontas.js").semearEstampasProntas();
+  const lista = JSON.stringify(dados.paginaBusca("caneca"));
+  assert.match(lista, /textura\?v=\d+&w=480/);
+  const { estampasDisponiveis } = dados.paginaProduto(1).pagina.produto;
+  assert.ok(estampasDisponiveis.length);
+  for(const e of estampasDisponiveis){
+    assert.equal(e.leve, undefined);
+    assert.match(e.textura, /&w=1024$/);
+  }
+});
+
+test("a letra dos títulos traz os pesos e as larguras que o site usa", () => {
+  for(const folha of ["css/fonts.css", "loja/src/estilos/loja.css"]){
+    const letra = fs.readFileSync(path.join(RAIZ, folha), "utf8").split("\n")[0];
+    assert.match(letra, /archivo-titulos\.woff2/);
+    assert.match(letra, /font-weight: ?700 800; ?font-stretch: ?100% 112\.5%/);
+  }
+  assert.ok(fs.statSync(path.join(RAIZ, "css/fonts/archivo-titulos.woff2")).size < 50_000);
+});

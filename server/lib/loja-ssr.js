@@ -105,7 +105,7 @@ ${(meta.produto ? [
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/img/icone.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="preload" href="/css/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/css/fonts/archivo-titulos.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/css/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
 <script src="${scriptDaRede()}" async></script>
 ${css.map(href => `<link rel="stylesheet" href="${href}">`).join("\n")}

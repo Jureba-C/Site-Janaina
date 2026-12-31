@@ -80,6 +80,7 @@ export interface EstampaPublica {
   proporcao: number;
   miniatura: string;
   textura: string;
+  leve?: string;
 }
 
 export interface ProdutoResumo {

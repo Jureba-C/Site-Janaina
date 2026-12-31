@@ -2,8 +2,10 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { enderecoDaFoto } from "../compartilhado";
 import type { PaginaInicio } from "../tipos";
 import { Icone } from "./Icone";
+import { carregou } from "../estado/carregou";
 
 const TEMPO = 5000;
+const INTERNET_LENTA = 8000;
 const TROCAS = [4.5, 8.75, 13.65];
 const ENTRADAS = [0, 5.2, 9.1];
 const DESCANSOS = [3.85, 8.35, 12.9];
@@ -35,13 +37,17 @@ export function BannerDoTopo({ pagina }: { pagina: PaginaInicio }) {
   };
   useEffect(() => {
     const relogio = setTimeout(() => setCarregar(true), 1500);
+    let saiu = false;
     const economia = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches || economia?.saveData || /2g/.test(economia?.effectiveType ?? "")) return () => clearTimeout(relogio);
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches || economia?.saveData || /2g|3g/.test(economia?.effectiveType ?? "")) return () => clearTimeout(relogio);
     const estreita = matchMedia("(max-width: 699px)");
     const escolher = () => { setRodando(false); setAtual(0); setAnima(estreita.matches ? "M" : "D"); };
-    escolher();
-    estreita.addEventListener("change", escolher);
-    return () => { clearTimeout(relogio); estreita.removeEventListener("change", escolher); };
+    void carregou().then(() => {
+      if (saiu || performance.now() > INTERNET_LENTA) return;
+      escolher();
+      estreita.addEventListener("change", escolher);
+    });
+    return () => { saiu = true; clearTimeout(relogio); estreita.removeEventListener("change", escolher); };
   }, []);
   useEffect(() => {
     if (rodando || !correndo || total < 2 || matchMedia("(prefers-reduced-motion: reduce)").matches) return;

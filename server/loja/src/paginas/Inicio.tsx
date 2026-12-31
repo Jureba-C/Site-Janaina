@@ -7,6 +7,7 @@ import { Icone } from "../componentes/Icone";
 import { PresenteGuiado } from "../componentes/PresenteGuiado";
 import { TresPassos } from "../componentes/TresPassos";
 import type { Loja, PaginaInicio } from "../tipos";
+import { carregou } from "../estado/carregou";
 
 const PECA_DA_ABA: Record<string, number> = { "canecas": 2, "garrafas-e-termicos": 37, "xicaras-e-kits": 32, "vidros-e-copos": 27 };
 
@@ -108,7 +109,7 @@ export function Inicio({ pagina, loja }: { pagina: PaginaInicio; loja: Loja }) {
   useEffect(() => {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     let desfazer: (() => void) | undefined, saiu = false;
-    import("../estado/rolagem-da-home").then(m => { if (!saiu && raiz.current) desfazer = m.animarPagina(raiz.current); }).catch(() => {});
+    carregou().then(() => import("../estado/rolagem-da-home")).then(m => { if (!saiu && raiz.current) desfazer = m.animarPagina(raiz.current); }).catch(() => {});
     return () => { saiu = true; desfazer?.(); };
   }, []);
   return (

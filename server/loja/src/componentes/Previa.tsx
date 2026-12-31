@@ -899,8 +899,8 @@ export function EstampaCurva({ superficie, estampa, medidas, idBase, fatias }: {
           <g transform={`translate(${superficie.cx} ${superficie.cy})`}>
             <ArteCurva id={`${idBase}-estampa`} raio={r} largura={Math.PI * r} fatias={fatias} queda={queda}>
               <g>
-                <image href={estampa.textura} x={inicio} y={-alturaDaImagem / 2} width={larguraDaImagem} height={alturaDaImagem} preserveAspectRatio="xMidYMid slice" />
-                <image href={estampa.textura} x={inicio + 2 * Math.PI * r} y={-alturaDaImagem / 2} width={larguraDaImagem} height={alturaDaImagem} preserveAspectRatio="xMidYMid slice" />
+                <image href={estampa.leve ?? estampa.textura} x={inicio} y={-alturaDaImagem / 2} width={larguraDaImagem} height={alturaDaImagem} preserveAspectRatio="xMidYMid slice" />
+                <image href={estampa.leve ?? estampa.textura} x={inicio + 2 * Math.PI * r} y={-alturaDaImagem / 2} width={larguraDaImagem} height={alturaDaImagem} preserveAspectRatio="xMidYMid slice" />
               </g>
             </ArteCurva>
           </g>

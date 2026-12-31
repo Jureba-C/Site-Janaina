@@ -1,5 +1,5 @@
 const FONTES = [
-  { familia: "Archivo", estilo: "normal", peso: "100 900", arquivo: "/css/fonts/archivo.woff2" },
+  { familia: "Archivo", estilo: "normal", peso: "700 800", arquivo: "/css/fonts/archivo-titulos.woff2" },
   { familia: "Figtree", estilo: "normal", peso: "300 900", arquivo: "/css/fonts/figtree.woff2" },
   { familia: "Fraunces", estilo: "normal", peso: "500 800", arquivo: "/css/fonts/fraunces-500-800-latin.woff2" },
   { familia: "Fraunces", estilo: "italic", peso: "500", arquivo: "/css/fonts/fraunces-italico-500-latin.woff2" },
