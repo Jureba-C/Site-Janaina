@@ -1,0 +1,312 @@
+diff --git a/server/loja/src/estilos/loja.css b/server/loja/src/estilos/loja.css
+index 246f78f..e3cbbb7 100644
+--- a/server/loja/src/estilos/loja.css
++++ b/server/loja/src/estilos/loja.css
+@@ -1166,7 +1166,7 @@ img[alt=""][data-falhou] { content: url("data:image/gif;base64,R0lGODlhAQABAIAAA
+ .mini-previa .cena-cartao { width: 100%; border-radius: var(--canto); }
+ .mini-previa .cena-cartao svg { width: 100%; height: 100%; }
+ @media (max-width: 1099px) and (min-height: 521px) {
+-  .mini-previa { --palco: clamp(172px, 28svh, 270px); top: var(--topo-livre, 0px); left: 0; right: 0; width: auto; height: var(--palco); padding: 0; grid-template: 100% / 100%; place-items: center; overflow: hidden; border-radius: 0; background: linear-gradient(#EAEAE8, #DCDCDA 70%, #D2D2D0); box-shadow: 0 14px 26px -16px rgba(21, 21, 21, .45); animation-name: palco-entra; }
++  .mini-previa { --palco: var(--faixa-da-peca); top: var(--topo-livre, 0px); left: 0; right: 0; width: auto; height: var(--palco); padding: 0; grid-template: 100% / 100%; place-items: center; overflow: hidden; border-radius: 0; background: linear-gradient(#EAEAE8, #DCDCDA 70%, #D2D2D0); box-shadow: 0 14px 26px -16px rgba(21, 21, 21, .45); animation-name: palco-entra; }
+   .mini-previa .cena-cartao { width: auto; height: calc(var(--palco) * 1.2); overflow: visible; border-radius: 0; background: none; transform: translateY(-7%); }
+   .mini-previa.alta .cena-cartao { height: var(--palco); transform: none; }
+   .mini-previa .cena-fundo, .mini-previa-nome { display: none; }
+@@ -1659,3 +1659,69 @@ h1, h2, h3, .produto-titulo { font-stretch: 112%; font-variation-settings: norma
+   .pe-barra { left: 16px; right: 84px; bottom: 18px; translate: none; padding-inline: 12px; white-space: normal; }
+ }
+ @media (prefers-reduced-motion: reduce) { .pe * { transition: none !important; } }
++:root { --faixa-da-peca: clamp(172px, 28svh, 270px); }
++.caixa-personalizar { padding: 0; border: 0; border-radius: 0; background: none; }
++.caixa-personalizar h2 { font-size: 20px; }
++.passos-abas { display: flex; margin-top: 12px; border-bottom: 1px solid var(--borda); background: var(--branco); z-index: 6; }
++.passos-abas button { flex: 1 1 0; min-width: 0; min-height: 48px; padding: 0 4px; border: 0; border-bottom: 3px solid transparent; margin-bottom: -1px; background: none; font: 600 16px/1 var(--fonte-texto); color: var(--tinta-suave); cursor: pointer; transition: color .2s ease, border-color .2s ease; }
++.passos-abas button:hover { color: var(--tinta); }
++.passos-abas button[aria-selected="true"] { color: var(--tinta); border-color: var(--tinta); }
++.passo-painel:not([hidden]) { animation: passo-entra .28s cubic-bezier(.2, .7, .2, 1); }
++.passo-painel > :first-child { margin-top: 18px; }
++.passo-painel .grupo-escolha + .grupo-escolha { margin-top: 20px; }
++.passo-painel .campos-duplos { margin-top: 0; }
++.campo-personalizacao input, .campo-personalizacao textarea { background: var(--branco); }
++.faixa-medida { display: block; height: var(--faixa-da-peca); width: 1px; margin-bottom: calc(-1 * var(--faixa-da-peca)); visibility: hidden; pointer-events: none; }
++@keyframes passo-entra { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
++.passo-seguinte { width: 100%; margin-top: 20px; }
++.seletor-estampa { position: relative; }
++.colecao { width: 100%; min-height: 48px; margin: 12px 0; padding: 0 40px 0 14px; border: 1.5px solid var(--borda-forte); border-radius: var(--canto); font: 600 16px/1 var(--fonte-texto); color: var(--tinta); appearance: none; background: var(--branco) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23151515' stroke-width='2'%3E%3Cpath d='M3 6l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 14px center; cursor: pointer; }
++.estampas-grade { grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 14px 10px; }
++.estampa-opcao, .estampa-opcao.ativo, .arte-opcao, .arte-opcao.ativo { padding: 0; border: 0; background: none; box-shadow: none; }
++.estampa-amostra, .arte-amostra { border-radius: 8px; transition: box-shadow .18s ease; }
++.estampa-nenhuma .estampa-amostra { border: 1.5px solid var(--borda-forte); background: linear-gradient(to top right, transparent calc(50% - 1px), var(--borda-forte) calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px)); }
++:is(.estampa-opcao, .arte-opcao):hover :is(.estampa-amostra, .arte-amostra) { box-shadow: 0 0 0 2px var(--branco), 0 0 0 3.5px var(--borda-forte); }
++:is(.estampa-opcao, .arte-opcao).ativo :is(.estampa-amostra, .arte-amostra) { box-shadow: 0 0 0 2px var(--branco), 0 0 0 4.5px var(--tinta); }
++:is(.estampa-nome, .arte-nome) { font-size: 13px; font-weight: 500; color: var(--tinta-media); }
++.ativo > :is(.estampa-nome, .arte-nome) { font-weight: 700; color: var(--tinta); }
++.arte-opcao { gap: 7px; }
++.recado { margin-top: 18px; border-block: 1px solid var(--borda); }
++.recado summary { display: flex; align-items: center; justify-content: space-between; min-height: 50px; font-size: 15px; font-weight: 600; cursor: pointer; list-style: none; }
++.recado summary::-webkit-details-marker { display: none; }
++.recado summary::after { content: "+"; font-size: 24px; font-weight: 400; line-height: 1; }
++.recado[open] summary::after { content: "\2212"; }
++.recado .campo { margin: 4px 0 16px; }
++.comprar-texto { display: grid; gap: 4px; justify-items: center; line-height: 1.1; }
++.comprar-texto small { font-size: 13px; font-weight: 500; letter-spacing: 0; }
++.galeria-palco.baixa .galeria-previa { scale: 1.12; transform-origin: 50% 78%; }
++.sobre-peca .cartao-texto { padding: 18px 0 0; border: 0; border-top: 1px solid var(--borda); border-radius: 0; background: none; }
++.sobre-peca .cartao-texto h3 { font: 700 17px/1.2 var(--fonte-titulo); }
++@media (max-width: 1099px) {
++  .passos-abas { position: sticky; top: var(--topo-livre, 72px); }
++  :root:has(.mini-previa) .passos-abas { top: calc(var(--topo-livre, 72px) + var(--faixa-da-peca)); }
++}
++@media (max-width: 1099px) and (max-height: 520px) { :root { --faixa-da-peca: 0px; } }
++@media (max-width: 640px) {
++  .pagina-produto { padding-top: 0; }
++  .pagina-produto .topo-da-pagina { gap: 10px; }
++  .pagina-produto .voltar { border: 0; padding: 0 6px 0 0; background: none; font-size: 15px; }
++  .pagina-produto .produto-grade { margin-top: 0; }
++  .galeria-palco { margin-inline: calc(-1 * var(--margem)); border-radius: 0; }
++  .estampas-grade { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px 8px; }
++  .estampa-nome { font-size: 12px; }
++  .botao-comprar > svg { display: none; }
++  .galeria-palco.cena-palco.baixa { margin-top: -36px; clip-path: inset(36px 0 0); }
++  .pagina-produto .topo-da-pagina { position: relative; }
++  .galeria-abaixo .botao, .galeria-lados button { min-height: 44px; }
++  .galeria-lados button { min-height: 40px; }
++  .produto-grade { gap: 14px; }
++  .produto-titulo { font-size: 25px; }
++  .passo-painel .cores { gap: 2px; justify-content: space-between; }
++  .passo-painel .cores::after { content: ""; flex: 1 1 auto; }
++  .passo-painel .cor { width: 42px; height: 42px; }
++  .botao-comprar { font-size: 16px; }
++  .comprar-texto small { font-size: 12px; }
++}
++@media (max-width: 359px) { .estampas-grade { grid-template-columns: repeat(3, minmax(0, 1fr)); } .comprar .quantidade button { width: 36px; } }
++@media (prefers-reduced-motion: reduce) { .passo-painel:not([hidden]) { animation: none; } }
++@media (max-width: 389px) { .no-cartao { display: none; } .comprar-texto small { font-size: 13px; } }
+diff --git a/server/loja/src/paginas/Produto.tsx b/server/loja/src/paginas/Produto.tsx
+index 784932b..b001ca5 100644
+--- a/server/loja/src/paginas/Produto.tsx
++++ b/server/loja/src/paginas/Produto.tsx
+@@ -1,4 +1,4 @@
+-import { Component, Suspense, lazy, useEffect, useRef, useState, type ChangeEvent, type PointerEvent as EventoPonteiro, type ReactNode } from "react";
++import { Component, Suspense, lazy, useEffect, useRef, useState, type ChangeEvent, type KeyboardEvent as EventoTeclado, type PointerEvent as EventoPonteiro, type ReactNode } from "react";
+ import { flushSync } from "react-dom";
+ import { dinheiro, enderecoDaFoto, escolhasPadrao, geradorDeEstampa, linkWhatsApp, parcelas, pecasComVerso, precoNoPix, precoUnitario, regras, resumoDasEscolhas, validarEscolhas } from "../compartilhado";
+ import { CartaoProduto } from "../componentes/CartaoProduto";
+@@ -17,6 +17,7 @@ import { carrinho } from "../estado/carrinho";
+ import { nomeGuardado } from "../estado/nome";
+ import { enviarFoto, urlDaFotoEnviada, lembrarFotoLocal } from "../estado/fotos";
+ import { estampaPropriaPublica, lembrarFotoDaEstampa } from "../estado/estampa-propria";
++import { movimentoReduzido } from "../estado/revelar";
+ import { inclinacao, soltarFaiscas } from "../componentes/efeitos/efeitos";
+ import type { ConfigProduto, Escolhas, EstampaPropria, EstampaPublica, FotoDaEstampa, FotoEnviada, IdCampo, Loja, PaginaProduto, Personalizacao, Produto as TipoProduto } from "../tipos";
+ import { Voltar } from "../componentes/Rolagem";
+@@ -79,10 +80,6 @@ function temEstampas(produto: TipoProduto): boolean {
+   return Boolean(produto.config.estampas?.ativa && (produto.estampasDisponiveis?.length || permitida.padrao || permitida.imagem));
+ }
+ 
+-function Passo({ numero }: { numero?: number }) {
+-  return numero ? <span className="passo-numero" aria-hidden="true">{numero}</span> : null;
+-}
+-
+ async function prepararFoto(arquivo: File | undefined): Promise<{ foto: FotoDaEstampa; arquivo: File }> {
+   if (!arquivo) throw new Error("");
+   if (!arquivo.type.startsWith("image/")) throw new Error(`"${arquivo.name}" não é uma imagem.`);
+@@ -206,7 +203,7 @@ function EnvioDaImagem({ produto, escolhas, aoEscolher }: { produto: TipoProduto
+   );
+ }
+ 
+-function SeletorDeEstampa({ produto, escolhas, aoEscolher, aoEscolherPropria, risco, numero }: { produto: TipoProduto; risco: RiscoAceito; escolhas: Escolhas; aoEscolher: (id: string | undefined) => void; aoEscolherPropria: (e: EstampaPropria | undefined) => void; numero?: number }) {
++function SeletorDeEstampa({ produto, escolhas, aoEscolher, aoEscolherPropria, risco }: { produto: TipoProduto; risco: RiscoAceito; escolhas: Escolhas; aoEscolher: (id: string | undefined) => void; aoEscolherPropria: (e: EstampaPropria | undefined) => void }) {
+   const lista = produto.estampasDisponiveis || [];
+   const permitida = regras.estampaPropriaPermitida(produto.config);
+   const propria = escolhas.personalizacao.estampaPropria;
+@@ -234,7 +231,7 @@ function SeletorDeEstampa({ produto, escolhas, aoEscolher, aoEscolherPropria, ri
+   }
+   return (
+     <fieldset className="grupo-escolha seletor-estampa">
+-      <legend><Passo numero={numero} />Estampa: <span>{escolhida ? escolhida.nome : "sem estampa"}</span></legend>
++      <legend>Estampa: <span>{escolhida ? escolhida.nome : "sem estampa"}</span></legend>
+       {abas.length > 1 ? (
+         <div className="abas-estampa" role="group" aria-label="Como escolher a estampa">
+           {abas.map(a => <button key={a} type="button" className={`aba-estampa${atual === a ? " ativo" : ""}`} aria-pressed={atual === a} onClick={() => trocarAba(a)}>{NOMES[a]}</button>)}
+@@ -244,10 +241,10 @@ function SeletorDeEstampa({ produto, escolhas, aoEscolher, aoEscolherPropria, ri
+       {atual === "loja" ? (
+         <>
+           {colecoes.length > 1 ? (
+-            <div className="chips chips-colecao" role="group" aria-label="Coleções de estampa">
+-              <button type="button" className={`chip${colecao ? "" : " ativo"}`} aria-pressed={!colecao} onClick={() => setColecao("")}>Todas</button>
+-              {colecoes.map(c => <button key={c} type="button" className={`chip${colecao === c ? " ativo" : ""}`} aria-pressed={colecao === c} onClick={() => setColecao(c)}>{c}</button>)}
+-            </div>
++            <select className="colecao" aria-label="Coleção de estampas" value={colecao} onChange={e => setColecao(e.target.value)}>
++              <option value="">Todas as estampas</option>
++              {colecoes.map(c => <option key={c} value={c}>{c}</option>)}
++            </select>
+           ) : null}
+           <div className="estampas-grade">
+             {obrigatoria ? null : (
+@@ -359,7 +356,7 @@ function Galeria({ produto, escolhas, lado, setLado, aquecida, setAquecida, foto
+   const modo3d = tresD !== "" && pode3d;
+   return (
+     <div className="galeria">
+-      <div className={`galeria-palco${mostrandoFoto ? " com-foto" : noPalco ? " cena-palco" : ""}`}>
++      <div className={`galeria-palco${["garrafa", "copo"].includes(config.molde) ? "" : " baixa"}${mostrandoFoto ? " com-foto" : noPalco ? " cena-palco" : ""}`}>
+         {mostrandoFoto && !produto.fotos.length ? (
+           <div className="galeria-sem-foto" role="img" aria-label={produto.nome}><span className="cursiva">{produto.nome}</span></div>
+         ) : mostrandoFoto && produto.fotos[indiceFoto] ? (
+@@ -555,15 +552,40 @@ function Personalizar({ produto, escolhas, mudar, fotoSelecionada, setFotoSeleci
+   const estampa = estampaDe(produto, escolhas);
+   const soFoto = (p.arte || pers.artes[0]) === "foto";
+   const temTexto = Boolean(campos.frase || (!soFoto && (campos.nome || campos.data)));
+-  let passo = 0;
+-  const numeroTexto = temTexto ? ++passo : undefined;
+-  const numeroEstampa = temEstampas(produto) ? ++passo : undefined;
+-  const numeroArte = pers.artes.length > 1 ? ++passo : undefined;
+-  const numeroLetra = pers.letras.length > 1 ? ++passo : undefined;
+   const cores = regras.coresDoTexto(produto.config, escolhas);
+-  const numeroCor = cores.length > 1 && !soFoto ? ++passo : undefined;
++  const temCor = cores.length > 1 && !soFoto;
+   const corAtual = cores.find(c => c.id === p.corTexto);
+-  const numerar = passo > 1;
++  const comFotos = usaFotos(produto, escolhas);
++  const passos = ([
++    temTexto && ["nome", "Nome"],
++    temEstampas(produto) && ["estampa", "Estampa"],
++    (pers.artes.length > 1 || comFotos) && ["arte", pers.artes.length > 1 ? "Arte" : "Fotos"],
++    (pers.letras.length > 1 || temCor) && ["letra", pers.letras.length > 1 ? "Letra" : "Cor"],
++  ] as (false | [string, string])[]).filter(x => x !== false);
++  const [aberto, setAberto] = useState("");
++  const atual = passos.some(([id]) => id === aberto) ? aberto : passos[0]?.[0];
++  const seguinte = passos[passos.findIndex(([id]) => id === atual) + 1];
++  const caixa = useRef<HTMLDivElement>(null);
++
++  function abrir(id: string) {
++    setAberto(id);
++    const topo = caixa.current?.querySelector("h2")?.getBoundingClientRect().bottom;
++    if (topo === undefined || !window.matchMedia("(max-width: 1099px)").matches) return;
++    const faixa = document.querySelector(".faixa-medida")?.getBoundingClientRect().height ?? 0;
++    const cabecalho = document.querySelector(".cabecalho")?.getBoundingClientRect().height ?? 0;
++    window.scrollTo({ top: topo + window.scrollY - cabecalho - faixa, behavior: movimentoReduzido() ? "instant" : "smooth" });
++  }
++
++  function andar(evento: EventoTeclado<HTMLElement>) {
++    const passo = evento.key === "ArrowRight" ? 1 : evento.key === "ArrowLeft" ? -1 : 0;
++    if (!passo) return;
++    evento.preventDefault();
++    const novo = passos[(passos.findIndex(([id]) => id === atual) + passo + passos.length) % passos.length][0];
++    abrir(novo);
++    document.getElementById(`aba-${novo}`)?.focus({ preventScroll: true });
++  }
++
++  const painel = (id: string) => ({ id: `painel-${id}`, className: "passo-painel", hidden: atual !== id, ...(passos.length > 1 ? { role: "tabpanel", "aria-labelledby": `aba-${id}` } : {}) });
+ 
+   function trocarArte(id: string, botao: HTMLElement) {
+     const antes = botao.getBoundingClientRect().top;
+@@ -572,11 +594,18 @@ function Personalizar({ produto, escolhas, mudar, fotoSelecionada, setFotoSeleci
+   }
+ 
+   return (
+-    <div className="caixa-personalizar">
++    <div className="caixa-personalizar" ref={caixa}>
++      <span className="faixa-medida" aria-hidden="true" />
+       <h2>Personalize {produto.config.molde === "caneca" ? "a sua" : "do seu jeito"}</h2>
++      {passos.length > 1 ? (
++        <div className="passos-abas" role="tablist" aria-label="Partes da personalização" onKeyDown={andar}>
++          {passos.map(([id, nome]) => <button key={id} id={`aba-${id}`} type="button" role="tab" aria-selected={atual === id} aria-controls={`painel-${id}`} tabIndex={atual === id ? 0 : -1} onClick={() => abrir(id)}>{nome}</button>)}
++        </div>
++      ) : null}
+       {temTexto ? (
++        <div {...painel("nome")}>
+         <fieldset className="grupo-escolha">
+-          {numerar ? <legend><Passo numero={numeroTexto} />Escreva</legend> : null}
++          <legend className="visualmente-oculto">O que vai escrito</legend>
+           <div className="campos-duplos">
+             {campos.nome && !soFoto ? <CampoDeTexto id="nome" campo={campos.nome} valor={p.nome || ""} aoMudar={v => { mudar({ nome: v }); setLado("frente"); }} /> : null}
+             {campos.frase ? <CampoDeTexto id="frase" campo={campos.frase} valor={p.frase || ""} aoMudar={v => { mudar({ frase: v }); if (pers.verso) setLado("verso"); }} /> : null}
+@@ -584,11 +613,13 @@ function Personalizar({ produto, escolhas, mudar, fotoSelecionada, setFotoSeleci
+           </div>
+           {campos.nome && !soFoto && !p.nome?.trim() && produto.config.capa?.nome ? <p className="dica">“{produto.config.capa.nome}” é só um exemplo. Sem nome, a peça sai {estampa ? "só com a estampa" : "sem esse texto"}.</p> : null}
+         </fieldset>
++        </div>
+       ) : null}
+-      <SeletorDeEstampa produto={produto} escolhas={escolhas} aoEscolher={aoEscolherEstampa} aoEscolherPropria={aoEscolherPropria} risco={risco} numero={numerar ? numeroEstampa : undefined} />
++      {temEstampas(produto) ? <div {...painel("estampa")}><SeletorDeEstampa produto={produto} escolhas={escolhas} aoEscolher={aoEscolherEstampa} aoEscolherPropria={aoEscolherPropria} risco={risco} /></div> : null}
++      <div {...painel("arte")}>
+       {pers.artes.length > 1 ? (
+         <fieldset className="grupo-escolha">
+-          <legend><Passo numero={numerar ? numeroArte : undefined} />Arte: <span>{regras.nomeDaArte(p.arte || pers.artes[0])}</span></legend>
++          <legend>Arte: <span>{regras.nomeDaArte(p.arte || pers.artes[0])}</span></legend>
+           <div className={`artes-grade artes-${pers.artes.length}`}>
+             {pers.artes.map(id => {
+               const ativo = (p.arte || pers.artes[0]) === id;
+@@ -604,13 +635,15 @@ function Personalizar({ produto, escolhas, mudar, fotoSelecionada, setFotoSeleci
+           </div>
+         </fieldset>
+       ) : null}
+-      {usaFotos(produto, escolhas) ? (
++      {comFotos ? (
+         <EnvioDeFotos produto={produto} fotos={p.fotos || []} setFotos={fotos => mudar({ fotos })} selecionada={fotoSelecionada} setSelecionada={setFotoSelecionada} />
+       ) : null}
+-      {usaFotos(produto, escolhas) ? <AvisoDeResolucao config={produto.config} escolhas={escolhas} onde="foto" {...risco} /> : null}
++      {comFotos ? <AvisoDeResolucao config={produto.config} escolhas={escolhas} onde="foto" {...risco} /> : null}
++      </div>
++      <div {...painel("letra")}>
+       {pers.letras.length > 1 ? (
+         <fieldset className="grupo-escolha">
+-          <legend><Passo numero={numerar ? numeroLetra : undefined} />Estilo da letra</legend>
++          <legend>Estilo da letra</legend>
+           <div className="letras">
+             {pers.letras.map(id => {
+               const f = FONTES[id];
+@@ -624,9 +657,9 @@ function Personalizar({ produto, escolhas, mudar, fotoSelecionada, setFotoSeleci
+           </div>
+         </fieldset>
+       ) : null}
+-      {numeroCor ? (
++      {temCor ? (
+         <fieldset className="grupo-escolha">
+-          <legend><Passo numero={numerar ? numeroCor : undefined} />Cor do texto: <span>{corAtual?.nome ?? "automática"}</span></legend>
++          <legend>Cor do texto: <span>{corAtual?.nome ?? "automática"}</span></legend>
+           <div className="cores">
+             <button type="button" className={`cor cor-automatica${corAtual ? "" : " ativo"}`} aria-pressed={!corAtual} aria-label="Automática, a que mais aparece nesta peça" title="Automática" onClick={() => mudar({ corTexto: undefined })}>
+               <span style={{ background: regras.tintaDoTexto(produto.config, { ...escolhas, personalizacao: {} }) }}>A</span>
+@@ -640,7 +673,14 @@ function Personalizar({ produto, escolhas, mudar, fotoSelecionada, setFotoSeleci
+           <p className="dica">Só aparecem as cores que dão boa leitura nesta peça.{corAtual?.id === "dourado" ? " O dourado é impresso em tom chapado, sem brilho de metal." : ""}</p>
+         </fieldset>
+       ) : null}
+-      {campos.observacoes ? <CampoDeTexto id="observacoes" campo={campos.observacoes} valor={p.observacoes || ""} aoMudar={v => mudar({ observacoes: v })} multilinha /> : null}
++      </div>
++      {passos.length > 1 ? (
++        <button type="button" className="botao botao-vazado passo-seguinte" onClick={() => {
++          if (seguinte) return abrir(seguinte[0]);
++          document.querySelector(".caixa-aceite, .comprar")?.scrollIntoView({ block: "center", behavior: movimentoReduzido() ? "instant" : "smooth" });
++        }}>{seguinte ? `Continuar para ${seguinte[1].toLowerCase()}` : "Conferir a peça"}</button>
++      ) : null}
++      {campos.observacoes ? <details className="recado" open={p.observacoes ? true : undefined}><summary>Deixar um recado para a Janaina</summary><CampoDeTexto id="observacoes" campo={campos.observacoes} valor={p.observacoes || ""} aoMudar={v => mudar({ observacoes: v })} multilinha /></details> : null}
+       <label className="marcar">
+         <input type="checkbox" checked={p.aprovarWhatsApp !== false} onChange={e => mudar({ aprovarWhatsApp: e.target.checked })} />
+         <span>Quero <strong>aprovar a arte pelo WhatsApp</strong> antes da produção<small>A prévia é ilustrativa. A Janaina ajusta a arte à mão.</small></span>
+@@ -930,7 +970,7 @@ export function Produto({ pagina, loja }: { pagina: PaginaProduto; loja: Loja })
+             </div>
+             <button type="button" className={`botao botao-cheio botao-comprar${adicionado ? " feito" : ""}`} onClick={e => { soltarFaiscas(e); adicionar(); }} disabled={produto.esgotado || Boolean(parada)}>
+               <Icone nome={adicionado ? "check" : "sacola"} tamanho={20} traco={1.8} />
+-              {produto.esgotado || parada ? "Esgotado" : adicionado ? <><span className="so-largo">Adicionado ao carrinho</span><span className="so-curto">Adicionado</span></> : editando ? <><span className="so-largo">Salvar mudanças · {dinheiro(total)}</span><span className="so-curto">Salvar · {dinheiro(total)}</span></> : <><span className="so-largo">Adicionar ao carrinho · {dinheiro(total)}</span><span className="so-curto">Adicionar · {dinheiro(total)}</span></>}
++              {produto.esgotado || parada ? "Esgotado" : adicionado ? <><span className="so-largo">Adicionado ao carrinho</span><span className="so-curto">Adicionado</span></> : <span className="comprar-texto">{editando ? "Salvar mudanças" : "Adicionar ao carrinho"}{" "}<small>{dinheiro(precoNoPix(total))} no Pix<span className="no-cartao"> ou {dinheiro(total)} no cartão</span></small></span>}
+             </button>
+           </div>
+           {qtdMinima > 1 ? <p className="dica">Pedido mínimo de {qtdMinima} unidades.</p> : null}
+@@ -971,10 +1011,12 @@ export function Produto({ pagina, loja }: { pagina: PaginaProduto; loja: Loja })
+             <h3>{config.molde === "caneca" ? "A caneca" : "A peça"}</h3>
+             <p>{produto.descricao || `${produto.nome}${produto.medida ? `, ${produto.medida}` : ""}. ${config.personalizacao.ativa ? "Peça personalizada pela Janaina, em Brasília." : "Enviada de Brasília pela Janaina."}`}</p>
+           </div>
+-          <div className="cartao-texto">
+-            <h3>Como personalizar</h3>
+-            <p>{config.personalizacao.ativa ? "Escreva o nome e a frase, escolha a arte e o estilo da letra. Arte 100% exclusiva? Combine com a Janaina pelo WhatsApp." : "Este item vai como está. Para combinar com uma peça personalizada, adicione os dois ao carrinho."}</p>
+-          </div>
++          {config.personalizacao.ativa ? null : (
++            <div className="cartao-texto">
++              <h3>Como vai</h3>
++              <p>Este item vai como está. Para combinar com uma peça personalizada, adicione os dois ao carrinho.</p>
++            </div>
++          )}
+           <div className="cartao-texto">
+             <h3>Cuidados</h3>
+             <Cuidados nome={produto.nome} config={config} escolhas={escolhas} />

@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Página do produto: antes e depois</title>
+<style>
+@font-face{font-family:Archivo;font-weight:100 900;font-stretch:62% 125%;src:url(/server/css/fonts/archivo.woff2)}
+@font-face{font-family:Figtree;font-weight:300 900;src:url(/server/css/fonts/figtree.woff2)}
+*{box-sizing:border-box}
+body{margin:0;padding:40px 24px 80px;background:#fff;color:#151515;font:17px/1.5 Figtree,sans-serif}
+main{max-width:1180px;margin:auto}
+h1,h2{font-family:Archivo,sans-serif;font-weight:740;line-height:1.1;margin:0}
+h1{font-size:36px}
+h2{font-size:26px;margin-top:64px}
+p{margin:8px 0 20px;max-width:60ch;color:#4b4a47}
+.par{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.cel{max-width:760px}
+figure{margin:0}
+figcaption{font-weight:600;margin-bottom:8px}
+img{display:block;width:100%;height:auto;border:1px solid #d9d8d4;border-radius:10px}
+@media(max-width:600px){.par{gap:10px}}
+</style>
+</head>
+<body>
+<main>
+<h1>Página do produto</h1>
+<p>Nada disto está na loja ainda. Todas as funções continuam. Dá para usar a versão nova de verdade: <a href="http://localhost:4640/produto/2">abrir a página nova</a>.</p>
+<h2>1. Escolher a estampa</h2>
+<p>A personalização vira quatro passos: Nome, Estampa, Arte e Letra. Aparece um por vez, com a caneca sempre à vista.</p>
+<div class="par cel"><figure><figcaption>Antes</figcaption><img src="antes-estampa.webp" alt="Antes: escolha da estampa no celular"></figure><figure><figcaption>Depois</figcaption><img src="depois-estampa.webp" alt="Depois: escolha da estampa no celular"></figure></div>
+<h2>2. Escolher a letra e a cor</h2>
+<p>Letra e cor do texto cabem na mesma tela, sem rolar.</p>
+<div class="par cel"><figure><figcaption>Antes</figcaption><img src="antes-letra.webp" alt="Antes: escolha da letra no celular"></figure><figure><figcaption>Depois</figcaption><img src="depois-letra.webp" alt="Depois: escolha da letra no celular"></figure></div>
+<h2>3. Quando a página abre</h2>
+<p>A caneca ocupa a tela de ponta a ponta. O botão mostra o preço no Pix e no cartão, iguais aos de cima.</p>
+<div class="par cel"><figure><figcaption>Antes</figcaption><img src="antes-abre.webp" alt="Antes: abertura da página no celular"></figure><figure><figcaption>Depois</figcaption><img src="depois-abre.webp" alt="Depois: abertura da página no celular"></figure></div>
+<h2>4. No computador</h2>
+<p>Os mesmos quatro passos ao lado da caneca, sem caixa em volta.</p>
+<div class="par"><figure><figcaption>Antes</figcaption><img src="antes-pc.webp" alt="Antes: página no computador"></figure><figure><figcaption>Depois</figcaption><img src="depois-pc.webp" alt="Depois: página no computador"></figure></div>
+</main>
+</body>
+</html>
