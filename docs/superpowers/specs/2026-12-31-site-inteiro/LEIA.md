@@ -1,6 +1,6 @@
 # Site inteiro: proposta de 2026-12-31
 
-`index.html` mostra o antes e o depois. O código, as fotos regravadas e os filmes estão no ramo `claude/proposta-site-inteiro`, que não publica nada.
+Aprovada e passada para a loja em 2026-12-31. `index.html` mostra o antes e o depois.
 
 Conferido na versão de teste: 487 testes, `conferir` completo sem problema, `comparar-3d` igual nos 77 produtos, compra até o carrinho e enquadramento em 231 combinações.
 
@@ -15,4 +15,3 @@ O item do plano sobre 44 px no nome do produto não era defeito: o cartão intei
 
 `comparar-3d` passou a aceitar 1 px de deslocamento, porque listras finas acusavam diferença que não se vê.
 
-Para pôr na loja, depois do ok do Caio: juntar o ramo, `npm run construir`, `verificar`, `comparar-3d` e `conferir`, e atualizar o `CLAUDE.md`.

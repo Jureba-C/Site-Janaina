@@ -261,3 +261,6 @@ acumuladas"), com a data.
   acompanha clareia até o branco da página: faixa cinza com sombra dura foi reprovada.
 - 2026-12-31 — **Página do produto em passos, um por vez** (Estampa, Nome, Arte, Letra e Alça), com a caneca sempre à vista. Texto nunca encosta em botão ou lista,
   nem com o nome de estampa mais comprido no celular pequeno.
+- 2026-12-31 — **Barra de comprar limpa**: contador e botão com a mesma altura e os mesmos cantos, uma frase curta e o preço grande. Reprovado: duas linhas de
+  letra miúda dentro do botão laranja.
+- 2026-12-31 — **"Botton" e "Bottons"** em todo texto do site e do painel; o endereço `/categoria/botons` não muda.
