@@ -257,3 +257,5 @@ acumuladas"), com a data.
   luz igual em todo lado ("morto, não dá vontade de comprar").
 - 2026-12-31 — **A caneca que acompanha a personalização é grande e bonita**: a cliente precisa ver como está ficando. A versão menor foi reprovada. Aprovada:
   faixa no topo do celular, com as opções passando por baixo. Mudança de visual é mostrada na página de antes e depois, sem mexer na loja antes da aprovação.
+- 2026-12-31 — **Na página do produto, a estampa é a primeira coisa a escolher**; a cor da alça vem por último (muda a ordem de 2026-12-23). O fundo da caneca que
+  acompanha clareia até o branco da página: faixa cinza com sombra dura foi reprovada.
