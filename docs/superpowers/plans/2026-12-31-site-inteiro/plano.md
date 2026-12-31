@@ -72,7 +72,7 @@ Arquivos: `loja/src/componentes/Carrinho.tsx`, `Rodape.tsx`, as páginas `.html`
 - [ ] **Sacola:** remover, aumentar, diminuir e "Editar" com 44 px.
 - [ ] **Avaliar:** é a única tela de recado com cartão branco. Fica igual às outras.
 - [ ] **Pagamento recusado:** o WhatsApp aparece duas vezes na mesma tela. Fica um.
-- [ ] **Teclado:** link "Pular para o conteúdo" nas 13 páginas que ainda não têm (só a loja e as regras têm).
+- [ ] **Teclado:** link "Pular para o conteúdo" nas 15 páginas que ainda não têm (só a loja tem).
 - [ ] **Rodapé no computador:** Loja, Ajuda e Fale com a gente são botões que não fazem nada. Viram títulos; no celular continuam abrindo e fechando.
 
 ### 7. Trocas e prazos
