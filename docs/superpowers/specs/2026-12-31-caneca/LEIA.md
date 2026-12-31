@@ -9,6 +9,7 @@ Proposta de 2026-12-31, ainda fora da loja.
 - Os passos são uma linha com círculos (`.passo-marca`): número no que falta, preto no atual e sinal no já visto (`feito`); em Nome, só quando há algo escrito. As abas se soltam no fim dos passos (`.passos-escolhas`).
 - A barra de comprar fica presa embaixo também no tablet e no computador.
 - Acessibilidade: a barra de comprar não cobre o que está em foco no teclado, o quadrinho da caneca não cobre os passos em janela baixa, a descrição da prévia diz a estampa, botões com 44 px e contornos com contraste de campo.
+- Crítica de design: "Ver todas as estampas" virou link, artes alinhadas à esquerda, letra escolhida com contorno preto e nomes com 13 px. `--faixa-real` guarda a altura verdadeira da caneca presa, para os passos encostarem nela em qualquer tela. Tentado e desfeito: fundo da foto sumindo pelos quatro lados (parecia mancha).
 
 ## Para pôr na loja
 

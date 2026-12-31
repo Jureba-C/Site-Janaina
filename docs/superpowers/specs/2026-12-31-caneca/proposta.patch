@@ -119,7 +119,7 @@ index 1622626..d851af4 100644
        luz.dispose();
        sol.dispose();
 diff --git a/server/loja/src/estilos/loja.css b/server/loja/src/estilos/loja.css
-index 6a132fc..9d4c65b 100644
+index 6a132fc..e067ceb 100644
 --- a/server/loja/src/estilos/loja.css
 +++ b/server/loja/src/estilos/loja.css
 @@ -1162,13 +1162,6 @@ img[alt=""][data-falhou] { content: url("data:image/gif;base64,R0lGODlhAQABAIAAA
@@ -154,7 +154,7 @@ index 6a132fc..9d4c65b 100644
  @media (max-width: 1099px) {
    .passos-abas { position: sticky; top: var(--topo-livre, 72px); }
 -  :root:has(.mini-previa) .passos-abas { top: calc(var(--topo-livre, 72px) + var(--faixa-da-peca)); }
-+  :root:has(.galeria-palco.acompanha) .passos-abas { top: calc(var(--topo-livre, 72px) + var(--faixa-da-peca)); }
++  :root:has(.galeria-palco.acompanha) .passos-abas { top: calc(var(--topo-livre, 72px) + var(--faixa-real, var(--faixa-da-peca))); }
  }
  @media (max-width: 1099px) and (max-height: 520px) { :root { --faixa-da-peca: 0px; } }
  @media (max-width: 640px) {
@@ -202,7 +202,7 @@ index 6a132fc..9d4c65b 100644
    .produto-nome { display: block; line-height: 1.12; }
    .produto-nome .produto-titulo { display: inline; }
    .produto-nome .sobretitulo { float: right; margin: 0; padding-top: 32px; font-size: 14px; }
-@@ -1757,3 +1749,51 @@ h1, h2, h3, .produto-titulo { font-stretch: 112%; font-variation-settings: norma
+@@ -1757,3 +1749,58 @@ h1, h2, h3, .produto-titulo { font-stretch: 112%; font-variation-settings: norma
    .passos-abas button { min-height: 46px; }
    .passo-painel > :first-child { margin-top: 15px; }
  }
@@ -254,8 +254,15 @@ index 6a132fc..9d4c65b 100644
 +.rodape-grupo-botao:focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }
 +@media (min-width: 600px) and (max-width: 1099px) and (max-height: 520px) { .passos-escolhas { padding-right: 192px; } }
 +@media (max-width: 640px) { .produto-info .botao-comprar { padding: 0 6px; } }
++.mais-estampas { width: auto; min-height: 44px; margin: 6px 0 0; padding: 0; border: 0; background: none; color: var(--tinta); font-size: 15px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
++.mais-estampas:hover { background: none; color: var(--tinta); text-decoration-thickness: 2px; }
++.artes-grade.artes-5 > :nth-child(4) { grid-column: auto; }
++@media (max-width: 640px) { .artes-grade.artes-5 > :nth-child(4) { grid-column: span 2; } .estampa-nome { font-size: 13px; } }
++.letra.ativo { background: var(--branco); box-shadow: inset 0 0 0 1px var(--tinta); }
++.letra-nome { font-size: 13px; }
++.letra.ativo .letra-nome { font-weight: 700; color: var(--tinta); }
 diff --git a/server/loja/src/paginas/Produto.tsx b/server/loja/src/paginas/Produto.tsx
-index 9026b8b..2b1f774 100644
+index 9026b8b..724d527 100644
 --- a/server/loja/src/paginas/Produto.tsx
 +++ b/server/loja/src/paginas/Produto.tsx
 @@ -1,4 +1,4 @@
@@ -273,7 +280,7 @@ index 9026b8b..2b1f774 100644
      let palcoVisivel = true;
      let mexendo = false;
      let editando = true;
-@@ -319,6 +319,63 @@ function MiniPrevia({ produto, escolhas, lado, aquecida }: { produto: TipoProdut
+@@ -319,6 +319,64 @@ function MiniPrevia({ produto, escolhas, lado, aquecida }: { produto: TipoProdut
    );
  }
  
@@ -296,13 +303,14 @@ index 9026b8b..2b1f774 100644
 +    let pedido = 0;
 +    const ajustar = () => {
 +      pedido = 0;
-+      if (!estreita.matches) { cena.removeAttribute("style"); cena.classList.remove("pequena", "foi"); return; }
++      if (!estreita.matches) { cena.removeAttribute("style"); cena.classList.remove("pequena", "foi"); document.documentElement.style.removeProperty("--faixa-real"); return; }
 +      const topo = document.querySelector<HTMLElement>(".cabecalho")?.offsetHeight ?? 0;
 +      document.documentElement.style.setProperty("--topo-livre", `${topo}px`);
 +      const estilo = getComputedStyle(cena);
 +      const corte = parseFloat(estilo.getPropertyValue("--corte")) || 0;
 +      const inteira = cena.offsetHeight - corte + Math.min(0, parseFloat(estilo.marginBottom) || 0);
 +      const faixa = Math.min(inteira, grade.querySelector<HTMLElement>(".faixa-medida")?.offsetHeight ?? inteira);
++      document.documentElement.style.setProperty("--faixa-real", `${faixa}px`);
 +      const subiu = topo - grade.getBoundingClientRect().top - (parseFloat(estilo.marginTop) || 0) - corte;
 +      const visivel = Math.max(faixa, inteira - Math.max(0, subiu));
 +      const peca = cena.querySelector<HTMLElement>("span.galeria-previa");
@@ -337,7 +345,7 @@ index 9026b8b..2b1f774 100644
  function Galeria({ produto, escolhas, lado, setLado, aquecida, setAquecida, fotoSelecionada, aoTocarFoto }: {
    produto: TipoProduto;
    escolhas: Escolhas;
-@@ -344,7 +401,7 @@ function Galeria({ produto, escolhas, lado, setLado, aquecida, setAquecida, foto
+@@ -344,7 +402,7 @@ function Galeria({ produto, escolhas, lado, setLado, aquecida, setAquecida, foto
    const mostrandoFoto = vista >= 0 || !temPrevia;
    const indiceFoto = vista >= 0 ? vista : 0;
    const temVerso = config.personalizacao.ativa && config.personalizacao.verso;
@@ -346,7 +354,7 @@ index 9026b8b..2b1f774 100644
    const estampa = estampaDe(produto, escolhas);
    const noPalco = pecaDoProduto(produto.nome, config, escolhas, aquecida);
    if (noPalco && ultimaPeca.current && ultimaPeca.current !== noPalco && !efeito.current) efeito.current = " peca-troca";
-@@ -354,9 +411,12 @@ function Galeria({ produto, escolhas, lado, setLado, aquecida, setAquecida, foto
+@@ -354,9 +412,12 @@ function Galeria({ produto, escolhas, lado, setLado, aquecida, setAquecida, foto
    }, [temVerso, noPalco]);
    const pode3d = Boolean(noPalco && corposDaPeca(noPalco)) && config.personalizacao.ativa;
    const modo3d = tresD !== "" && pode3d;
@@ -360,7 +368,7 @@ index 9026b8b..2b1f774 100644
          {mostrandoFoto && !produto.fotos.length ? (
            <div className="galeria-sem-foto" role="img" aria-label={produto.nome}><span className="cursiva">{produto.nome}</span></div>
          ) : mostrandoFoto && produto.fotos[indiceFoto] ? (
-@@ -379,6 +439,7 @@ function Galeria({ produto, escolhas, lado, setLado, aquecida, setAquecida, foto
+@@ -379,6 +440,7 @@ function Galeria({ produto, escolhas, lado, setLado, aquecida, setAquecida, foto
                  <PecaSvg config={config} escolhas={escolhas} lado={lado} aquecida={aquecida} urlDaFoto={urlDaFotoEnviada} estampa={estampa} medir={medir} fotoSelecionada={aoTocarFoto ? fotoSelecionada : undefined} aoTocarFoto={aoTocarFoto} urlDaFotoDoMolde={config.moldeFoto?.foto ? urlDaFotoDoProduto(config.moldeFoto.foto, 900) : null} noEstudio />
                </svg>
              )}
@@ -368,7 +376,7 @@ index 9026b8b..2b1f774 100644
            </>
          )}
        </div>
-@@ -569,8 +630,13 @@ function Personalizar({ cores: coresDaPecaToda, nomeDasCores, produto, escolhas,
+@@ -569,12 +631,17 @@ function Personalizar({ cores: coresDaPecaToda, nomeDasCores, produto, escolhas,
    const atual = passos.some(([id]) => id === aberto) ? aberto : passos[0]?.[0];
    const seguinte = passos[passos.findIndex(([id]) => id === atual) + 1];
    const caixa = useRef<HTMLDivElement>(null);
@@ -382,7 +390,12 @@ index 9026b8b..2b1f774 100644
      setAberto(id);
      const topo = caixa.current?.getBoundingClientRect().top;
      if (topo === undefined || !window.matchMedia("(max-width: 1099px)").matches) return;
-@@ -600,9 +666,10 @@ function Personalizar({ cores: coresDaPecaToda, nomeDasCores, produto, escolhas,
+-    const faixa = document.querySelector(".faixa-medida")?.getBoundingClientRect().height ?? 0;
++    const faixa = parseFloat(document.documentElement.style.getPropertyValue("--faixa-real")) || (document.querySelector(".faixa-medida")?.getBoundingClientRect().height ?? 0);
+     const cabecalho = document.querySelector(".cabecalho")?.getBoundingClientRect().height ?? 0;
+     window.scrollTo({ top: topo + window.scrollY - cabecalho - faixa, behavior: movimentoReduzido() ? "instant" : "smooth" });
+   }
+@@ -600,9 +667,10 @@ function Personalizar({ cores: coresDaPecaToda, nomeDasCores, produto, escolhas,
      <div className="caixa-personalizar" ref={caixa}>
        <span className="faixa-medida" aria-hidden="true" />
        <h2>Personalize {produto.config.molde === "caneca" ? "a sua" : "do seu jeito"}</h2>
@@ -394,7 +407,7 @@ index 9026b8b..2b1f774 100644
          </div>
        ) : null}
        {temEstampas(produto) ? <div {...painel("estampa")}><SeletorDeEstampa produto={produto} escolhas={escolhas} aoEscolher={aoEscolherEstampa} aoEscolherPropria={aoEscolherPropria} risco={risco} /></div> : null}
-@@ -681,9 +748,11 @@ function Personalizar({ cores: coresDaPecaToda, nomeDasCores, produto, escolhas,
+@@ -681,9 +749,11 @@ function Personalizar({ cores: coresDaPecaToda, nomeDasCores, produto, escolhas,
        {passos.length > 1 ? (
          <button type="button" className="botao botao-vazado passo-seguinte" onClick={() => {
            if (seguinte) return abrir(seguinte[0]);
@@ -407,7 +420,7 @@ index 9026b8b..2b1f774 100644
        {campos.observacoes ? <details className="recado" open={p.observacoes ? true : undefined}><summary>Deixar um recado para a Janaina</summary><CampoDeTexto id="observacoes" campo={campos.observacoes} valor={p.observacoes || ""} aoMudar={v => mudar({ observacoes: v })} multilinha /></details> : null}
        <label className="marcar">
          <input type="checkbox" checked={p.aprovarWhatsApp !== false} onChange={e => mudar({ aprovarWhatsApp: e.target.checked })} />
-@@ -866,6 +935,11 @@ export function Produto({ pagina, loja }: { pagina: PaginaProduto; loja: Loja })
+@@ -866,6 +936,11 @@ export function Produto({ pagina, loja }: { pagina: PaginaProduto; loja: Loja })
      setTimeout(() => setAdicionado(false), 2500);
    }
  
@@ -419,7 +432,7 @@ index 9026b8b..2b1f774 100644
    const [origem, setOrigem] = useState("");
    useEffect(() => setOrigem(window.location.origin), []);
  
-@@ -883,6 +957,8 @@ export function Produto({ pagina, loja }: { pagina: PaginaProduto; loja: Loja })
+@@ -883,6 +958,8 @@ export function Produto({ pagina, loja }: { pagina: PaginaProduto; loja: Loja })
  
    const podeArrastar = usaFotos(produto, escolhas) && (escolhas.personalizacao.fotos || []).some(f => f.zoom > 1);
    const qtdMinima = config.qtdMinima || 1;
@@ -428,7 +441,7 @@ index 9026b8b..2b1f774 100644
    const categoria = produto.categoriaPrincipal;
    const noPasso = config.personalizacao.ativa && temEstampas(produto) ? config.variacoes.filter(g => g.opcoes.every(o => o.hex)) : [];
    const variacao = (grupo: ConfigProduto["variacoes"][number]) => {
-@@ -966,6 +1042,12 @@ export function Produto({ pagina, loja }: { pagina: PaginaProduto; loja: Loja })
+@@ -966,6 +1043,12 @@ export function Produto({ pagina, loja }: { pagina: PaginaProduto; loja: Loja })
                <ul>{erros.map(e => <li key={e}>{e}</li>)}</ul>
              </div>
            ) : null}
