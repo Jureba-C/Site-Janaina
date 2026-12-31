@@ -103,7 +103,7 @@ interface Lugar {
 export function LugarNaCena({ peca, cena, em, noCelular, classe = "", rotulo, children }: Lugar) {
   const [x, y, w] = lugarNaCena(cena, em);
   const [xm, ym, wm] = noCelular ? lugarNaCena(noCelular.cena, noCelular.em) : [x, y, w];
-  const estilo = { "--x": x, "--y": y, "--w": w, "--xm": xm, "--ym": ym, "--wm": wm } as CSSProperties;
+  const estilo = { "--x": x, "--y": y, "--w": w, "--xm": xm, "--ym": ym, "--wm": wm, "--eixo": `${(((50 - parseFloat(x)) / parseFloat(w)) * 100).toFixed(2)}%` } as CSSProperties;
   return <span className={`peca3d${classe ? ` ${classe}` : ""}`} style={estilo} data-peca={peca} role={rotulo ? "img" : undefined} aria-label={rotulo}>{children}</span>;
 }
 
@@ -113,7 +113,7 @@ export function Peca({ modo = "mini", tamanhos, prioridade = false, children, ..
   prioridade?: boolean;
 }) {
   const { peca } = lugar;
-  const conjunto = modo === "larga" ? `${imagemDaPeca("mini", peca)} 560w, ${imagemDaPeca("larga", peca)} 789w` : undefined;
+  const conjunto = modo === "larga" ? `${imagemDaPeca("mini", peca)} 560w, ${imagemDaPeca("larga", peca)} 1262w` : undefined;
   return (
     <LugarNaCena {...lugar}>
       <img src={imagemDaPeca(modo, peca)} srcSet={conjunto} sizes={conjunto ? tamanhos : undefined} alt="" width={789} height={684} loading={prioridade ? "eager" : "lazy"} decoding="async" style={modo === "verso" ? undefined : borrao(`mini-${peca}`)} />
@@ -212,6 +212,21 @@ export function ArteNaPeca({ peca, config, escolhas, lado, aquecida, urlDaFoto, 
   );
 }
 
+export const COM_BRILHO = /^(caneca|cheia|colher|coracao|esmaltada|grande|imperial)-/;
+
+function Brilho({ peca, verso }: { peca: string; verso: boolean }) {
+  const id = useId().replace(/[^a-zA-Z0-9]/g, "");
+  const corpo = COM_BRILHO.test(peca) && corposNaTela(peca)?.[0], reta = corposNaTela("caneca-branca")![0];
+  if (!corpo) return null;
+  const lugar = `translate(${verso ? 110 - corpo.cx : corpo.cx} ${corpo.cy})`;
+  return (
+    <svg className="peca-brilho" viewBox="0 0 150 130" aria-hidden="true">
+      <defs><clipPath id={id}><path d={corpo.contorno} transform={lugar} /></clipPath></defs>
+      <g clipPath={`url(#${id})`}><image href={enderecoDaFoto("prateleira", "brilho-caneca")} width={150} height={130} transform={`${lugar} scale(${(corpo.raio / reta.raio).toFixed(4)} ${(corpo.altura / reta.altura).toFixed(4)}) translate(${-reta.cx} ${-reta.cy})`} /></g>
+    </svg>
+  );
+}
+
 export function PecaDoProduto({ nome, rotulo, cena, escala, modo, classe, prioridade, tamanhos, ...arte }: Omit<PropsArteNaPeca, "peca"> & {
   nome: string;
   rotulo?: string;
@@ -231,6 +246,7 @@ export function PecaDoProduto({ nome, rotulo, cena, escala, modo, classe, priori
       <svg viewBox="0 0 150 130" style={{ mixBlendMode: misturaDaArte(peca, tinta, Boolean(arte.estampa)), filter: regras.tintaClara(tinta) && !arte.estampa ? "drop-shadow(0 0 1px rgba(30,26,24,.75)) drop-shadow(0 0 2px rgba(30,26,24,.55))" : undefined }} aria-hidden={rotulo ? undefined : true}>
         <ArteNaPeca peca={peca} {...arte} />
       </svg>
+      {arte.estampa && modo === "larga" ? <Brilho peca={peca} verso={verso} /> : null}
     </Peca>
   );
 }

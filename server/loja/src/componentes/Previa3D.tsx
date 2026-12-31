@@ -7,7 +7,7 @@ import { corposDaPeca, corposNaTela, eixoDaPeca, escalaDaArte, raioNaAltura, ENC
 import { iluminar, luzDoEstudio, montarPeca, usarDetalhe } from "../modelo/pecas";
 import type { ConfigProduto, Escolhas, EstampaPublica } from "../tipos";
 import { Arte, coresDaPeca, geometria, useMedirTexto, type Lado } from "./Previa";
-import { CENAS, misturaDaArte } from "./Peca3d";
+import { CENAS, COM_BRILHO, misturaDaArte } from "./Peca3d";
 
 THREE.ShaderChunk.tonemapping_pars_fragment = THREE.ShaderChunk.tonemapping_pars_fragment.replace(
   "vec3 CustomToneMapping( vec3 color ) { return color; }",
@@ -39,6 +39,21 @@ function criarFaixa({ x, perfil, faixa: [de, ate] }: Corpo, textura: THREE.Textu
   faixa.position.x = x;
   faixa.renderOrder = 5;
   return faixa;
+}
+
+let fotoDoBrilho: THREE.Texture | undefined;
+function criarBrilho(faixa: THREE.Mesh, aoChegar: () => void): THREE.Mesh {
+  const reta = corposNaTela("caneca-branca")![0];
+  const foto = fotoDoBrilho ??= new THREE.TextureLoader().load(enderecoDaFoto("prateleira", "brilho-caneca"), aoChegar);
+  const brilho = new THREE.Mesh(faixa.geometry, new THREE.ShaderMaterial({
+    uniforms: { foto: { value: foto }, meio: { value: new THREE.Vector2(reta.cx, reta.cy) }, corpo: { value: new THREE.Vector3(reta.raio, reta.queda, reta.altura) } },
+    vertexShader: "varying float lado, alto; void main() { lado = normalize(normalMatrix * vec3(normal.x, 0., normal.z)).x; alto = uv.y; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }",
+    fragmentShader: "varying float lado, alto; uniform sampler2D foto; uniform vec2 meio; uniform vec3 corpo; void main() { vec2 onde = meio + vec2(lado * corpo.x, sqrt(max(0., 1. - lado * lado)) * corpo.y + (.5 - alto) * corpo.z); gl_FragColor = vec4(1., 1., 1., texture2D(foto, vec2(onde.x / 150., 1. - onde.y / 130.)).a * .26); }",
+    transparent: true, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetUnits: -6200,
+  }));
+  brilho.position.x = faixa.position.x;
+  brilho.renderOrder = 6;
+  return brilho;
 }
 
 function sombraMacia(): THREE.ShadowMaterial {
@@ -143,7 +158,7 @@ export default function Previa3D({ peca, config, escolhas, lado, estampa = null,
     if (!caixa) return;
     let renderizador: THREE.WebGLRenderer;
     try {
-      renderizador = new THREE.WebGLRenderer({ antialias: true });
+      renderizador = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     } catch {
       setErro("Seu aparelho não conseguiu abrir o 3D. A prévia mostra a mesma arte.");
       return;
@@ -264,18 +279,8 @@ export default function Previa3D({ peca, config, escolhas, lado, estampa = null,
 
     const luz = luzDoEstudio(renderizador);
     palco.current = { renderizador, grupo, luz, textura, canvas, redesenhar, girarPara };
-    let fundo: THREE.Texture | null = null, desmontado = false;
-    carregarImagem(enderecoDaFoto("prateleira", "palco_cinza")).then(imagem => {
-      if (desmontado) return;
-      fundo = new THREE.Texture(imagem);
-      fundo.colorSpace = THREE.SRGBColorSpace;
-      fundo.needsUpdate = true;
-      mundo.background = fundo;
-      redesenhar();
-    }).catch(() => { mundo.background = new THREE.Color("#DCDCDB"); });
 
     return () => {
-      desmontado = true;
       cancelAnimationFrame(quadro);
       tamanho.disconnect();
       naTela.disconnect();
@@ -283,7 +288,6 @@ export default function Previa3D({ peca, config, escolhas, lado, estampa = null,
       tela.removeEventListener("webglcontextlost", perder);
       tela.removeEventListener("webglcontextrestored", redesenhar);
       descartar(mundo);
-      fundo?.dispose();
       textura.dispose();
       luz.dispose();
       sol.dispose();
@@ -307,7 +311,11 @@ export default function Previa3D({ peca, config, escolhas, lado, estampa = null,
     atual.canvas.width = Math.min(4096, Math.max(900, Math.round(volta * nitidez * 1.1)));
     atual.canvas.height = Math.round(((faixa[1] - faixa[0]) * atual.canvas.width) / volta);
     atual.textura.dispose();
-    for (const corpo of corpos) objeto.add(criarFaixa(corpo, atual.textura));
+    for (const corpo of corpos) {
+      const faixaDaArte = criarFaixa(corpo, atual.textura);
+      objeto.add(faixaDaArte);
+      if (COM_BRILHO.test(peca)) objeto.add(criarBrilho(faixaDaArte, atual.redesenhar));
+    }
     atual.grupo.add(objeto);
     atual.redesenhar();
     return () => {
@@ -354,7 +362,7 @@ export default function Previa3D({ peca, config, escolhas, lado, estampa = null,
         const mistura = !fria && misturaDaArte(peca, tinta, Boolean(estampa)) === "multiply" ? THREE.MultiplyBlending : THREE.NormalBlending;
         atual.grupo.traverse(objeto => {
           const material = (objeto as THREE.Mesh).material;
-          if (material instanceof THREE.ShaderMaterial) material.blending = mistura;
+          if (material instanceof THREE.ShaderMaterial && material.uniforms.arte) material.blending = mistura;
         });
         atual.textura.needsUpdate = true;
         atual.redesenhar();

@@ -112,7 +112,7 @@ export function Empresas({ pagina: { pecas }, loja }: { pagina: PaginaEmpresas; 
           {pecas.map(p => (
             <label key={p.cena} className="pe-peca">
               <input type="checkbox" checked={escolhidas.includes(p.cena)} onChange={() => marcar(p.cena)} />
-              <span><img src={enderecoDaFoto("empresas", p.cena)} alt="" width={640} height={640} loading="lazy" decoding="async" /><i aria-hidden="true"><Icone nome="check" tamanho={20} traco={2.6} /></i></span>
+              <span><img src={enderecoDaFoto("empresas", p.cena)} alt="" width={640} height={640} loading="lazy" decoding="async" /><i aria-hidden="true"><Icone nome={escolhidas.includes(p.cena) ? "check" : "mais"} tamanho={20} traco={2.4} /></i></span>
               <b>{p.nome}</b>
               <small>{[p.medida, `${p.aPartirDe ? "a partir de " : ""}${dinheiro(p.preco)}`].filter(Boolean).join(", ")}</small>
             </label>

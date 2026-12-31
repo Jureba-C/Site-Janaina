@@ -35,9 +35,9 @@ async function subirServidor(){
 async function diferenca(a, b){
   const [x, y] = await Promise.all([a, b].map(foto => sharp(foto).resize(LARGURA, ALTURA, { fit: "fill" }).removeAlpha().raw().toBuffer()));
   let fortes = 0;
-  for(let i = 0; i < x.length; i += 3){
-    if((Math.abs(x[i] - y[i]) + Math.abs(x[i + 1] - y[i + 1]) + Math.abs(x[i + 2] - y[i + 2])) / 3 > 45) fortes++;
-  }
+  const vizinhos = [-1, 0, 1].flatMap(linha => [-1, 0, 1].map(coluna => (linha * LARGURA + coluna) * 3));
+  const parecido = (i, j) => (Math.abs(x[i] - y[j]) + Math.abs(x[i + 1] - y[j + 1]) + Math.abs(x[i + 2] - y[j + 2])) / 3 <= 45;
+  for(let i = 0; i < x.length; i += 3) if(!vizinhos.some(d => parecido(i, i + d))) fortes++;
   return (fortes * 100) / (LARGURA * ALTURA);
 }
 

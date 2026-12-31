@@ -109,6 +109,7 @@ button.linha:hover strong{ color:var(--barro); }
 .fora .parede, .fora .pano{ opacity:.5; }
 .grade.panos{ grid-template-columns:minmax(0, 1fr); }
 .pano{ display:block; width:100%; border-radius:10px; background:#fff; object-fit:cover; aspect-ratio:2.4; }
+.grade.panos .pano{ object-fit:contain; background:#EDEDEC; }
 .estreito > .pano{ margin:14px 0 22px; }
 .pano.mini{ flex:none; width:96px; border-radius:10px; }
 .novo .seta{ flex:none; display:grid; place-items:center; width:44px; height:44px; color:var(--barro); font-size:17px; }

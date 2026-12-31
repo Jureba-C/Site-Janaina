@@ -292,7 +292,8 @@ export function Arte({ config, escolhas, lado, largura, altura, tinta, urlDaFoto
   const placa = contorno && partes.length ? { largura: Math.min(largura * 1.06, Math.max(...partes.map(p => p.largura)) + folga * 2.4), altura: Math.min(altura, total + folga * 2) } : null;
   const posicoes = partes.reduce<number[]>((ys, _parte, i) => [...ys, i === 0 ? -total / 2 : ys[i - 1] + partes[i - 1].altura + espaco], []);
   const fundo = regras.fundoDoNome(escolhas) ?? "#FFFCF8";
-  const etiqueta = placa ? (curva ? <path d={etiquetaCurva(placa, curva)} fill={fundo} /> : <rect x={-placa.largura / 2} y={-placa.altura / 2} width={placa.largura} height={placa.altura} fill={fundo} />) : null;
+  const canto = placa ? Math.min(placa.altura * 0.13, 9) : 0;
+  const etiqueta = placa ? (curva ? <path d={etiquetaCurva({ largura: placa.largura - canto * 2, altura: placa.altura - canto * 2 }, curva)} fill={fundo} stroke={fundo} strokeWidth={canto * 2} strokeLinejoin="round" /> : <rect x={-placa.largura / 2} y={-placa.altura / 2} width={placa.largura} height={placa.altura} rx={canto} fill={fundo} />) : null;
   if (camada === "placa") return etiqueta;
   return (
     <g>
@@ -955,11 +956,12 @@ export function PecaSvg({ config, escolhas, lado, aquecida, urlDaFoto, medir, fo
   );
 }
 
-export function descricaoDaPrevia(nomeProduto: string, config: ConfigProduto, escolhas: Escolhas, lado: Lado, aquecida: boolean): string {
+export function descricaoDaPrevia(nomeProduto: string, config: ConfigProduto, escolhas: Escolhas, lado: Lado, aquecida: boolean, estampa?: string): string {
   const pers = escolhas.personalizacao;
   const cor = config.variacoes.map(g => g.opcoes.find(o => o.id === escolhas.variacoes[g.id])?.nome).filter(Boolean).join(", ");
   const partes = [`Prévia de ${nomeProduto.toLowerCase()}`];
   if (cor) partes.push(cor.toLowerCase());
+  if (estampa) partes.push(`estampa ${estampa}`);
   if (config.magica) partes.push(aquecida ? "depois de aquecer" : "fria, com a arte escondida");
   if (lado === "verso") partes.push(pers.frase ? `verso com a frase "${pers.frase}"` : "verso");
   else {

@@ -39,14 +39,14 @@ const HISTORIA = {
     { artes: [PRETA, TERRA, MOSAICO, VERDE], comeco: DIREITA, passos: [...virar(0.71, 1), ...virar(2.66, 2), ...virar(4.3, 3, { z: -0.35, pulo: 0 }), ...sair(8.45, DIREITA.x), ...descer(13.49, DIREITA)] },
     { artes: [MOSAICO], ...subirDaCaixa(9.65, KIT_D, -0.15, { x: 0.725, z: 0.42, e: 0.64 }) },
     { artes: [["inox", "marcaPreta"]], ...subirDaCaixa(10, KIT_D, -0.1, { x: 0.87, z: 0.2, e: 0.62 }) },
-    { artes: [["termica-breu", "marcaAltaEscura"]], ...subirDaCaixa(10.35, KIT_D, -0.5, { x: 0.575, z: 0.45, e: 0.68 }) },
+    { artes: [["termica-branca", "marcaAltaTerra"]], ...subirDaCaixa(10.35, KIT_D, -0.5, { x: 0.575, z: 0.45, e: 0.68 }) },
     caixaQueDesce(KIT_D),
   ],
   animaM: [
     { artes: [TERRA, VAGA_AMARELA, MOSAICO, AMARELA], comeco: SO, passos: [...virar(0.4, 1), ...virar(2.35, 2), ...virar(4, 3, { ...DUPLA, pulo: 0 }), ...sair(8.45, DUPLA.x), ...descer(13.25, SO)] },
     { artes: [LEO], comeco: { ...ATRAS, x: 1.4 }, passos: [[4.05, 1.1, { x: ATRAS.x }], ...sair(8.45, ATRAS.x), [11, 0.01, { x: 1.4 }]] },
     { artes: [MOSAICO], ...subirDaCaixa(9.7, KIT_M, -0.1, { x: 0.8, z: 0.45, e: 0.44 }) },
-    { artes: [["termica-breu", "marcaAltaEscura"]], ...subirDaCaixa(10.2, KIT_M, -0.35, { x: 0.59, z: 0.45, e: 0.46 }) },
+    { artes: [["termica-branca", "marcaAltaTerra"]], ...subirDaCaixa(10.2, KIT_M, -0.35, { x: 0.59, z: 0.45, e: 0.46 }) },
     caixaQueDesce(KIT_M),
   ],
 };

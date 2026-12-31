@@ -20,6 +20,7 @@
 <link rel="stylesheet" href="css/cliente.css">
 </head>
 <body class="cliente">
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
 
 <header class="topo">
   <a class="voltar" href="/" aria-label="Voltar para a loja"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5 8 12l6.5 7"/></svg>Voltar</a>
@@ -27,7 +28,7 @@
   <div class="lados"><div id="navAccount"></div><a class="sacola" href="/?carrinho=1" aria-label="Abrir o carrinho"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 8.5h13l1 11.5h-15zM9 8.5V7a3 3 0 0 1 6 0v1.5"/></svg></a></div>
 </header>
 
-<main>
+<main id="conteudo" tabindex="-1">
 <section class="respostas">
   <h1>Trocas e prazos</h1>
   <ul>
@@ -40,8 +41,8 @@
 <div class="regras">
 <nav class="indice" aria-label="Assuntos"><a href="#arrependimento">Desistir da compra</a><a href="#trocas">Trocas</a><a href="#prazos">Prazos e entrega</a><a href="#pagamento">Pagamento</a><a href="#privacidade">Seus dados</a><a href="#quem-somos">Quem somos</a></nav>
 <div class="folhas">
-<section id="arrependimento">
-        <h2>Direito de arrependimento (7 dias)</h2>
+<section id="arrependimento"><details><summary><h2>Direito de arrependimento (7 dias)</h2></summary>
+<div class="texto">
         <div class="destaque">
           <p>
             Comprou e se arrependeu? Você tem <strong>7 dias corridos após receber</strong>
@@ -59,11 +60,10 @@
           Peças personalizadas (com nome, frase, fotos ou arte exclusiva) são
           feitas só para você. Se mudar de ideia, avise o quanto antes: se a
           produção ainda não começou, cancelamos na hora e devolvemos tudo.
-          [Regra para peça personalizada já produzida: a confirmar com a Janaina.]
         </p>
-      </section>
-<section id="trocas">
-        <h2>Trocas e devoluções</h2>
+      </div></details></section>
+<section id="trocas"><details><summary><h2>Trocas e devoluções</h2></summary>
+<div class="texto">
 
         <h3>Peça com defeito</h3>
         <p>
@@ -87,7 +87,7 @@
           outro modelo, cor ou texto (a não ser por defeito ou erro nosso). Para
           itens sem personalização, como acessórios e embalagens, aceitamos a
           troca em até <strong>7 dias</strong> do recebimento, com o frete de
-          envio por conta da cliente. [Regra final: a confirmar com a Janaina.]
+          envio por conta da cliente.
         </p>
         <p>
           Não confunda com o
@@ -105,9 +105,9 @@
           com o número do pedido (está em "Minha conta") e uma foto da peça.
           A gente combina o envio de volta.
         </p>
-      </section>
-<section id="prazos">
-        <h2>Prazos e entrega</h2>
+      </div></details></section>
+<section id="prazos"><details><summary><h2>Prazos e entrega</h2></summary>
+<div class="texto">
         <p>
           Cada peça é personalizada à mão, então o prazo total tem duas partes:
           <strong>produção</strong> mais <strong>transporte</strong>.
@@ -129,9 +129,9 @@
           Assim que o pedido é postado, avisamos por e-mail e o código de
           rastreio aparece em "Minha conta".
         </p>
-      </section>
-<section id="pagamento">
-        <h2>Pagamento</h2>
+      </div></details></section>
+<section id="pagamento"><details><summary><h2>Pagamento</h2></summary>
+<div class="texto">
         <ul>
           <li><strong>Pix</strong>: com 10% de desconto, pago aqui mesmo no site pelo QR code.</li>
           <li><strong>Cartão de crédito</strong>: em até 3x sem juros, concluído no ambiente seguro do Mercado Pago.</li>
@@ -142,9 +142,9 @@
           do seu cartão são digitados no ambiente deles e não passam nem ficam
           guardados no nosso site.
         </p>
-      </section>
-<section id="privacidade">
-        <h2>Privacidade e proteção de dados</h2>
+      </div></details></section>
+<section id="privacidade"><details><summary><h2>Privacidade e proteção de dados</h2></summary>
+<div class="texto">
 
         <h3>O que coletamos</h3>
         <ul>
@@ -297,9 +297,9 @@
           tentativa estranha gera um alerta. Se algum dia houver um incidente
           que possa afetar você, avisamos você e a ANPD.
         </p>
-      </section>
-<section id="quem-somos">
-        <h2>Quem somos</h2>
+      </div></details></section>
+<section id="quem-somos"><details><summary><h2>Quem somos</h2></summary>
+<div class="texto">
         <dl>
           <dt>Nome fantasia</dt>
           <dd>Arte Canecas Bsb</dd>
@@ -319,8 +319,8 @@
           <dt>WhatsApp</dt>
           <dd><a href="https://api.whatsapp.com/send?phone=5561996927401&amp;text=Ol%C3%A1%21%20Tenho%20uma%20d%C3%BAvida%20sobre%20as%20regras%20da%20loja." target="_blank" rel="noopener noreferrer">(61) 99692-7401</a></dd>
         </dl>
-      </section>
-<p class="atualizada">Última atualização: 29/12/2026</p>
+      </div></details></section>
+<p class="atualizada">Última atualização: 31/12/2026</p>
 </div>
 </div>
 </main>
@@ -330,6 +330,7 @@
 <script src="js/error-boundary.js" defer></script>
 <script src="js/loading.js" defer></script>
 <script src="js/auth.js" defer></script>
+<script src="js/politica.js" defer></script>
 <script src="js/cookie-consent.js" defer></script>
 </body>
 </html>

@@ -70,8 +70,12 @@
 .cliente .regras{display:grid;grid-template-columns:230px minmax(0,1fr);gap:60px;max-width:1000px;margin:auto;padding:60px 24px}
 .cliente .indice{position:sticky;top:76px;display:grid;align-self:start}
 .cliente .indice a{padding:11px 16px;text-decoration:none;font-weight:600;color:var(--suave);border-left:3px solid var(--borda)}
-.cliente .regras section{display:grid;gap:10px;max-width:60ch}
-.cliente .regras section h2:not(:first-child){margin-top:32px}
+.cliente .regras section{max-width:60ch}
+.cliente .regras .texto{display:grid;gap:10px;padding-top:12px}
+.cliente .regras summary{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:44px;list-style:none;cursor:pointer}
+.cliente .regras summary::-webkit-details-marker{display:none}
+.cliente .regras summary::after{content:"+";font:400 26px/1 Figtree,sans-serif}
+.cliente .regras details[open]>summary::after{content:"\2212"}
 .cliente .regras section h3{margin-top:12px}
 .cliente .regras section p{color:var(--suave)}
 .cliente .rodape{padding:24px;background:var(--tinta);color:#fff;text-align:center}
@@ -442,3 +446,6 @@
 @media(max-width:639px) and (min-aspect-ratio:12/25){.cliente .salao.parede{--sobe:20vw}}
 @media(min-width:640px) and (max-width:1199px) and (max-height:480px){.cliente .salao{padding-block:20px 24px;background:#D9D9D7}.cliente .salao .quadro{display:none}.cliente .salao .lateral{margin-top:0;padding-top:0}.cliente .salao .recado{padding-top:0}}
 .cliente .tela-senha:has(#resetForm.d-none) .lateral{display:none}
+.cliente .tela-avaliar .placa:has(.situacao:not(.d-none)){background:none}
+@media(max-width:1023px){.cliente .regras .folhas{gap:0}.cliente .regras .folhas section{padding:10px 0;border-top:1px solid var(--borda)}.cliente .regras .folhas details[open]{padding-bottom:18px}.cliente .regras .folhas h2{font-size:19px}.cliente .regras .folhas .atualizada{margin-top:18px}}
+@media(min-width:1200px){.cliente .tela-avaliar .placa:has(.situacao:not(.d-none)) :is(h1,p){text-align:left}.cliente .tela-avaliar .situacao{justify-items:start}}

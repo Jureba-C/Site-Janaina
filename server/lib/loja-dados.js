@@ -166,7 +166,7 @@ const ABAS_POR_TIPO = [
   { id: "garrafas-e-termicos", nome: "Garrafas" },
   { id: "xicaras-e-kits", nome: "Xícaras" },
   { id: "vidros-e-copos", nome: "Vidros" },
-  { id: "botons", nome: "Botons" },
+  { id: "botons", nome: "Bottons" },
 ];
 
 function intercalarPorTipo(lista){

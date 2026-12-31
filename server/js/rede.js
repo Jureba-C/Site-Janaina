@@ -16,7 +16,7 @@
     tentativas.delete(el);
     if(!(el instanceof HTMLImageElement)) return;
     delete el.dataset.falhou;
-    el.dataset.pronta = "";
+    el.decode().catch(() => {}).then(() => { if(!("falhou" in el.dataset)) el.dataset.pronta = ""; });
   }
 
   function pedirDeNovo(el){

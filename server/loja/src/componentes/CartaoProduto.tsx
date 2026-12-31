@@ -23,7 +23,7 @@ export function CenaDoResumo({ produto, nome = "", fatias = 12, prioridade = fal
   );
 }
 
-const SELOS_CURTOS: Record<string, string> = { "Preferida dos padrinhos": "Para padrinhos" };
+const SELOS_CURTOS: Record<string, string> = { "Preferida dos padrinhos": "Para padrinhos" }, SELOS_FORTES = ["Mais pedida", "Novidade"];
 
 export function CartaoProduto({ produto, prioridade = false, exemplo = "" }: { produto: ProdutoResumo; prioridade?: boolean; exemplo?: string }) {
   const { favoritos, alternar } = useFavoritos();
@@ -35,7 +35,9 @@ export function CartaoProduto({ produto, prioridade = false, exemplo = "" }: { p
   const emParcelas = !parcelas(produto.precoMinimo).startsWith("à vista");
   const favorito = favoritos.includes(produto.id);
   const pix = precoNoPix(produto.precoMinimo);
-  const selo = produto.esgotado ? "Esgotado" : produto.aviso === "ultimas" ? "Últimas peças" : SELOS_CURTOS[produto.selos[0]] || produto.selos[0] || (produto.qtdEstampas > 1 ? `${produto.qtdEstampas} estampas` : undefined);
+  const selo = produto.esgotado ? "Esgotado" : produto.aviso === "ultimas" ? "Últimas peças" : produto.selos.find(s => SELOS_FORTES.includes(s));
+  const detalhe = produto.selos.find(s => !SELOS_FORTES.includes(s)) || (produto.qtdEstampas > 1 ? `${produto.qtdEstampas} estampas` : "");
+  const medida = [produto.medida, SELOS_CURTOS[detalhe] || detalhe].filter(Boolean).join(" · ");
   return (
     <article className={`cartao-produto${produto.esgotado ? " esgotado" : ""}${soTexto ? " cartao-so-texto" : ""}`} data-tipo={produto.tipo || undefined}>
       <a className={`cartao-produto-foto${comFoto || soTexto ? "" : " tem-cena"}`} href={produto.endereco} tabIndex={-1} aria-hidden="true">
@@ -56,7 +58,7 @@ export function CartaoProduto({ produto, prioridade = false, exemplo = "" }: { p
       </button>
       <div className="cartao-produto-corpo">
         <h3 className={`cartao-produto-nome${soTexto ? " visualmente-oculto" : ""}`}><a href={produto.endereco}>{produto.nome}</a></h3>
-        {produto.medida ? <p className="cartao-produto-medida">{produto.medida}</p> : null}
+        {medida ? <p className="cartao-produto-medida">{medida}</p> : null}
         {produto.cores?.length > 1 ? (
           <p className="cartao-cores" role="img" aria-label={`Disponível em ${produto.cores.length} cores`}>
             {produto.cores.map(hex => <span key={hex} style={{ background: hex }} />)}
@@ -67,7 +69,7 @@ export function CartaoProduto({ produto, prioridade = false, exemplo = "" }: { p
           <strong>{dinheiro(pix)}</strong> <span>no Pix</span>
         </p>
         <p className="cartao-produto-cartao">{emParcelas ? <><span className="cartao-preco-cheio">{dinheiro(produto.precoMinimo)} </span>ou {parcelas(produto.precoMinimo).replace(" sem juros", "")}<span className="cartao-preco-cheio"> sem juros</span></> : <>ou {dinheiro(produto.precoMinimo)} no cartão</>}</p>
-        <a className="botao botao-cheio botao-bloco cartao-produto-acao" href={produto.endereco}>
+        <a className="botao botao-escuro botao-bloco cartao-produto-acao" href={produto.endereco}>
           <Icone nome={produto.personalizavel ? "lapis" : "sacola"} tamanho={18} traco={1.8} />
           {produto.esgotado ? "Ver detalhes" : produto.personalizavel ? "Personalizar" : "Ver produto"}
           <span className="visualmente-oculto"> {produto.nome}</span>

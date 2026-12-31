@@ -7,7 +7,7 @@ import { Novidades } from "./Novidades";
 
 function Grupo({ titulo, rotulo, children }: { titulo: string; rotulo?: string; children: ReactNode }) {
   const [aberto, setAberto] = useState(false);
-  const conteudo = <><h2><button type="button" className="rodape-grupo-botao" aria-expanded={aberto} onClick={() => setAberto(a => !a)}>{titulo}<Icone nome="mais" tamanho={18} /></button></h2>{children}</>;
+  const conteudo = <><h2><span className="rodape-grupo-titulo">{titulo}</span><button type="button" className="rodape-grupo-botao" aria-expanded={aberto} onClick={() => setAberto(a => !a)}>{titulo}<Icone nome="mais" tamanho={18} /></button></h2>{children}</>;
   return rotulo
     ? <nav aria-label={rotulo} className={`rodape-grupo${aberto ? " aberto" : ""}`}>{conteudo}</nav>
     : <div className={`rodape-grupo${aberto ? " aberto" : ""}`}>{conteudo}</div>;

@@ -22,6 +22,7 @@ export function Rolagem() {
     const medir = () => {
       quadro = 0;
       el.dataset.longe = String(window.scrollY > window.innerHeight * 0.8);
+      document.documentElement.dataset.noTopo = String(window.scrollY < window.innerHeight * 0.4);
       const andou = window.scrollY - antes;
       if (Math.abs(andou) > 8 || window.scrollY <= 0) {
         document.documentElement.dataset.descendo = String(andou > 0 && window.scrollY > 40);

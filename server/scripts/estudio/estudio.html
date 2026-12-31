@@ -115,7 +115,7 @@ window.quadro = (t, passo) => {
 };
 let vazio;
 window.recorte = async (nome, verso, arte) => {
-  const L = SLOT * 2.1, A = SLOT * 1.7, PX = 200, N = 72; esvaziar();
+  const L = SLOT * 2.1, A = SLOT * 1.7, PX = 320, N = 144; esvaziar();
   if (!vazio) { enquadrar(L, A, SLOT * 1.15, PX); fundo.material.color.set("#C6C6C4"); revelar(N); const B = ler(); fundo.material.color.multiplyScalar(.35); revelar(N); vazio = [B, ler()]; fundo.material.color.set("#C6C6C4"); }
   const [B, B2] = vazio, g = await vestir(nome, arte); g.scale.set(verso ? -SLOT : SLOT, SLOT, SLOT); obj.add(g); iluminar(obj, ambiente);
   revelar(N); const C = ler();

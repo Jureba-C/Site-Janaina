@@ -138,7 +138,7 @@
     return null;
   }
 
-  const VERSAO_DAS_FOTOS = 15;
+  const VERSAO_DAS_FOTOS = 16;
   const enderecoDaFoto = (pasta, nome) => `/img/${pasta}/${nome}.webp?v=${VERSAO_DAS_FOTOS}`;
 
   const semCor = (peca) => peca.split("~")[0];

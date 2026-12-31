@@ -1,4 +1,4 @@
-import { Component, Suspense, lazy, useEffect, useRef, useState, type ChangeEvent, type KeyboardEvent as EventoTeclado, type PointerEvent as EventoPonteiro, type ReactNode } from "react";
+import { Component, Suspense, lazy, useEffect, useRef, useState, type ChangeEvent, type KeyboardEvent as EventoTeclado, type PointerEvent as EventoPonteiro, type ReactNode, type RefObject } from "react";
 import { flushSync } from "react-dom";
 import { dinheiro, enderecoDaFoto, escolhasPadrao, geradorDeEstampa, linkWhatsApp, parcelas, pecasComVerso, precoNoPix, precoUnitario, regras, resumoDasEscolhas, validarEscolhas } from "../compartilhado";
 import { CartaoProduto } from "../componentes/CartaoProduto";
@@ -283,7 +283,7 @@ function MiniPrevia({ produto, escolhas, lado, aquecida }: { produto: TipoProdut
     const palco = document.querySelector(".galeria-palco");
     const caixa = document.querySelector(".caixa-personalizar");
     if (!palco || !caixa || !("IntersectionObserver" in window)) return;
-    const estreita = window.matchMedia("(max-width: 1099px)");
+    const estreita = window.matchMedia("(max-width: 1099px) and (max-height: 520px)");
     let palcoVisivel = true;
     let mexendo = false;
     let editando = true;
@@ -319,6 +319,72 @@ function MiniPrevia({ produto, escolhas, lado, aquecida }: { produto: TipoProdut
   );
 }
 
+function useCanecaQueAcompanha(palco: RefObject<HTMLDivElement | null>, acompanha: boolean, mostrarPrevia?: () => void) {
+  const mostrar = useRef(mostrarPrevia);
+  mostrar.current = mostrarPrevia;
+  useEffect(() => {
+    const caixa = document.querySelector(".caixa-personalizar");
+    const estreita = window.matchMedia("(max-width: 1099px) and (min-height: 521px)");
+    const mexeu = () => { if (estreita.matches) setTimeout(() => mostrar.current?.()); };
+    for (const nome of ["focusin", "input", "click"]) caixa?.addEventListener(nome, mexeu);
+    return () => { for (const nome of ["focusin", "input", "click"]) caixa?.removeEventListener(nome, mexeu); };
+  }, []);
+  useEffect(() => {
+    const cena = palco.current;
+    const grade = cena?.closest<HTMLElement>(".produto-grade");
+    const caixa = grade?.querySelector(".caixa-personalizar");
+    if (!acompanha || !cena || !grade || !caixa) return;
+    const estreita = window.matchMedia("(max-width: 1099px) and (min-height: 521px)");
+    let pedido = 0;
+    const ajustar = () => {
+      pedido = 0;
+      if (!estreita.matches) { cena.removeAttribute("style"); cena.classList.remove("pequena", "foi"); document.documentElement.style.removeProperty("--faixa-real"); return; }
+      const topo = document.querySelector<HTMLElement>(".cabecalho")?.offsetHeight ?? 0;
+      document.documentElement.style.setProperty("--topo-livre", `${topo}px`);
+      const estilo = getComputedStyle(cena);
+      const corte = parseFloat(estilo.getPropertyValue("--corte")) || 0;
+      const inteira = cena.offsetHeight - corte + Math.min(0, parseFloat(estilo.marginBottom) || 0);
+      const faixa = Math.min(inteira, grade.querySelector<HTMLElement>(".faixa-medida")?.offsetHeight ?? inteira);
+      document.documentElement.style.setProperty("--faixa-real", `${faixa}px`);
+      const subiu = topo - grade.getBoundingClientRect().top - (parseFloat(estilo.marginTop) || 0) - corte;
+      const visivel = Math.max(faixa, inteira - Math.max(0, subiu));
+      const peca = cena.querySelector<HTMLElement>("span.galeria-previa");
+      const chao = (peca ? peca.offsetTop + peca.offsetHeight * 0.78 : cena.offsetHeight * 0.86) - corte;
+      const andou = Math.min(1, Math.max(0, scrollY / Math.max(1, scrollY - subiu + inteira - faixa)));
+      const junta = andou * andou * (3 - 2 * andou);
+      const fim = faixa - 14;
+      cena.style.setProperty("--visivel", `${visivel}px`);
+      cena.style.setProperty("--fundo", String(visivel / inteira));
+      cena.style.setProperty("--encolhe", String(1 + (Math.min(1, (fim - 8) / chao) - 1) * junta));
+      cena.style.setProperty("--desce", `${(fim - chao) * junta}px`);
+      cena.classList.toggle("pequena", andou === 1);
+      cena.classList.toggle("foi", caixa.getBoundingClientRect().bottom < topo + faixa + 60);
+    };
+    const pedir = () => { pedido ||= requestAnimationFrame(ajustar); };
+    const mostrarCampo = ({ target }: Event) => {
+      const abas = caixa.querySelector(".passos-abas"), campo = target as HTMLElement;
+      if (!estreita.matches || !abas || abas.contains(campo) || !campo.matches(":focus-visible")) return;
+      const falta = campo.getBoundingClientRect().top - abas.getBoundingClientRect().bottom - 34;
+      if (falta < -34) window.scrollBy({ top: falta, behavior: "instant" });
+    };
+    caixa.addEventListener("focusin", mostrarCampo);
+    const tamanho = new ResizeObserver(pedir);
+    tamanho.observe(cena);
+    ajustar();
+    addEventListener("scroll", pedir, { passive: true });
+    addEventListener("resize", pedir);
+    return () => {
+      cancelAnimationFrame(pedido);
+      tamanho.disconnect();
+      caixa.removeEventListener("focusin", mostrarCampo);
+      removeEventListener("scroll", pedir);
+      removeEventListener("resize", pedir);
+      cena.removeAttribute("style");
+      cena.classList.remove("pequena", "foi");
+    };
+  }, [acompanha]);
+}
+
 function Galeria({ produto, escolhas, lado, setLado, aquecida, setAquecida, fotoSelecionada, aoTocarFoto }: {
   produto: TipoProduto;
   escolhas: Escolhas;
@@ -344,7 +410,7 @@ function Galeria({ produto, escolhas, lado, setLado, aquecida, setAquecida, foto
   const mostrandoFoto = vista >= 0 || !temPrevia;
   const indiceFoto = vista >= 0 ? vista : 0;
   const temVerso = config.personalizacao.ativa && config.personalizacao.verso;
-  const descricao = descricaoDaPrevia(produto.nome, config, escolhas, lado, aquecida);
+  const descricao = descricaoDaPrevia(produto.nome, config, escolhas, lado, aquecida, estampaDe(produto, escolhas)?.nome);
   const estampa = estampaDe(produto, escolhas);
   const noPalco = pecaDoProduto(produto.nome, config, escolhas, aquecida);
   if (noPalco && ultimaPeca.current && ultimaPeca.current !== noPalco && !efeito.current) efeito.current = " peca-troca";
@@ -354,9 +420,12 @@ function Galeria({ produto, escolhas, lado, setLado, aquecida, setAquecida, foto
   }, [temVerso, noPalco]);
   const pode3d = Boolean(noPalco && corposDaPeca(noPalco)) && config.personalizacao.ativa;
   const modo3d = tresD !== "" && pode3d;
+  const acompanha = config.personalizacao.ativa && config.molde !== "nenhum" && !mostrandoFoto;
+  const palco = useRef<HTMLDivElement>(null);
+  useCanecaQueAcompanha(palco, acompanha, temPrevia ? () => setVista(-1) : undefined);
   return (
     <div className="galeria">
-      <div className={`galeria-palco${["garrafa", "copo"].includes(config.molde) ? "" : " baixa"}${mostrandoFoto ? " com-foto" : noPalco ? " cena-palco" : ""}`}>
+      <div ref={palco} className={`galeria-palco${acompanha ? " acompanha" : ""}${["garrafa", "copo"].includes(config.molde) ? "" : noPalco?.includes("coracao") ? " baixa alca-larga" : /^(caneca-dourada|colher)/.test(noPalco || "") ? " baixa mais-alta" : " baixa"}${mostrandoFoto ? " com-foto" : noPalco ? " cena-palco" : ""}`}>
         {mostrandoFoto && !produto.fotos.length ? (
           <div className="galeria-sem-foto" role="img" aria-label={produto.nome}><span className="cursiva">{produto.nome}</span></div>
         ) : mostrandoFoto && produto.fotos[indiceFoto] ? (
@@ -379,6 +448,7 @@ function Galeria({ produto, escolhas, lado, setLado, aquecida, setAquecida, foto
                 <PecaSvg config={config} escolhas={escolhas} lado={lado} aquecida={aquecida} urlDaFoto={urlDaFotoEnviada} estampa={estampa} medir={medir} fotoSelecionada={aoTocarFoto ? fotoSelecionada : undefined} aoTocarFoto={aoTocarFoto} urlDaFotoDoMolde={config.moldeFoto?.foto ? urlDaFotoDoProduto(config.moldeFoto.foto, 900) : null} noEstudio />
               </svg>
             )}
+            {acompanha ? <button type="button" className="ver-maior" tabIndex={-1} aria-label="Ver a prévia grande" onClick={() => window.scrollTo({ top: 0, behavior: movimentoReduzido() ? "instant" : "smooth" })} /> : null}
           </>
         )}
       </div>
@@ -569,12 +639,17 @@ function Personalizar({ cores: coresDaPecaToda, nomeDasCores, produto, escolhas,
   const atual = passos.some(([id]) => id === aberto) ? aberto : passos[0]?.[0];
   const seguinte = passos[passos.findIndex(([id]) => id === atual) + 1];
   const caixa = useRef<HTMLDivElement>(null);
+  const [vistos, setVistos] = useState<string[]>([]);
+  const escreveu = [p.frase, ...(soFoto ? [] : [p.nome, p.data])].some(texto => texto?.trim());
+  const feito = (id: string) => (id === "nome" ? escreveu : vistos.includes(id) && !(id === "arte" && comFotos && !p.fotos?.length));
+  const marcarVisto = () => { if (atual) setVistos(v => [...v, atual]); };
 
   function abrir(id: string) {
+    marcarVisto();
     setAberto(id);
     const topo = caixa.current?.getBoundingClientRect().top;
     if (topo === undefined || !window.matchMedia("(max-width: 1099px)").matches) return;
-    const faixa = document.querySelector(".faixa-medida")?.getBoundingClientRect().height ?? 0;
+    const faixa = parseFloat(document.documentElement.style.getPropertyValue("--faixa-real")) || (document.querySelector(".faixa-medida")?.getBoundingClientRect().height ?? 0);
     const cabecalho = document.querySelector(".cabecalho")?.getBoundingClientRect().height ?? 0;
     window.scrollTo({ top: topo + window.scrollY - cabecalho - faixa, behavior: movimentoReduzido() ? "instant" : "smooth" });
   }
@@ -600,9 +675,10 @@ function Personalizar({ cores: coresDaPecaToda, nomeDasCores, produto, escolhas,
     <div className="caixa-personalizar" ref={caixa}>
       <span className="faixa-medida" aria-hidden="true" />
       <h2>Personalize {produto.config.molde === "caneca" ? "a sua" : "do seu jeito"}</h2>
+      <div className="passos-escolhas">
       {passos.length > 1 ? (
         <div className="passos-abas" role="tablist" aria-label="Partes da personalização" onKeyDown={andar}>
-          {passos.map(([id, nome]) => <button key={id} id={`aba-${id}`} type="button" role="tab" aria-selected={atual === id} aria-controls={`painel-${id}`} tabIndex={atual === id ? 0 : -1} onClick={() => abrir(id)}>{nome}</button>)}
+          {passos.map(([id, nome], i) => <button key={id} id={`aba-${id}`} type="button" role="tab" aria-selected={atual === id} aria-controls={`painel-${id}`} tabIndex={atual === id ? 0 : -1} onClick={() => abrir(id)}><span className="passo-marca" aria-hidden="true">{feito(id) ? <Icone nome="check" tamanho={14} traco={2.6} /> : i + 1}</span>{nome}{feito(id) ? <span className="visualmente-oculto">, feito</span> : null}</button>)}
         </div>
       ) : null}
       {temEstampas(produto) ? <div {...painel("estampa")}><SeletorDeEstampa produto={produto} escolhas={escolhas} aoEscolher={aoEscolherEstampa} aoEscolherPropria={aoEscolherPropria} risco={risco} /></div> : null}
@@ -681,9 +757,11 @@ function Personalizar({ cores: coresDaPecaToda, nomeDasCores, produto, escolhas,
       {passos.length > 1 ? (
         <button type="button" className="botao botao-vazado passo-seguinte" onClick={() => {
           if (seguinte) return abrir(seguinte[0]);
-          document.querySelector(".caixa-aceite, .comprar")?.scrollIntoView({ block: "center", behavior: movimentoReduzido() ? "instant" : "smooth" });
+          marcarVisto();
+          document.querySelector(".sem-nome, .caixa-aceite, .comprar")?.scrollIntoView({ block: "center", behavior: movimentoReduzido() ? "instant" : "smooth" });
         }}>{seguinte ? `Continuar para ${seguinte[1].toLowerCase()}` : "Conferir a peça"}</button>
       ) : null}
+      </div>
       {campos.observacoes ? <details className="recado" open={p.observacoes ? true : undefined}><summary>Deixar um recado para a Janaina</summary><CampoDeTexto id="observacoes" campo={campos.observacoes} valor={p.observacoes || ""} aoMudar={v => mudar({ observacoes: v })} multilinha /></details> : null}
       <label className="marcar">
         <input type="checkbox" checked={p.aprovarWhatsApp !== false} onChange={e => mudar({ aprovarWhatsApp: e.target.checked })} />
@@ -866,6 +944,11 @@ export function Produto({ pagina, loja }: { pagina: PaginaProduto; loja: Loja })
     setTimeout(() => setAdicionado(false), 2500);
   }
 
+  function escreverNome() {
+    flushSync(() => document.getElementById("aba-nome")?.click());
+    document.getElementById("pers-nome")?.focus({ preventScroll: window.matchMedia("(max-width: 1099px)").matches });
+  }
+
   const [origem, setOrigem] = useState("");
   useEffect(() => setOrigem(window.location.origin), []);
 
@@ -883,6 +966,8 @@ export function Produto({ pagina, loja }: { pagina: PaginaProduto; loja: Loja })
 
   const podeArrastar = usaFotos(produto, escolhas) && (escolhas.personalizacao.fotos || []).some(f => f.zoom > 1);
   const qtdMinima = config.qtdMinima || 1;
+  const { ativa, campos, artes } = config.personalizacao;
+  const semNome = ativa && Boolean(campos.nome) && (escolhas.personalizacao.arte || artes[0]) !== "foto" && !escolhas.personalizacao.nome?.trim();
   const categoria = produto.categoriaPrincipal;
   const noPasso = config.personalizacao.ativa && temEstampas(produto) ? config.variacoes.filter(g => g.opcoes.every(o => o.hex)) : [];
   const variacao = (grupo: ConfigProduto["variacoes"][number]) => {
@@ -966,6 +1051,12 @@ export function Produto({ pagina, loja }: { pagina: PaginaProduto; loja: Loja })
               <ul>{erros.map(e => <li key={e}>{e}</li>)}</ul>
             </div>
           ) : null}
+          {semNome && !produto.esgotado ? (
+            <div className="sem-nome">
+              <p><strong>Sua peça está sem nome.</strong> “{config.capa?.nome || "Seu nome"}” é só um exemplo e não será impresso.</p>
+              <button type="button" className="botao botao-vazado" onClick={escreverNome}>Escrever o nome</button>
+            </div>
+          ) : null}
           {regras.precisaDeAceite(config) && !produto.esgotado ? <CaixaDeAceite marcado={conferido === paraConferir} mudar={sim => setConferido(sim ? paraConferir : "")} /> : null}
 
           <div className="comprar">
@@ -1004,7 +1095,6 @@ export function Produto({ pagina, loja }: { pagina: PaginaProduto; loja: Loja })
                 Arte 100% exclusiva? Fale com a {loja.responsavel}
               </a>
             ) : null}
-            {temGuias(produto, loja) ? <Gabarito config={config} escolhas={escolhas} estampa={estampaDe(produto, escolhas)} /> : null}
             {config.codigo ? <p className="produto-codigo">Cód. {config.codigo}</p> : null}
           </div>
         </div>
@@ -1012,7 +1102,8 @@ export function Produto({ pagina, loja }: { pagina: PaginaProduto; loja: Loja })
 
       <section className="secao-produto sobre-peca" aria-labelledby="sobre">
         <h2 id="sobre">Sobre a peça</h2>
-        <div className="sobre-grade">
+        <div className={`sobre-grade${temGuias(produto, loja) ? " com-arte" : ""}`}>
+          {temGuias(produto, loja) ? <Gabarito config={config} escolhas={escolhas} estampa={estampaDe(produto, escolhas)} /> : null}
           <div className="cartao-texto">
             <h3>{config.molde === "caneca" ? "A caneca" : "A peça"}</h3>
             <p>{produto.descricao || `${produto.nome}${produto.medida ? `, ${produto.medida}` : ""}. ${config.personalizacao.ativa ? "Peça personalizada pela Janaina, em Brasília." : "Enviada de Brasília pela Janaina."}`}</p>
@@ -1023,10 +1114,7 @@ export function Produto({ pagina, loja }: { pagina: PaginaProduto; loja: Loja })
               <p>Este item vai como está. Para combinar com uma peça personalizada, adicione os dois ao carrinho.</p>
             </div>
           )}
-          <div className="cartao-texto">
-            <h3>Cuidados</h3>
-            <Cuidados nome={produto.nome} config={config} escolhas={escolhas} />
-          </div>
+          <Cuidados nome={produto.nome} config={config} escolhas={escolhas} />
         </div>
       </section>
 

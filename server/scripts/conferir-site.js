@@ -1,4 +1,5 @@
 const fs = require("node:fs");
+const sharp = require("sharp");
 const os = require("node:os");
 const path = require("node:path");
 const { spawn } = require("node:child_process");
@@ -40,7 +41,9 @@ const LOJA_SEM_ROLAGEM_LATERAL = ["inicio", "empresas", "produto", "categoria", 
 
 const CABEM_NA_TELA = ["conta", "minha-conta", "avaliar", "pix", "sucesso", "erro", "pendente", "nova-senha", "nao-encontrada"];
 
-const BARRAS_FIXAS = /\b(fazer|faixa-topo|cabecalho|simple-header|comprar|aviso-cookies|whatsapp-flutuante|passos-abas)\b/;
+const BARRAS_FIXAS = /\b(fazer|faixa-topo|cabecalho|simple-header|comprar|aviso-cookies|whatsapp-flutuante|passos-abas|galeria-palco)\b/;
+
+const CAIXAS = require("../loja/src/modelo/caixas.json");
 
 const PAGINAS = [
   ["inicio", "/"],
@@ -113,7 +116,9 @@ async function conferirRede(navegador, tela, rotaProduto, problemas){
       await pagina.screenshot({ path: path.join(SAIDA, `${nomeDaTela}-rede-sem-imagens-${nome}.png`) });
       await pagina.unroute("**/img/prateleira/**");
       await pagina.waitForFunction(() => !document.querySelector("img[data-falhou]"), null, { timeout: 9000 }).catch(() => anotar(`${nome}: as imagens que falharam não voltaram sozinhas`));
-      if((await pecas(pagina)).some(p => p.chegou && p.borrao)) anotar(`${nome}: o borrão continua atrás da imagem pronta`);
+      let borradas = true;
+      for(let i = 0; borradas && i < 15; i++){ await pagina.waitForTimeout(100); borradas = (await pecas(pagina)).some(p => p.chegou && p.borrao); }
+      if(borradas) anotar(`${nome}: o borrão continua atrás da imagem pronta`);
       await contexto.close();
     }),
     (async () => {
@@ -254,6 +259,61 @@ async function elementosCobertos(pagina){
   }, BARRAS_FIXAS.source);
 }
 
+const claridade = cor => {
+  const [r, g, b] = cor.map(v => (v / 255 <= 0.03928 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+
+async function textosApagados(pagina){
+  const textos = await pagina.evaluate(() => {
+    const achados = [], andar = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    while(andar.nextNode()){
+      const el = andar.currentNode.parentElement, texto = andar.currentNode.textContent.trim();
+      if(texto.length < 3 || !el.checkVisibility({ opacityProperty: true, visibilityProperty: true }) || el.closest("svg, script, style, [aria-hidden=true], .visualmente-oculto, :disabled")) continue;
+      const faixa = document.createRange();
+      faixa.selectNodeContents(andar.currentNode);
+      const r = faixa.getClientRects()[0];
+      if(!r || r.width < 6 || r.top < 0 || r.left < 0 || r.bottom > innerHeight || r.right > innerWidth) continue;
+      if(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)?.contains(el) === false && !el.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2))) continue;
+      const estilo = getComputedStyle(el);
+      achados.push({ texto: texto.slice(0, 30), cor: estilo.color.match(/[\d.]+/g).slice(0, 3).map(Number), tamanho: parseFloat(estilo.fontSize), x: r.left, y: r.top, w: r.width, h: r.height });
+    }
+    return achados;
+  });
+  const { data, info } = await sharp(await pagina.screenshot({ scale: "css" })).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+  const apagados = [];
+  for(const t of textos){
+    const conta = new Map();
+    for(let y = Math.ceil(t.y); y < t.y + t.h && y < info.height; y++) for(let x = Math.ceil(t.x); x < t.x + t.w && x < info.width; x += 2){
+      const i = (y * info.width + x) * 3, cor = [data[i], data[i + 1], data[i + 2]].map(v => v & 252).join();
+      conta.set(cor, (conta.get(cor) || 0) + 1);
+    }
+    const fundo = [...conta].sort((a, b) => b[1] - a[1])[0]?.[0].split(",").map(Number);
+    if(!fundo) continue;
+    const [clara, escura] = [claridade(t.cor), claridade(fundo)].sort((a, b) => b - a), contraste = (clara + 0.05) / (escura + 0.05);
+    if(contraste > 1.1 && contraste < (t.tamanho >= 24 ? 3 : 4.5)) apagados.push(`texto apagado «${t.texto}» (contraste ${contraste.toFixed(1)})`);
+  }
+  return apagados;
+}
+
+async function focoEscondido(pagina, vezes){
+  const escondidos = new Set();
+  await pagina.evaluate(() => { document.activeElement?.blur(); window.scrollTo(0, 0); });
+  for(let i = 0; i < vezes; i++){
+    await pagina.keyboard.press("Tab");
+    await pagina.waitForTimeout(40);
+    const quem = await pagina.evaluate(() => {
+      const el = document.activeElement, r = el.getBoundingClientRect();
+      if(el === document.body || r.width < 8 || r.height < 8) return "";
+      const x = Math.min(innerWidth - 2, Math.max(1, r.left + r.width / 2)), pontos = [0.2, 0.5, 0.8].map(v => r.top + r.height * v);
+      const visto = pontos.some(y => { const topo = document.elementFromPoint(x, y); return topo && (el.contains(topo) || topo.contains(el) || topo.closest("label")?.contains(el)); });
+      return visto ? "" : (el.getAttribute("aria-label") || el.textContent || el.id).trim().slice(0, 30);
+    });
+    if(quem) escondidos.add(`pelo teclado, «${quem}» fica escondido`);
+  }
+  return [...escondidos];
+}
+
 async function conferirPagina(contexto, tela, [nome, rota, esperado], problemas){
   const pagina = await contexto.newPage();
   const anotar = (texto) => problemas.push(`[${tela.nome}] ${nome}: ${texto}`);
@@ -320,6 +380,15 @@ async function conferirPagina(contexto, tela, [nome, rota, esperado], problemas)
   }
   for(const src of medidas.imagens) anotar(`imagem quebrada ${src}`);
   for(const texto of await elementosCobertos(pagina)) anotar(texto);
+  for(const texto of await textosApagados(pagina)) anotar(texto);
+  const provisorio = (await pagina.locator("body").innerText()).match(/\[[^\]\n]*(confirmar|Janaina|orienta)[^\]\n]*\]/i);
+  if(provisorio) anotar(`texto provisório à vista ${provisorio[0]}`);
+  if(tela.hasTouch){
+    const pequenos = await pagina.evaluate(() => [...document.querySelectorAll("button, select, .botao, input:not([type=checkbox], [type=radio], [type=file], [type=hidden])")]
+      .filter(b => b.checkVisibility() && !b.closest("[aria-hidden=true], .banner-pontos, .passos li, .visualmente-oculto") && b.getBoundingClientRect().height < 43.5 && b.getBoundingClientRect().height > 2)
+      .map(b => (b.getAttribute("aria-label") || b.textContent || b.id).trim().slice(0, 30)));
+    for(const texto of new Set(pequenos)) anotar(`botão com menos de 44 px «${texto}»`);
+  }
   if((tela.viewport?.width ?? 1440) < 700 && LOJA_SEM_ROLAGEM_LATERAL.includes(nome)){
     const rolam = await pagina.evaluate(() => [...document.querySelectorAll("#loja *")]
       .filter(e => /(auto|scroll)/.test(getComputedStyle(e).overflowX) && e.scrollWidth > e.clientWidth + 2)
@@ -435,7 +504,7 @@ async function conferirInteracoes(contexto, tela, rotaProduto, rotaMagica, probl
     if((await coracao.getAttribute("aria-pressed")) !== "true") anotar("o coração não marcou o favorito");
   }
   if(celular){
-    for(const [y, some] of [[600, true], [1200, true], [1000, false]]){
+    for(const [y, some] of [[0, true], [600, true], [1200, true], [1000, false]]){
       await pagina.evaluate(ate => window.scrollTo({ top: ate, behavior: "instant" }), y);
       await pagina.waitForTimeout(400);
       if((await pagina.locator(".whatsapp-flutuante").evaluate(e => getComputedStyle(e).visibility === "hidden")) !== some) anotar(`o botão do WhatsApp ${some ? "não saiu da frente ao descer" : "não voltou ao subir"}`);
@@ -512,6 +581,31 @@ async function conferirInteracoes(contexto, tela, rotaProduto, rotaMagica, probl
         await pagina.locator(".arte-opcao").first().click();
       }
     }
+    const folga = await pagina.evaluate(caixas => {
+      const palco = document.querySelector(".galeria-palco"), peca = palco?.querySelector(".peca3d");
+      return peca ? Math.round(peca.getBoundingClientRect().top + peca.getBoundingClientRect().height * caixas[peca.querySelector("img").src.match(/(?:larga|verso)-([^.~]+)/)[1]][1] - palco.getBoundingClientRect().top - (parseFloat(getComputedStyle(palco).getPropertyValue("--corte")) || 0)) : 9;
+    }, CAIXAS);
+    if(folga < 0) anotar(`a peça sai ${-folga}px por cima da foto`);
+    if(await pagina.locator("#pers-nome").count()){
+      await abrirPasso(pagina, "nome");
+      await pagina.locator("#pers-nome").fill("");
+      if(!(await pagina.locator(".sem-nome").count())) anotar("a peça sem nome não avisa antes de comprar");
+      await pagina.locator("#pers-nome").fill("Lara");
+      await pagina.waitForTimeout(150);
+      if(await pagina.locator(".sem-nome").count()) anotar("o aviso de peça sem nome não sumiu depois de escrever");
+    }
+    if(celular && await pagina.locator(".galeria-palco.acompanha").count()){
+      await pagina.locator(".caixa-personalizar").evaluate(e => window.scrollTo({ top: e.getBoundingClientRect().top + scrollY - 250, behavior: "instant" }));
+      await pagina.waitForTimeout(300);
+      const presa = await pagina.evaluate(() => {
+        const palco = document.querySelector(".galeria-palco"), peca = palco.querySelector(".peca3d").getBoundingClientRect(), meio = document.elementFromPoint(peca.left + peca.width * 0.4, peca.top + peca.height / 2);
+        return { pequena: palco.classList.contains("pequena"), dentro: peca.bottom > 0 && peca.top < innerHeight / 2, coberta: !palco.contains(meio) };
+      });
+      if(!presa.pequena || !presa.dentro) anotar("a caneca não acompanhou a personalização");
+      if(presa.coberta) anotar("alguma coisa cobriu a caneca que acompanha");
+      await pagina.evaluate(() => window.scrollTo(0, 0));
+    }
+    for(const texto of await focoEscondido(pagina, 45)) anotar(texto);
     const verso = pagina.locator(".galeria-lados [role=tab]").nth(1);
     if(await verso.count() && await clicar(pagina, verso, anotar, "Verso")){
       if((await verso.getAttribute("aria-selected")) !== "true") anotar("o botão Verso não virou a prévia");

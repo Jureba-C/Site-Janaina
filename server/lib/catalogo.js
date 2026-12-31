@@ -454,7 +454,7 @@ const BUILTIN_CATEGORIES = [
   { slug: "garrafas-e-termicos", label: "Garrafas e térmicos", grupo: "tipo" },
   { slug: "ipes-brasilia", label: "Ipês Brasília", grupo: "tipo" },
   { slug: "lembrancas", label: "Lembranças", grupo: "tipo" },
-  { slug: "botons", label: "Botons", grupo: "tipo" },
+  { slug: "botons", label: "Bottons", grupo: "tipo" },
   { slug: "acessorios-e-embalagens", label: "Acessórios e embalagens", grupo: "tipo" },
   { slug: "casamento", label: "Casamento", grupo: "ocasiao" },
   { slug: "padrinhos", label: "Padrinhos", grupo: "ocasiao" },

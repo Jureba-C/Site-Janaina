@@ -20,6 +20,7 @@
 <link rel="stylesheet" href="css/cliente.css">
 </head>
 <body class="cliente" data-payment-result="erro">
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
 
 <header class="topo">
   <a class="voltar" href="/?carrinho=1" aria-label="Voltar para o carrinho"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5 8 12l6.5 7"/></svg>Voltar</a>
@@ -27,7 +28,7 @@
   <div class="lados"><div id="navAccount"></div><a class="sacola" href="/?carrinho=1" aria-label="Abrir o carrinho"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 8.5h13l1 11.5h-15zM9 8.5V7a3 3 0 0 1 6 0v1.5"/></svg></a></div>
 </header>
 
-<main class="tela-recusado">
+<main id="conteudo" tabindex="-1" class="tela-recusado">
 <div class="salao parede">
   <div class="quadro">
     <picture><source media="(max-width:639px),(max-width:1199px) and (orientation:portrait)" srcset="img/prateleira/muralM_cinza.webp"><img fetchpriority="high" class="fundo" src="img/prateleira/salao_cinza.webp" alt=""></picture>
@@ -37,7 +38,6 @@
     <h1>O pagamento não passou</h1>
     <p><b>Nada foi cobrado</b> e o seu carrinho continua guardado. Costuma ser limite do cartão, número digitado errado ou trava do banco.</p>
     <div class="acoes"><a class="botao" href="/?carrinho=1">Tentar com Pix</a><a class="botao claro" href="/?carrinho=1&amp;pagar=cartao">Usar outro cartão</a></div>
-    <a class="link" href="https://api.whatsapp.com/send?phone=5561996927401&amp;text=Ol%C3%A1%21%20Tentei%20pagar%20no%20site%20e%20n%C3%A3o%20deu%20certo.%20Pode%20me%20ajudar%3F" target="_blank" rel="noopener noreferrer">Pedir ajuda no WhatsApp</a>
     <p class="numero" id="orderRefLine"></p>
   </div>
 </div>

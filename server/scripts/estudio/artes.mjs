@@ -29,7 +29,7 @@ const catedral = (x, y, e, cor) => `<g transform="translate(${x} ${y}) scale(${e
 const ARTES = {
   marca: h => fundo(h, T.branco) + `<rect y="${h * 0.72}" width="${VOLTA}" height="${h}" fill="${T.terra}"/><rect y="${h * 0.67}" width="${VOLTA}" height="${h * 0.022}" fill="${T.preto}"/>` + logo(84, h * 0.36, T.preto),
   marcaEscura: h => fundo(h, "#1B1B1B") + logo(96, h * 0.5, T.branco),
-  marcaAltaEscura: h => fundo(h, "#1B1B1B") + logo(128, h * 0.42, T.branco),
+  marcaAltaTerra: h => fundo(h, T.terra) + logo(108, h * 0.45, T.branco),
   marcaPreta: h => logo(68, h * 0.5, T.preto),
   vidroPreto: (h, nome) => texto(nome, h * 0.56, cabe(nome, 92, 48, 0.56), T.preto, "font-family:Fra"),
   marcaTerra: h => fundo(h, T.terra) + logo(104, h * 0.5, T.branco),

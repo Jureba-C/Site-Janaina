@@ -12,7 +12,7 @@
   const ENVIO_MS = 60000;
   const DIFERENCA_DE_FORMATO = 0.15;
   const PROVISORIA = "/img/provisorias/";
-  const PECAS = { caneca: "Caneca", xicara: "Xícara", garrafa: "Garrafa", copo: "Copo", botton: "Boton", azulejo: "Azulejo", plano: "Placa", caixa: "Caixa" };
+  const PECAS = { caneca: "Caneca", xicara: "Xícara", garrafa: "Garrafa", copo: "Copo", botton: "Botton", azulejo: "Azulejo", plano: "Placa", caixa: "Caixa" };
   const CATEGORIA_PELO_NOME = [
     ["Garrafas e térmicos", /\bgarrafas?\b|\btermic[oa]s?\b|\bsqueeze\b/],
     ["Xícaras e kits", /\bxicaras?\b|\bpires\b/],
@@ -147,7 +147,7 @@
   function telaDasEstampas(){
     const { filtro, busca } = vista.estampas;
     const itens = estampas.filter(e => (!filtro || e.colecao === filtro) && normalizar(e.nome).includes(normalizar(busca)));
-    const grade = itens.map(e => `<button type="button" class="cartao${e.ativa ? "" : " fora"}" data-abre="${esc(e.id)}"><img class="pano" src="${esc(e.miniatura)}" alt="" loading="lazy"><strong>${esc(e.nome)}</strong><small>${e.ativa ? esc(e.colecao) : `${ic("bi-eye-slash")} Escondida`}</small></button>`).join("");
+    const grade = itens.map(e => `<button type="button" class="cartao${e.ativa ? "" : " fora"}" data-abre="${esc(e.id)}"><img class="pano" src="${esc(e.miniatura)}" alt="" loading="lazy"><strong>${esc(e.nome)}</strong><small>${e.ativa ? esc((e.moldes?.length ? e.moldes : moldes).map(m => PECAS[m] || m).join(", ")) : `${ic("bi-eye-slash")} Escondida`}</small></button>`).join("");
     if(!estampas.length) return `${cabeca("Estampas", "Nova estampa")}<p class="nada">Estampa é a arte que cobre a peça toda. Coloque a primeira com o mesmo arquivo que você usa para imprimir.</p>`;
     return `${cabeca("Estampas", "Nova estampa")}<p class="estado">A arte que cobre a peça toda. Para ligar num produto, abra o produto e vá em Estampas.</p>
       ${achar("estampas", "Buscar estampa", [["", "Todas"], ...[...new Set(estampas.map(e => e.colecao))].map(c => [c, c])])}
