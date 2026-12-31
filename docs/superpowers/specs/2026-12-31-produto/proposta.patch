@@ -1,5 +1,5 @@
 diff --git a/server/loja/src/estilos/loja.css b/server/loja/src/estilos/loja.css
-index 246f78f..e3cbbb7 100644
+index 246f78f..b3e7976 100644
 --- a/server/loja/src/estilos/loja.css
 +++ b/server/loja/src/estilos/loja.css
 @@ -1166,7 +1166,7 @@ img[alt=""][data-falhou] { content: url("data:image/gif;base64,R0lGODlhAQABAIAAA
@@ -11,7 +11,7 @@ index 246f78f..e3cbbb7 100644
    .mini-previa .cena-cartao { width: auto; height: calc(var(--palco) * 1.2); overflow: visible; border-radius: 0; background: none; transform: translateY(-7%); }
    .mini-previa.alta .cena-cartao { height: var(--palco); transform: none; }
    .mini-previa .cena-fundo, .mini-previa-nome { display: none; }
-@@ -1659,3 +1659,69 @@ h1, h2, h3, .produto-titulo { font-stretch: 112%; font-variation-settings: norma
+@@ -1659,3 +1659,79 @@ h1, h2, h3, .produto-titulo { font-stretch: 112%; font-variation-settings: norma
    .pe-barra { left: 16px; right: 84px; bottom: 18px; translate: none; padding-inline: 12px; white-space: normal; }
  }
  @media (prefers-reduced-motion: reduce) { .pe * { transition: none !important; } }
@@ -81,6 +81,16 @@ index 246f78f..e3cbbb7 100644
 +@media (max-width: 359px) { .estampas-grade { grid-template-columns: repeat(3, minmax(0, 1fr)); } .comprar .quantidade button { width: 36px; } }
 +@media (prefers-reduced-motion: reduce) { .passo-painel:not([hidden]) { animation: none; } }
 +@media (max-width: 389px) { .no-cartao { display: none; } .comprar-texto small { font-size: 13px; } }
++@media (max-width: 1099px) and (min-height: 521px) {
++  .mini-previa { background: linear-gradient(#F0F0EE, #F4F4F2 45%, #FFFFFF 97%); box-shadow: none; }
++  .mini-previa .cena-cartao { overflow: visible; }
++}
++@media (max-width: 640px) {
++  .galeria-palco.cena-palco { background: #FFFFFF; }
++  .galeria-palco.cena-palco > .cena-fundo { -webkit-mask-image: linear-gradient(#000 42%, transparent 97%); mask-image: linear-gradient(#000 42%, transparent 97%); filter: brightness(1.06); }
++  .caixa-personalizar h2 { margin-bottom: 0; }
++  .passos-abas { margin-top: 6px; }
++}
 diff --git a/server/loja/src/paginas/Produto.tsx b/server/loja/src/paginas/Produto.tsx
 index 784932b..b001ca5 100644
 --- a/server/loja/src/paginas/Produto.tsx
