@@ -1,0 +1,14 @@
+# Caneca única que encolhe e caneca grande melhorada
+
+Proposta de 2026-12-31, ainda fora da loja.
+
+- A caneca da foto fica presa no topo do celular e do tablet e encolhe junto com a rolagem (`useCanecaQueAcompanha`). No celular deitado (até 520 px de altura) continua o quadrinho no canto.
+- Foto da peça com 1262 px, sombra com o dobro de amostras, brilho do estúdio por cima da estampa (`brilho-caneca.webp`) e etiqueta do nome com cantos suaves.
+- O 3D ao vivo passa a ter fundo transparente e usa o mesmo fundo da página.
+
+## Para pôr na loja
+
+1. `git apply docs/superpowers/specs/2026-12-31-caneca/proposta.patch` e copiar `brilho-caneca.webp` para `server/img/prateleira/`.
+2. Regravar todas as peças: `node scripts/estudio/cenas.mjs "(larga|verso)-"` (só com o ok do Caio, ocupa a placa de vídeo).
+3. `node scripts/prateleira/borradas.js`, aumentar `VERSAO_DAS_FOTOS` e fazer o brilho das outras louças redondas.
+4. `npm run construir`, `npm run verificar`, `npm run conferir` e `npm run comparar-3d`.

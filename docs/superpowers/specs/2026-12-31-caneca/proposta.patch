@@ -1,0 +1,313 @@
+diff --git a/server/loja/src/componentes/Peca3d.tsx b/server/loja/src/componentes/Peca3d.tsx
+index 738848c..95133dc 100644
+--- a/server/loja/src/componentes/Peca3d.tsx
++++ b/server/loja/src/componentes/Peca3d.tsx
+@@ -103,7 +103,7 @@ interface Lugar {
+ export function LugarNaCena({ peca, cena, em, noCelular, classe = "", rotulo, children }: Lugar) {
+   const [x, y, w] = lugarNaCena(cena, em);
+   const [xm, ym, wm] = noCelular ? lugarNaCena(noCelular.cena, noCelular.em) : [x, y, w];
+-  const estilo = { "--x": x, "--y": y, "--w": w, "--xm": xm, "--ym": ym, "--wm": wm } as CSSProperties;
++  const estilo = { "--x": x, "--y": y, "--w": w, "--xm": xm, "--ym": ym, "--wm": wm, "--eixo": `${(((50 - parseFloat(x)) / parseFloat(w)) * 100).toFixed(2)}%` } as CSSProperties;
+   return <span className={`peca3d${classe ? ` ${classe}` : ""}`} style={estilo} data-peca={peca} role={rotulo ? "img" : undefined} aria-label={rotulo}>{children}</span>;
+ }
+ 
+@@ -113,7 +113,7 @@ export function Peca({ modo = "mini", tamanhos, prioridade = false, children, ..
+   prioridade?: boolean;
+ }) {
+   const { peca } = lugar;
+-  const conjunto = modo === "larga" ? `${imagemDaPeca("mini", peca)} 560w, ${imagemDaPeca("larga", peca)} 789w` : undefined;
++  const conjunto = modo === "larga" ? `${imagemDaPeca("mini", peca)} 560w, ${imagemDaPeca("larga", peca)} 1262w` : undefined;
+   return (
+     <LugarNaCena {...lugar}>
+       <img src={imagemDaPeca(modo, peca)} srcSet={conjunto} sizes={conjunto ? tamanhos : undefined} alt="" width={789} height={684} loading={prioridade ? "eager" : "lazy"} decoding="async" style={modo === "verso" ? undefined : borrao(`mini-${peca}`)} />
+@@ -231,6 +231,7 @@ export function PecaDoProduto({ nome, rotulo, cena, escala, modo, classe, priori
+       <svg viewBox="0 0 150 130" style={{ mixBlendMode: misturaDaArte(peca, tinta, Boolean(arte.estampa)), filter: regras.tintaClara(tinta) && !arte.estampa ? "drop-shadow(0 0 1px rgba(30,26,24,.75)) drop-shadow(0 0 2px rgba(30,26,24,.55))" : undefined }} aria-hidden={rotulo ? undefined : true}>
+         <ArteNaPeca peca={peca} {...arte} />
+       </svg>
++      {arte.estampa && modo === "larga" && peca.startsWith("caneca-") ? <svg className="peca-brilho" viewBox="0 0 150 130" aria-hidden="true"><image href={enderecoDaFoto("prateleira", "brilho-caneca")} x={verso ? 20 : 0} width={150} height={130} /></svg> : null}
+     </Peca>
+   );
+ }
+diff --git a/server/loja/src/componentes/Previa.tsx b/server/loja/src/componentes/Previa.tsx
+index 9984941..f420de3 100644
+--- a/server/loja/src/componentes/Previa.tsx
++++ b/server/loja/src/componentes/Previa.tsx
+@@ -292,7 +292,8 @@ export function Arte({ config, escolhas, lado, largura, altura, tinta, urlDaFoto
+   const placa = contorno && partes.length ? { largura: Math.min(largura * 1.06, Math.max(...partes.map(p => p.largura)) + folga * 2.4), altura: Math.min(altura, total + folga * 2) } : null;
+   const posicoes = partes.reduce<number[]>((ys, _parte, i) => [...ys, i === 0 ? -total / 2 : ys[i - 1] + partes[i - 1].altura + espaco], []);
+   const fundo = regras.fundoDoNome(escolhas) ?? "#FFFCF8";
+-  const etiqueta = placa ? (curva ? <path d={etiquetaCurva(placa, curva)} fill={fundo} /> : <rect x={-placa.largura / 2} y={-placa.altura / 2} width={placa.largura} height={placa.altura} fill={fundo} />) : null;
++  const canto = placa ? Math.min(placa.altura * 0.13, 9) : 0;
++  const etiqueta = placa ? (curva ? <path d={etiquetaCurva({ largura: placa.largura - canto * 2, altura: placa.altura - canto * 2 }, curva)} fill={fundo} stroke={fundo} strokeWidth={canto * 2} strokeLinejoin="round" /> : <rect x={-placa.largura / 2} y={-placa.altura / 2} width={placa.largura} height={placa.altura} rx={canto} fill={fundo} />) : null;
+   if (camada === "placa") return etiqueta;
+   return (
+     <g>
+diff --git a/server/loja/src/componentes/Previa3D.tsx b/server/loja/src/componentes/Previa3D.tsx
+index 1622626..d851af4 100644
+--- a/server/loja/src/componentes/Previa3D.tsx
++++ b/server/loja/src/componentes/Previa3D.tsx
+@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState } from "react";
+ import * as THREE from "three";
+ import { svgComoImagem } from "../estado/arteEmImagem";
+ import { urlDaFotoEnviada } from "../estado/fotos";
+-import { enderecoDaFoto, regras } from "../compartilhado";
++import { regras } from "../compartilhado";
+ import { corposDaPeca, corposNaTela, eixoDaPeca, escalaDaArte, raioNaAltura, ENCOLHE, INCLINA, type Corpo } from "../modelo/formas";
+ import { iluminar, luzDoEstudio, montarPeca, usarDetalhe } from "../modelo/pecas";
+ import type { ConfigProduto, Escolhas, EstampaPublica } from "../tipos";
+@@ -143,7 +143,7 @@ export default function Previa3D({ peca, config, escolhas, lado, estampa = null,
+     if (!caixa) return;
+     let renderizador: THREE.WebGLRenderer;
+     try {
+-      renderizador = new THREE.WebGLRenderer({ antialias: true });
++      renderizador = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+     } catch {
+       setErro("Seu aparelho não conseguiu abrir o 3D. A prévia mostra a mesma arte.");
+       return;
+@@ -264,18 +264,8 @@ export default function Previa3D({ peca, config, escolhas, lado, estampa = null,
+ 
+     const luz = luzDoEstudio(renderizador);
+     palco.current = { renderizador, grupo, luz, textura, canvas, redesenhar, girarPara };
+-    let fundo: THREE.Texture | null = null, desmontado = false;
+-    carregarImagem(enderecoDaFoto("prateleira", "palco_cinza")).then(imagem => {
+-      if (desmontado) return;
+-      fundo = new THREE.Texture(imagem);
+-      fundo.colorSpace = THREE.SRGBColorSpace;
+-      fundo.needsUpdate = true;
+-      mundo.background = fundo;
+-      redesenhar();
+-    }).catch(() => { mundo.background = new THREE.Color("#DCDCDB"); });
+ 
+     return () => {
+-      desmontado = true;
+       cancelAnimationFrame(quadro);
+       tamanho.disconnect();
+       naTela.disconnect();
+@@ -283,7 +273,6 @@ export default function Previa3D({ peca, config, escolhas, lado, estampa = null,
+       tela.removeEventListener("webglcontextlost", perder);
+       tela.removeEventListener("webglcontextrestored", redesenhar);
+       descartar(mundo);
+-      fundo?.dispose();
+       textura.dispose();
+       luz.dispose();
+       sol.dispose();
+diff --git a/server/loja/src/estilos/loja.css b/server/loja/src/estilos/loja.css
+index 6a132fc..7b90c63 100644
+--- a/server/loja/src/estilos/loja.css
++++ b/server/loja/src/estilos/loja.css
+@@ -1162,13 +1162,6 @@ img[alt=""][data-falhou] { content: url("data:image/gif;base64,R0lGODlhAQABAIAAA
+ .busca-miniatura .cena-cartao > *, .busca-miniatura .cena-cartao svg { object-fit: cover; }
+ .mini-previa .cena-cartao { width: 100%; border-radius: var(--canto); }
+ .mini-previa .cena-cartao svg { width: 100%; height: 100%; }
+-@media (max-width: 1099px) and (min-height: 521px) {
+-  .mini-previa { --palco: var(--faixa-da-peca); top: var(--topo-livre, 0px); left: 0; right: 0; width: auto; height: var(--palco); padding: 0; grid-template: 100% / 100%; place-items: center; overflow: hidden; border-radius: 0; background: linear-gradient(#EAEAE8, #DCDCDA 70%, #D2D2D0); box-shadow: 0 14px 26px -16px rgba(21, 21, 21, .45); animation-name: palco-entra; }
+-  .mini-previa .cena-cartao { width: auto; height: calc(var(--palco) * 1.2); overflow: visible; border-radius: 0; background: none; transform: translateY(-7%); }
+-  .mini-previa.alta .cena-cartao { height: var(--palco); transform: none; }
+-  .mini-previa .cena-fundo, .mini-previa-nome { display: none; }
+-  .mini-previa .ilustracao-peca { width: auto; height: 94%; }
+-}
+ @keyframes palco-entra { from { transform: translateY(-100%); } to { transform: none; } }
+ .arte-amostra { overflow: hidden; }
+ .arte-amostra .cena-cartao { height: 100%; width: auto; margin: 0 auto; min-width: 100%; }
+@@ -1690,12 +1683,19 @@ h1, h2, h3, .produto-titulo { font-stretch: 112%; font-variation-settings: norma
+ .recado .campo { margin: 4px 0 16px; }
+ .comprar-texto { display: grid; gap: 4px; justify-items: center; line-height: 1.1; }
+ .comprar-texto small { font-size: 13px; font-weight: 500; letter-spacing: 0; }
+-.galeria-palco.baixa .galeria-previa { scale: 1.12; transform-origin: 50% 78%; }
++.galeria-palco { --corte: 0px; --ampliar: 1; }
++.galeria-palco.baixa { --ampliar: 1.12; }
++.galeria-palco > :is(.galeria-previa, .previa-3d) { scale: calc(var(--ampliar) * var(--encolhe, 1)); translate: 0 var(--desce, 0); transform-origin: var(--eixo, 50%) 78%; }
++.galeria-palco > .previa-3d { transform-origin: 50% 90.5%; }
++
++.peca-brilho { opacity: .26; }
++.ver-maior { display: none; position: absolute; inset: 0; z-index: 2; border: 0; background: none; cursor: zoom-in; }
++.pequena > .ver-maior { display: block; }
+ .sobre-peca .cartao-texto { padding: 18px 0 0; border: 0; border-top: 1px solid var(--borda); border-radius: 0; background: none; }
+ .sobre-peca .cartao-texto h3 { font: 700 17px/1.2 var(--fonte-titulo); }
+ @media (max-width: 1099px) {
+   .passos-abas { position: sticky; top: var(--topo-livre, 72px); }
+-  :root:has(.mini-previa) .passos-abas { top: calc(var(--topo-livre, 72px) + var(--faixa-da-peca)); }
++  :root:has(.galeria-palco.acompanha) .passos-abas { top: calc(var(--topo-livre, 72px) + var(--faixa-da-peca)); }
+ }
+ @media (max-width: 1099px) and (max-height: 520px) { :root { --faixa-da-peca: 0px; } }
+ @media (max-width: 640px) {
+@@ -1707,7 +1707,6 @@ h1, h2, h3, .produto-titulo { font-stretch: 112%; font-variation-settings: norma
+   .estampas-grade { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px 8px; }
+   .estampa-nome { font-size: 12px; }
+   .botao-comprar > svg { display: none; }
+-  .galeria-palco.cena-palco.baixa { margin-top: -36px; clip-path: inset(36px 0 0); }
+   .pagina-produto .topo-da-pagina { position: relative; }
+   .galeria-abaixo .botao, .galeria-lados button { min-height: 44px; }
+   .galeria-lados button { min-height: 40px; }
+@@ -1722,10 +1721,6 @@ h1, h2, h3, .produto-titulo { font-stretch: 112%; font-variation-settings: norma
+ @media (max-width: 359px) { .estampas-grade { grid-template-columns: repeat(3, minmax(0, 1fr)); } .comprar .quantidade button { width: 36px; } }
+ @media (prefers-reduced-motion: reduce) { .passo-painel:not([hidden]) { animation: none; } }
+ @media (max-width: 389px) { .no-cartao { display: none; } .comprar-texto small { font-size: 13px; } }
+-@media (max-width: 1099px) and (min-height: 521px) {
+-  .mini-previa { background: linear-gradient(#F0F0EE, #F4F4F2 45%, #FFFFFF 97%); box-shadow: 0 9px 10px 1px #FFFFFF; }
+-  .mini-previa .cena-cartao { overflow: visible; }
+-}
+ @media (max-width: 640px) {
+   .galeria-palco.cena-palco { background: #FFFFFF; }
+   .galeria-palco.cena-palco > .cena-fundo { -webkit-mask-image: linear-gradient(#000 42%, transparent 97%); mask-image: linear-gradient(#000 42%, transparent 97%); filter: brightness(1.06); }
+@@ -1742,14 +1737,13 @@ h1, h2, h3, .produto-titulo { font-stretch: 112%; font-variation-settings: norma
+ .seletor-estampa:not(:has(.abas-estampa)) .estampas-grade { clear: both; }
+ .seletor-estampa:has(> .colecao):not(:has(.abas-estampa)) legend { max-width: 56%; }
+ @media (max-width: 640px) {
+-  .galeria-palco.cena-palco.baixa { margin-bottom: -22px; }
+   .galeria-abaixo { position: relative; }
+   .caixa-personalizar { margin-top: 10px; }
+ }
+ @media (max-width: 640px) {
+   .pagina-produto .voltar { min-height: 40px; }
+   .pagina-produto .topo-da-pagina { min-height: 40px; }
+-  .galeria-palco.cena-palco.baixa { margin-top: -42px; clip-path: inset(42px 0 0); margin-bottom: -26px; }
++  .galeria-palco.cena-palco.baixa { margin-top: calc(-1 * var(--corte)); clip-path: inset(var(--corte) -100vw calc(100% - var(--corte) - var(--visivel, 100%) - var(--veu, 0px))); margin-bottom: -26px; }
+   .produto-nome { display: block; line-height: 1.12; }
+   .produto-nome .produto-titulo { display: inline; }
+   .produto-nome .sobretitulo { float: right; margin: 0; padding-top: 32px; font-size: 14px; }
+@@ -1757,3 +1751,26 @@ h1, h2, h3, .produto-titulo { font-stretch: 112%; font-variation-settings: norma
+   .passos-abas button { min-height: 46px; }
+   .passo-painel > :first-child { margin-top: 15px; }
+ }
++@media (max-width: 1099px) and (min-height: 521px) {
++  .produto-grade { display: flex; flex-direction: column; align-items: stretch; }
++  .produto-info { flex: none; }
++  .galeria { display: contents; }
++  .galeria > * { width: 100%; max-width: 640px; align-self: center; }
++  .galeria-palco.acompanha { position: sticky; top: calc(var(--topo-livre, 72px) - var(--corte)); z-index: 5; clip-path: inset(var(--corte) -100vw calc(100% - var(--corte) - var(--visivel, 100%) - var(--veu, 0px))); transition: opacity .25s ease, visibility .25s; }
++  .galeria-palco.acompanha > * { will-change: scale, translate; }
++  .galeria-palco.acompanha > .cena-fundo { transform: scaleY(var(--fundo, 1)); transform-origin: 50% var(--corte); }
++  .galeria-palco.acompanha { box-shadow: 0 0 0 100vw #FFFFFF; }
++  .galeria-palco.pequena { --veu: 12px; }
++  .galeria-palco.pequena::after { content: ""; position: absolute; left: 0; right: 0; top: calc(var(--corte) + var(--visivel)); height: 12px; background: linear-gradient(#FFFFFF, rgba(255, 255, 255, 0)); }
++  .galeria-palco.foi { opacity: 0; visibility: hidden; }
++}
++@media (max-width: 640px) {
++  .galeria-palco { width: auto; max-width: none; align-self: stretch; }
++  .galeria-palco.cena-palco.baixa { --corte: 42px; }
++}
++@media (min-width: 641px) {
++  .galeria-palco.cena-palco { background: #FFFFFF; }
++  .galeria-palco.cena-palco > .cena-fundo { -webkit-mask-image: linear-gradient(#000 55%, transparent); mask-image: linear-gradient(#000 55%, transparent); filter: brightness(1.05); }
++}
++@media (min-width: 1100px) { .galeria-palco.baixa { --ampliar: 1.3; } }
++.galeria-palco.alca-larga { --ampliar: 1.04; }
+diff --git a/server/loja/src/paginas/Produto.tsx b/server/loja/src/paginas/Produto.tsx
+index 9026b8b..e21ecab 100644
+--- a/server/loja/src/paginas/Produto.tsx
++++ b/server/loja/src/paginas/Produto.tsx
+@@ -1,4 +1,4 @@
+-import { Component, Suspense, lazy, useEffect, useRef, useState, type ChangeEvent, type KeyboardEvent as EventoTeclado, type PointerEvent as EventoPonteiro, type ReactNode } from "react";
++import { Component, Suspense, lazy, useEffect, useRef, useState, type ChangeEvent, type KeyboardEvent as EventoTeclado, type PointerEvent as EventoPonteiro, type ReactNode, type RefObject } from "react";
+ import { flushSync } from "react-dom";
+ import { dinheiro, enderecoDaFoto, escolhasPadrao, geradorDeEstampa, linkWhatsApp, parcelas, pecasComVerso, precoNoPix, precoUnitario, regras, resumoDasEscolhas, validarEscolhas } from "../compartilhado";
+ import { CartaoProduto } from "../componentes/CartaoProduto";
+@@ -283,7 +283,7 @@ function MiniPrevia({ produto, escolhas, lado, aquecida }: { produto: TipoProdut
+     const palco = document.querySelector(".galeria-palco");
+     const caixa = document.querySelector(".caixa-personalizar");
+     if (!palco || !caixa || !("IntersectionObserver" in window)) return;
+-    const estreita = window.matchMedia("(max-width: 1099px)");
++    const estreita = window.matchMedia("(max-width: 1099px) and (max-height: 520px)");
+     let palcoVisivel = true;
+     let mexendo = false;
+     let editando = true;
+@@ -319,6 +319,63 @@ function MiniPrevia({ produto, escolhas, lado, aquecida }: { produto: TipoProdut
+   );
+ }
+ 
++function useCanecaQueAcompanha(palco: RefObject<HTMLDivElement | null>, acompanha: boolean, mostrarPrevia?: () => void) {
++  const mostrar = useRef(mostrarPrevia);
++  mostrar.current = mostrarPrevia;
++  useEffect(() => {
++    const caixa = document.querySelector(".caixa-personalizar");
++    const estreita = window.matchMedia("(max-width: 1099px) and (min-height: 521px)");
++    const mexeu = () => { if (estreita.matches) setTimeout(() => mostrar.current?.()); };
++    for (const nome of ["focusin", "input", "click"]) caixa?.addEventListener(nome, mexeu);
++    return () => { for (const nome of ["focusin", "input", "click"]) caixa?.removeEventListener(nome, mexeu); };
++  }, []);
++  useEffect(() => {
++    const cena = palco.current;
++    const grade = cena?.closest<HTMLElement>(".produto-grade");
++    const caixa = grade?.querySelector(".caixa-personalizar");
++    if (!acompanha || !cena || !grade || !caixa) return;
++    const estreita = window.matchMedia("(max-width: 1099px) and (min-height: 521px)");
++    let pedido = 0;
++    const ajustar = () => {
++      pedido = 0;
++      if (!estreita.matches) { cena.removeAttribute("style"); cena.classList.remove("pequena", "foi"); return; }
++      const topo = document.querySelector<HTMLElement>(".cabecalho")?.offsetHeight ?? 0;
++      document.documentElement.style.setProperty("--topo-livre", `${topo}px`);
++      const estilo = getComputedStyle(cena);
++      const corte = parseFloat(estilo.getPropertyValue("--corte")) || 0;
++      const inteira = cena.offsetHeight - corte + Math.min(0, parseFloat(estilo.marginBottom) || 0);
++      const faixa = Math.min(inteira, grade.querySelector<HTMLElement>(".faixa-medida")?.offsetHeight ?? inteira);
++      const subiu = topo - grade.getBoundingClientRect().top - (parseFloat(estilo.marginTop) || 0) - corte;
++      const visivel = Math.max(faixa, inteira - Math.max(0, subiu));
++      const peca = cena.querySelector<HTMLElement>("span.galeria-previa");
++      const chao = (peca ? peca.offsetTop + peca.offsetHeight * 0.78 : cena.offsetHeight * 0.86) - corte;
++      const andou = Math.min(1, Math.max(0, scrollY / Math.max(1, scrollY - subiu + inteira - faixa)));
++      const junta = andou * andou * (3 - 2 * andou);
++      const fim = faixa - 14;
++      cena.style.setProperty("--visivel", `${visivel}px`);
++      cena.style.setProperty("--fundo", String(visivel / inteira));
++      cena.style.setProperty("--encolhe", String(1 + (Math.min(1, (fim - 8) / chao) - 1) * junta));
++      cena.style.setProperty("--desce", `${(fim - chao) * junta}px`);
++      cena.classList.toggle("pequena", andou === 1);
++      cena.classList.toggle("foi", caixa.getBoundingClientRect().bottom < topo + faixa + 60);
++    };
++    const pedir = () => { pedido ||= requestAnimationFrame(ajustar); };
++    const tamanho = new ResizeObserver(pedir);
++    tamanho.observe(cena);
++    ajustar();
++    addEventListener("scroll", pedir, { passive: true });
++    addEventListener("resize", pedir);
++    return () => {
++      cancelAnimationFrame(pedido);
++      tamanho.disconnect();
++      removeEventListener("scroll", pedir);
++      removeEventListener("resize", pedir);
++      cena.removeAttribute("style");
++      cena.classList.remove("pequena", "foi");
++    };
++  }, [acompanha]);
++}
++
+ function Galeria({ produto, escolhas, lado, setLado, aquecida, setAquecida, fotoSelecionada, aoTocarFoto }: {
+   produto: TipoProduto;
+   escolhas: Escolhas;
+@@ -354,9 +411,12 @@ function Galeria({ produto, escolhas, lado, setLado, aquecida, setAquecida, foto
+   }, [temVerso, noPalco]);
+   const pode3d = Boolean(noPalco && corposDaPeca(noPalco)) && config.personalizacao.ativa;
+   const modo3d = tresD !== "" && pode3d;
++  const acompanha = config.personalizacao.ativa && config.molde !== "nenhum" && !mostrandoFoto;
++  const palco = useRef<HTMLDivElement>(null);
++  useCanecaQueAcompanha(palco, acompanha, temPrevia ? () => setVista(-1) : undefined);
+   return (
+     <div className="galeria">
+-      <div className={`galeria-palco${["garrafa", "copo"].includes(config.molde) ? "" : " baixa"}${mostrandoFoto ? " com-foto" : noPalco ? " cena-palco" : ""}`}>
++      <div ref={palco} className={`galeria-palco${acompanha ? " acompanha" : ""}${["garrafa", "copo"].includes(config.molde) ? "" : noPalco?.includes("coracao") ? " baixa alca-larga" : " baixa"}${mostrandoFoto ? " com-foto" : noPalco ? " cena-palco" : ""}`}>
+         {mostrandoFoto && !produto.fotos.length ? (
+           <div className="galeria-sem-foto" role="img" aria-label={produto.nome}><span className="cursiva">{produto.nome}</span></div>
+         ) : mostrandoFoto && produto.fotos[indiceFoto] ? (
+@@ -379,6 +439,7 @@ function Galeria({ produto, escolhas, lado, setLado, aquecida, setAquecida, foto
+                 <PecaSvg config={config} escolhas={escolhas} lado={lado} aquecida={aquecida} urlDaFoto={urlDaFotoEnviada} estampa={estampa} medir={medir} fotoSelecionada={aoTocarFoto ? fotoSelecionada : undefined} aoTocarFoto={aoTocarFoto} urlDaFotoDoMolde={config.moldeFoto?.foto ? urlDaFotoDoProduto(config.moldeFoto.foto, 900) : null} noEstudio />
+               </svg>
+             )}
++            {acompanha ? <button type="button" className="ver-maior" tabIndex={-1} aria-label="Ver a prévia grande" onClick={() => window.scrollTo({ top: 0, behavior: movimentoReduzido() ? "instant" : "smooth" })} /> : null}
+           </>
+         )}
+       </div>
+diff --git a/server/scripts/estudio/estudio.html b/server/scripts/estudio/estudio.html
+index b0b29c0..79d62e1 100644
+--- a/server/scripts/estudio/estudio.html
++++ b/server/scripts/estudio/estudio.html
+@@ -115,7 +115,7 @@ window.quadro = (t, passo) => {
+ };
+ let vazio;
+ window.recorte = async (nome, verso, arte) => {
+-  const L = SLOT * 2.1, A = SLOT * 1.7, PX = 200, N = 72; esvaziar();
++  const L = SLOT * 2.1, A = SLOT * 1.7, PX = 320, N = 144; esvaziar();
+   if (!vazio) { enquadrar(L, A, SLOT * 1.15, PX); fundo.material.color.set("#C6C6C4"); revelar(N); const B = ler(); fundo.material.color.multiplyScalar(.35); revelar(N); vazio = [B, ler()]; fundo.material.color.set("#C6C6C4"); }
+   const [B, B2] = vazio, g = await vestir(nome, arte); g.scale.set(verso ? -SLOT : SLOT, SLOT, SLOT); obj.add(g); iluminar(obj, ambiente);
+   revelar(N); const C = ler();
