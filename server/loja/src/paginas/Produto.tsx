@@ -295,7 +295,7 @@ function MiniPrevia({ produto, escolhas, lado, aquecida }: { produto: TipoProdut
       document.documentElement.style.setProperty("--topo-livre", `${Math.max(0, Math.round(topo))}px`);
       setMostrar(estreita.matches && mexendo && editando && !palcoVisivel);
     };
-    const observador = new IntersectionObserver(([e]) => { palcoVisivel = e.isIntersecting; atualizar(); }, { threshold: 0.2 });
+    const observador = new IntersectionObserver(([e]) => { palcoVisivel = e.isIntersecting; atualizar(); }, { rootMargin: "-72px 0px 0px 0px", threshold: 0.45 });
     observador.observe(palco);
     const daCaixa = new IntersectionObserver(([e]) => { editando = e.isIntersecting; atualizar(); }, { rootMargin: "-250px 0px 0px 0px" });
     daCaixa.observe(caixa);
@@ -315,7 +315,7 @@ function MiniPrevia({ produto, escolhas, lado, aquecida }: { produto: TipoProdut
   }, []);
   if (!mostrar) return null;
   return (
-    <button type="button" className="mini-previa" onClick={() => document.querySelector(".galeria-palco")?.scrollIntoView({ behavior: "smooth", block: "center" })} aria-label="Ver a prévia grande">
+    <button type="button" className={`mini-previa${["garrafa", "copo"].includes(produto.config.molde) ? " alta" : ""}`} onClick={() => document.querySelector(".galeria-palco")?.scrollIntoView({ behavior: "smooth", block: "center" })} aria-label="Ver a prévia grande">
       <CenaPequena nome={produto.nome} config={produto.config} escolhas={escolhas} lado={lado} aquecida={aquecida} urlDaFoto={urlDaFotoEnviada} estampa={estampaDe(produto, escolhas)} medir={medir} fatias={24} />
       <span className="mini-previa-nome"><Icone nome="busca" tamanho={15} traco={2} />Ver maior</span>
     </button>

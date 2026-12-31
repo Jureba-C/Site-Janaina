@@ -48,7 +48,7 @@ export function MandarPrevia({ produto, escolhas, lado, estampa, loja }: {
   const verso = Boolean(peca && lado === "verso" && pecasComVerso.includes(peca.split("~")[0]));
   const anda = 47.85 - 55 - (verso ? -1 : 1) * (100 * eixoDaPeca(peca ?? "") + (/coracao/.test(peca ?? "") ? 9 : 0));
   const nome = escolhas.personalizacao.nome?.trim();
-  const legenda = nome ? `feita para ${nome}` : "feita para você";
+  const legenda = nome ? `Feita para ${nome}` : "Feita para você";
 
   useEffect(() => {
     if (!aberta) return;
@@ -93,7 +93,7 @@ export function MandarPrevia({ produto, escolhas, lado, estampa, loja }: {
               <button type="button" className="botao-icone" onClick={() => janela.current?.close()} aria-label="Fechar"><Icone nome="fechar" /></button>
             </header>
             <div className="janela-previa-imagem">
-              {pronta ? <img src={pronta.url} width={LARGURA} height={ALTURA} alt={`Prévia de ${produto.nome}, ${legenda}`} /> : null}
+              {pronta ? <img src={pronta.url} width={LARGURA} height={ALTURA} alt={`Prévia de ${produto.nome}. ${legenda}`} /> : null}
             </div>
             <p className="janela-previa-erro" role="alert">{erro}</p>
             {pronta?.compartilha ? <button type="button" className="botao botao-cheio" onClick={compartilhar}><Icone nome="envio" tamanho={20} />Compartilhar</button> : null}
@@ -104,36 +104,25 @@ export function MandarPrevia({ produto, escolhas, lado, estampa, loja }: {
             ) : null}
           </div>
           <svg ref={cartaz} viewBox={`0 0 ${LARGURA} ${ALTURA}`} style={{ display: "none" }} aria-hidden="true">
-            <rect width={LARGURA} height={ALTURA} fill="#EDEDEB" />
-            <rect x="36" y="36" width="1008" height="1848" fill="none" stroke="#C9C8C3" strokeWidth="3" />
-            <image href="/img/logo.svg" x="335" y="110" width="410" height="242" />
-            <g transform="rotate(-2 540 960)">
-              <rect x="146" y="492" width="800" height="1000" rx="8" fill="#000000" opacity="0.1" />
-              <rect x="136" y="472" width="808" height="1008" rx="8" fill="#000000" opacity="0.08" />
-              <rect x="140" y="460" width="800" height="1000" rx="6" fill="#FFFFFF" />
-              <rect x="176" y="496" width="728" height="769" fill="#DCDCDB" />
-              {peca ? (
-                <svg x="176" y="496" width="728" height="769" viewBox="-14 -9 123.7 130.67">
-                  <image href={enderecoDaFoto("prateleira", "cartao_cinza")} x="-22" y="-9" width="139" height="131" preserveAspectRatio="xMidYMax slice" />
-                  <image href={imagemDaPeca(verso ? "verso" : "larga", peca)} x={anda} y="0" width="150" height="130" />
-                  <g transform={`translate(${anda} 0)`} style={{ mixBlendMode: misturaDaArte(peca, coresDaPeca(produto.config, escolhas, true).tinta, Boolean(estampa)) }}>
-                    <ArteNaPeca peca={peca} config={produto.config} escolhas={escolhas} lado={lado} aquecida urlDaFoto={urlDaFotoEnviada} estampa={estampa} medir={medir} />
-                  </g>
-                </svg>
-              ) : (
-                <svg x="176" y="496" width="728" height="769" viewBox="0 0 360 380">
-                  <PecaSvg config={produto.config} escolhas={escolhas} lado={lado} aquecida urlDaFoto={urlDaFotoEnviada} estampa={estampa} medir={medir} />
-                </svg>
-              )}
-              <text x="560" y="1390" textAnchor="middle" fontFamily="Archivo" fontWeight="700" fontSize={Math.min(70, 1120 / legenda.length)} fill="#151515">{legenda}</text>
-              <g transform="rotate(-3 540 462)">
-                <rect x="410" y="404" width="260" height="70" fill="#D3D2CD" opacity="0.9" />
-                {[0, 1, 2, 3, 4, 5].map(i => <path key={i} d={`M${420 + i * 42} 474l22-70h18l-22 70z`} fill="#FFFFFF" opacity="0.4" />)}
-              </g>
-            </g>
-            <text x="540" y="1668" textAnchor="middle" fontFamily="Archivo" fontWeight="700" fontSize={Math.min(58, 1500 / produto.nome.length)} fill="#323230">{produto.nome}</text>
-            <text x="540" y="1746" textAnchor="middle" fontFamily="Figtree" fontWeight="600" fontSize="44" fill="#151515">@{loja.instagram.replace(/^@/, "")}</text>
-            <text x="540" y="1808" textAnchor="middle" fontFamily="Figtree" fontSize="30" fill="#5C5B58">prévia ilustrativa</text>
+            <rect width={LARGURA} height={ALTURA} fill="#DCDCDB" />
+            {peca ? (
+              <svg width={LARGURA} height={ALTURA} viewBox="-14 -47 123.7 219.9">
+                <image href={enderecoDaFoto("prateleira", "cartao_cinza")} x="-22" y="-212" width="139" height="385" preserveAspectRatio="xMidYMax slice" />
+                <image href={imagemDaPeca(verso ? "verso" : "larga", peca)} x={anda} y="0" width="150" height="130" />
+                <g transform={`translate(${anda} 0)`} style={{ mixBlendMode: misturaDaArte(peca, coresDaPeca(produto.config, escolhas, true).tinta, Boolean(estampa)) }}>
+                  <ArteNaPeca peca={peca} config={produto.config} escolhas={escolhas} lado={lado} aquecida urlDaFoto={urlDaFotoEnviada} estampa={estampa} medir={medir} />
+                </g>
+              </svg>
+            ) : (
+              <svg x="140" y="420" width="800" height="844" viewBox="0 0 360 380">
+                <PecaSvg config={produto.config} escolhas={escolhas} lado={lado} aquecida urlDaFoto={urlDaFotoEnviada} estampa={estampa} medir={medir} />
+              </svg>
+            )}
+            <image href="/img/logo.svg" x="365" y="110" width="350" height="207" />
+            <text x="540" y="1500" textAnchor="middle" fontFamily="Archivo" fontWeight="740" fontSize={Math.min(92, 1560 / legenda.length)} letterSpacing="-1.5" fill="#151515">{legenda}</text>
+            <text x="540" y="1580" textAnchor="middle" fontFamily="Figtree" fontWeight="500" fontSize={Math.min(44, 1700 / produto.nome.length)} fill="#4B4A47">{produto.nome}</text>
+            <text x="540" y="1760" textAnchor="middle" fontFamily="Figtree" fontWeight="700" fontSize="44" fill="#151515">@{loja.instagram.replace(/^@/, "")}</text>
+            <text x="540" y="1816" textAnchor="middle" fontFamily="Figtree" fontWeight="500" fontSize="28" fill="#5C5B58">prévia ilustrativa</text>
           </svg>
         </dialog>
       ) : null}

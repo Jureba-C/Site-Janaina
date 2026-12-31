@@ -717,7 +717,7 @@ svg.galeria-previa { position: absolute; left: 50%; top: 84px; width: 380px; hei
   .produto-preco-cartao { margin-top: 3px; }
   .grupo-escolha { margin-top: 16px; }
   .caixa-personalizar { margin-top: 16px; padding: 18px; }
-  .caixa-personalizar :is(input, textarea) { scroll-margin-top: 300px; }
+  .caixa-personalizar :is(input, textarea, button) { scroll-margin-top: 300px; }
   .letras { gap: 6px; }
   .comprar { position: sticky; bottom: 0; flex-wrap: nowrap; gap: 8px; background: var(--papel); padding: 10px var(--margem); margin-left: calc(-1 * var(--margem)); margin-right: calc(-1 * var(--margem)); z-index: 5; box-shadow: 0 -8px 16px rgba(248, 248, 248, 0.9); }
   .comprar .quantidade button { width: 44px; height: 50px; }
@@ -1165,6 +1165,14 @@ img[alt=""][data-falhou] { content: url("data:image/gif;base64,R0lGODlhAQABAIAAA
 .busca-miniatura .cena-cartao > *, .busca-miniatura .cena-cartao svg { object-fit: cover; }
 .mini-previa .cena-cartao { width: 100%; border-radius: var(--canto); }
 .mini-previa .cena-cartao svg { width: 100%; height: 100%; }
+@media (max-width: 1099px) and (min-height: 521px) {
+  .mini-previa { --palco: clamp(172px, 28svh, 270px); top: var(--topo-livre, 0px); left: 0; right: 0; width: auto; height: var(--palco); padding: 0; grid-template: 100% / 100%; place-items: center; overflow: hidden; border-radius: 0; background: linear-gradient(#EAEAE8, #DCDCDA 70%, #D2D2D0); box-shadow: 0 14px 26px -16px rgba(21, 21, 21, .45); animation-name: palco-entra; }
+  .mini-previa .cena-cartao { width: auto; height: calc(var(--palco) * 1.2); overflow: visible; border-radius: 0; background: none; transform: translateY(-7%); }
+  .mini-previa.alta .cena-cartao { height: var(--palco); transform: none; }
+  .mini-previa .cena-fundo, .mini-previa-nome { display: none; }
+  .mini-previa .ilustracao-peca { width: auto; height: 94%; }
+}
+@keyframes palco-entra { from { transform: translateY(-100%); } to { transform: none; } }
 .arte-amostra { overflow: hidden; }
 .arte-amostra .cena-cartao { height: 100%; width: auto; margin: 0 auto; min-width: 100%; }
 
@@ -1364,7 +1372,7 @@ h1, h2, h3, .produto-titulo { font-stretch: 112%; font-variation-settings: norma
 .fileira img:nth-child(7) { --x: 90.8%; --b: 16%; --l: 23%; z-index: 1; }
 .quantidades ul { list-style: none; margin-block: 28px 0; padding-block: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
 .quantidades li a { display: block; color: var(--tinta); text-decoration: none; }
-.quantidades li img { width: 100%; border-radius: var(--canto); }
+.quantidades li img { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; object-position: 50% 60%; border-radius: var(--canto); }
 .quantidades h3 { margin-top: 14px; font-family: var(--fonte-titulo); font-size: var(--titulo-cartao); font-weight: 740; line-height: 1.15; }
 .quantidades li p { margin-top: 4px; color: var(--tinta-suave); }
 .quantidades-acao { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
@@ -1489,10 +1497,10 @@ h1, h2, h3, .produto-titulo { font-stretch: 112%; font-variation-settings: norma
   .grade-produtos { gap: 24px 12px; }
   .quantidades ul { grid-template-columns: minmax(0, 1fr); gap: 0; margin-top: 12px; }
   .quantidades li { border-bottom: 1px solid var(--borda); }
-  .quantidades li a { display: grid; grid-template-columns: 132px minmax(0, 1fr); align-content: center; column-gap: 14px; padding: 14px 0; }
+  .quantidades li a { display: grid; grid-template: 1fr auto 1fr / 132px minmax(0, 1fr); column-gap: 14px; padding: 14px 0; }
   .quantidades li img { grid-row: 1 / 4; align-self: center; height: auto; }
   .cartao-produto[data-tipo="garrafas-e-termicos"] .peca3d { scale: .86; transform-origin: 50% 96%; }
-  .quantidades h3 { margin: 0; font-size: var(--titulo-cartao); }
+  .quantidades h3 { align-self: end; margin: 0; font-size: var(--titulo-cartao); }
   .quantidades li p { font-size: 15px; line-height: 1.35; }
   .quantidades-acao { margin-top: 5px; font-size: 15px; }
   .faixa-ipes { aspect-ratio: 1064 / 655; min-height: 260px; max-height: 320px; }

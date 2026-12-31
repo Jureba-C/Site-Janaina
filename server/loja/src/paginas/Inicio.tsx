@@ -39,9 +39,9 @@ function Vitrine({ pagina }: { pagina: PaginaInicio }) {
 }
 
 const PEDIDOS = [
-  { cena: "equipe", titulo: "Para a equipe", texto: "Kits de boas-vindas e canecas com o nome de cada pessoa.", acao: "Ver peças para equipe", link: "/categoria/empresas" },
-  { cena: "clientes", titulo: "Para clientes", texto: "Presente de fim de ano com a sua marca, já na caixa.", acao: "Montar um kit", link: "/empresas" },
-  { cena: "eventos", titulo: "Casamentos e eventos", texto: "Lembranças com os nomes e a data.", acao: "Falar do evento", link: "" },
+  { cena: "chegada", titulo: "Para a equipe", texto: "Caneca e garrafa esperando na mesa no primeiro dia.", acao: "Ver peças para equipe", link: "/categoria/empresas" },
+  { cena: "fim-de-ano", titulo: "Para clientes", texto: "Um obrigado de fim de ano, pronto para presente.", acao: "Montar um kit", link: "/empresas" },
+  { cena: "evento", titulo: "Casamentos e eventos", texto: "Lembranças com os nomes, a data ou a sua marca.", acao: "Falar do evento", link: "" },
 ];
 
 function PedidosEmQuantidade({ loja }: { loja: Loja }) {
@@ -59,7 +59,7 @@ function PedidosEmQuantidade({ loja }: { loja: Loja }) {
         {PEDIDOS.map(p => (
           <li key={p.cena}>
             <a href={p.link || linkWhatsApp(loja.whatsapp, "Olá! Quero um orçamento para casamento ou evento.")} {...(p.link ? {} : { target: "_blank", rel: "noopener noreferrer" })}>
-              <img src={enderecoDaFoto("estudio", `cartao3_${p.cena}`)} alt="" width={1232} height={868} loading="lazy" decoding="async" />
+              <img src={enderecoDaFoto("empresas", `ocasiao-${p.cena}`)} alt="" width={1000} height={1250} loading="lazy" decoding="async" />
               <h3>{p.titulo}</h3>
               <p>{p.texto}</p>
               <span className="quantidades-acao">{p.acao}<Icone nome="setaDireita" tamanho={18} traco={2} /></span>
