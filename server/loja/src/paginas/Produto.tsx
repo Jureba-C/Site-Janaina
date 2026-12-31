@@ -1067,7 +1067,10 @@ export function Produto({ pagina, loja }: { pagina: PaginaProduto; loja: Loja })
             </div>
             <button type="button" className={`botao botao-cheio botao-comprar${adicionado ? " feito" : ""}`} onClick={e => { soltarFaiscas(e); adicionar(); }} disabled={produto.esgotado || Boolean(parada)}>
               <Icone nome={adicionado ? "check" : "sacola"} tamanho={20} traco={1.8} />
-              {produto.esgotado || parada ? "Esgotado" : adicionado ? <><span className="so-largo">Adicionado ao carrinho</span><span className="so-curto">Adicionado</span></> : <span className="comprar-texto">{editando ? "Salvar mudanças" : "Adicionar ao carrinho"}{" "}<small>{dinheiro(precoNoPix(total))} no Pix<span className="no-cartao"> ou {dinheiro(total)} no cartão</span></small></span>}
+              {produto.esgotado || parada ? "Esgotado" : adicionado ? <><span className="so-largo">Adicionado ao carrinho</span><span className="so-curto">Adicionado</span></> : <>
+                <span>{editando ? "Salvar" : "Adicionar"}<span className="comprar-resto">{editando ? " mudanças" : " ao carrinho"}</span></span>{" "}
+                <span className="comprar-preco"><strong>{dinheiro(precoNoPix(total))}</strong> <small>no Pix</small></span>
+              </>}
             </button>
           </div>
           {qtdMinima > 1 ? <p className="dica">Pedido mínimo de {qtdMinima} unidades.</p> : null}
