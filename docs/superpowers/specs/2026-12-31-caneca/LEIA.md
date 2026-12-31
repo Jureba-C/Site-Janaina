@@ -8,6 +8,7 @@ Proposta de 2026-12-31, ainda fora da loja.
 - Quem não escreveu o nome vê o aviso "Sua peça está sem nome" antes da conferência, com o botão que leva ao campo (`semNome` e `escreverNome`). Não impede a compra.
 - Os passos são uma linha com círculos (`.passo-marca`): número no que falta, preto no atual e sinal no já visto (`feito`); em Nome, só quando há algo escrito. As abas se soltam no fim dos passos (`.passos-escolhas`).
 - A barra de comprar fica presa embaixo também no tablet e no computador.
+- Acessibilidade: a barra de comprar não cobre o que está em foco no teclado, o quadrinho da caneca não cobre os passos em janela baixa, a descrição da prévia diz a estampa, botões com 44 px e contornos com contraste de campo.
 
 ## Para pôr na loja
 
