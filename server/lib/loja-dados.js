@@ -124,7 +124,7 @@ function dadosDaLoja(visiveis){
     cnpj: /^0{2}\.0{3}/.test(marca.cnpj) ? null : marca.cnpj,
     razaoSocial: marca.razaoSocial,
     endereco: marca.endereco,
-    cidade: "Asa Norte · Brasília — DF",
+    cidade: "Asa Norte, Brasília/DF",
     prazoProducao: db.prazoDeProducao(),
     freteGratisAcima: db.freteGratisAcima(),
     regrasPagamento: { ...pricing.PAYMENT_RULES, regraDesconto: db.regraDeDesconto() },

@@ -59,7 +59,7 @@ function cpfValido(v: string): boolean {
 
 const REGRAS_ENDERECO: { campo: keyof Endereco; rotulo: string; validar: (v: string) => string | null }[] = [
   { campo: "nome", rotulo: "Nome", validar: v => (!v.trim() ? "Digite o nome completo" : v.trim().length < 3 ? "Nome muito curto" : null) },
-  { campo: "telefone", rotulo: "Telefone", validar: v => (![10, 11].includes(v.replace(/\D/g, "").length) ? "Telefone com DDD" : null) },
+  { campo: "telefone", rotulo: "WhatsApp", validar: v => (![10, 11].includes(v.replace(/\D/g, "").length) ? "WhatsApp com DDD" : null) },
   { campo: "cpf", rotulo: "CPF", validar: v => (!cpfValido(v) ? "CPF inválido. Confira os números." : null) },
   { campo: "rua", rotulo: "Rua", validar: v => (v.trim() ? null : "Digite a rua") },
   { campo: "numero", rotulo: "Número", validar: v => (v.trim() ? null : "Digite o número") },

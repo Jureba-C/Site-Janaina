@@ -244,7 +244,7 @@
   const twoFactorEmailBtn = document.getElementById("twoFactorEmailBtn");
 
   const APP_SUBTITLE = "Abra seu app de autenticação e digite o código de 6 dígitos.";
-  const EMAIL_SUBTITLE = "Enviamos um código para o seu e-mail — confira a caixa de entrada e digite abaixo.";
+  const EMAIL_SUBTITLE = "Enviamos um código para o seu e-mail. Confira a caixa de entrada e digite abaixo.";
 
   let emailCooldownTimer = null;
 

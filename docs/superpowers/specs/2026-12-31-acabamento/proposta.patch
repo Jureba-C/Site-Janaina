@@ -1,0 +1,142 @@
+diff --git a/server/loja/src/componentes/MandarPrevia.tsx b/server/loja/src/componentes/MandarPrevia.tsx
+index 26f6ba1..20becf5 100644
+--- a/server/loja/src/componentes/MandarPrevia.tsx
++++ b/server/loja/src/componentes/MandarPrevia.tsx
+@@ -48,7 +48,7 @@ export function MandarPrevia({ produto, escolhas, lado, estampa, loja }: {
+   const verso = Boolean(peca && lado === "verso" && pecasComVerso.includes(peca.split("~")[0]));
+   const anda = 47.85 - 55 - (verso ? -1 : 1) * (100 * eixoDaPeca(peca ?? "") + (/coracao/.test(peca ?? "") ? 9 : 0));
+   const nome = escolhas.personalizacao.nome?.trim();
+-  const legenda = nome ? `feita para ${nome}` : "feita para você";
++  const legenda = nome ? `Feita para ${nome}` : "Feita para você";
+ 
+   useEffect(() => {
+     if (!aberta) return;
+@@ -93,7 +93,7 @@ export function MandarPrevia({ produto, escolhas, lado, estampa, loja }: {
+               <button type="button" className="botao-icone" onClick={() => janela.current?.close()} aria-label="Fechar"><Icone nome="fechar" /></button>
+             </header>
+             <div className="janela-previa-imagem">
+-              {pronta ? <img src={pronta.url} width={LARGURA} height={ALTURA} alt={`Prévia de ${produto.nome}, ${legenda}`} /> : null}
++              {pronta ? <img src={pronta.url} width={LARGURA} height={ALTURA} alt={`Prévia de ${produto.nome}. ${legenda}`} /> : null}
+             </div>
+             <p className="janela-previa-erro" role="alert">{erro}</p>
+             {pronta?.compartilha ? <button type="button" className="botao botao-cheio" onClick={compartilhar}><Icone nome="envio" tamanho={20} />Compartilhar</button> : null}
+@@ -104,36 +104,25 @@ export function MandarPrevia({ produto, escolhas, lado, estampa, loja }: {
+             ) : null}
+           </div>
+           <svg ref={cartaz} viewBox={`0 0 ${LARGURA} ${ALTURA}`} style={{ display: "none" }} aria-hidden="true">
+-            <rect width={LARGURA} height={ALTURA} fill="#EDEDEB" />
+-            <rect x="36" y="36" width="1008" height="1848" fill="none" stroke="#C9C8C3" strokeWidth="3" />
+-            <image href="/img/logo.svg" x="335" y="110" width="410" height="242" />
+-            <g transform="rotate(-2 540 960)">
+-              <rect x="146" y="492" width="800" height="1000" rx="8" fill="#000000" opacity="0.1" />
+-              <rect x="136" y="472" width="808" height="1008" rx="8" fill="#000000" opacity="0.08" />
+-              <rect x="140" y="460" width="800" height="1000" rx="6" fill="#FFFFFF" />
+-              <rect x="176" y="496" width="728" height="769" fill="#DCDCDB" />
+-              {peca ? (
+-                <svg x="176" y="496" width="728" height="769" viewBox="-14 -9 123.7 130.67">
+-                  <image href={enderecoDaFoto("prateleira", "cartao_cinza")} x="-22" y="-9" width="139" height="131" preserveAspectRatio="xMidYMax slice" />
+-                  <image href={imagemDaPeca(verso ? "verso" : "larga", peca)} x={anda} y="0" width="150" height="130" />
+-                  <g transform={`translate(${anda} 0)`} style={{ mixBlendMode: misturaDaArte(peca, coresDaPeca(produto.config, escolhas, true).tinta, Boolean(estampa)) }}>
+-                    <ArteNaPeca peca={peca} config={produto.config} escolhas={escolhas} lado={lado} aquecida urlDaFoto={urlDaFotoEnviada} estampa={estampa} medir={medir} />
+-                  </g>
+-                </svg>
+-              ) : (
+-                <svg x="176" y="496" width="728" height="769" viewBox="0 0 360 380">
+-                  <PecaSvg config={produto.config} escolhas={escolhas} lado={lado} aquecida urlDaFoto={urlDaFotoEnviada} estampa={estampa} medir={medir} />
+-                </svg>
+-              )}
+-              <text x="560" y="1390" textAnchor="middle" fontFamily="Archivo" fontWeight="700" fontSize={Math.min(70, 1120 / legenda.length)} fill="#151515">{legenda}</text>
+-              <g transform="rotate(-3 540 462)">
+-                <rect x="410" y="404" width="260" height="70" fill="#D3D2CD" opacity="0.9" />
+-                {[0, 1, 2, 3, 4, 5].map(i => <path key={i} d={`M${420 + i * 42} 474l22-70h18l-22 70z`} fill="#FFFFFF" opacity="0.4" />)}
+-              </g>
+-            </g>
+-            <text x="540" y="1668" textAnchor="middle" fontFamily="Archivo" fontWeight="700" fontSize={Math.min(58, 1500 / produto.nome.length)} fill="#323230">{produto.nome}</text>
+-            <text x="540" y="1746" textAnchor="middle" fontFamily="Figtree" fontWeight="600" fontSize="44" fill="#151515">@{loja.instagram.replace(/^@/, "")}</text>
+-            <text x="540" y="1808" textAnchor="middle" fontFamily="Figtree" fontSize="30" fill="#5C5B58">prévia ilustrativa</text>
++            <rect width={LARGURA} height={ALTURA} fill="#DCDCDB" />
++            {peca ? (
++              <svg width={LARGURA} height={ALTURA} viewBox="-14 -47 123.7 219.9">
++                <image href={enderecoDaFoto("prateleira", "cartao_cinza")} x="-22" y="-212" width="139" height="385" preserveAspectRatio="xMidYMax slice" />
++                <image href={imagemDaPeca(verso ? "verso" : "larga", peca)} x={anda} y="0" width="150" height="130" />
++                <g transform={`translate(${anda} 0)`} style={{ mixBlendMode: misturaDaArte(peca, coresDaPeca(produto.config, escolhas, true).tinta, Boolean(estampa)) }}>
++                  <ArteNaPeca peca={peca} config={produto.config} escolhas={escolhas} lado={lado} aquecida urlDaFoto={urlDaFotoEnviada} estampa={estampa} medir={medir} />
++                </g>
++              </svg>
++            ) : (
++              <svg x="140" y="420" width="800" height="844" viewBox="0 0 360 380">
++                <PecaSvg config={produto.config} escolhas={escolhas} lado={lado} aquecida urlDaFoto={urlDaFotoEnviada} estampa={estampa} medir={medir} />
++              </svg>
++            )}
++            <image href="/img/logo.svg" x="365" y="110" width="350" height="207" />
++            <text x="540" y="1500" textAnchor="middle" fontFamily="Archivo" fontWeight="740" fontSize={Math.min(92, 1560 / legenda.length)} letterSpacing="-1.5" fill="#151515">{legenda}</text>
++            <text x="540" y="1580" textAnchor="middle" fontFamily="Figtree" fontWeight="500" fontSize={Math.min(44, 1700 / produto.nome.length)} fill="#4B4A47">{produto.nome}</text>
++            <text x="540" y="1760" textAnchor="middle" fontFamily="Figtree" fontWeight="700" fontSize="44" fill="#151515">@{loja.instagram.replace(/^@/, "")}</text>
++            <text x="540" y="1816" textAnchor="middle" fontFamily="Figtree" fontWeight="500" fontSize="28" fill="#5C5B58">prévia ilustrativa</text>
+           </svg>
+         </dialog>
+       ) : null}
+diff --git a/server/loja/src/estilos/loja.css b/server/loja/src/estilos/loja.css
+index 4222611..9295055 100644
+--- a/server/loja/src/estilos/loja.css
++++ b/server/loja/src/estilos/loja.css
+@@ -614,9 +614,9 @@ svg.galeria-previa { position: absolute; left: 50%; top: 84px; width: 380px; hei
+ .confianca li { display: flex; align-items: center; gap: 10px; }
+ .confianca svg { flex: none; color: var(--tinta); }
+ .confianca strong { color: var(--tinta); font-weight: 600; }
+-.mini-previa { position: fixed; top: calc(var(--topo-livre, 0px) + 10px); right: 12px; z-index: 30; width: clamp(132px, 39vw, 184px); padding: 6px 6px 0; border-radius: var(--canto); border: 0; background: #FFFFFF; box-shadow: 0 0 0 1px rgba(72, 72, 72, .12), 0 18px 34px -12px rgba(56, 56, 56, .5); cursor: pointer; display: grid; justify-items: center; animation: mini-entra .35s cubic-bezier(.2, .7, .2, 1); }
++.mini-previa { position: fixed; top: calc(var(--topo-livre, 0px) + 10px); right: 12px; z-index: 30; width: clamp(104px, 29vw, 150px); padding: 5px 5px 0; border-radius: var(--canto); border: 0; background: #FFFFFF; box-shadow: 0 0 0 1px rgba(72, 72, 72, .12), 0 18px 34px -12px rgba(56, 56, 56, .5); cursor: pointer; display: grid; justify-items: center; animation: mini-entra .35s cubic-bezier(.2, .7, .2, 1); }
+ .mini-previa .ilustracao-peca { width: 100%; height: auto; }
+-.mini-previa-nome { display: flex; align-items: center; gap: 6px; min-height: 32px; font-size: 14px; font-weight: 600; color: var(--tinta); }
++.mini-previa-nome { display: flex; align-items: center; justify-content: center; gap: 5px; min-height: 32px; font-size: 14px; font-weight: 600; color: var(--tinta); }
+ @keyframes mini-entra { from { opacity: 0; transform: translateY(-10px) scale(.92); } to { opacity: 1; transform: none; } }
+ .quantidade { display: flex; align-items: center; border: 1.5px solid var(--borda-forte); border-radius: var(--canto); background: var(--branco); }
+ .quantidade button { width: 48px; height: 52px; border: 0; background: transparent; color: var(--tinta); cursor: pointer; display: grid; place-items: center; border-radius: var(--canto); }
+@@ -1364,7 +1364,7 @@ h1, h2, h3, .produto-titulo { font-stretch: 112%; font-variation-settings: norma
+ .fileira img:nth-child(7) { --x: 90.8%; --b: 16%; --l: 23%; z-index: 1; }
+ .quantidades ul { list-style: none; margin-block: 28px 0; padding-block: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+ .quantidades li a { display: block; color: var(--tinta); text-decoration: none; }
+-.quantidades li img { width: 100%; border-radius: var(--canto); }
++.quantidades li img { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; object-position: 50% 60%; border-radius: var(--canto); }
+ .quantidades h3 { margin-top: 14px; font-family: var(--fonte-titulo); font-size: var(--titulo-cartao); font-weight: 740; line-height: 1.15; }
+ .quantidades li p { margin-top: 4px; color: var(--tinta-suave); }
+ .quantidades-acao { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+@@ -1489,10 +1489,10 @@ h1, h2, h3, .produto-titulo { font-stretch: 112%; font-variation-settings: norma
+   .grade-produtos { gap: 24px 12px; }
+   .quantidades ul { grid-template-columns: minmax(0, 1fr); gap: 0; margin-top: 12px; }
+   .quantidades li { border-bottom: 1px solid var(--borda); }
+-  .quantidades li a { display: grid; grid-template-columns: 132px minmax(0, 1fr); align-content: center; column-gap: 14px; padding: 14px 0; }
++  .quantidades li a { display: grid; grid-template: 1fr auto 1fr / 132px minmax(0, 1fr); column-gap: 14px; padding: 14px 0; }
+   .quantidades li img { grid-row: 1 / 4; align-self: center; height: auto; }
+   .cartao-produto[data-tipo="garrafas-e-termicos"] .peca3d { scale: .86; transform-origin: 50% 96%; }
+-  .quantidades h3 { margin: 0; font-size: var(--titulo-cartao); }
++  .quantidades h3 { align-self: end; margin: 0; font-size: var(--titulo-cartao); }
+   .quantidades li p { font-size: 15px; line-height: 1.35; }
+   .quantidades-acao { margin-top: 5px; font-size: 15px; }
+   .faixa-ipes { aspect-ratio: 1064 / 655; min-height: 260px; max-height: 320px; }
+diff --git a/server/loja/src/paginas/Inicio.tsx b/server/loja/src/paginas/Inicio.tsx
+index 0c8dcda..24f7023 100644
+--- a/server/loja/src/paginas/Inicio.tsx
++++ b/server/loja/src/paginas/Inicio.tsx
+@@ -39,9 +39,9 @@ function Vitrine({ pagina }: { pagina: PaginaInicio }) {
+ }
+ 
+ const PEDIDOS = [
+-  { cena: "equipe", titulo: "Para a equipe", texto: "Kits de boas-vindas e canecas com o nome de cada pessoa.", acao: "Ver peças para equipe", link: "/categoria/empresas" },
+-  { cena: "clientes", titulo: "Para clientes", texto: "Presente de fim de ano com a sua marca, já na caixa.", acao: "Montar um kit", link: "/empresas" },
+-  { cena: "eventos", titulo: "Casamentos e eventos", texto: "Lembranças com os nomes e a data.", acao: "Falar do evento", link: "" },
++  { cena: "chegada", titulo: "Para a equipe", texto: "Caneca e garrafa esperando na mesa no primeiro dia.", acao: "Ver peças para equipe", link: "/categoria/empresas" },
++  { cena: "fim-de-ano", titulo: "Para clientes", texto: "Um obrigado de fim de ano, pronto para presente.", acao: "Montar um kit", link: "/empresas" },
++  { cena: "evento", titulo: "Casamentos e eventos", texto: "Lembranças com os nomes, a data ou a sua marca.", acao: "Falar do evento", link: "" },
+ ];
+ 
+ function PedidosEmQuantidade({ loja }: { loja: Loja }) {
+@@ -59,7 +59,7 @@ function PedidosEmQuantidade({ loja }: { loja: Loja }) {
+         {PEDIDOS.map(p => (
+           <li key={p.cena}>
+             <a href={p.link || linkWhatsApp(loja.whatsapp, "Olá! Quero um orçamento para casamento ou evento.")} {...(p.link ? {} : { target: "_blank", rel: "noopener noreferrer" })}>
+-              <img src={enderecoDaFoto("estudio", `cartao3_${p.cena}`)} alt="" width={1232} height={868} loading="lazy" decoding="async" />
++              <img src={enderecoDaFoto("empresas", `ocasiao-${p.cena}`)} alt="" width={1000} height={1250} loading="lazy" decoding="async" />
+               <h3>{p.titulo}</h3>
+               <p>{p.texto}</p>
+               <span className="quantidades-acao">{p.acao}<Icone nome="setaDireita" tamanho={18} traco={2} /></span>

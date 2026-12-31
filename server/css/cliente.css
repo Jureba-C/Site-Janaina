@@ -44,7 +44,7 @@
 .cliente .papelada section{display:grid;gap:18px;align-content:start;justify-items:start}
 .cliente .papelada p,.cliente .pecas span{color:var(--suave)}
 .cliente .pecas{display:grid;gap:16px;width:100%}
-.cliente .pecas li{display:grid;grid-template-columns:104px 1fr auto;gap:20px;align-items:center}
+.cliente .pecas li{display:grid;grid-template-columns:104px 1fr auto;gap:20px;align-items:start}
 .cliente .pecas .cena{border-radius:10px}
 .cliente .pecas div:not(.cena){display:grid}
 .cliente .reacao{position:absolute;left:32%;top:6%;translate:-50% 0;width:44%;text-align:center;font:740 3.4vw/1.05 Archivo,Arial,sans-serif;letter-spacing:-.02em;color:var(--tinta)}

@@ -1,4 +1,6 @@
 const FONTES = [
+  { familia: "Archivo", estilo: "normal", peso: "100 900", arquivo: "/css/fonts/archivo.woff2" },
+  { familia: "Figtree", estilo: "normal", peso: "300 900", arquivo: "/css/fonts/figtree.woff2" },
   { familia: "Fraunces", estilo: "normal", peso: "500 800", arquivo: "/css/fonts/fraunces-500-800-latin.woff2" },
   { familia: "Fraunces", estilo: "italic", peso: "500", arquivo: "/css/fonts/fraunces-italico-500-latin.woff2" },
   { familia: "Josefin Sans", estilo: "normal", peso: "300 700", arquivo: "/css/fonts/josefin-300-700-latin.woff2" },
@@ -7,7 +9,6 @@ const FONTES = [
   { familia: "Manrope", estilo: "normal", peso: "200 800", arquivo: "/css/fonts/manrope-200-800-latin.woff2" },
 ];
 
-let fontesEmbutidas: Promise<string> | null = null;
 const dataUris = new Map<string, Promise<string>>();
 
 function lerComoDataUri(blob: Blob): Promise<string> {
@@ -51,15 +52,12 @@ function dataUriDe(url: string): Promise<string> {
   return pedido;
 }
 
-function cssDasFontes(): Promise<string> {
-  if (!fontesEmbutidas) {
-    fontesEmbutidas = Promise.all(FONTES.map(async f => {
-      const uri = await dataUriDe(f.arquivo);
-      return `@font-face{font-family:"${f.familia}";font-style:${f.estilo};font-weight:${f.peso};src:url(${uri}) format("woff2");}`;
-    })).then(regras => regras.join(""));
-    fontesEmbutidas.catch(() => { fontesEmbutidas = null; });
-  }
-  return fontesEmbutidas;
+async function cssDasFontes(desenho: string): Promise<string> {
+  const regras = await Promise.all(FONTES.filter(f => desenho.includes(f.familia)).map(async f => {
+    const uri = await dataUriDe(f.arquivo);
+    return `@font-face{font-family:"${f.familia}";font-style:${f.estilo};font-weight:${f.peso};src:url(${uri}) format("woff2");}`;
+  }));
+  return regras.join("");
 }
 
 export async function svgComoImagem(svg: SVGSVGElement, largura: number, altura: number): Promise<HTMLImageElement> {
@@ -80,7 +78,7 @@ export async function svgComoImagem(svg: SVGSVGElement, largura: number, altura:
     }
   }));
   const estilo = document.createElementNS("http://www.w3.org/2000/svg", "style");
-  estilo.textContent = await cssDasFontes();
+  estilo.textContent = await cssDasFontes(copia.outerHTML);
   copia.insertBefore(estilo, copia.firstChild);
   const texto = new XMLSerializer().serializeToString(copia);
   const url = URL.createObjectURL(new Blob([texto], { type: "image/svg+xml;charset=utf-8" }));

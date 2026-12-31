@@ -50,7 +50,7 @@
       return;
     }
     if(status === "recusado" || status === "cancelado"){
-      return avisar("O pagamento não foi aprovado", "Nada foi cobrado. Sua sacola continua guardada para você tentar de novo.");
+      return avisar("O pagamento não foi aprovado", "Nada foi cobrado. Seu carrinho continua guardado para você tentar de novo.");
     }
     if(status) esvaziarCarrinho();
     if(Date.now() - comecou > LIMITE_MS){

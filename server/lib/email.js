@@ -3,7 +3,7 @@ const path = require("path");
 const { formatCurrency, formatOrderDateTime, deliveryLineFor } = require("./orderFormatting");
 
 const LOGO_CID = "logo-loja";
-const ASSINATURA_LOJA = "Arte Canecas — presentes personalizados, Brasília/DF";
+const ASSINATURA_LOJA = "Arte Canecas, presentes personalizados, Brasília/DF";
 const LOGO_PATH = path.join(__dirname, "..", "img", "logo-loja-email.png");
 
 const CORES = {
@@ -118,7 +118,7 @@ function emailShell({ titulo, preheader, eyebrow, tituloCartao, corpoHtml }) {
 
           <tr>
             <td align="center" class="e-apoio" style="font-family:${FONT_CORPO}; color:${CORES.apoio}; font-size:12px; line-height:1.7; padding:22px 24px 0;">
-              Arte Canecas — canecas e presentes personalizados em Brasília/DF.<br>
+              Arte Canecas, canecas e presentes personalizados em Brasília/DF.<br>
               Dúvidas? Responda este e-mail ou fale pelo
               <a href="https://api.whatsapp.com/send?phone=5561996927401&amp;text=Ol%C3%A1%21%20Recebi%20um%20e-mail%20da%20Arte%20Canecas%20e%20tenho%20uma%20d%C3%BAvida." class="e-destaque" style="color:${CORES.destaque}; text-decoration:none;">WhatsApp</a>.
             </td>
@@ -314,7 +314,7 @@ async function sendPasswordResetEmail({ to, name, resetUrl, expiresInMinutes }) 
     `Abra este link para escolher uma nova senha (vale por ${expiresInMinutes} minutos):`,
     resetUrl,
     "",
-    "Se não foi você que pediu, pode ignorar esta mensagem — sua senha atual continua valendo.",
+    "Se não foi você que pediu, pode ignorar esta mensagem: sua senha atual continua valendo.",
   ].join("\n");
 
   const html = emailShell({
@@ -326,14 +326,14 @@ async function sendPasswordResetEmail({ to, name, resetUrl, expiresInMinutes }) 
       <tr>
         <td class="e-apoio" align="center" style="font-family:${FONT_CORPO}; color:${CORES.apoio}; font-size:15px; line-height:1.6; padding-bottom:26px;">
           Olá, ${escapeHTML(firstName)}! Recebemos um pedido para redefinir a senha
-          da sua conta. Clique no botão abaixo para escolher uma nova — o link
+          da sua conta. Clique no botão abaixo para escolher uma nova. O link
           vale por <strong class="e-texto" style="color:${CORES.texto};">${escapeHTML(String(expiresInMinutes))} minutos</strong>.
         </td>
       </tr>
       ${botaoEmail(resetUrl, "Criar nova senha")}
       <tr>
         <td class="e-apoio" align="center" style="font-family:${FONT_CORPO}; color:${CORES.apoio}; font-size:13px; line-height:1.6; padding-top:22px;">
-          Se não foi você que pediu, pode ignorar esta mensagem — sua senha atual continua valendo.
+          Se não foi você que pediu, pode ignorar esta mensagem: sua senha atual continua valendo.
         </td>
       </tr>
     `,
@@ -353,7 +353,7 @@ async function sendConfirmarNovoEmail({ to, name, link, expiresInMinutes }) {
     `Para confirmar a troca, abra este link (vale por ${expiresInMinutes} minutos):`,
     link,
     "",
-    "Se não foi você, ignore esta mensagem — nada muda.",
+    "Se não foi você, ignore esta mensagem: nada muda.",
   ].join("\n");
   const html = emailShell({
     titulo: subject,
@@ -364,13 +364,13 @@ async function sendConfirmarNovoEmail({ to, name, link, expiresInMinutes }) {
       <tr>
         <td class="e-apoio" align="center" style="font-family:${FONT_CORPO}; color:${CORES.apoio}; font-size:15px; line-height:1.6; padding-bottom:26px;">
           Olá, ${escapeHTML(firstName)}! Pediram para usar este e-mail para entrar na sua conta.
-          Clique no botão para confirmar — o link vale por <strong class="e-texto" style="color:${CORES.texto};">${escapeHTML(String(expiresInMinutes))} minutos</strong>.
+          Clique no botão para confirmar. O link vale por <strong class="e-texto" style="color:${CORES.texto};">${escapeHTML(String(expiresInMinutes))} minutos</strong>.
         </td>
       </tr>
       ${botaoEmail(link, "Confirmar novo e-mail")}
       <tr>
         <td class="e-apoio" align="center" style="font-family:${FONT_CORPO}; color:${CORES.apoio}; font-size:13px; line-height:1.6; padding-top:22px;">
-          Se não foi você, ignore esta mensagem — nada muda.
+          Se não foi você, ignore esta mensagem: nada muda.
         </td>
       </tr>
     `,
@@ -401,7 +401,7 @@ async function sendTwoFactorEmailCode({ to, name, code, expiresInMinutes }) {
     corpoHtml: `
       <tr>
         <td class="e-apoio" align="center" style="font-family:${FONT_CORPO}; color:${CORES.apoio}; font-size:15px; line-height:1.6; padding-bottom:22px;">
-          Use este código para entrar no painel administrativo — vale por
+          Use este código para entrar no painel administrativo. Ele vale por
           <strong class="e-texto" style="color:${CORES.texto};">${escapeHTML(String(expiresInMinutes))} minutos</strong>.
         </td>
       </tr>
@@ -490,7 +490,7 @@ function formatOrderConfirmationEmail({
   const text = [
     nome ? `Oi, ${nome}!` : "Oi!",
     "",
-    "Recebemos o seu pagamento — seu pedido já entrou na fila de produção.",
+    "Recebemos o seu pagamento e seu pedido já entrou na fila de produção.",
     "",
     `Pedido: ${externalReference}`,
     `Data: ${formatOrderDateTime(paidAt)}`,
@@ -519,7 +519,7 @@ function formatOrderConfirmationEmail({
 
   const html = emailShell({
     titulo: subject,
-    preheader: `Pagamento confirmado — ${formatCurrency(total)}. Seu pedido entrou na fila de produção.`,
+    preheader: `Pagamento confirmado: ${formatCurrency(total)}. Seu pedido entrou na fila de produção.`,
     eyebrow: "pagamento confirmado",
     tituloCartao: nome ? `Obrigada, ${nome}!` : "Pedido confirmado",
     corpoHtml: `
@@ -642,7 +642,7 @@ async function sendWelcomeCouponEmail({ to, couponCode, percentOff, shopUrl, uns
     corpoHtml: `
       <tr>
         <td class="e-apoio" align="center" style="font-family:${FONT_CORPO}; color:${CORES.apoio}; font-size:15px; line-height:1.6; padding-bottom:26px;">
-          Aqui está o seu cupom de <strong class="e-texto" style="color:${CORES.texto};">${escapeHTML(String(percentOff))}% de desconto</strong> na primeira compra — vale para qualquer peça da loja.
+          Aqui está o seu cupom de <strong class="e-texto" style="color:${CORES.texto};">${escapeHTML(String(percentOff))}% de desconto</strong> na primeira compra. Vale para qualquer peça da loja.
         </td>
       </tr>
 
@@ -727,7 +727,7 @@ async function sendAdminLoginAlert({ email: contaAlvo, ip, failures }) {
     "",
     "O acesso desse endereço já foi bloqueado por 30 minutos.",
     "",
-    "Se foi você que errou a senha, pode ignorar este aviso — é só esperar o prazo.",
+    "Se foi você que errou a senha, pode ignorar este aviso: é só esperar o prazo.",
     "Se NÃO foi você, troque sua senha assim que conseguir entrar.",
   ].join("\n");
 
@@ -786,7 +786,7 @@ function formatConfirmarRecebimentoEmail({ externalReference, address, avaliarUr
     corpoHtml: `
       <tr>
         <td class="e-apoio" align="center" style="font-family:${FONT_CORPO}; color:${CORES.apoio}; font-size:15px; line-height:1.6; padding-bottom:26px;">
-          ${nome ? `Oi, ${escapeHTML(nome)}! ` : ""}Seu pedido <strong class="e-texto" style="color:${CORES.texto};">${escapeHTML(externalReference)}</strong> já deveria ter chegado. Se recebeu, é só confirmar — leva um segundo.
+          ${nome ? `Oi, ${escapeHTML(nome)}! ` : ""}Seu pedido <strong class="e-texto" style="color:${CORES.texto};">${escapeHTML(externalReference)}</strong> já deveria ter chegado. Se recebeu, é só confirmar. Leva um segundo.
         </td>
       </tr>
       ${botaoEmail(avaliarUrl, "Sim, recebi meu pedido")}
@@ -814,7 +814,7 @@ function formatPedirAvaliacaoEmail({ externalReference, address, items, avaliarU
     "",
     `Conta pra gente o que achou? Leva menos de um minuto: ${avaliarUrl}`,
     "",
-    "Sua avaliação ajuda outras pessoas a escolherem — e a gente lê cada uma com carinho.",
+    "Sua avaliação ajuda outras pessoas a escolherem, e a gente lê cada uma com carinho.",
     "",
     ASSINATURA_LOJA,
   ].join("\n");
@@ -830,7 +830,7 @@ function formatPedirAvaliacaoEmail({ externalReference, address, items, avaliarU
 
   const html = emailShell({
     titulo: subject,
-    preheader: "Conta pra gente o que achou — leva menos de um minuto.",
+    preheader: "Conta pra gente o que achou. Leva menos de um minuto.",
     eyebrow: "sua opinião",
     tituloCartao: "Como ficou o seu presente?",
     corpoHtml: `
@@ -848,7 +848,7 @@ function formatPedirAvaliacaoEmail({ externalReference, address, items, avaliarU
       ${botaoEmail(avaliarUrl, "Avaliar meu pedido")}
       <tr>
         <td class="e-apoio" align="center" style="font-family:${FONT_CORPO}; color:${CORES.apoio}; font-size:13px; line-height:1.6; padding-top:22px;">
-          Sua avaliação ajuda outras pessoas a escolherem — e a gente lê cada uma com carinho.
+          Sua avaliação ajuda outras pessoas a escolherem, e a gente lê cada uma com carinho.
         </td>
       </tr>
     `,
@@ -886,7 +886,7 @@ function formatCarrinhoEsquecidoEmail({ address, items, retomarUrl, whatsappUrl,
     "Você começou um pedido aqui na loja e ele ficou pela metade:",
     lista,
     "",
-    `Se quiser terminar, é só abrir este link — os itens já voltam para o carrinho: ${retomarUrl}`,
+    `Se quiser terminar, é só abrir este link. Os itens já voltam para o carrinho: ${retomarUrl}`,
     "",
     ...(whatsappUrl ? [`Ficou com alguma dúvida? Fala comigo no WhatsApp: ${whatsappUrl}`, ""] : []),
     "Cada peça é personalizada sob encomenda, na cor que você escolher.",
@@ -906,7 +906,7 @@ function formatCarrinhoEsquecidoEmail({ address, items, retomarUrl, whatsappUrl,
 
   const html = emailShell({
     titulo: subject,
-    preheader: "Seu carrinho continua guardado — é só abrir e terminar.",
+    preheader: "Seu carrinho continua guardado. É só abrir e terminar.",
     eyebrow: "seu carrinho",
     tituloCartao: "Ficou faltando pouco",
     corpoHtml: `
@@ -953,7 +953,7 @@ function formatCampanhaEmail({ assunto, chamada, corpo, produtos, shopUrl, unsub
 
   const text = [
     corpo,
-    ...(lista.length ? ["", ...lista.map(p => `• ${p.nome} — ${p.preco}${p.url ? ` (${p.url})` : ""}`)] : []),
+    ...(lista.length ? ["", ...lista.map(p => `• ${p.nome}: ${p.preco}${p.url ? ` (${p.url})` : ""}`)] : []),
     "",
     `Ver a coleção: ${shopUrl}`,
     "",

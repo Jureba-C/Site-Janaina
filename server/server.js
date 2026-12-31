@@ -1048,7 +1048,7 @@ function ehRetirada(orderRow){
 
 const OPCAO_RETIRADA = {
   service_id: "retirada",
-  name: `Retirar na ${LOCAL_DE_RETIRADA.split(",")[0]} (grátis)`,
+  name: `Retirar na ${LOCAL_DE_RETIRADA.split(",")[0]}`,
   price: 0,
   delivery_time: "combinamos o dia pelo WhatsApp quando o pedido ficar pronto",
   delivery_days: null,

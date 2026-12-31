@@ -41,7 +41,7 @@ body.painel{ background:var(--papel); }
 
 .estreito{ max-width:760px; }
 .novo .estreito .hojes{ display:block; max-width:none; }
-.novo .achar select{ field-sizing:content; max-width:60%; min-height:44px; border:0; background:none; font:inherit; font-weight:600; color:var(--barro); text-align:right; cursor:pointer; }
+.novo .achar select{ field-sizing:content; padding:0 2px; max-width:60%; min-height:44px; border:0; background:none; font:inherit; font-weight:600; color:var(--barro); text-align:right; cursor:pointer; }
 .lista > li{ border-bottom:1px solid var(--linha); }
 .novo .linha{ display:flex; align-items:center; gap:14px; width:100%; min-height:76px; padding:10px 0; }
 .linha > span:not(.parede){ flex:1; min-width:0; }
@@ -204,7 +204,7 @@ button.linha:hover strong{ color:var(--barro); }
 .novo .tranquilo.alerta, .acontecido.is-critico > i{ color:var(--erro); }
 .acontecido > i{ flex:none; width:30px; color:var(--tinta); font-size:19px; }
 .cab-da-lista{ display:flex; align-items:end; justify-content:space-between; gap:16px; }
-.novo .cab-da-lista select{ field-sizing:content; min-height:44px; border:0; background:none; color:var(--barro); font:inherit; font-weight:600; text-align:right; cursor:pointer; }
+.novo .cab-da-lista select{ field-sizing:content; padding:0 2px; min-height:44px; border:0; background:none; color:var(--barro); font:inherit; font-weight:600; text-align:right; cursor:pointer; }
 
 .ajustes{ max-width:1120px; }
 .ala{ margin-top:22px; padding:22px 14px 26px; border-radius:10px; background:var(--claro); }

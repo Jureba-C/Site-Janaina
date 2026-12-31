@@ -20,7 +20,7 @@ export function Empresas({ pagina: { pecas }, loja }: { pagina: PaginaEmpresas; 
   const [escolhidas, setEscolhidas] = useState<CenaDaPeca[]>([]), [quantidade, setQuantidade] = useState("30"), [outra, setOutra] = useState(""), [erro, setErro] = useState(""), [noPedido, setNoPedido] = useState(false);
   const vez = useRef(0), pedido = useRef<HTMLElement>(null), { responsavel, retirada } = loja;
   const naLista = pecas.filter(p => escolhidas.includes(p.cena)), ocasioes = OCASIOES.filter(o => o.itens.every(i => pecas.some(p => p.cena === i)));
-  const dados = [["Nome empresarial", loja.razaoSocial], ["CNPJ", loja.cnpj], ["Endereço", loja.endereco.replaceAll(" — ", ", ")], ["E-mail", loja.email]].filter(([, valor]) => valor);
+  const dados = [["Nome empresarial", loja.razaoSocial], ["CNPJ", loja.cnpj], ["Endereço", loja.endereco], ["E-mail", loja.email]].filter(([, valor]) => valor);
   const aoPintar = useCallback((deuCerto: boolean) => setAviso(deuCerto ? "" : "A prévia não abriu neste aparelho. Você pode mandar o logo pelo WhatsApp."), []);
 
   useEffect(() => {

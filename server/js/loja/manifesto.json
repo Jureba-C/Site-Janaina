@@ -1,6 +1,6 @@
 {
   "src/componentes/Previa3D.tsx": {
-    "file": "parte-DFxWigNu.js",
+    "file": "parte-fnrcx_GE.js",
     "name": "Previa3D",
     "src": "src/componentes/Previa3D.tsx",
     "isDynamicEntry": true,
@@ -9,7 +9,7 @@
     ]
   },
   "src/entrada-cliente.tsx": {
-    "file": "loja-C8C6NI4y.js",
+    "file": "loja-BytaBwa2.js",
     "name": "entrada-cliente",
     "src": "src/entrada-cliente.tsx",
     "isEntry": true,
@@ -24,7 +24,7 @@
     "isDynamicEntry": true
   },
   "src/iniciar.tsx": {
-    "file": "parte-BzoF3-SA.js",
+    "file": "parte-Bnm7Ub4C.js",
     "name": "iniciar",
     "src": "src/iniciar.tsx",
     "isDynamicEntry": true,
@@ -44,7 +44,7 @@
     "isDynamicEntry": true
   },
   "style.css": {
-    "file": "style-BjG1mJlV.css",
+    "file": "style-mzn_mpdj.css",
     "src": "style.css"
   }
 }
